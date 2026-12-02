@@ -1,0 +1,11 @@
+drug_a,drug_b,n
+warfarin,aspirin,100
+Ecosprin,Warfarin,50
+ketoconazole,simvastatin,40
+fluoxetine,tramadol,30
+paracetamol,tramadol,200
+aspirin,acetylsalicylic acid,25
+zzzunknown,warfarin,15
+zzzunknown,simvastatin,5
+metformin,simvastatin,60
+vitamin water,aspirin,10

@@ -1,0 +1,47 @@
+mol_id,preferred_name,status,atc_codes,class_tags,on_formulary,systemic_on_formulary
+1,potassium chloride,anchored_rxnorm,A12BA01,,true,true
+2,butylscopolamine,anchored_rxnorm,A03BB01,,true,true
+3,paracetamol,anchored_rxnorm,N02BE01,,true,true
+4,warfarin,anchored_rxnorm,B01AA03,,true,true
+5,aspirin,anchored_rxnorm,B01AC06,,true,true
+6,fluoxetine,anchored_rxnorm,N06AB03,ssri,true,true
+7,tramadol,anchored_rxnorm,N02AX02,,true,true
+8,sertraline,anchored_rxnorm,N06AB06,ssri,true,true
+9,amitriptyline,anchored_rxnorm,N06AA09,tca,true,true
+10,fentanyl,anchored_rxnorm,N01AH01,,true,true
+11,ondansetron,anchored_rxnorm,A04AA01,qt_known,true,true
+12,citalopram,anchored_rxnorm,N06AB04,ssri;qt_known,true,true
+13,caffeine,anchored_rxnorm,N06BC01,,true,true
+14,haloperidol,anchored_rxnorm,N05AD01,qt_known,true,true
+15,orphan drug,name_only,,,false,false
+16,diclofenac,anchored_rxnorm,M01AB05,,true,true
+17,etoricoxib,anchored_rxnorm,M01AH05,,true,true
+18,ciprofloxacin,anchored_rxnorm,J01MA02,,true,true
+19,tizanidine,anchored_rxnorm,M03BX02,,true,true
+20,timolol,anchored_rxnorm,S01ED01,,true,true
+21,verapamil,anchored_rxnorm,C08DA01,,true,true
+22,miconazole,anchored_rxnorm,J02AB02,,true,true
+23,linezolid,anchored_rxnorm,J01XX08,,true,true
+24,estradiol,anchored_rxnorm,G03CA03,,true,true
+25,phenelzine,anchored_rxnorm,N06AF03,maoi,true,true
+26,brimonidine,anchored_rxnorm,S01EA05,,true,true
+27,oxymetazoline,anchored_rxnorm,R01AA05,,true,true
+28,clotrimazole,anchored_rxnorm,D01AC01,,true,true
+29,tacrolimus,anchored_rxnorm,L04AD02,,true,true
+30,propranolol,anchored_rxnorm,C07AA05,,true,true
+31,phenylephrine,anchored_rxnorm,S01GA05,,true,true
+32,selegiline,anchored_rxnorm,N04BD01,,true,true
+33,sodium chloride,anchored_rxnorm,B05XA03,,true,true
+34,buspirone,anchored_rxnorm,N05BE01,,true,true
+35,drugx,name_only,,,true,true
+36,sirolimus,anchored_rxnorm,L04AA10,,true,true
+37,tedizolid,anchored_rxnorm,N06AF99,maoi,true,true
+38,ketoconazole,anchored_rxnorm,J02AB02,,true,true
+39,atorvastatin,anchored_rxnorm,C10AA05,,true,true
+40,procarbazine,anchored_rxnorm,L01XB01,,true,true
+41,mestranol,anchored_rxnorm,G03CB03,,true,true
+42,midazolam,anchored_rxnorm,N05CD08,,true,true
+43,clarithromycin,anchored_rxnorm,J01FA09,,true,true
+44,sumatriptan,anchored_rxnorm,N02CC01,,true,true
+45,desmopressin,anchored_rxnorm,H01BA02,,true,true
+46,carbamazepine,anchored_rxnorm,N03AF01,,true,true

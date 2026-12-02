@@ -1,0 +1,13 @@
+item_code,item_text,item_light,form,route,mol_ids,unresolved_reason,generic_text,generic_light
+F001,TAB PARACETAMOL 500MG,tab paracetamol 500mg,tablet,oral,1,,,
+F002,SYP PARACETAMOL 125MG/5ML,syp paracetamol 125mg 5ml,syrup,oral,1,,,
+F003,INJ DICLOFENAC 75MG/3ML,inj diclofenac 75mg 3ml,injection,im,12,,,
+F004,ASPIRIN 75MG TAB,aspirin 75mg tab,tablet,oral,4,,,
+F005,AMOX+CLAV 625 TAB,amox clav 625 tab,tablet,oral,2;3,,,
+F006,MULTIVITAMIN SYRUP,multivitamin syrup,syrup,oral,,no_match,,
+F007,DICLOFENAC GEL,diclofenac gel,gel,topical,12,,,
+,NEOMYCIN OINTMENT,neomycin ointment,ointment,topical,9,,,
+F009,DUPITEM TAB,dupitem tab,tablet,oral,1,,,
+F010,DUPITEM TAB,dupitem tab,tablet,oral,12,,,
+F011,SINAREST SYP,sinarest syp,syrup,oral,1;30,,Menthol+Paracetamol,menthol paracetamol
+F012,ASTYMIN FORTE CAP,astymin forte cap,capsule,oral,,unresolved,,

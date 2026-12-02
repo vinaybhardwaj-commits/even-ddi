@@ -1,0 +1,10 @@
+mol_id,preferred_name,status,atc_codes,class_tags,on_formulary,systemic_on_formulary
+1,warfarin,name_only,,,true,true
+2,aspirin,name_only,,,true,true
+3,ibuprofen,name_only,,,true,true
+4,paracetamol,name_only,,,true,true
+5,sertraline,name_only,,,true,true
+6,tramadol,name_only,,,true,true
+7,ciprofloxacin,name_only,,,true,true
+8,tizanidine,name_only,,,true,true
+9,dabigatran,name_only,,,true,true

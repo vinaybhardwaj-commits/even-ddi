@@ -1,0 +1,22 @@
+{
+  "counts": {
+    "molecules": 4,
+    "pairs": 2
+  },
+  "created_ist": "2026-12-02T20:00:00+05:30",
+  "refuted": false,
+  "schema": "DDI-TABLE-SCHEMA-v1",
+  "sha256": {
+    "aliases.csv": "6010ca9e95fd71e4231ae8872427364fc968b05118791577b1a88847d552b8f3",
+    "brand_ingredients.csv": "8e2daf9d6935de7d58f0628a28ed38af8b1a73c3897b5a66d159fe09e3a16d88",
+    "brands.csv": "88651cbb49f88a0c49bc9686b2ef0c6400c3b7006e3ef2d2c9b23cd5a4c6ebcd",
+    "class_rules.csv": "d6a5ff3bb72154621f5e73eef7dc8db01c49a2220f12d602c797b26a7e4f94dd",
+    "formulary_items.csv": "37c8dbedaa0db18c513826d0f839ed28b9401102ddb6234a84ec00de41dc9903",
+    "interaction_links.csv": "77f13b54b5c39a41094f433ccacf1dea4355afa38517890c5f6b329918e17f8d",
+    "molecules.csv": "82157afa18126c5832071f44a26aa0679b3b6f1bf538eabec151d7387cd6ab49",
+    "non_drug_terms.csv": "601991466e03db55698e9abf10915fea1e2010e7c4fdd0ba8a51b794908a8460",
+    "pairs.csv": "f47dd108d619c38d2e79b8d223f9180739e2f4ca56117fb939d5f927ed7ff58e",
+    "signed_set.csv": "024d1edc0e729ac6d905608a727ce97880c262e7e226eb37e6f81dfa3d002711"
+  },
+  "table_id": "ddi-table-v0.0-fixture1"
+}

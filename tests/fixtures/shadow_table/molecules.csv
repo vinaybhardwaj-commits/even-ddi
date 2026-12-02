@@ -1,0 +1,17 @@
+mol_id,preferred_name,status,atc_codes,class_tags,on_formulary,systemic_on_formulary
+1,warfarin,anchored_rxnorm,B01AA03,,true,true
+2,aspirin,anchored_rxnorm,B01AC06,,true,true
+3,fluoxetine,anchored_rxnorm,N06AB03,ssri,true,true
+4,tramadol,anchored_rxnorm,N02AX02,,true,true
+5,ketoconazole,anchored_rxnorm,J02AB02;D01AC08,,true,true
+6,simvastatin,anchored_rxnorm,C10AA01,,true,true
+7,paracetamol,anchored_rxnorm,N02BE01,,true,true
+8,metformin,anchored_rxnorm,A10BA02,,true,true
+9,diclofenac,anchored_rxnorm,,,true,true
+10,aceclofenac,anchored_rxnorm,,,true,true
+11,domperidone,anchored_rxnorm,,qt_possible,true,true
+12,azithromycin,anchored_rxnorm,,qt_possible,true,true
+13,menthol,anchored_rxnorm,,,true,true
+14,methyl salicylate,anchored_rxnorm,,,true,true
+15,etoricoxib,anchored_rxnorm,,,true,true
+16,ondansetron,anchored_rxnorm,,qt_known,true,true

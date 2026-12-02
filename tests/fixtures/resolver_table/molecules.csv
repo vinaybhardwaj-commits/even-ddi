@@ -1,0 +1,44 @@
+mol_id,preferred_name,status,atc_codes,class_tags,on_formulary,systemic_on_formulary
+1,paracetamol,anchored_rxnorm,,,true,true
+2,amoxicillin,anchored_rxnorm,,,true,true
+3,clavulanic acid,anchored_rxnorm,,,true,true
+4,aspirin,anchored_rxnorm,,,true,true
+5,atorvastatin,anchored_rxnorm,,,true,true
+6,telmisartan,anchored_rxnorm,,,true,true
+7,hydrochlorothiazide,anchored_rxnorm,,,true,true
+8,estrone,anchored_rxnorm,,,true,true
+9,neomycin,anchored_rxnorm,,,true,true
+10,framycetin,anchored_rxnorm,,,true,true
+11,metformin,anchored_rxnorm,,,true,true
+12,diclofenac,anchored_rxnorm,,,true,true
+13,cetirizine,anchored_rxnorm,,,true,true
+14,ibuprofen,anchored_rxnorm,,,true,true
+15,omeprazole,anchored_rxnorm,,,true,true
+16,domperidone,anchored_rxnorm,,,true,true
+17,azithromycin,anchored_rxnorm,,,true,true
+18,warfarin,anchored_rxnorm,,,true,true
+19,lithium,anchored_rxnorm,,,false,true
+20,senna,anchored_rxnorm,,,false,true
+21,nifedipine,anchored_rxnorm,,,false,true
+22,nimodipine,anchored_rxnorm,,,false,true
+24,rivaroxaban,anchored_rxnorm,,,true,true
+25,Rivaroxiban,name_only,,,true,true
+26,propranolol,anchored_rxnorm,,,true,true
+27,cefoperazone,anchored_rxnorm,,,true,true
+28,cefoperazone sodium,name_only,,,true,true
+29,sodium picosulfate,name_only,,,true,true
+30,menthol,anchored_rxnorm,,,true,true
+31,methyl salicylate,anchored_rxnorm,,,true,true
+32,linseed oil,anchored_rxnorm,,,true,true
+33,benzyl nicotinate,anchored_rxnorm,,,true,true
+34,heparin,anchored_rxnorm,,,true,true
+35,ciprofloxacin,anchored_rxnorm,,,true,true
+36,zzqname,name_only,,,true,true
+37,torsemide,anchored_rxnorm,,,true,true
+38,potassium chloride,anchored_rxnorm,,,true,true
+39,chloride ion,anchored_rxnorm,,,true,true
+40,bimekizumab,anchored_rxnorm,,,true,true
+41,ixekizumab,anchored_rxnorm,,,true,true
+42,betamethasone,anchored_rxnorm,,,true,true
+43,phytonadione,anchored_rxnorm,,,true,true
+44,Pytomenadione,name_only,,,true,true

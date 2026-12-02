@@ -1,0 +1,4 @@
+rule_id,class_a,class_b,grade,action_text,signed
+RQT,qt_known,qt_known,moderate,Two QT-prolonging drugs: consider ECG,false
+RSIG,ssri,ssri,moderate,Two SSRIs,true
+RLOW,qt_known,ssri,minor,low rule,false

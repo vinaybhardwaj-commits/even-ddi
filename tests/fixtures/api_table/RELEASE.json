@@ -1,0 +1,44 @@
+{
+ "basis_vocab": [
+  "source_stated",
+  "signed_v",
+  "rule_signed",
+  "imputed_class"
+ ],
+ "build_hash": "fix00api",
+ "counts": {
+  "pairs": {
+   "contraindicated": 1,
+   "insufficient": 1,
+   "major": 3,
+   "minor": 1,
+   "moderate": 1
+  },
+  "signed": 3
+ },
+ "created_ist": "2026-12-02T20:30:00+05:30",
+ "form_condition_vocab": [
+  "solid_oral_only",
+  "oral_only",
+  "systemic_only",
+  "iv_only"
+ ],
+ "kb_version": "fixture",
+ "merge_commit": "",
+ "refutation": "",
+ "refuted": false,
+ "schema": "DDI-TABLE-SCHEMA-v1",
+ "sha256": {
+  "aliases.csv": "b0f860a56847ebd384fbf5d2f8deeb9b81515c6fa073bad9064415e3d9304c25",
+  "brand_ingredients.csv": "3291bc6b7b787eb14551bb55e5be5e3ced8734bebd3fd96e3e2a505a6a61755c",
+  "brands.csv": "24f949b2556fe2f00046886b6782a59a32c682f8a011b249aa9367da23032a23",
+  "class_rules.csv": "d6a5ff3bb72154621f5e73eef7dc8db01c49a2220f12d602c797b26a7e4f94dd",
+  "formulary_items.csv": "3dfdc8c738aaa6ddd7c75d95cb599282d39ba3d01b846daa5d4da03f06dbd1e3",
+  "interaction_links.csv": "77f13b54b5c39a41094f433ccacf1dea4355afa38517890c5f6b329918e17f8d",
+  "molecules.csv": "a9f6e1226fc4f76040bd8e808f9c13cae12cf9ada34c2e9ef1c471cc34b4eb6e",
+  "non_drug_terms.csv": "07bf3cf3ed3ecb57c55ea577859b86f2e10b129fe326bec9f05866609bbb07d8",
+  "pairs.csv": "7e6234272214171ba6dd00127b8584ec45d005998bb4b7c0b7e8ac3629e10df2",
+  "signed_set.csv": "a3b6a9398f1807bb7ca511ee302831fbf737e3d75208d4f6be2a61d1cfbef42b"
+ },
+ "table_id": "ddi-table-v0.9-fix00api"
+}

@@ -1,0 +1,26 @@
+# ddi-checker image. Build from the repo root (the build context is the repo):
+#   docker build -f deploy/Dockerfile --build-arg DDI_VERSION=$(git rev-parse --short HEAD) -t ddi-checker:local .
+# The table and the keys are NOT in the image. Mount them:
+#   docker run --rm -p 127.0.0.1:18100:18100 --user "$(id -u):$(id -g)" \
+#     -v /path/table.ddipack:/srv/ddi/table.ddipack:ro -v /path/table.ddipack.sha256:/srv/ddi/table.ddipack.sha256:ro \
+#     -v /path/keys.json:/srv/ddi/keys.json:ro ddi-checker:local
+# (keys.json must be mode 0600 and readable by the uid the container runs as; without --user that is uid 10001.)
+# The service binds 0.0.0.0 INSIDE the container only (DDI_IN_CONTAINER=1); publish the port on 127.0.0.1 or behind
+# your own TLS proxy, never raw on a public interface. Swap the table = start the container with another file.
+ARG BASE=python:3.12-slim
+FROM ${BASE}
+ARG DDI_VERSION=unknown
+ENV DDI_IN_CONTAINER=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DDI_STATE_DIR=/tmp/ddi-state
+RUN useradd --system --uid 10001 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin ddi \
+ && mkdir -p /app /srv/ddi
+WORKDIR /app
+COPY resolver/ /app/resolver/
+COPY engine/ /app/engine/
+COPY api/ /app/api/
+COPY ddipack/ /app/ddipack/
+COPY scripts/run.sh /app/scripts/run.sh
+RUN echo "${DDI_VERSION}" > /app/VERSION && chmod 755 /app/scripts/run.sh
+USER 10001:10001
+EXPOSE 18100
+ENTRYPOINT ["/app/scripts/run.sh"]
+CMD ["--table", "/srv/ddi/table.ddipack", "--keys", "/srv/ddi/keys.json", "--host", "0.0.0.0", "--port", "18100"]

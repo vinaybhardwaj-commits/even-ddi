@@ -1,0 +1,10 @@
+{"rx_id":"r1","date":"2026-11-30","items":[{"text":"Dolo 650","code":null,"form":"tablet","route":"oral","dose":"650 mg TDS"},{"text":"Ecosprin 75","code":"IT0042","form":"tablet","route":"oral","dose":"75 mg OD"}]}
+{"rx_id":"r2","date":"2026-11-30","items":[{"text":"warfarin","form":"tablet","route":"oral"},{"text":"aspirin","form":"tablet","route":"oral"},{"text":"Ecosprin 75","form":"tablet","route":"oral"}]}
+{"rx_id":"r3","date":"2026-11-30","items":[{"text":"warfarin"},{"text":"ketoconazole"},{"text":"aspirin"}]}
+{"rx_id":"r4","date":"2026-11-30","items":[{"text":"ketoconazole","form":"cream","route":"topical"},{"text":"simvastatin","form":"tablet","route":"oral"}]}
+{"rx_id":"r5","date":"2026-12-01","items":[{"text":"fluoxetine"},{"text":"tramadol"},{"text":"zzzunknown"}]}
+{"rx_id":"r6","date":"2026-12-01","items":[{"text":"paracetamol"}]}
+{"rx_id":"r7","date":"2026-12-01","items":[{"text":"tramadol"},{"text":"Dolo 650"},{"text":"ZZZunknown"}]}
+{"rx_id":"r7","date":"2026-12-01","items":[{"text":"tramadol"}]}
+not json
+{"rx_id":"r8","date":"2026-12-01","items":[]}

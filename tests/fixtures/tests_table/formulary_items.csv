@@ -1,0 +1,5 @@
+item_code,item_text,item_light,form,route,mol_ids,unresolved_reason
+F001,TAB WARFARIN 5MG,tab warfarin 5mg,tablet,oral,1,
+F002,INJ PHENYTOIN 250MG,inj phenytoin 250mg,injection,iv,27,
+F003,SYP LITHIUM,syp lithium,syrup,oral,28,
+F004,MISC WOUND KIT,misc wound kit,,,,no_match

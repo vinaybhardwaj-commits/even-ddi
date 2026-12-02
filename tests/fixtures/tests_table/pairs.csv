@@ -1,0 +1,53 @@
+mol_a,mol_b,name_a,name_b,grade,grade_basis,signed,rule_ids,policy_id,source_level,regulator_level,mechanism,action,action_text,form_condition,form_condition_drug,review_v,evidence
+1,2,warfarin,aspirin,major,signed_v,true,R-1-2,,major,,mech warfarin/aspirin,avoid,avoid: warfarin with aspirin,,,false,ev102
+1,3,warfarin,ibuprofen,major,signed_v,true,R-1-3,,major,,mech warfarin/ibuprofen,avoid,avoid: warfarin with ibuprofen,,,false,ev103
+1,4,warfarin,clarithromycin,major,rule_signed,true,R-1-4,,major,,mech warfarin/clarithromycin,monitor,monitor: warfarin with clarithromycin,,,false,ev104
+1,6,warfarin,amiodarone,major,signed_v,true,R-1-6,,major,,mech warfarin/amiodarone,change_dose,change_dose: warfarin with amiodarone,,,false,ev106
+1,18,warfarin,paracetamol,minor,source_stated,false,,,minor,,mech warfarin/paracetamol,monitor,monitor: warfarin with paracetamol,,,false,ev118
+1,26,warfarin,fluconazole,major,regulator,true,R-1-26,,major,,mech warfarin/fluconazole,change_dose,change_dose: warfarin with fluconazole,,,false,ev126
+2,3,aspirin,ibuprofen,moderate,source_stated,false,,,moderate,,mech aspirin/ibuprofen,separate_timing,separate_timing: aspirin with ibuprofen,,,false,ev203
+2,16,aspirin,metformin,insufficient,source_stated,false,,,insufficient,,mech aspirin/metformin,none,none: aspirin with metformin,,,false,ev216
+2,20,aspirin,clopidogrel,moderate,fable_v3,false,,,moderate,,mech aspirin/clopidogrel,monitor,monitor: aspirin with clopidogrel,,,false,ev220
+3,12,ibuprofen,methotrexate,major,signed_v,true,R-3-12,,major,,mech ibuprofen/methotrexate,avoid,avoid: ibuprofen with methotrexate,systemic_only,3,false,ev312
+3,29,ibuprofen,enalapril,moderate,source_stated,false,,,moderate,,mech ibuprofen/enalapril,monitor,monitor: ibuprofen with enalapril,,,false,ev329
+4,5,clarithromycin,simvastatin,contraindicated,signed_v,true,R-4-5,,contraindicated,,mech clarithromycin/simvastatin,avoid,avoid: clarithromycin with simvastatin,,,false,ev405
+5,6,simvastatin,amiodarone,major,rule_signed,true,R-5-6,,major,,mech simvastatin/amiodarone,cap_dose,cap_dose: simvastatin with amiodarone,,,false,ev506
+5,15,simvastatin,verapamil,major,rule_signed_net,true,R-5-15,,major,,mech simvastatin/verapamil,cap_dose,cap_dose: simvastatin with verapamil,,,false,ev515
+5,17,simvastatin,amlodipine,moderate,source_stated,false,,,moderate,,mech simvastatin/amlodipine,cap_dose,cap_dose: simvastatin with amlodipine,,,false,ev517
+5,26,simvastatin,fluconazole,major,regulator,false,,,major,,mech simvastatin/fluconazole,avoid,avoid: simvastatin with fluconazole,,,false,ev526
+6,14,amiodarone,digoxin,major,signed_v,true,R-6-14,,major,,mech amiodarone/digoxin,change_dose,change_dose: amiodarone with digoxin,,,false,ev614
+6,24,amiodarone,ondansetron,major,rule_signed,true,R-6-24,,major,,mech amiodarone/ondansetron,avoid,avoid: amiodarone with ondansetron,,,false,ev624
+6,25,amiodarone,haloperidol,major,rule_signed,true,R-6-25,,major,,mech amiodarone/haloperidol,avoid,avoid: amiodarone with haloperidol,,,false,ev625
+6,27,amiodarone,phenytoin,moderate,fable_v3,false,,,moderate,,mech amiodarone/phenytoin,monitor,monitor: amiodarone with phenytoin,iv_only,27,false,ev627
+7,8,sertraline,tramadol,contraindicated,signed_v,true,R-7-8,,contraindicated,,mech sertraline/tramadol,avoid,avoid: sertraline with tramadol,,,false,ev708
+7,9,sertraline,linezolid,contraindicated,signed_v,true,R-7-9,,contraindicated,,mech sertraline/linezolid,avoid,avoid: sertraline with linezolid,,,false,ev709
+7,20,sertraline,clopidogrel,minor,imputed_class,false,,,minor,,mech sertraline/clopidogrel,none,none: sertraline with clopidogrel,,,false,ev720
+7,24,sertraline,ondansetron,moderate,rule_signed,false,,,moderate,,mech sertraline/ondansetron,monitor,monitor: sertraline with ondansetron,,,false,ev724
+8,9,tramadol,linezolid,major,signed_v,true,R-8-9,,major,,mech tramadol/linezolid,avoid,avoid: tramadol with linezolid,,,false,ev809
+8,24,tramadol,ondansetron,moderate,source_stated,false,,,moderate,,mech tramadol/ondansetron,monitor,monitor: tramadol with ondansetron,,,false,ev824
+10,11,sildenafil,isosorbide mononitrate,contraindicated,signed_v,true,R-10-11,,contraindicated,,mech sildenafil/isosorbide mononitrate,avoid,avoid: sildenafil with isosorbide mononitrate,,,false,ev1011
+10,17,sildenafil,amlodipine,insufficient,source_stated,false,,,insufficient,,mech sildenafil/amlodipine,none,none: sildenafil with amlodipine,,,false,ev1017
+12,13,methotrexate,trimethoprim,major,signed_v,true,R-12-13,,major,,mech methotrexate/trimethoprim,avoid,avoid: methotrexate with trimethoprim,,,false,ev1213
+13,29,trimethoprim,enalapril,moderate,source_stated,false,,,moderate,,mech trimethoprim/enalapril,monitor,monitor: trimethoprim with enalapril,,,false,ev1329
+14,15,digoxin,verapamil,major,signed_v,true,R-14-15,,major,,mech digoxin/verapamil,change_dose,change_dose: digoxin with verapamil,,,false,ev1415
+14,30,digoxin,spironolactone,minor,source_stated,false,,,minor,,mech digoxin/spironolactone,monitor,monitor: digoxin with spironolactone,,,false,ev1430
+15,27,verapamil,phenytoin,minor,source_stated,false,,,minor,,mech verapamil/phenytoin,monitor,monitor: verapamil with phenytoin,,,false,ev1527
+16,21,metformin,ciprofloxacin,moderate,source_stated,false,,,moderate,,mech metformin/ciprofloxacin,monitor,monitor: metformin with ciprofloxacin,,,false,ev1621
+16,31,metformin,potassium chloride,insufficient,source_stated,false,,,insufficient,,mech metformin/potassium chloride,none,none: metformin with potassium chloride,,,false,ev1631
+17,23,amlodipine,levothyroxine,insufficient,source_stated,false,,,insufficient,,mech amlodipine/levothyroxine,none,none: amlodipine with levothyroxine,,,false,ev1723
+19,20,omeprazole,clopidogrel,major,regulator,true,R-19-20,,major,,mech omeprazole/clopidogrel,avoid,avoid: omeprazole with clopidogrel,,,false,ev1920
+19,21,omeprazole,ciprofloxacin,minor,source_stated,false,,,minor,,mech omeprazole/ciprofloxacin,none,none: omeprazole with ciprofloxacin,,,false,ev1921
+19,32,omeprazole,tetracycline,insufficient,source_stated,false,,,insufficient,,mech omeprazole/tetracycline,none,none: omeprazole with tetracycline,,,false,ev1932
+20,26,clopidogrel,fluconazole,moderate,source_stated,false,,,moderate,,mech clopidogrel/fluconazole,monitor,monitor: clopidogrel with fluconazole,,,false,ev2026
+21,22,ciprofloxacin,calcium carbonate,moderate,policy_v_signed,false,,P1,moderate,,mech ciprofloxacin/calcium carbonate,separate_timing,separate_timing: ciprofloxacin with calcium carbonate,solid_oral_only,21,false,ev2122
+21,32,ciprofloxacin,tetracycline,minor,source_stated,false,,,minor,,mech ciprofloxacin/tetracycline,none,none: ciprofloxacin with tetracycline,,,false,ev2132
+22,23,calcium carbonate,levothyroxine,moderate,policy_v_signed,false,,P1,moderate,,mech calcium carbonate/levothyroxine,separate_timing,separate_timing: calcium carbonate with levothyroxine,oral_only,23,false,ev2223
+22,32,calcium carbonate,tetracycline,moderate,source_stated,false,,,moderate,,mech calcium carbonate/tetracycline,separate_timing,separate_timing: calcium carbonate with tetracycline,oral_only,32,false,ev2232
+24,25,ondansetron,haloperidol,major,rule_signed,true,R-24-25,,major,,mech ondansetron/haloperidol,avoid,avoid: ondansetron with haloperidol,,,false,ev2425
+25,28,haloperidol,lithium,major,signed_v,true,R-25-28,,major,,mech haloperidol/lithium,monitor,monitor: haloperidol with lithium,,,false,ev2528
+27,28,phenytoin,lithium,insufficient,source_stated,false,,,insufficient,,mech phenytoin/lithium,none,none: phenytoin with lithium,,,false,ev2728
+28,29,lithium,enalapril,major,signed_v,true,R-28-29,,major,,mech lithium/enalapril,change_dose,change_dose: lithium with enalapril,,,false,ev2829
+28,30,lithium,spironolactone,moderate,source_stated,false,,,moderate,,mech lithium/spironolactone,monitor,monitor: lithium with spironolactone,,,false,ev2830
+29,30,enalapril,spironolactone,major,signed_v,true,R-29-30,,major,,mech enalapril/spironolactone,monitor,monitor: enalapril with spironolactone,,,false,ev2930
+29,31,enalapril,potassium chloride,major,signed_v,true,R-29-31,,major,,mech enalapril/potassium chloride,monitor,monitor: enalapril with potassium chloride,,,false,ev2931
+30,31,spironolactone,potassium chloride,contraindicated,signed_v,true,R-30-31,,contraindicated,,mech spironolactone/potassium chloride,avoid,avoid: spironolactone with potassium chloride,,,false,ev3031

@@ -1,0 +1,7 @@
+{
+ "table_id": "fixture-resolver-0",
+ "schema": "DDI-TABLE-SCHEMA-v1",
+ "kb_version": "fixture",
+ "refuted": false,
+ "note": "hand-built resolver fixture; not a real release"
+}

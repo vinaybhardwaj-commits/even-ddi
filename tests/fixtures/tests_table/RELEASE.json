@@ -1,0 +1,45 @@
+{
+ "basis_vocab": [
+  "fable_v3",
+  "imputed_class",
+  "policy_v_signed",
+  "regulator",
+  "rule_signed",
+  "rule_signed_net",
+  "signed_v",
+  "source_stated"
+ ],
+ "build_hash": "f1a7e570",
+ "counts": {
+  "pairs": 52,
+  "signed": 25
+ },
+ "created_ist": "2026-12-02 00:00",
+ "form_condition_vocab": [
+  "solid_oral_only",
+  "oral_only",
+  "systemic_only",
+  "iv_only"
+ ],
+ "kb_version": "fixture",
+ "merge_commit": "none",
+ "refutation_path": "",
+ "refuted": false,
+ "schema": "DDI-TABLE-SCHEMA-v1",
+ "sha256": {
+  "aliases.csv": "87081560762d3f95e15b549b3692f68cf98db88a07d80b30d977a95b50a95031",
+  "brand_ingredients.csv": "6ddd67559f554cfb70436c98b2e7059ab6786ca6b189af4d6a7ee89f9577ff13",
+  "brands.csv": "495bec8e9f46456600dbd04f548bc641323d59c5822a43c09399d642353ade5e",
+  "class_rules.csv": "d6a5ff3bb72154621f5e73eef7dc8db01c49a2220f12d602c797b26a7e4f94dd",
+  "formulary_items.csv": "12c1e01c20fe30f09ffcf69ed9bccb3d1a0d45151a60953ca9737db8d2d4a4cc",
+  "interaction_links.csv": "d34aceb0264a7bc362bf8af5e2f7005b67a5fedf549b90dd8fdf369257cbdb5d",
+  "molecules.csv": "b05ae629c2a2fe7707148d0c9522f54da345e811fa89bc845153cfa6c4873440",
+  "non_drug_terms.csv": "25d6c46bb1d75fa36603da75d5b1349d45ef833f700d60854b9b5235c7785691",
+  "pairs.csv": "2b4fe7bbf826ec8255729aae0f2bf52149640fb54b4844313ffa92ded7ea38ee",
+  "signed_set.csv": "b37aff4f1907d5f27342f81c6d65d25a6400c3dbfb9731b5b8ea69030edb8890"
+ },
+ "signed_raised_by_regulator": [
+  "sertraline + tramadol: signed major, exported contraindicated"
+ ],
+ "table_id": "ddi-table-v0.9-f1a7e570"
+}

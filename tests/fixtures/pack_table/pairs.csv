@@ -1,0 +1,3 @@
+mol_a,mol_b,name_a,name_b,grade,grade_basis,signed,rule_ids,policy_id,mechanism,action,action_text,form_condition,form_condition_drug,review_v,evidence
+1,2,warfarin,aspirin,major,signed_v,true,,,bleeding,avoid,"Avoid, bleeding risk",,,false,src:1;src:2
+1,10,warfarin,caféine,insufficient,imputed_class,false,,,,none,,,,false,

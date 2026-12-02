@@ -1,0 +1,35 @@
+# TEMPLATE systemd unit for a FUTURE host. Not installed anywhere. Edit the three paths, then:
+#   install -m 644 ddi-checker.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now ddi-checker
+# Layout assumed:  /opt/ddi-checker (this repo, read-only to the service)   /srv/ddi/table.ddipack(+.sha256)
+#                  /etc/ddi-checker/keys.json (mode 0600, owner ddi-checker)
+# Table swap: replace the pack + sidecar, `systemctl restart ddi-checker` (no code change). Rollback: put the old pair back.
+# It binds 127.0.0.1; put your TLS reverse proxy in front. (0.0.0.0 is for the container image only.)
+[Unit]
+Description=DDI checker (standalone drug-interaction service)
+After=network.target
+
+[Service]
+Type=simple
+User=ddi-checker
+Group=ddi-checker
+Environment=DDI_STATE_DIR=/var/lib/ddi-checker
+# Optional: pin the table identity published by the knowledge side (else the sidecar's content_sha256 is used).
+# Environment=DDI_TABLE_CONTENT_SHA256=<64 hex>
+ExecStart=/opt/ddi-checker/scripts/run.sh --table /srv/ddi/table.ddipack --keys /etc/ddi-checker/keys.json --host 127.0.0.1 --port 18100
+Restart=on-failure
+RestartSec=5
+StateDirectory=ddi-checker
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/ddi-checker
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+MemoryDenyWriteExecute=true
+
+[Install]
+WantedBy=multi-user.target

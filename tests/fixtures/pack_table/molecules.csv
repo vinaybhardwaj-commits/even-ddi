@@ -1,0 +1,6 @@
+mol_id,preferred_name,status,atc_codes,class_tags,on_formulary,systemic_on_formulary
+1,warfarin,anchored_rxnorm,B01AA03,,true,true
+2,"aspirin, low dose",anchored_unii,B01AC06;N02BA01,,true,true
+10,caféine µg,name_only,,qt_possible;ssri,false,false
+007,"multi
+line name",name_only,,,false,false

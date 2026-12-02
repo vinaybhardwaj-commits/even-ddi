@@ -1,0 +1,26 @@
+mol_a,mol_b,name_a,name_b,signed_grade,signed_by,signed_on,sheet
+1,2,warfarin,aspirin,major,physician (V),2026-12-01,s1
+1,3,warfarin,ibuprofen,major,physician (V),2026-12-01,s1
+1,4,warfarin,clarithromycin,major,physician (V),2026-12-01,s1
+1,6,warfarin,amiodarone,major,physician (V),2026-12-01,s1
+1,26,warfarin,fluconazole,major,physician (V),2026-12-01,s1
+3,12,ibuprofen,methotrexate,major,physician (V),2026-12-01,s1
+4,5,clarithromycin,simvastatin,contraindicated,physician (V),2026-12-01,s1
+5,6,simvastatin,amiodarone,major,physician (V),2026-12-01,s1
+5,15,simvastatin,verapamil,major,physician (V),2026-12-01,s1
+6,14,amiodarone,digoxin,major,physician (V),2026-12-01,s1
+6,24,amiodarone,ondansetron,major,physician (V),2026-12-01,s1
+6,25,amiodarone,haloperidol,major,physician (V),2026-12-01,s1
+7,8,sertraline,tramadol,major,physician (V),2026-12-01,s1
+7,9,sertraline,linezolid,contraindicated,physician (V),2026-12-01,s1
+8,9,tramadol,linezolid,major,physician (V),2026-12-01,s1
+10,11,sildenafil,isosorbide mononitrate,contraindicated,physician (V),2026-12-01,s1
+12,13,methotrexate,trimethoprim,major,physician (V),2026-12-01,s1
+14,15,digoxin,verapamil,major,physician (V),2026-12-01,s1
+19,20,omeprazole,clopidogrel,major,physician (V),2026-12-01,s1
+24,25,ondansetron,haloperidol,major,physician (V),2026-12-01,s1
+25,28,haloperidol,lithium,major,physician (V),2026-12-01,s1
+28,29,lithium,enalapril,major,physician (V),2026-12-01,s1
+29,30,enalapril,spironolactone,major,physician (V),2026-12-01,s1
+29,31,enalapril,potassium chloride,major,physician (V),2026-12-01,s1
+30,31,spironolactone,potassium chloride,contraindicated,physician (V),2026-12-01,s1

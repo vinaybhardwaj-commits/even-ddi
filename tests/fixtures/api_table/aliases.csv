@@ -1,0 +1,12 @@
+alias_light,mol_id,kind,confirmed_by
+acetaminophen,4,rxnorm,
+aspirin,2,preferred,
+ciprofloxacin,7,preferred,
+dabigatran,9,preferred,
+dolo,4,brand_generic,
+ibuprofen,3,preferred,
+paracetamol,4,preferred,
+sertraline,5,preferred,
+tizanidine,8,preferred,
+tramadol,6,preferred,
+warfarin,1,preferred,
