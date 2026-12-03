@@ -55,7 +55,7 @@ def main(argv=None):
         t = time.perf_counter(); res = e.check(ls); ts.append((time.perf_counter() - t) * 1000); nal += len(res["alerts"])
     ts.sort()
     q = lambda p: ts[min(len(ts) - 1, int(p * len(ts)))]
-    out = ("# Engine performance (P2)\n\n- table: `%s` (%d pairs in table, %d from class-rule expansion)\n- label: %s\n"
+    out = ("# Engine performance\n\n- table: `%s` (%d pairs in table, %d from class-rule expansion)\n- label: %s\n"
            "- cold load (3 runs, ms): %s (min %.0f)\n- workload: %d seeded random prescriptions (seed %d), 10 lines each (30%% with 2-3 ingredients, mixed forms/routes incl. topical), drawn from %d on_formulary molecules\n"
            "- check() latency ms: p50 %.3f, p90 %.3f, p99 %.3f, max %.3f, mean %.3f\n- mean alerts per prescription: %.2f\n- target p99 < 10 ms: **%s**\n"
            % (e.table_id, e.pairs_in_table, e.class_expanded, a.label or "(none)", ", ".join("%.0f" % c for c in cold), min(cold), a.n, a.seed,

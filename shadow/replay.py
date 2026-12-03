@@ -46,7 +46,7 @@ def _run_loaded(resolver, engine, input_path, rx_total=None, not_a_result=None, 
     started = datetime.datetime.now().astimezone()
     form = inputs.detect_form(input_path)
     h = {"table_id": engine.table_id, "refuted": engine.refuted, "input": input_path, "sha256": inputs.sha256_file(input_path),
-         "form": {"A": "A (per-prescription JSONL)", "B": "B (pair-level counts)", "C": "C (CDMSS comparison TSV)"}[form], "top": top, "not_a_result": not_a_result, "notes": list(notes or []), "phi_guard": guard.DESCRIPTION}
+         "form": {"A": "A (per-prescription JSONL)", "B": "B (pair-level counts)", "C": "C (reference-checker comparison TSV)"}[form], "top": top, "not_a_result": not_a_result, "notes": list(notes or []), "phi_guard": guard.DESCRIPTION}
     if getattr(resolver, "table_id", engine.table_id) != engine.table_id:
         raise SystemExit("resolver and engine table_id differ: %s vs %s" % (resolver.table_id, engine.table_id))
     if form == "B":
@@ -71,7 +71,7 @@ def _run_loaded(resolver, engine, input_path, rx_total=None, not_a_result=None, 
                "rejected_lines": rejected, "pair_level_replay": True, **r}
     elif form == "C":
         rows, rejected = inputs.read_form_c(input_path)
-        r = core.replay_cdmss(rows, resolver, engine)
+        r = core.replay_reference(rows, resolver, engine)
         h["row_counts"] = "%d rows read, %d rejected, n summed %d" % (len(rows), len(rejected), r["n_total"])
         h["run_time"] = started.isoformat(timespec="seconds")
         h["commit"] = harness_commit()

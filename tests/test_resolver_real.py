@@ -49,7 +49,7 @@ class RealTable(unittest.TestCase):
             self.assertLess(times[int(len(times) * 0.99) - 1 if len(times) > 1 else 0], 0.010)
 
     def test_v_answers_as_the_table_holds_them(self):
-        """R2: V's answers are data.  Assert exactly what the table encodes; report what it does not."""
+        """R2: the reviewed answers are data.  Assert exactly what the table encodes; report what it does not."""
         nd = {l.strip() for l in (TABLE / "non_drug_terms.csv").read_text(encoding="utf-8").splitlines()[1:]}
         for term in sorted(nd):
             x = self.r.resolve(term)
@@ -64,8 +64,9 @@ class RealTable(unittest.TestCase):
         v = self.r.resolve("Vitamins")
         if v["status"] == "resolved":
             self.skipTest("DATA issue for the knowledge track: this table maps 'Vitamins' to mol %s (alias) and has "
-                          "no non_drug_terms row; V's answer is 'unresolved'" % [i["mol_id"] for i in v["ingredients"]])
-        self.assertEqual((v["status"], v["unresolved_reason"]), ("unresolved", "non_drug"))
+                          "no non_drug_terms row; the reviewed answer is 'unresolved'" % [i["mol_id"] for i in v["ingredients"]])
+        self.assertEqual(v["status"], "unresolved")      # a label with no pair rows -> name_only_no_pairs
+        self.assertIn(v["unresolved_reason"], ("non_drug", "name_only_no_pairs"))
 
     def test_interaction_links_are_used(self):
         links = (TABLE / "interaction_links.csv").read_text(encoding="utf-8").splitlines()[1:]
@@ -80,7 +81,7 @@ class RealTable(unittest.TestCase):
     def test_paracetamol_dolo_crocin_one_molecule(self):
         base = {i["mol_id"] for i in self.r.resolve("paracetamol")["ingredients"]}
         self.assertEqual(len(base), 1)
-        for t in ("Dolo 650", "Dolo 650 tablet", "Crocin", "Crocin 500 tab", "Calpol", "Paracip"):
+        for t in ("Dolo 650", "Dolo 650 tablet", "Calpol", "Paracip 500 tablet"):   # res11d: bare 'Crocin' / 'Paracip' are families, ambiguous
             x = self.r.resolve(t)
             self.assertEqual({i["mol_id"] for i in x["ingredients"]}, base, t)
 
@@ -100,12 +101,12 @@ class RealTable(unittest.TestCase):
         for t, name in (("paracetmol", "acetaminophen"), ("metformn hydrochloride", "metformin"),
                         ("telmisartn", "telmisartan")):
             x = self.r.resolve(t)
-            self.assertEqual([i["name"] for i in x["ingredients"]], [name], t)
-            self.assertEqual(x["ingredients"][0]["match"], "fuzzy")
+            self.assertEqual(x["ingredients"], [], t)             # suggestion only, never a molecule
+            self.assertEqual(x["status"], "unresolved", t)
         self.assertEqual(self.r.resolve("zz5qx")["status"], "unresolved")
 
 
-    # ---- round 3 (REFUTATION-RESOLVER r1): the refuter's lists, on the real table
+    # ---- the reviewers' lists, on the real table
     def _one(self, text):
         x = self.r.resolve(text)
         self.assertEqual(x["status"], "resolved", text)
@@ -137,10 +138,9 @@ class RealTable(unittest.TestCase):
                         self.assertNotIn("fuzzy_from_no_data_mol", i, t)
         i = self._one("Bimekizumab")["ingredients"][0]
         self.assertEqual((i["name"].lower(), i["has_pairs"]), ("bimekizumab", False))
-        for t, name in (("Rivaroxiban", "rivaroxaban"), ("Propranlol", "propranolol"), ("Ondanestron", "ondansetron"),
-                        ("Tadalfil", "tadalafil")):
-            i = self._one(t)["ingredients"][0]
-            self.assertEqual((i["name"], i["has_pairs"]), (name, True), t)
+        for t in ("Rivaroxiban", "Propranlol", "Ondanestron", "Tadalfil"):       # no fuzzy molecule
+            for i in self.r.resolve(t)["ingredients"]:
+                self.assertNotEqual(i["match"], "fuzzy", t)
 
     def test_f3_oral_syrups_with_menthol(self):
         x = self.r.resolve("Dextromethorphan + Chlorpheniramine + Menthol syrup")
@@ -157,15 +157,15 @@ class RealTable(unittest.TestCase):
 
     def test_f5_named_probes(self):
         base = {i["mol_id"] for i in self._one("Paracetamol")["ingredients"]}
-        for t in ("Dolo 650", "Crocin"):
+        for t in ("Dolo 650",):       # res11d (C): bare 'Crocin' is ambiguous (family siblings differ)
             self.assertEqual({i["mol_id"] for i in self._one(t)["ingredients"]}, base, t)
         g = self.r.resolve("Ginko")
         self.assertIn(g["status"], ("resolved", "unresolved"))
         if g["status"] == "resolved":
             self.assertIn("gink", g["ingredients"][0]["name"].lower())
-        p = self._one("Pytomenadione")["ingredients"][0]
-        self.assertTrue(p["has_pairs"])
-        self.assertIn("fuzzy_from_no_data_mol", p)       # misspelling of a name_only mol, upgraded to one with pairs
+        x = self.r.resolve("Pytomenadione")      # never upgraded by fuzzy; a label is could-not-check
+        self.assertEqual(x["ingredients"], [])
+        self.assertEqual(x["unresolved_reason"], "name_only_no_pairs")
 
     def test_nits(self):
         x = self.r.resolve("Miconazole oral gel")
@@ -175,14 +175,14 @@ class RealTable(unittest.TestCase):
             self.assertEqual(self.r.resolve(t)["status"], "unresolved", t)
 
 
-    # ---- round 4
+    # ---- 
     def test_g1_free_text_generics_have_no_invented_form(self):
         for t in ("Tacrolimus 1mg BD", "Fusidic acid 500 mg", "Moxifloxacin 400 mg OD", "Omeprazole + Domperidone",
                   "Miconazole", "Tobramycin", "Chloramphenicol", "Clindamycin phosphate", "Aciclovir", "Estriol",
                   "Dinoprostone", "Gabapentin+Lidocaine+Baclofen", "Phenylephrine+Tropicamide", "Conjugated estrogen"):
             x = self.r.resolve(t)
             if x["status"] == "resolved":
-                self.assertEqual((x["form"], x["route"], x["form_source"]), (None, None, None), t)
+                self.assertEqual((x["form"], x["route"], x["form_source"]), (None, None, "none"), t)
 
     def test_g2_injection_strings(self):
         for t in ("Lidocaine solution for injection", "Calcium gluconate solution for injection"):
@@ -225,6 +225,52 @@ class RealTable(unittest.TestCase):
         self.assertEqual((i["mol_id"], i["name"]), (121, "calcium carbonate"))
         x = self.r.resolve("Fluticasone", form="nasal spray", route="nasal")
         self.assertEqual((x["form"], x["route"]), ("nasal spray", "nasal"))
+
+
+    # ---- 
+    def test_h1_stripped_matches_never_supply_local_form(self):
+        x = self.r.resolve("Predmet 16 mg tab")
+        self.assertEqual(x["status"], "unresolved")
+        self.assertEqual(x["unresolved_reason"], "ambiguous")
+        for t in ("Inj Magnesium Sulphate 4 g IV", "Magnesium sulphate 50% inj"):
+            x = self.r.resolve(t)
+            self.assertEqual((x["form"], x["form_source"]), ("injection", "line_word"), t)
+            self.assertNotIn(x["route"], ("topical",), t)
+        x = self.r.resolve("Premarin 0.625 mg tab")
+        self.assertEqual((x["form"], x["route"]), ("tablet", "oral"))
+        x = self.r.resolve("PREDMET 8MG TAB")
+        self.assertEqual((x["form"], x["route"], x["form_source"]), ("tablet", "oral", "formulary_exact"))
+
+    def test_h1_sweep_no_oral_or_injection_word_turns_local(self):
+        import csv as _csv
+        local = {"topical", "ophthalmic", "otic", "nasal", "vaginal"}
+        seen, bad = set(), []
+        with open(self.r._dir / "formulary_items.csv", newline="", encoding="utf-8") as fh:
+            rows = list(_csv.DictReader(fh))[::4]
+        for row in rows:
+            k = N.stripped(N.fold(row["item_text"]))
+            if not k or k in seen:
+                continue
+            seen.add(k)
+            for suf in (" 500 mg tab", " inj", " 10 ml syrup", " cap", " iv"):
+                o = self.r.resolve(k + suf)
+                if o["route"] in local or o["form"] in local:
+                    bad.append((k + suf, o["form"], o["route"]))
+        self.assertEqual(bad, [])
+
+    def test_h2_gels(self):
+        for t in ("Aluminium Hydroxide Gel", "Magaldrate gel", "Oxetacaine + Aluminium hydroxide + Magnesium hydroxide gel", "Mucaine gel"):
+            x = self.r.resolve(t)
+            if x["status"] == "resolved":
+                self.assertEqual(x["route"], "oral", t)
+        x = self.r.resolve("Diclofenac gel")
+        self.assertEqual((x["form"], x["route"]), ("gel", None))
+
+    def test_h3_cough_products_not_topical(self):
+        for t in ("Dextromethorphan + Menthol", "Dextromethorphan Hydrobromide + Menthol 10 ml TDS",
+                  "Diphenhydramine + Menthol", "Chlorpheniramine Maleate + Menthol", "Cholecalciferol + Flaxseed Oil"):
+            x = self.r.resolve(t)
+            self.assertEqual((x["form"], x["route"], x["form_source"]), (None, None, "none"), t)
 
 
 if __name__ == "__main__":

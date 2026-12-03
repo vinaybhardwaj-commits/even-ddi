@@ -14,9 +14,9 @@ PAIRS = [
     ("warfarin", "clarithromycin", "major", "rule_signed", True, "", "", "monitor"),
     ("warfarin", "amiodarone", "major", "signed_v", True, "", "", "change_dose"),
     ("warfarin", "fluconazole", "major", "regulator", True, "", "", "change_dose"),
-    ("warfarin", "paracetamol", "minor", "source_stated", False, "", "", "monitor"),
-    ("aspirin", "ibuprofen", "moderate", "source_stated", False, "", "", "separate_timing"),
-    ("aspirin", "clopidogrel", "moderate", "fable_v3", False, "", "", "monitor"),
+    ("warfarin", "paracetamol", "minor", "signed_v", True, "", "", "monitor"),
+    ("aspirin", "ibuprofen", "moderate", "signed_v", True, "", "", "separate_timing"),
+    ("aspirin", "clopidogrel", "moderate", "draft_v3", False, "", "", "monitor"),
     ("ibuprofen", "methotrexate", "major", "signed_v", True, "systemic_only", "ibuprofen", "avoid"),
     ("ibuprofen", "enalapril", "moderate", "source_stated", False, "", "", "monitor"),
     ("clarithromycin", "simvastatin", "contraindicated", "signed_v", True, "", "", "avoid"),
@@ -27,7 +27,7 @@ PAIRS = [
     ("amiodarone", "digoxin", "major", "signed_v", True, "", "", "change_dose"),
     ("amiodarone", "haloperidol", "major", "rule_signed", True, "", "", "avoid"),
     ("amiodarone", "ondansetron", "major", "rule_signed", True, "", "", "avoid"),
-    ("amiodarone", "phenytoin", "moderate", "fable_v3", False, "iv_only", "phenytoin", "monitor"),
+    ("amiodarone", "phenytoin", "moderate", "draft_v3", False, "iv_only", "phenytoin", "monitor"),
     ("sertraline", "tramadol", "major", "signed_v", True, "", "", "avoid"),
     ("sertraline", "linezolid", "contraindicated", "signed_v", True, "", "", "avoid"),
     ("sertraline", "clopidogrel", "minor", "imputed_class", False, "", "", "none"),
@@ -85,10 +85,14 @@ def w(d, name, header, rows):
         cw.writerows(rows)
 
 
+# even mol_ids carry an ATC code in every local set (skin D, eye S01, ear S02, nose R01A, vaginal G01, mouth A01), so the fixture has local-capable molecules
+LOCAL_ATC_FIXTURE = "D07AA02;S01BA01;S02CA01;R01AD05;G01AA01;A01AB09"
+
+
 def build(d):
     os.makedirs(d, exist_ok=True)
     w(d, "molecules.csv", ["mol_id", "preferred_name", "status", "atc_codes", "class_tags", "on_formulary", "systemic_on_formulary"],
-      [[ID[n], n, "anchored_rxnorm", "", "", "true", "false" if n == "mupirocin" else "true"] for n in MOLS])
+      [[ID[n], n, "anchored_rxnorm", LOCAL_ATC_FIXTURE if ID[n] % 2 == 0 else "", "", "true", "false" if n == "mupirocin" else "true"] for n in MOLS])
     al = [(light(n), ID[n], "preferred", "") for n in MOLS]
     al += [(b[1], ID[b[4][0]], "brand_generic", "") for b in BRANDS]
     al += [("paracetamol", ID["paracetamol"], "rxnorm", ""), ("acetaminophen", ID["paracetamol"], "rxnorm", ""),
@@ -135,4 +139,9 @@ def build(d):
 
 
 if __name__ == "__main__":
-    build(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "fixtures", "tests_table"))
+    d = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "fixtures", "tests_table")
+    build(d)
+    from . import truth  # the fixture's own frozen truth (used by the unit tests only)
+    t = truth.capture(d)
+    os.makedirs(truth.DIR, exist_ok=True)
+    json.dump(t, open(truth.path_for(t["table_id"]), "w"), indent=1, sort_keys=True)

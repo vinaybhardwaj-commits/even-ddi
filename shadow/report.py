@@ -5,13 +5,14 @@ RISK_FILE_RX = 65019
 RISK_FILE_NAME = "coprescription_risk_pairs_12m.csv"
 
 
-AUDIT_NOTE = ("Domperidone class-contraindication rows are under audit (ORDER 082a, ORDER 083; table v1.0.4 coming). This is an audit report: "
+AUDIT_NOTE = ("Domperidone class-contraindication rows are under audit. This is an audit report: "
               "grades are the current table's and are unchanged until V answers.")
 INFO = "minor (information)"
+SKIN_MARKERS = ("linseed", "menthol", "methyl salicylate", "benzyl nicotinate")  # text markers of a topical product (a reading aid, not a rule)
 
 
 def gl(g):
-    """Display label: minor is information, not an alert (ORDER 082c/d)."""
+    """Display label: minor is information, not an alert."""
     return INFO if g == "minor" else g
 
 
@@ -66,6 +67,7 @@ def render_b(h, r, rows_n, denom, denom_src, rx_total):
     rows.append(("**any alert (excl. minor)**", al, pct(al, denom)))
     rows.append(("resolved, no alert", r["n_no_alert"], pct(r["n_no_alert"], denom)))
     rows.append(("not checked: a name unresolved", r["n_unresolved"], pct(r["n_unresolved"], denom)))
+    rows.append(("not checked: part of an item could not be checked (no table row)", r.get("n_not_checked_part", 0), pct(r.get("n_not_checked_part", 0), denom)))
     outside = denom - r["n_total"]
     if outside > 0:
         rows.append(("not in file (outside the listed pairs)", outside, pct(outside, denom)))
@@ -78,6 +80,23 @@ def render_b(h, r, rows_n, denom, denom_src, rx_total):
         len(r["duplicates"]), r["n_duplicate"]), ""]
     if r["suppressed"]:
         L += ["Engine suppressed (summed over checked rows): " + ", ".join("%s=%d" % kv for kv in sorted(r["suppressed"].items())), ""]
+    nc = r["n_unresolved"] + r.get("n_not_checked_part", 0)
+    L += ["**Not checked: %d of %d pair-instances = %s** (%d name unresolved + %d a part of an item could not be checked). Not checked is never counted as \"no interaction\"." % (
+        nc, denom, pct(nc, denom), r["n_unresolved"], r.get("n_not_checked_part", 0)), ""]
+    if r.get("alert_with_unchecked_n"):
+        L += ["Alerting instances where another part of an item could not be checked: %d (%s); the alert stands, the unchecked part is not covered." % (
+            r["alert_with_unchecked_n"], pct(r["alert_with_unchecked_n"], denom)), ""]
+    c = r.get("cost")
+    if c is not None:
+        al_n = sum(v for g, v in r["by_grade"].items() if g != "minor") + r["by_grade"]["minor"]
+        L += ["**Cost line.** Alerting rows whose item form is unknown (form_known false): %d rows, n=%d (%s of the denominator; %s of all alerting-or-information instances). "
+              "UPPER BOUND of the cost: rows that WOULD go silent if one line were a known local form (skin, eye or ear): %d rows, n=%d (%s). Whether they really are local is unknown (most such items are probably oral); send the formulary code or a structured route and the real local ones go silent." % (
+                  c["rows"], c["n"], pct(c["n"], denom), pct(c["n"], al_n), c["silenced_rows"], c["silenced_n"], pct(c["silenced_n"], denom)), ""]
+        if c["pairs"]:
+            L += table(["#", "drug_a", "drug_b", "n", "grade", "silenced if one line is"], [(i + 1, x["drug_a"], x["drug_b"], x["n"], x["grade"], ",".join(x["kinds"])) for i, x in enumerate(c["pairs"][:25])]) + [""]
+    if r.get("not_checked_part_rows"):
+        L += ["Rows not checked because part of an item could not be checked:", ""]
+        L += table(["drug_a", "drug_b", "n", "reasons"], [(x["drug_a"], x["drug_b"], x["n"], ",".join(x["reasons"])) for x in r["not_checked_part_rows"][:25]]) + [""]
     if rx_total:
         L += ["## 2. Per 100 prescriptions: LOWER BOUND", "",
               "Over **%d prescriptions** (12 months). **LOWER BOUND**: only risk pairs were counted, and a prescription with several pairs is counted once per pair, so these are pair-instances per 100 prescriptions, not prescriptions with an alert." % rx_total, ""]
@@ -132,45 +151,65 @@ def render_a(h, r):
     return "\n".join(L) + "\n"
 
 
-BASELINE_CDMSS = ("Baseline context: the current CDMSS check alerted 8,239 of 47,620 notes (17.3%), 12,447 alerts "
+BASELINE_REF = ("Baseline context: the current reference checker alerted 8,239 of 47,620 notes (17.3%), 12,447 alerts "
                   "(26 per 100 notes), engine opd-note-audit/0.81.21, 8 Aug-2 Dec 2026.")
 CLASS_LABEL = {"same": "same grade", "ours_higher": "ours higher", "ours_lower": "ours lower", "ours_silent": "ours silent"}
 
 
 def render_c(h, r):
     N, top = r["n_total"], h["top"]
-    L = ["# DDI shadow replay: CDMSS COMPARISON (Form C, real doctor lines, n-weighted)", "",
-         "Each row is a pair of prescribed items that CDMSS alerted at its grade; `n` is how often. This is a **sample of CDMSS findings, not a per-prescription rate**. A silent row is not a defect until its reason is read: local_route, duplicate, unresolved, absent, insufficient and form_condition_not_met are different things.", "",
-         BASELINE_CDMSS, ""] + header_lines(h)
+    L = ["# DDI shadow replay: REFERENCE-CHECKER COMPARISON (Form C, real doctor lines, n-weighted)", "",
+         "Each row is a pair of prescribed items that the reference checker alerted at its grade; `n` is how often. This is a **sample of reference-checker findings, not a per-prescription rate**. A silent row is not a defect until its reason is read: local_route, duplicate, unresolved, absent, insufficient and form_condition_not_met are different things.", "",
+         BASELINE_REF, ""] + header_lines(h)
     ours_alert = sum(x["n"] for x in r["rows"] if x["ours_grade"] and x["ours_grade"] != "minor")
     ours_info = sum(x["n"] for x in r["rows"] if x["ours_grade"] == "minor")
-    L += ["**Our alert rate on these CDMSS findings (minor excluded): n=%d of %d = %s.** Our minor grades (information, not alerts): n=%d (%s). Ours silent: n=%d (%s)." % (
+    L += ["**Our alert rate on these reference-checker findings (minor excluded): n=%d of %d = %s.** Our minor grades (information, not alerts): n=%d (%s). Ours silent: n=%d (%s)." % (
         ours_alert, N, pct(ours_alert, N), ours_info, pct(ours_info, N), r["classes"].get("ours_silent", {"n": 0})["n"], pct(r["classes"].get("ours_silent", {"n": 0})["n"], N)), ""]
-    L += ["## 1. Our grade against CDMSS's, weighted by n (total n = %d over %d rows)" % (N, len(r["rows"])), ""]
+    nc = [x for x in r["rows"] if x["silent_reason"] in ("unresolved", "not_checked")]
+    ncn = sum(x["n"] for x in nc)
+    L += ["**Not checked (counted apart from \"no interaction\"): n=%d of %d = %s** (unresolved %d + part of an item could not be checked %d)." % (
+        ncn, N, pct(ncn, N), sum(x["n"] for x in nc if x["silent_reason"] == "unresolved"), sum(x["n"] for x in nc if x["silent_reason"] == "not_checked")), ""]
+    if r.get("unresolved_reasons"):
+        L += table(["unresolved reason", "rows", "n"], [(k, v["rows"], v["n"]) for k, v in r["unresolved_reasons"].items()]) + [""]
+    cr = r.get("cost_rows") or []
+    if r.get("cost_rows") is not None:
+        cn = sum(x["n"] for x in cr)
+        sl = [x for x in cr if x.get("silenced_if_local")]
+        sn = sum(x["n"] for x in sl)
+        L += ["**Cost line.** Alerting rows whose item form is unknown (form_known false): %d rows, n=%d (%s). UPPER BOUND of the cost: rows that WOULD go silent if one line were a known local form (skin, eye or ear): %d rows, n=%d (%s); whether they really are local is unknown." % (
+            len(cr), cn, pct(cn, N), len(sl), sn, pct(sn, N)), ""]
+        mk = [x for x in r["rows"] if any(w in (x["item_a"] + " " + x["item_b"]).lower() for w in SKIN_MARKERS)]
+        mka = [x for x in mk if x["ours_grade"] and x["ours_grade"] != "minor"]
+        L += ["Closest to the real 089a case: rows whose item text carries a skin-only ingredient (%s) but no listed form word: %d rows, n=%d; of them alerting %d rows, n=%d (%s of all n), form_known false in %d." % (
+            ", ".join(SKIN_MARKERS), len(mk), sum(x["n"] for x in mk), len(mka), sum(x["n"] for x in mka), pct(sum(x["n"] for x in mka), N),
+            sum(1 for x in mka if x.get("form_known") is False)), ""]
+        if sl:
+            L += table(["n", "ours", "silenced if one line is", "item_a", "item_b"], [(x["n"], x["ours_grade"], ",".join(x["local_kinds"]), x["item_a"], x["item_b"]) for x in sl[:25]]) + [""]
+    L += ["## 1. Our grade against the reference checker's, weighted by n (total n = %d over %d rows)" % (N, len(r["rows"])), ""]
     L += table(["class", "rows", "n", "share of n"], [(CLASS_LABEL[k], v["rows"], v["n"], pct(v["n"], N)) for k, v in r["classes"].items()]) + [""]
     L += ["Why silent (ours_silent rows):", ""]
     L += table(["reason", "rows", "n", "share of n"], [(k, v["rows"], v["n"], pct(v["n"], N)) for k, v in r["silent"].items()]) + [""]
-    L += ["CDMSS grade x our grade (n):", ""]
-    L += table(["cdmss_grade", "our grade", "n"], [(m["cdmss_grade"], gl(m["ours"]), m["n"]) for m in r["matrix"]]) + [""]
+    L += ["Reference grade x our grade (n):", ""]
+    L += table(["ref_grade", "our grade", "n"], [(m["ref_grade"], gl(m["ours"]), m["n"]) for m in r["matrix"]]) + [""]
     L += ["## 1b. The 25 most frequent rows at contraindicated or major", ""]
-    L += table(["#", "item_a", "item_b", "n", "grade", "grade_basis", "action_text", "cdmss"],
-               [(i + 1, x["item_a"], x["item_b"], x["n"], x["ours_grade"], x["grade_basis"], noact(x["action_text"]), x["cdmss_grade"]) for i, x in enumerate(top_ci_major(r["rows"], "ours_grade"))]) + [""]
+    L += table(["#", "item_a", "item_b", "n", "grade", "grade_basis", "action_text", "ref"],
+               [(i + 1, x["item_a"], x["item_b"], x["n"], x["ours_grade"], x["grade_basis"], noact(x["action_text"]), x["ref_grade"]) for i, x in enumerate(top_ci_major(r["rows"], "ours_grade"))]) + [""]
     L += ["## 2. DUPLICATE rows (same molecule in both items: a duplication, not an interaction)", ""]
     L += ["Level: warning = both lines systemic; info = one line is local (topical, eye or ear).", ""]
-    L += table(["n", "cdmss", "item_a", "item_b", "duplicated molecule", "level", "also an interaction alert?"],
-               [(x["n"], x["cdmss_grade"], x["item_a"], x["item_b"], ", ".join(x["duplicate"]), x["duplicate_level"], x["ours_grade"] or "no") for x in r["duplicate_rows"]]) + [""]
+    L += table(["n", "ref", "item_a", "item_b", "duplicated molecule", "level", "also an interaction alert?"],
+               [(x["n"], x["ref_grade"], x["item_a"], x["item_b"], ", ".join(x["duplicate"]), x["duplicate_level"], x["ours_grade"] or "no") for x in r["duplicate_rows"]]) + [""]
     L += ["## 3. local_route rows (topical, eye or ear item: never a systemic interaction; listed, not dropped)", ""]
-    L += table(["n", "cdmss", "ours", "item_a", "item_b", "local_route pairs"],
-               [(x["n"], x["cdmss_grade"], x["ours_grade"] or "silent (" + str(x["silent_reason"]) + ")", x["item_a"], x["item_b"], x["local_route_pairs"]) for x in r["local_route_rows"]]) + [""]
+    L += table(["n", "ref", "ours", "item_a", "item_b", "local_route pairs"],
+               [(x["n"], x["ref_grade"], x["ours_grade"] or "silent (" + str(x["silent_reason"]) + ")", x["item_a"], x["item_b"], x["local_route_pairs"]) for x in r["local_route_rows"]]) + [""]
     L += ["## 4. QT rows (domperidone or ondansetron on either side): grade is whatever the table's rule gives", ""]
-    L += table(["n", "cdmss", "ours", "basis", "signed", "rule_ids", "policy", "pair", "item_a", "item_b"],
-               [(x["n"], x["cdmss_grade"], x["ours_grade"] or "silent (" + str(x["silent_reason"]) + ")", x["grade_basis"], x["signed"] if x["signed"] is not None else "",
+    L += table(["n", "ref", "ours", "basis", "signed", "rule_ids", "policy", "pair", "item_a", "item_b"],
+               [(x["n"], x["ref_grade"], x["ours_grade"] or "silent (" + str(x["silent_reason"]) + ")", x["grade_basis"], x["signed"] if x["signed"] is not None else "",
                  ";".join(x["rule_ids"]), x["policy_id"], x["pair_names"], x["item_a"], x["item_b"]) for x in r["qt_rows"]]) + [""]
     L += ["## 5. Unresolved names ranked by summed n (%d)" % len(r["unresolved_names"]), ""]
     L += table(["name", "summed n", "rows"], [(u["name"], u["n"], u["rows"]) for u in r["unresolved_names"][:top]]) + [""]
     L += ["## 6. Every row, ranked by n", ""]
-    L += table(["#", "n", "cdmss", "ours", "class / why silent", "action_text", "grade_basis", "pair", "item_a", "item_b"],
-               [(i + 1, x["n"], x["cdmss_grade"], gl(x["ours_grade"]) if x["ours_grade"] else "", CLASS_LABEL[x["class"]] + (" / " + x["silent_reason"] if x["silent_reason"] else "") + (" / DUPLICATE (%s)" % x["duplicate_level"] if x["duplicate"] else ""),
+    L += table(["#", "n", "ref", "ours", "class / why silent", "action_text", "grade_basis", "pair", "item_a", "item_b"],
+               [(i + 1, x["n"], x["ref_grade"], gl(x["ours_grade"]) if x["ours_grade"] else "", CLASS_LABEL[x["class"]] + (" / " + x["silent_reason"] if x["silent_reason"] else "") + (" / DUPLICATE (%s)" % x["duplicate_level"] if x["duplicate"] else ""),
                  noact(x["action_text"]) if x["ours_grade"] else "", x["grade_basis"], x["pair_names"], x["item_a"], x["item_b"]) for i, x in enumerate(r["rows"])]) + [""]
     return "\n".join(L) + "\n"
 

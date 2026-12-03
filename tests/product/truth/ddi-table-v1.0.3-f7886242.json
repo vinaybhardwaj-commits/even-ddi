@@ -1,0 +1,4104 @@
+{
+ "content_sha256": "d9d124e22d5a0ddb09743ef5c5d9360d842c6fd886daf699418c662f0e03ab11",
+ "form_conditions": [
+  {
+   "form_condition": "iv_only",
+   "form_condition_drug": "447",
+   "grade": "moderate",
+   "mol_a": 12,
+   "mol_b": 447,
+   "name_a": "acetazolamide",
+   "name_b": "lidocaine"
+  },
+  {
+   "form_condition": "oral_only",
+   "form_condition_drug": "195",
+   "grade": "major",
+   "mol_a": 113,
+   "mol_b": 195,
+   "name_a": "buspirone",
+   "name_b": "clotrimazole"
+  },
+  {
+   "form_condition": "iv_only",
+   "form_condition_drug": "120",
+   "grade": "major",
+   "mol_a": 120,
+   "mol_b": 154,
+   "name_a": "calcium",
+   "name_b": "ceftriaxone"
+  },
+  {
+   "form_condition": "oral_only",
+   "form_condition_drug": "183",
+   "grade": "moderate",
+   "mol_a": 183,
+   "mol_b": 522,
+   "name_a": "ciprofloxacin",
+   "name_b": "morphine"
+  },
+  {
+   "form_condition": "iv_only",
+   "form_condition_drug": "238",
+   "grade": "contraindicated",
+   "mol_a": 238,
+   "mol_b": 5890,
+   "name_a": "dextran 40",
+   "name_b": "abciximab"
+  },
+  {
+   "form_condition": "oral_only",
+   "form_condition_drug": "277",
+   "grade": "major",
+   "mol_a": 277,
+   "mol_b": 723,
+   "name_a": "doxycycline",
+   "name_b": "sucralfate"
+  },
+  {
+   "form_condition": "iv_only",
+   "form_condition_drug": "447",
+   "grade": "moderate",
+   "mol_a": 386,
+   "mol_b": 447,
+   "name_a": "hydrochlorothiazide",
+   "name_b": "lidocaine"
+  },
+  {
+   "form_condition": "iv_only",
+   "form_condition_drug": "402",
+   "grade": "moderate",
+   "mol_a": 402,
+   "mol_b": 6024,
+   "name_a": "immunoglobulin G",
+   "name_b": "etoricoxib"
+  },
+  {
+   "form_condition": "oral_only",
+   "form_condition_drug": "431",
+   "grade": "moderate",
+   "mol_a": 431,
+   "mol_b": 1226,
+   "name_a": "ketoconazole",
+   "name_b": "dexmedetomidine"
+  },
+  {
+   "form_condition": "iv_only",
+   "form_condition_drug": "447",
+   "grade": "major",
+   "mol_a": 447,
+   "mol_b": 656,
+   "name_a": "lidocaine",
+   "name_b": "propranolol"
+  },
+  {
+   "form_condition": "iv_only",
+   "form_condition_drug": "447",
+   "grade": "moderate",
+   "mol_a": 447,
+   "mol_b": 676,
+   "name_a": "lidocaine",
+   "name_b": "quinidine"
+  },
+  {
+   "form_condition": "iv_only",
+   "form_condition_drug": "447",
+   "grade": "moderate",
+   "mol_a": 447,
+   "mol_b": 798,
+   "name_a": "lidocaine",
+   "name_b": "verapamil"
+  },
+  {
+   "form_condition": "iv_only",
+   "form_condition_drug": "460",
+   "grade": "moderate",
+   "mol_a": 460,
+   "mol_b": 539,
+   "name_a": "magnesium",
+   "name_b": "nifedipine"
+  },
+  {
+   "form_condition": "iv_only",
+   "form_condition_drug": "464",
+   "grade": "moderate",
+   "mol_a": 464,
+   "mol_b": 6037,
+   "name_a": "magnesium sulfate",
+   "name_b": "flunarizine"
+  },
+  {
+   "form_condition": "oral_only",
+   "form_condition_drug": "517",
+   "grade": "moderate",
+   "mol_a": 517,
+   "mol_b": 1267,
+   "name_a": "minoxidil",
+   "name_b": "terlipressin"
+  },
+  {
+   "form_condition": "oral_only",
+   "form_condition_drug": "517",
+   "grade": "moderate",
+   "mol_a": 517,
+   "mol_b": 5958,
+   "name_a": "minoxidil",
+   "name_b": "cilnidipine"
+  },
+  {
+   "form_condition": "oral_only",
+   "form_condition_drug": "554",
+   "grade": "major",
+   "mol_a": 554,
+   "mol_b": 1268,
+   "name_a": "ofloxacin",
+   "name_b": "tizanidine"
+  },
+  {
+   "form_condition": "solid_oral_only",
+   "form_condition_drug": "630",
+   "grade": "minor",
+   "mol_a": 594,
+   "mol_b": 630,
+   "name_a": "pheniramine",
+   "name_b": "potassium chloride"
+  },
+  {
+   "form_condition": "solid_oral_only",
+   "form_condition_drug": "1255",
+   "grade": "moderate",
+   "mol_a": 594,
+   "mol_b": 1255,
+   "name_a": "pheniramine",
+   "name_b": "potassium citrate"
+  },
+  {
+   "form_condition": "solid_oral_only",
+   "form_condition_drug": "630",
+   "grade": "major",
+   "mol_a": 630,
+   "mol_b": 2286,
+   "name_a": "potassium chloride",
+   "name_b": "butylscopolamine"
+  },
+  {
+   "form_condition": "solid_oral_only",
+   "form_condition_drug": "630",
+   "grade": "minor",
+   "mol_a": 630,
+   "mol_b": 5999,
+   "name_a": "potassium chloride",
+   "name_b": "dothiepin"
+  },
+  {
+   "form_condition": "oral_only",
+   "form_condition_drug": "798",
+   "grade": "major",
+   "mol_a": 682,
+   "mol_b": 798,
+   "name_a": "rifampin",
+   "name_b": "verapamil"
+  },
+  {
+   "form_condition": "oral_only",
+   "form_condition_drug": "723",
+   "grade": "moderate",
+   "mol_a": 723,
+   "mol_b": 1639,
+   "name_a": "sucralfate",
+   "name_b": "rosuvastatin"
+  },
+  {
+   "form_condition": "oral_only",
+   "form_condition_drug": "1391",
+   "grade": "major",
+   "mol_a": 1004,
+   "mol_b": 1391,
+   "name_a": "magaldrate",
+   "name_b": "iron"
+  },
+  {
+   "form_condition": "oral_only",
+   "form_condition_drug": "1138",
+   "grade": "major",
+   "mol_a": 1030,
+   "mol_b": 1138,
+   "name_a": "nebivolol",
+   "name_b": "terbinafine"
+  },
+  {
+   "form_condition": "oral_only",
+   "form_condition_drug": "1115",
+   "grade": "major",
+   "mol_a": 1115,
+   "mol_b": 1207,
+   "name_a": "sodium bicarbonate",
+   "name_b": "alendronate"
+  },
+  {
+   "form_condition": "oral_only",
+   "form_condition_drug": "1115",
+   "grade": "major",
+   "mol_a": 1115,
+   "mol_b": 1376,
+   "name_a": "sodium bicarbonate",
+   "name_b": "fexofenadine"
+  },
+  {
+   "form_condition": "oral_only",
+   "form_condition_drug": "1138",
+   "grade": "moderate",
+   "mol_a": 1138,
+   "mol_b": 6037,
+   "name_a": "terbinafine",
+   "name_b": "flunarizine"
+  },
+  {
+   "form_condition": "solid_oral_only",
+   "form_condition_drug": "1255",
+   "grade": "contraindicated",
+   "mol_a": 1255,
+   "mol_b": 2286,
+   "name_a": "potassium citrate",
+   "name_b": "butylscopolamine"
+  },
+  {
+   "form_condition": "solid_oral_only",
+   "form_condition_drug": "1255",
+   "grade": "major",
+   "mol_a": 1255,
+   "mol_b": 5999,
+   "name_a": "potassium citrate",
+   "name_b": "dothiepin"
+  }
+ ],
+ "n_form_condition": 30,
+ "n_pairs": 187548,
+ "n_signed": 376,
+ "refuted": true,
+ "release_counts_signed": 376,
+ "signed": [
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 168,
+   "name_a": "amiodarone",
+   "name_b": "chloroquine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 183,
+   "name_a": "amiodarone",
+   "name_b": "ciprofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 290,
+   "name_a": "amiodarone",
+   "name_b": "erythromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 327,
+   "name_a": "amiodarone",
+   "name_b": "fluconazole",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 374,
+   "name_a": "amiodarone",
+   "name_b": "haloperidol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 393,
+   "name_a": "amiodarone",
+   "name_b": "hydroxychloroquine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 654,
+   "name_a": "amiodarone",
+   "name_b": "propofol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 713,
+   "name_a": "amiodarone",
+   "name_b": "sotalol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 858,
+   "name_a": "amiodarone",
+   "name_b": "azithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 901,
+   "name_a": "amiodarone",
+   "name_b": "cilostazol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 904,
+   "name_a": "amiodarone",
+   "name_b": "clarithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 974,
+   "name_a": "amiodarone",
+   "name_b": "ondansetron",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 1039,
+   "name_a": "amiodarone",
+   "name_b": "oxaliplatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 1113,
+   "name_a": "amiodarone",
+   "name_b": "sevoflurane",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 1114,
+   "name_a": "amiodarone",
+   "name_b": "simvastatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 1267,
+   "name_a": "amiodarone",
+   "name_b": "terlipressin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 1268,
+   "name_a": "amiodarone",
+   "name_b": "tizanidine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 1360,
+   "name_a": "amiodarone",
+   "name_b": "levofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 1444,
+   "name_a": "amiodarone",
+   "name_b": "moxifloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 1675,
+   "name_a": "amiodarone",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 4419,
+   "name_a": "amiodarone",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 5997,
+   "name_a": "amiodarone",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 47,
+   "mol_b": 6119,
+   "name_a": "amiodarone",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 48,
+   "mol_b": 500,
+   "name_a": "amitriptyline",
+   "name_b": "methylene blue",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "minor",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 48,
+   "mol_b": 531,
+   "name_a": "amitriptyline",
+   "name_b": "naproxen",
+   "signed_grade": "minor"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 48,
+   "mol_b": 1468,
+   "name_a": "amitriptyline",
+   "name_b": "linezolid",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 75,
+   "mol_b": 1345,
+   "name_a": "azathioprine",
+   "name_b": "febuxostat",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 113,
+   "mol_b": 133,
+   "name_a": "buspirone",
+   "name_b": "carbamazepine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 113,
+   "mol_b": 431,
+   "name_a": "buspirone",
+   "name_b": "ketoconazole",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 113,
+   "mol_b": 603,
+   "name_a": "buspirone",
+   "name_b": "phenytoin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 113,
+   "mol_b": 682,
+   "name_a": "buspirone",
+   "name_b": "rifampin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 113,
+   "mol_b": 904,
+   "name_a": "buspirone",
+   "name_b": "clarithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 113,
+   "mol_b": 994,
+   "name_a": "buspirone",
+   "name_b": "itraconazole",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 133,
+   "mol_b": 512,
+   "name_a": "carbamazepine",
+   "name_b": "midazolam",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 133,
+   "mol_b": 810,
+   "name_a": "carbamazepine",
+   "name_b": "warfarin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 133,
+   "mol_b": 878,
+   "name_a": "carbamazepine",
+   "name_b": "budesonide",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 133,
+   "mol_b": 1114,
+   "name_a": "carbamazepine",
+   "name_b": "simvastatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 133,
+   "mol_b": 1184,
+   "name_a": "carbamazepine",
+   "name_b": "tacrolimus",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 133,
+   "mol_b": 1233,
+   "name_a": "carbamazepine",
+   "name_b": "quetiapine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 133,
+   "mol_b": 1441,
+   "name_a": "carbamazepine",
+   "name_b": "darifenacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 133,
+   "mol_b": 1442,
+   "name_a": "carbamazepine",
+   "name_b": "sildenafil",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 133,
+   "mol_b": 1711,
+   "name_a": "carbamazepine",
+   "name_b": "tolvaptan",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 133,
+   "mol_b": 2311,
+   "name_a": "carbamazepine",
+   "name_b": "ticagrelor",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 133,
+   "mol_b": 2336,
+   "name_a": "carbamazepine",
+   "name_b": "avanafil",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 133,
+   "mol_b": 4419,
+   "name_a": "carbamazepine",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 183,
+   "name_a": "chloroquine",
+   "name_b": "ciprofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 290,
+   "name_a": "chloroquine",
+   "name_b": "erythromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 327,
+   "name_a": "chloroquine",
+   "name_b": "fluconazole",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 374,
+   "name_a": "chloroquine",
+   "name_b": "haloperidol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 393,
+   "name_a": "chloroquine",
+   "name_b": "hydroxychloroquine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 654,
+   "name_a": "chloroquine",
+   "name_b": "propofol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 713,
+   "name_a": "chloroquine",
+   "name_b": "sotalol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 858,
+   "name_a": "chloroquine",
+   "name_b": "azithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 901,
+   "name_a": "chloroquine",
+   "name_b": "cilostazol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 904,
+   "name_a": "chloroquine",
+   "name_b": "clarithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 974,
+   "name_a": "chloroquine",
+   "name_b": "ondansetron",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 1039,
+   "name_a": "chloroquine",
+   "name_b": "oxaliplatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 1113,
+   "name_a": "chloroquine",
+   "name_b": "sevoflurane",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 1267,
+   "name_a": "chloroquine",
+   "name_b": "terlipressin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 1360,
+   "name_a": "chloroquine",
+   "name_b": "levofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 1444,
+   "name_a": "chloroquine",
+   "name_b": "moxifloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 1675,
+   "name_a": "chloroquine",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 4419,
+   "name_a": "chloroquine",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 5997,
+   "name_a": "chloroquine",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 168,
+   "mol_b": 6119,
+   "name_a": "chloroquine",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 290,
+   "name_a": "ciprofloxacin",
+   "name_b": "erythromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 327,
+   "name_a": "ciprofloxacin",
+   "name_b": "fluconazole",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 374,
+   "name_a": "ciprofloxacin",
+   "name_b": "haloperidol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 393,
+   "name_a": "ciprofloxacin",
+   "name_b": "hydroxychloroquine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 654,
+   "name_a": "ciprofloxacin",
+   "name_b": "propofol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 713,
+   "name_a": "ciprofloxacin",
+   "name_b": "sotalol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 858,
+   "name_a": "ciprofloxacin",
+   "name_b": "azithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 901,
+   "name_a": "ciprofloxacin",
+   "name_b": "cilostazol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 904,
+   "name_a": "ciprofloxacin",
+   "name_b": "clarithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 974,
+   "name_a": "ciprofloxacin",
+   "name_b": "ondansetron",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 1039,
+   "name_a": "ciprofloxacin",
+   "name_b": "oxaliplatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 1113,
+   "name_a": "ciprofloxacin",
+   "name_b": "sevoflurane",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 1267,
+   "name_a": "ciprofloxacin",
+   "name_b": "terlipressin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 1268,
+   "name_a": "ciprofloxacin",
+   "name_b": "tizanidine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 1360,
+   "name_a": "ciprofloxacin",
+   "name_b": "levofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 1444,
+   "name_a": "ciprofloxacin",
+   "name_b": "moxifloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 1675,
+   "name_a": "ciprofloxacin",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 4419,
+   "name_a": "ciprofloxacin",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 5997,
+   "name_a": "ciprofloxacin",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 183,
+   "mol_b": 6119,
+   "name_a": "ciprofloxacin",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 184,
+   "mol_b": 4349,
+   "name_a": "cisplatin",
+   "name_b": "gentamicin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 241,
+   "mol_b": 335,
+   "name_a": "dextromethorphan",
+   "name_b": "fluoxetine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 241,
+   "mol_b": 500,
+   "name_a": "dextromethorphan",
+   "name_b": "methylene blue",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 241,
+   "mol_b": 1138,
+   "name_a": "dextromethorphan",
+   "name_b": "terbinafine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 241,
+   "mol_b": 1468,
+   "name_a": "dextromethorphan",
+   "name_b": "linezolid",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 254,
+   "mol_b": 290,
+   "name_a": "digoxin",
+   "name_b": "erythromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 254,
+   "mol_b": 798,
+   "name_a": "digoxin",
+   "name_b": "verapamil",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "moderate",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 259,
+   "mol_b": 501,
+   "name_a": "diltiazem",
+   "name_b": "methylergonovine",
+   "signed_grade": "moderate"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 259,
+   "mol_b": 1114,
+   "name_a": "diltiazem",
+   "name_b": "simvastatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 289,
+   "mol_b": 290,
+   "name_a": "ergotamine",
+   "name_b": "erythromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 289,
+   "mol_b": 431,
+   "name_a": "ergotamine",
+   "name_b": "ketoconazole",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 289,
+   "mol_b": 904,
+   "name_a": "ergotamine",
+   "name_b": "clarithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 289,
+   "mol_b": 994,
+   "name_a": "ergotamine",
+   "name_b": "itraconazole",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 327,
+   "name_a": "erythromycin",
+   "name_b": "fluconazole",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 374,
+   "name_a": "erythromycin",
+   "name_b": "haloperidol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 393,
+   "name_a": "erythromycin",
+   "name_b": "hydroxychloroquine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 501,
+   "name_a": "erythromycin",
+   "name_b": "methylergonovine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 654,
+   "name_a": "erythromycin",
+   "name_b": "propofol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 713,
+   "name_a": "erythromycin",
+   "name_b": "sotalol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 858,
+   "name_a": "erythromycin",
+   "name_b": "azithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 901,
+   "name_a": "erythromycin",
+   "name_b": "cilostazol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 904,
+   "name_a": "erythromycin",
+   "name_b": "clarithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 974,
+   "name_a": "erythromycin",
+   "name_b": "ondansetron",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 1039,
+   "name_a": "erythromycin",
+   "name_b": "oxaliplatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 1113,
+   "name_a": "erythromycin",
+   "name_b": "sevoflurane",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 1114,
+   "name_a": "erythromycin",
+   "name_b": "simvastatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 1267,
+   "name_a": "erythromycin",
+   "name_b": "terlipressin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 1360,
+   "name_a": "erythromycin",
+   "name_b": "levofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 1444,
+   "name_a": "erythromycin",
+   "name_b": "moxifloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 1675,
+   "name_a": "erythromycin",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 4419,
+   "name_a": "erythromycin",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 5997,
+   "name_a": "erythromycin",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 290,
+   "mol_b": 6119,
+   "name_a": "erythromycin",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 322,
+   "mol_b": 500,
+   "name_a": "fentanyl",
+   "name_b": "methylene blue",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 322,
+   "mol_b": 1468,
+   "name_a": "fentanyl",
+   "name_b": "linezolid",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 374,
+   "name_a": "fluconazole",
+   "name_b": "haloperidol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 393,
+   "name_a": "fluconazole",
+   "name_b": "hydroxychloroquine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "moderate",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 508,
+   "name_a": "fluconazole",
+   "name_b": "metronidazole",
+   "signed_grade": "moderate"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 556,
+   "name_a": "fluconazole",
+   "name_b": "omeprazole",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 654,
+   "name_a": "fluconazole",
+   "name_b": "propofol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 713,
+   "name_a": "fluconazole",
+   "name_b": "sotalol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 858,
+   "name_a": "fluconazole",
+   "name_b": "azithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 901,
+   "name_a": "fluconazole",
+   "name_b": "cilostazol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 904,
+   "name_a": "fluconazole",
+   "name_b": "clarithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 974,
+   "name_a": "fluconazole",
+   "name_b": "ondansetron",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 1039,
+   "name_a": "fluconazole",
+   "name_b": "oxaliplatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 1113,
+   "name_a": "fluconazole",
+   "name_b": "sevoflurane",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 1114,
+   "name_a": "fluconazole",
+   "name_b": "simvastatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 1267,
+   "name_a": "fluconazole",
+   "name_b": "terlipressin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 1360,
+   "name_a": "fluconazole",
+   "name_b": "levofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 1444,
+   "name_a": "fluconazole",
+   "name_b": "moxifloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 1675,
+   "name_a": "fluconazole",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 4419,
+   "name_a": "fluconazole",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 5997,
+   "name_a": "fluconazole",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 327,
+   "mol_b": 6119,
+   "name_a": "fluconazole",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 335,
+   "mol_b": 500,
+   "name_a": "fluoxetine",
+   "name_b": "methylene blue",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 335,
+   "mol_b": 556,
+   "name_a": "fluoxetine",
+   "name_b": "omeprazole",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 335,
+   "mol_b": 1030,
+   "name_a": "fluoxetine",
+   "name_b": "nebivolol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 335,
+   "mol_b": 1422,
+   "name_a": "fluoxetine",
+   "name_b": "tolterodine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 335,
+   "mol_b": 1468,
+   "name_a": "fluoxetine",
+   "name_b": "linezolid",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 363,
+   "mol_b": 6301,
+   "name_a": "nitroglycerin",
+   "name_b": "udenafil",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 374,
+   "mol_b": 393,
+   "name_a": "haloperidol",
+   "name_b": "hydroxychloroquine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 374,
+   "mol_b": 654,
+   "name_a": "haloperidol",
+   "name_b": "propofol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 374,
+   "mol_b": 713,
+   "name_a": "haloperidol",
+   "name_b": "sotalol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 374,
+   "mol_b": 858,
+   "name_a": "haloperidol",
+   "name_b": "azithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 374,
+   "mol_b": 901,
+   "name_a": "haloperidol",
+   "name_b": "cilostazol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 374,
+   "mol_b": 904,
+   "name_a": "haloperidol",
+   "name_b": "clarithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 374,
+   "mol_b": 974,
+   "name_a": "haloperidol",
+   "name_b": "ondansetron",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 374,
+   "mol_b": 1039,
+   "name_a": "haloperidol",
+   "name_b": "oxaliplatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 374,
+   "mol_b": 1113,
+   "name_a": "haloperidol",
+   "name_b": "sevoflurane",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 374,
+   "mol_b": 1267,
+   "name_a": "haloperidol",
+   "name_b": "terlipressin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 374,
+   "mol_b": 1360,
+   "name_a": "haloperidol",
+   "name_b": "levofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 374,
+   "mol_b": 1444,
+   "name_a": "haloperidol",
+   "name_b": "moxifloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 374,
+   "mol_b": 1675,
+   "name_a": "haloperidol",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 374,
+   "mol_b": 4419,
+   "name_a": "haloperidol",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 374,
+   "mol_b": 5997,
+   "name_a": "haloperidol",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 374,
+   "mol_b": 6119,
+   "name_a": "haloperidol",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 393,
+   "mol_b": 654,
+   "name_a": "hydroxychloroquine",
+   "name_b": "propofol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 393,
+   "mol_b": 713,
+   "name_a": "hydroxychloroquine",
+   "name_b": "sotalol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 393,
+   "mol_b": 858,
+   "name_a": "hydroxychloroquine",
+   "name_b": "azithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 393,
+   "mol_b": 901,
+   "name_a": "hydroxychloroquine",
+   "name_b": "cilostazol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 393,
+   "mol_b": 904,
+   "name_a": "hydroxychloroquine",
+   "name_b": "clarithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 393,
+   "mol_b": 974,
+   "name_a": "hydroxychloroquine",
+   "name_b": "ondansetron",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 393,
+   "mol_b": 1039,
+   "name_a": "hydroxychloroquine",
+   "name_b": "oxaliplatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 393,
+   "mol_b": 1113,
+   "name_a": "hydroxychloroquine",
+   "name_b": "sevoflurane",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 393,
+   "mol_b": 1267,
+   "name_a": "hydroxychloroquine",
+   "name_b": "terlipressin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 393,
+   "mol_b": 1360,
+   "name_a": "hydroxychloroquine",
+   "name_b": "levofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 393,
+   "mol_b": 1444,
+   "name_a": "hydroxychloroquine",
+   "name_b": "moxifloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 393,
+   "mol_b": 1675,
+   "name_a": "hydroxychloroquine",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 393,
+   "mol_b": 4419,
+   "name_a": "hydroxychloroquine",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 393,
+   "mol_b": 5997,
+   "name_a": "hydroxychloroquine",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 393,
+   "mol_b": 6119,
+   "name_a": "hydroxychloroquine",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 419,
+   "mol_b": 603,
+   "name_a": "isoniazid",
+   "name_b": "phenytoin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 421,
+   "mol_b": 6301,
+   "name_a": "isosorbide",
+   "name_b": "udenafil",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 422,
+   "mol_b": 6301,
+   "name_a": "isosorbide dinitrate",
+   "name_b": "udenafil",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 431,
+   "mol_b": 501,
+   "name_a": "ketoconazole",
+   "name_b": "methylergonovine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 431,
+   "mol_b": 512,
+   "name_a": "ketoconazole",
+   "name_b": "midazolam",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 431,
+   "mol_b": 878,
+   "name_a": "ketoconazole",
+   "name_b": "budesonide",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 431,
+   "mol_b": 1114,
+   "name_a": "ketoconazole",
+   "name_b": "simvastatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 431,
+   "mol_b": 1184,
+   "name_a": "ketoconazole",
+   "name_b": "tacrolimus",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 431,
+   "mol_b": 1233,
+   "name_a": "ketoconazole",
+   "name_b": "quetiapine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 431,
+   "mol_b": 1441,
+   "name_a": "ketoconazole",
+   "name_b": "darifenacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 431,
+   "mol_b": 1442,
+   "name_a": "ketoconazole",
+   "name_b": "sildenafil",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 431,
+   "mol_b": 1711,
+   "name_a": "ketoconazole",
+   "name_b": "tolvaptan",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 431,
+   "mol_b": 2311,
+   "name_a": "ketoconazole",
+   "name_b": "ticagrelor",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 431,
+   "mol_b": 2336,
+   "name_a": "ketoconazole",
+   "name_b": "avanafil",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 431,
+   "mol_b": 4419,
+   "name_a": "ketoconazole",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "moderate",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 455,
+   "mol_b": 1173,
+   "name_a": "lorazepam",
+   "name_b": "valproate",
+   "signed_grade": "moderate"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 496,
+   "mol_b": 729,
+   "name_a": "methotrexate",
+   "name_b": "sulfamethoxazole",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 500,
+   "mol_b": 551,
+   "name_a": "methylene blue",
+   "name_b": "nortriptyline",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 500,
+   "mol_b": 664,
+   "name_a": "methylene blue",
+   "name_b": "pseudoephedrine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 500,
+   "mol_b": 766,
+   "name_a": "methylene blue",
+   "name_b": "tramadol",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 500,
+   "mol_b": 1112,
+   "name_a": "methylene blue",
+   "name_b": "sertraline",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 500,
+   "mol_b": 1131,
+   "name_a": "methylene blue",
+   "name_b": "sumatriptan",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 500,
+   "mol_b": 1161,
+   "name_a": "methylene blue",
+   "name_b": "venlafaxine",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 500,
+   "mol_b": 1334,
+   "name_a": "methylene blue",
+   "name_b": "duloxetine",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 500,
+   "mol_b": 1675,
+   "name_a": "methylene blue",
+   "name_b": "escitalopram",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 500,
+   "mol_b": 1824,
+   "name_a": "methylene blue",
+   "name_b": "tapentadol",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 500,
+   "mol_b": 5999,
+   "name_a": "methylene blue",
+   "name_b": "dothiepin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 501,
+   "mol_b": 904,
+   "name_a": "methylergonovine",
+   "name_b": "clarithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 501,
+   "mol_b": 994,
+   "name_a": "methylergonovine",
+   "name_b": "itraconazole",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 505,
+   "mol_b": 6119,
+   "name_a": "metoclopramide",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "moderate",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 508,
+   "mol_b": 974,
+   "name_a": "metronidazole",
+   "name_b": "ondansetron",
+   "signed_grade": "moderate"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 512,
+   "mol_b": 603,
+   "name_a": "midazolam",
+   "name_b": "phenytoin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 512,
+   "mol_b": 682,
+   "name_a": "midazolam",
+   "name_b": "rifampin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 512,
+   "mol_b": 904,
+   "name_a": "midazolam",
+   "name_b": "clarithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 512,
+   "mol_b": 994,
+   "name_a": "midazolam",
+   "name_b": "itraconazole",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 551,
+   "mol_b": 1468,
+   "name_a": "nortriptyline",
+   "name_b": "linezolid",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 556,
+   "mol_b": 682,
+   "name_a": "omeprazole",
+   "name_b": "rifampin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 603,
+   "mol_b": 878,
+   "name_a": "phenytoin",
+   "name_b": "budesonide",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 603,
+   "mol_b": 1114,
+   "name_a": "phenytoin",
+   "name_b": "simvastatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 603,
+   "mol_b": 1184,
+   "name_a": "phenytoin",
+   "name_b": "tacrolimus",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 603,
+   "mol_b": 1233,
+   "name_a": "phenytoin",
+   "name_b": "quetiapine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 603,
+   "mol_b": 1441,
+   "name_a": "phenytoin",
+   "name_b": "darifenacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 603,
+   "mol_b": 1442,
+   "name_a": "phenytoin",
+   "name_b": "sildenafil",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 603,
+   "mol_b": 1711,
+   "name_a": "phenytoin",
+   "name_b": "tolvaptan",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 603,
+   "mol_b": 2311,
+   "name_a": "phenytoin",
+   "name_b": "ticagrelor",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 603,
+   "mol_b": 2336,
+   "name_a": "phenytoin",
+   "name_b": "avanafil",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 603,
+   "mol_b": 4419,
+   "name_a": "phenytoin",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 654,
+   "mol_b": 713,
+   "name_a": "propofol",
+   "name_b": "sotalol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 654,
+   "mol_b": 858,
+   "name_a": "propofol",
+   "name_b": "azithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 654,
+   "mol_b": 901,
+   "name_a": "propofol",
+   "name_b": "cilostazol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 654,
+   "mol_b": 904,
+   "name_a": "propofol",
+   "name_b": "clarithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 654,
+   "mol_b": 974,
+   "name_a": "propofol",
+   "name_b": "ondansetron",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 654,
+   "mol_b": 1039,
+   "name_a": "propofol",
+   "name_b": "oxaliplatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 654,
+   "mol_b": 1113,
+   "name_a": "propofol",
+   "name_b": "sevoflurane",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 654,
+   "mol_b": 1267,
+   "name_a": "propofol",
+   "name_b": "terlipressin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 654,
+   "mol_b": 1360,
+   "name_a": "propofol",
+   "name_b": "levofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 654,
+   "mol_b": 1444,
+   "name_a": "propofol",
+   "name_b": "moxifloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 654,
+   "mol_b": 1675,
+   "name_a": "propofol",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 654,
+   "mol_b": 4419,
+   "name_a": "propofol",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 654,
+   "mol_b": 5997,
+   "name_a": "propofol",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 654,
+   "mol_b": 6119,
+   "name_a": "propofol",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 656,
+   "mol_b": 6001,
+   "name_a": "propranolol",
+   "name_b": "doxofylline",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 664,
+   "mol_b": 1468,
+   "name_a": "pseudoephedrine",
+   "name_b": "linezolid",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 682,
+   "mol_b": 878,
+   "name_a": "rifampin",
+   "name_b": "budesonide",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 682,
+   "mol_b": 1114,
+   "name_a": "rifampin",
+   "name_b": "simvastatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 682,
+   "mol_b": 1184,
+   "name_a": "rifampin",
+   "name_b": "tacrolimus",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 682,
+   "mol_b": 1233,
+   "name_a": "rifampin",
+   "name_b": "quetiapine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 682,
+   "mol_b": 1441,
+   "name_a": "rifampin",
+   "name_b": "darifenacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 682,
+   "mol_b": 1442,
+   "name_a": "rifampin",
+   "name_b": "sildenafil",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 682,
+   "mol_b": 1711,
+   "name_a": "rifampin",
+   "name_b": "tolvaptan",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 682,
+   "mol_b": 2311,
+   "name_a": "rifampin",
+   "name_b": "ticagrelor",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 682,
+   "mol_b": 2336,
+   "name_a": "rifampin",
+   "name_b": "avanafil",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 682,
+   "mol_b": 4419,
+   "name_a": "rifampin",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 713,
+   "mol_b": 858,
+   "name_a": "sotalol",
+   "name_b": "azithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 713,
+   "mol_b": 901,
+   "name_a": "sotalol",
+   "name_b": "cilostazol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 713,
+   "mol_b": 904,
+   "name_a": "sotalol",
+   "name_b": "clarithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 713,
+   "mol_b": 974,
+   "name_a": "sotalol",
+   "name_b": "ondansetron",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 713,
+   "mol_b": 1039,
+   "name_a": "sotalol",
+   "name_b": "oxaliplatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 713,
+   "mol_b": 1113,
+   "name_a": "sotalol",
+   "name_b": "sevoflurane",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 713,
+   "mol_b": 1267,
+   "name_a": "sotalol",
+   "name_b": "terlipressin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 713,
+   "mol_b": 1360,
+   "name_a": "sotalol",
+   "name_b": "levofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 713,
+   "mol_b": 1444,
+   "name_a": "sotalol",
+   "name_b": "moxifloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 713,
+   "mol_b": 1675,
+   "name_a": "sotalol",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 713,
+   "mol_b": 4419,
+   "name_a": "sotalol",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 713,
+   "mol_b": 5997,
+   "name_a": "sotalol",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 713,
+   "mol_b": 6119,
+   "name_a": "sotalol",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 766,
+   "mol_b": 1468,
+   "name_a": "tramadol",
+   "name_b": "linezolid",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 798,
+   "mol_b": 1114,
+   "name_a": "verapamil",
+   "name_b": "simvastatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 858,
+   "mol_b": 901,
+   "name_a": "azithromycin",
+   "name_b": "cilostazol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 858,
+   "mol_b": 904,
+   "name_a": "azithromycin",
+   "name_b": "clarithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 858,
+   "mol_b": 974,
+   "name_a": "azithromycin",
+   "name_b": "ondansetron",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 858,
+   "mol_b": 1039,
+   "name_a": "azithromycin",
+   "name_b": "oxaliplatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 858,
+   "mol_b": 1113,
+   "name_a": "azithromycin",
+   "name_b": "sevoflurane",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 858,
+   "mol_b": 1267,
+   "name_a": "azithromycin",
+   "name_b": "terlipressin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 858,
+   "mol_b": 1360,
+   "name_a": "azithromycin",
+   "name_b": "levofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 858,
+   "mol_b": 1444,
+   "name_a": "azithromycin",
+   "name_b": "moxifloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 858,
+   "mol_b": 1675,
+   "name_a": "azithromycin",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 858,
+   "mol_b": 4419,
+   "name_a": "azithromycin",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 858,
+   "mol_b": 5997,
+   "name_a": "azithromycin",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 858,
+   "mol_b": 6119,
+   "name_a": "azithromycin",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 878,
+   "mol_b": 904,
+   "name_a": "budesonide",
+   "name_b": "clarithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 878,
+   "mol_b": 994,
+   "name_a": "budesonide",
+   "name_b": "itraconazole",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 901,
+   "mol_b": 904,
+   "name_a": "cilostazol",
+   "name_b": "clarithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 901,
+   "mol_b": 974,
+   "name_a": "cilostazol",
+   "name_b": "ondansetron",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 901,
+   "mol_b": 1039,
+   "name_a": "cilostazol",
+   "name_b": "oxaliplatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 901,
+   "mol_b": 1113,
+   "name_a": "cilostazol",
+   "name_b": "sevoflurane",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 901,
+   "mol_b": 1267,
+   "name_a": "cilostazol",
+   "name_b": "terlipressin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 901,
+   "mol_b": 1360,
+   "name_a": "cilostazol",
+   "name_b": "levofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 901,
+   "mol_b": 1444,
+   "name_a": "cilostazol",
+   "name_b": "moxifloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 901,
+   "mol_b": 1675,
+   "name_a": "cilostazol",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 901,
+   "mol_b": 4419,
+   "name_a": "cilostazol",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 901,
+   "mol_b": 5997,
+   "name_a": "cilostazol",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 901,
+   "mol_b": 6119,
+   "name_a": "cilostazol",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 974,
+   "name_a": "clarithromycin",
+   "name_b": "ondansetron",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 1039,
+   "name_a": "clarithromycin",
+   "name_b": "oxaliplatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 1113,
+   "name_a": "clarithromycin",
+   "name_b": "sevoflurane",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 1114,
+   "name_a": "clarithromycin",
+   "name_b": "simvastatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 1184,
+   "name_a": "clarithromycin",
+   "name_b": "tacrolimus",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 1233,
+   "name_a": "clarithromycin",
+   "name_b": "quetiapine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 1267,
+   "name_a": "clarithromycin",
+   "name_b": "terlipressin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 1360,
+   "name_a": "clarithromycin",
+   "name_b": "levofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 1441,
+   "name_a": "clarithromycin",
+   "name_b": "darifenacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 1442,
+   "name_a": "clarithromycin",
+   "name_b": "sildenafil",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 1444,
+   "name_a": "clarithromycin",
+   "name_b": "moxifloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 1675,
+   "name_a": "clarithromycin",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 1711,
+   "name_a": "clarithromycin",
+   "name_b": "tolvaptan",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 2311,
+   "name_a": "clarithromycin",
+   "name_b": "ticagrelor",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 2336,
+   "name_a": "clarithromycin",
+   "name_b": "avanafil",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 4419,
+   "name_a": "clarithromycin",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 5997,
+   "name_a": "clarithromycin",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 904,
+   "mol_b": 6119,
+   "name_a": "clarithromycin",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 965,
+   "mol_b": 1103,
+   "name_a": "formoterol",
+   "name_b": "salmeterol",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 974,
+   "mol_b": 1039,
+   "name_a": "ondansetron",
+   "name_b": "oxaliplatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 974,
+   "mol_b": 1113,
+   "name_a": "ondansetron",
+   "name_b": "sevoflurane",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 974,
+   "mol_b": 1267,
+   "name_a": "ondansetron",
+   "name_b": "terlipressin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 974,
+   "mol_b": 1360,
+   "name_a": "ondansetron",
+   "name_b": "levofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 974,
+   "mol_b": 1444,
+   "name_a": "ondansetron",
+   "name_b": "moxifloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 974,
+   "mol_b": 1675,
+   "name_a": "ondansetron",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 974,
+   "mol_b": 4419,
+   "name_a": "ondansetron",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 974,
+   "mol_b": 5997,
+   "name_a": "ondansetron",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 974,
+   "mol_b": 6119,
+   "name_a": "ondansetron",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 994,
+   "mol_b": 1114,
+   "name_a": "itraconazole",
+   "name_b": "simvastatin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 994,
+   "mol_b": 1184,
+   "name_a": "itraconazole",
+   "name_b": "tacrolimus",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 994,
+   "mol_b": 1233,
+   "name_a": "itraconazole",
+   "name_b": "quetiapine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 994,
+   "mol_b": 1441,
+   "name_a": "itraconazole",
+   "name_b": "darifenacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 994,
+   "mol_b": 1442,
+   "name_a": "itraconazole",
+   "name_b": "sildenafil",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 994,
+   "mol_b": 1711,
+   "name_a": "itraconazole",
+   "name_b": "tolvaptan",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 994,
+   "mol_b": 2311,
+   "name_a": "itraconazole",
+   "name_b": "ticagrelor",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 994,
+   "mol_b": 2336,
+   "name_a": "itraconazole",
+   "name_b": "avanafil",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 994,
+   "mol_b": 4419,
+   "name_a": "itraconazole",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1003,
+   "mol_b": 1088,
+   "name_a": "lisinopril",
+   "name_b": "ramipril",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "oral_only",
+   "form_condition_drug": "1138",
+   "mol_a": 1030,
+   "mol_b": 1138,
+   "name_a": "nebivolol",
+   "name_b": "terbinafine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1039,
+   "mol_b": 1113,
+   "name_a": "oxaliplatin",
+   "name_b": "sevoflurane",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1039,
+   "mol_b": 1267,
+   "name_a": "oxaliplatin",
+   "name_b": "terlipressin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1039,
+   "mol_b": 1360,
+   "name_a": "oxaliplatin",
+   "name_b": "levofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1039,
+   "mol_b": 1444,
+   "name_a": "oxaliplatin",
+   "name_b": "moxifloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1039,
+   "mol_b": 1675,
+   "name_a": "oxaliplatin",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1039,
+   "mol_b": 4419,
+   "name_a": "oxaliplatin",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1039,
+   "mol_b": 5997,
+   "name_a": "oxaliplatin",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1039,
+   "mol_b": 6119,
+   "name_a": "oxaliplatin",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1112,
+   "mol_b": 1468,
+   "name_a": "sertraline",
+   "name_b": "linezolid",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1113,
+   "mol_b": 1267,
+   "name_a": "sevoflurane",
+   "name_b": "terlipressin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1113,
+   "mol_b": 1360,
+   "name_a": "sevoflurane",
+   "name_b": "levofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1113,
+   "mol_b": 1444,
+   "name_a": "sevoflurane",
+   "name_b": "moxifloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1113,
+   "mol_b": 1675,
+   "name_a": "sevoflurane",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1113,
+   "mol_b": 4419,
+   "name_a": "sevoflurane",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1113,
+   "mol_b": 5997,
+   "name_a": "sevoflurane",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1113,
+   "mol_b": 6119,
+   "name_a": "sevoflurane",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1131,
+   "mol_b": 1468,
+   "name_a": "sumatriptan",
+   "name_b": "linezolid",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1138,
+   "mol_b": 1422,
+   "name_a": "terbinafine",
+   "name_b": "tolterodine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1161,
+   "mol_b": 1468,
+   "name_a": "venlafaxine",
+   "name_b": "linezolid",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1267,
+   "mol_b": 1360,
+   "name_a": "terlipressin",
+   "name_b": "levofloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1267,
+   "mol_b": 1444,
+   "name_a": "terlipressin",
+   "name_b": "moxifloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1267,
+   "mol_b": 1675,
+   "name_a": "terlipressin",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1267,
+   "mol_b": 4419,
+   "name_a": "terlipressin",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1267,
+   "mol_b": 5997,
+   "name_a": "terlipressin",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1267,
+   "mol_b": 6119,
+   "name_a": "terlipressin",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1334,
+   "mol_b": 1468,
+   "name_a": "duloxetine",
+   "name_b": "linezolid",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "moderate",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1334,
+   "mol_b": 6024,
+   "name_a": "duloxetine",
+   "name_b": "etoricoxib",
+   "signed_grade": "moderate"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1360,
+   "mol_b": 1444,
+   "name_a": "levofloxacin",
+   "name_b": "moxifloxacin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1360,
+   "mol_b": 1675,
+   "name_a": "levofloxacin",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1360,
+   "mol_b": 4419,
+   "name_a": "levofloxacin",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1360,
+   "mol_b": 5997,
+   "name_a": "levofloxacin",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1360,
+   "mol_b": 6119,
+   "name_a": "levofloxacin",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1444,
+   "mol_b": 1675,
+   "name_a": "moxifloxacin",
+   "name_b": "escitalopram",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1444,
+   "mol_b": 4419,
+   "name_a": "moxifloxacin",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1444,
+   "mol_b": 5997,
+   "name_a": "moxifloxacin",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1444,
+   "mol_b": 6119,
+   "name_a": "moxifloxacin",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1468,
+   "mol_b": 1675,
+   "name_a": "linezolid",
+   "name_b": "escitalopram",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1468,
+   "mol_b": 1824,
+   "name_a": "linezolid",
+   "name_b": "tapentadol",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1468,
+   "mol_b": 5999,
+   "name_a": "linezolid",
+   "name_b": "dothiepin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1675,
+   "mol_b": 4419,
+   "name_a": "escitalopram",
+   "name_b": "ivabradine",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1675,
+   "mol_b": 5997,
+   "name_a": "escitalopram",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1675,
+   "mol_b": 6119,
+   "name_a": "escitalopram",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1873,
+   "mol_b": 6119,
+   "name_a": "lumefantrine",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 4419,
+   "mol_b": 5997,
+   "name_a": "ivabradine",
+   "name_b": "domperidone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 4419,
+   "mol_b": 6119,
+   "name_a": "ivabradine",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 4617,
+   "mol_b": 5452,
+   "name_a": "velpatasvir",
+   "name_b": "vonoprazan",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 5997,
+   "mol_b": 6119,
+   "name_a": "domperidone",
+   "name_b": "levosulpiride",
+   "signed_grade": "major"
+  }
+ ],
+ "signed_raised_by_regulator": [
+  "amiodarone + domperidone: signed major, exported contraindicated",
+  "amiodarone + erythromycin: signed major, exported contraindicated",
+  "amiodarone + escitalopram: signed major, exported contraindicated",
+  "amiodarone + moxifloxacin: signed major, exported contraindicated",
+  "amiodarone + sotalol: signed major, exported contraindicated",
+  "azathioprine + febuxostat: signed major, exported contraindicated",
+  "azithromycin + domperidone: signed major, exported contraindicated",
+  "chloroquine + domperidone: signed major, exported contraindicated",
+  "chloroquine + escitalopram: signed major, exported contraindicated",
+  "cilostazol + domperidone: signed major, exported contraindicated",
+  "ciprofloxacin + domperidone: signed major, exported contraindicated",
+  "clarithromycin + domperidone: signed major, exported contraindicated",
+  "clarithromycin + ergotamine: signed major, exported contraindicated",
+  "clarithromycin + ivabradine: signed major, exported contraindicated",
+  "clarithromycin + methylergonovine: signed major, exported contraindicated",
+  "clarithromycin + quetiapine: signed major, exported contraindicated",
+  "clarithromycin + simvastatin: signed major, exported contraindicated",
+  "clarithromycin + ticagrelor: signed major, exported contraindicated",
+  "domperidone + erythromycin: signed major, exported contraindicated",
+  "domperidone + escitalopram: signed major, exported contraindicated",
+  "domperidone + fluconazole: signed major, exported contraindicated",
+  "domperidone + haloperidol: signed major, exported contraindicated",
+  "domperidone + hydroxychloroquine: signed major, exported contraindicated",
+  "domperidone + ivabradine: signed major, exported contraindicated",
+  "domperidone + levofloxacin: signed major, exported contraindicated",
+  "domperidone + levosulpiride: signed major, exported contraindicated",
+  "domperidone + moxifloxacin: signed major, exported contraindicated",
+  "domperidone + ondansetron: signed major, exported contraindicated",
+  "domperidone + oxaliplatin: signed major, exported contraindicated",
+  "domperidone + propofol: signed major, exported contraindicated",
+  "domperidone + sevoflurane: signed major, exported contraindicated",
+  "domperidone + sotalol: signed major, exported contraindicated",
+  "domperidone + terlipressin: signed major, exported contraindicated",
+  "ergotamine + erythromycin: signed major, exported contraindicated",
+  "ergotamine + itraconazole: signed major, exported contraindicated",
+  "ergotamine + ketoconazole: signed major, exported contraindicated",
+  "erythromycin + escitalopram: signed major, exported contraindicated",
+  "erythromycin + ivabradine: signed major, exported contraindicated",
+  "erythromycin + methylergonovine: signed major, exported contraindicated",
+  "erythromycin + moxifloxacin: signed major, exported contraindicated",
+  "erythromycin + simvastatin: signed major, exported contraindicated",
+  "erythromycin + sotalol: signed major, exported contraindicated",
+  "escitalopram + haloperidol: signed major, exported contraindicated",
+  "escitalopram + hydroxychloroquine: signed major, exported contraindicated",
+  "escitalopram + moxifloxacin: signed major, exported contraindicated",
+  "escitalopram + sotalol: signed major, exported contraindicated",
+  "itraconazole + ivabradine: signed major, exported contraindicated",
+  "itraconazole + methylergonovine: signed major, exported contraindicated",
+  "itraconazole + quetiapine: signed major, exported contraindicated",
+  "itraconazole + simvastatin: signed major, exported contraindicated",
+  "itraconazole + ticagrelor: signed major, exported contraindicated",
+  "ivabradine + ketoconazole: signed major, exported contraindicated",
+  "ketoconazole + methylergonovine: signed major, exported contraindicated",
+  "ketoconazole + quetiapine: signed major, exported contraindicated",
+  "ketoconazole + simvastatin: signed major, exported contraindicated",
+  "ketoconazole + ticagrelor: signed major, exported contraindicated",
+  "methylene blue + sumatriptan: signed major, exported contraindicated",
+  "moxifloxacin + sotalol: signed major, exported contraindicated",
+  "sumatriptan + linezolid: signed major, exported contraindicated"
+ ],
+ "table_id": "ddi-table-v1.0.3-f7886242"
+}

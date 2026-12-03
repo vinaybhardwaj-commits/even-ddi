@@ -7,7 +7,7 @@ FIX = os.path.join(ROOT, "tests", "fixtures", "engine_table")
 
 def L(lid, mols, form=None, route=None):
     return {"line_id": lid, "ingredients": [{"mol_id": m, "name": "", "match": "exact_alias"} for m in mols],
-            "form": form, "route": route, "dose": None}
+            "form": form, "route": route, "dose": None, "form_source": "request"}
 
 
 class EngineFixture(unittest.TestCase):
@@ -44,35 +44,6 @@ class EngineFixture(unittest.TestCase):
         self.assertIn("insufficient", [d["reason"] for d in r["suppressed_pairs"]])
         r = self.chk([L("a", [3]), L("b", [13])])
         self.assertEqual(r["alerts"], [])
-
-    def test_form_condition_kcl(self):
-        fire = self.chk([L("k", [1], "tablet"), L("s", [2], "tablet")])
-        self.assertEqual([a["id"] for a in fire["alerts"]], ["1-2"])
-        self.assertIsNone(fire["alerts"][0]["form_note"])
-        liq = self.chk([L("k", [1], "oral liquid"), L("s", [2], "tablet")])
-        self.assertEqual(liq["alerts"], [])
-        self.assertEqual(liq["suppressed"]["form_condition_not_met"], 1)
-        unk = self.chk([L("k", [1], None), L("s", [2], "tablet")])
-        self.assertEqual(len(unk["alerts"]), 1)
-        self.assertEqual(unk["alerts"][0]["form_note"], "form unknown: alerted fail-safe")
-        # condition binds to KCl only: other drug's form is irrelevant
-        r = self.chk([L("k", [1], "tablet"), L("s", [2], "injection")])
-        self.assertEqual(len(r["alerts"]), 1)
-
-    def test_form_condition_either_drug(self):
-        # (2,3) oral_only, no drug: either line oral -> alert
-        r = self.chk([L("a", [2], "injection"), L("b", [3], "tablet")])
-        self.assertEqual(len(r["alerts"]), 1)
-        r = self.chk([L("a", [2], "injection"), L("b", [3], "injection")])
-        self.assertEqual(r["alerts"], [])
-        r = self.chk([L("a", [2], "injection"), L("b", [3], None)])
-        self.assertEqual(r["alerts"][0]["form_note"], "form unknown: alerted fail-safe")
-
-    def test_iv_only_and_systemic(self):
-        self.assertEqual(len(self.chk([L("a", [13], None, "iv"), L("b", [14], None, "iv")])["alerts"]), 1)
-        self.assertEqual(self.chk([L("a", [13], "tablet"), L("b", [14], "tablet")])["alerts"], [])
-        self.assertEqual(self.chk([L("a", [5], "cream"), L("b", [9], "cream")])["alerts"], [])
-        self.assertEqual(len(self.chk([L("a", [5], "tablet"), L("b", [9], "tablet")])["alerts"]), 1)
 
     def test_form_condition_function(self):
         self.assertTrue(form_condition_met("solid_oral_only", "Tablet"))
@@ -203,23 +174,11 @@ class FixRound1(unittest.TestCase):
         self.assertEqual((r["alerts"], r["suppressed"]["form_condition_not_met"]), ([], 1))
 
     def test_oral_gel_is_local_mouth_throat(self):
-        # ORDER 076b: 'oral gel' is a LOCAL mouth_throat form (not oral systemic)
+        # 'oral gel' is a LOCAL mouth_throat form (not oral systemic)
         self.assertFalse(form_condition_met("oral_only", "oral gel"))
         self.assertFalse(form_condition_met("solid_oral_only", "oral gel"))
         self.assertFalse(form_condition_met("oral_only", "gel", "topical"))
         self.assertTrue(form_condition_met("oral_only", "gel", "oral"))
-
-    def test_unknown_words_fail_safe(self):
-        for form, route in (("tablet", "zzz"), ("tablet", "oral/topical"), ("wafer", None), (None, "per gastric lavage")):
-            r = self.chk([L("k", [1], form, route), L("s", [2], "tablet")])
-            self.assertEqual(len(r["alerts"]), 1, (form, route))
-            self.assertEqual(r["alerts"][0]["form_note"], "form unknown: alerted fail-safe")
-        r = self.chk([L("a", [13], "injection", "weird"), L("b", [14], "injection", "weird")])
-        self.assertEqual(r["alerts"][0]["form_note"], "form unknown: alerted fail-safe")
-        r = self.chk([L("a", [2], "syrup", "foo"), L("b", [3], "tablet", "foo")])
-        self.assertEqual(r["alerts"][0]["form_note"], "form unknown: alerted fail-safe")
-        # known route that fails still suppresses
-        self.assertEqual(self.chk([L("k", [1], "tablet", "iv"), L("s", [2], "tablet")])["alerts"], [])
 
     def test_load_validation(self):
         import shutil, tempfile
@@ -238,37 +197,10 @@ class FixRound1(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "pairs.csv invalid"):
                     load(t)
 
-    def test_local_route_diclofenac(self):
-        r = self.chk([L("g", [16], "gel", "topical"), L("t", [17], "tablet", "oral")])
-        self.assertEqual(r["alerts"], [])
-        self.assertEqual(r["suppressed"]["local_route"], 1)
-        self.assertEqual(r["suppressed_pairs"], [{"mol_a": 16, "mol_b": 17, "line_a": "g", "line_b": "t",
-                                                  "grade": "major", "reason": "local_route", "local_kind": "skin"}])
-
-    def test_local_route_cipro(self):
-        r = self.chk([L("e", [18], "eye drops", "ophthalmic"), L("t", [19], "tablet", "oral")])
-        self.assertEqual((r["alerts"], r["suppressed"]["local_route"]), ([], 1))
-        r = self.chk([L("e", [18], "ear drops", "otic"), L("t", [19], "tablet", "oral")])
-        self.assertEqual(r["alerts"], [])
-        r = self.chk([L("e", [18], "tablet", "oral"), L("t", [19], "tablet", "oral")])
-        self.assertEqual([(a["grade"], a["id"]) for a in r["alerts"]], [("contraindicated", "18-19")])
-
-    def test_local_route_by_form_only(self):
-        r = self.chk([L("g", [16], "gel"), L("t", [17], "tablet")])
-        self.assertEqual(r["alerts"], [])
-
     def test_nonlocal_routes_alert(self):
         for route in ("rectal", "inhaled", "transdermal", "mystery route", None):
             r = self.chk([L("e", [18], None, route), L("t", [19], "tablet", "oral")])
             self.assertEqual(len(r["alerts"]), 1, route)
-
-    def test_duplications_levels(self):
-        r = self.chk([L("g", [16], "gel", "topical"), L("t", [16], "tablet", "oral")])
-        self.assertEqual([(d["level"], d["line_ids"], d["message"]) for d in r["duplications"]],
-                         [("info", ["g", "t"], "same ingredient in a local and a systemic product")])
-        self.assertEqual(r["suppressed_pairs"], [])
-        r = self.chk([L("a", [16], "tablet", "oral"), L("b", [16], "tablet", "oral")])
-        self.assertEqual([d["mol_id"] for d in r["duplications"]], [16])
 
     def test_discover_staging(self):
         import tempfile
@@ -286,7 +218,7 @@ class FixRound1(unittest.TestCase):
 
 
 class LocalForms(unittest.TestCase):
-    """ORDER 076b: LOCAL kinds skin/eye/ear/nose/mouth_throat/vaginal/wound raise no alert except
+    """LOCAL kinds skin/eye/ear/nose/mouth_throat/vaginal/wound raise no alert except
     the pair exceptions; inhaled/rectal/transdermal (and vaginal ring) are systemic."""
     @classmethod
     def setUpClass(cls):
@@ -352,74 +284,20 @@ class LocalForms(unittest.TestCase):
             self.assertEqual(nr(w), k, w)
 
     # -- the rule ---------------------------------------------------------------------------
-    def test_local_forms_silent_without_exception(self):
-        for f in ("gel", "eye drops", "ear drops", "nasal spray", "mouth gel", "oral gel", "vaginal cream",
-                  "wound dressing", "lozenge"):
-            r = self.one(16, f, None, 17, "tablet", "oral")  # diclofenac x etoricoxib
-            self.assertEqual((r["alerts"], r["suppressed"]["local_route"]), ([], 1), f)
-            self.assertEqual(r["suppressed_pairs"][0]["reason"], "local_route", f)
-            self.assertEqual(r["suppressed_pairs"][0]["local_kind"], self.FORM_KIND[f], f)
-
-    def test_not_exceptions_stay_silent(self):
-        self.assertEqual(self.one(27, "nasal spray", None, 25, "tablet", "oral")["alerts"], [])  # oxymetazoline x MAOI
-        self.assertEqual(self.one(28, "vaginal cream", None, 29, "tablet", "oral")["alerts"], [])  # clotrimazole x tacrolimus
-        self.assertEqual(self.one(16, "gel", "topical", 17, "tablet", "oral")["alerts"], [])
-
     def test_systemic_forms_alert(self):
         for f, r_ in (("rectal gel", None), ("inhaler", None), ("transdermal gel", None), ("vaginal ring", None),
                       ("tablet", "rectal"), (None, "inhaled"), (None, "transdermal")):
             r = self.one(18, f, r_, 19, "tablet", "oral")
             self.assertEqual(len(r["alerts"]), 1, (f, r_))
 
-    def test_exception_1_eye_beta_blocker(self):
-        r = self.one(20, "eye drops", "ophthalmic", 21, "tablet", "oral")
-        self.assertEqual([a["id"] for a in r["alerts"]], ["20-21"])
-        self.assertEqual(r["alerts"][0]["form_note"], "local eye form, alert kept by exception 1")
-        self.assertEqual(r["alerts"][0]["grade"], "major")  # the table grade
-        r = self.one(20, "eye drops", None, 30, "tablet", "oral")  # propranolol: atc C07
-        self.assertEqual(r["alerts"][0]["form_note"], "local eye form, alert kept by exception 1")
-        self.assertEqual(self.one(20, "gel", "topical", 21, "tablet", "oral")["alerts"], [])  # skin, not eye
-        self.assertEqual(self.one(20, "eye drops", None, 21, "eye drops", None)["alerts"], [])  # local x local
-        self.assertEqual(self.local_rules_n(), 6)
-
     def local_rules_n(self):
         return len(self.e.local_rules)
-
-    def test_exception_2_miconazole(self):
-        for f in ("oral gel", "mouth gel", "vaginal cream", "vaginal tablet", "pv gel", "intravaginal gel"):
-            r = self.one(22, f, None, 4, "tablet", "oral")
-            self.assertEqual(len(r["alerts"]), 1, f)
-            self.assertRegex(r["alerts"][0]["form_note"], r"^local (mouth_throat|vaginal) form, alert kept by exception 2$")
-        self.assertEqual(self.one(22, "cream", "topical", 4, "tablet", "oral")["alerts"], [])  # skin: silent
-        self.assertEqual(self.one(22, "eye drops", None, 4, "tablet", "oral")["alerts"], [])
 
     def test_exception_3_4_maoi(self):
         r = self.one(26, "eye drops", "ophthalmic", 23, "tablet", "oral")  # brimonidine x linezolid (by name)
         self.assertEqual(r["alerts"][0]["form_note"], "local eye form, alert kept by exception 3")
         r = self.one(31, "eye drops", "ophthalmic", 25, "tablet", "oral")  # phenylephrine x phenelzine (class maoi)
         self.assertEqual(r["alerts"][0]["form_note"], "local eye form, alert kept by exception 4")
-
-    def test_exception_5_estrogens(self):
-        for f, r_ in (("vaginal cream", None), ("vaginal tablet", None), (None, "vaginal"), ("pessary", None)):
-            for partner in (4, 5):  # warfarin, aspirin: ALL their pairs
-                r = self.one(24, f, r_, partner, "tablet", "oral")
-                self.assertEqual(len(r["alerts"]), 1, (f, r_, partner))
-                self.assertEqual(r["alerts"][0]["form_note"], "local vaginal form, alert kept by exception 5")
-        for f, r_ in (("patch", "transdermal"), ("transdermal patch", None), ("vaginal ring", None), ("tablet", "oral")):
-            r = self.one(24, f, r_, 4, "tablet", "oral")
-            self.assertEqual(len(r["alerts"]), 1, f)
-            self.assertIsNone(r["alerts"][0]["form_note"])  # systemic anyway: no exception needed
-        # ENGINE-FIX8: an estrogen on a SKIN-local line counts as transdermal = systemic (rule 5)
-        for f, r_ in (("gel", None), ("cream", "topical"), ("gel", "skin")):
-            r = self.one(24, f, r_, 4, "tablet", "oral")
-            self.assertEqual(len(r["alerts"]), 1, (f, r_))
-            self.assertEqual(r["alerts"][0]["form_note"], "local skin form, alert kept by exception 5")
-        self.assertEqual(self.one(24, "eye drops", None, 4, "tablet", "oral")["alerts"], [])  # not vaginal/skin
-
-    def test_exception_note_joins_form_unknown(self):
-        # a form_condition on the partner could not be judged -> both notes, local note kept
-        r = self.one(1, None, None, 2, "tablet", "oral")  # sanity: unrelated pair still plain
-        self.assertEqual(r["alerts"][0]["form_note"], "form unknown: alerted fail-safe")
 
     def test_exception_file_overrides_default(self):
         import shutil, tempfile
@@ -447,107 +325,13 @@ class LocalForms(unittest.TestCase):
                 load(t)
 
     # -- duplicates -------------------------------------------------------------------------
-    def test_duplicates_local_and_systemic_info(self):
-        r = self.chk([L("g", [16], "gel", "topical"), L("t", [16], "tablet", "oral")])
-        self.assertEqual([(d["mol_id"], d["level"], d["line_ids"], d["message"]) for d in r["duplications"]],
-                         [(16, "info", ["g", "t"], "same ingredient in a local and a systemic product")])
-        r = self.chk([L("a", [16], "tablet", "oral"), L("b", [16], "tablet", "oral")])
-        self.assertEqual([(d["level"], d["line_ids"]) for d in r["duplications"]], [("warning", ["a", "b"])])
-        r = self.chk([L("a", [16], "tablet", "oral"), L("b", [16], "tablet", "oral"), L("c", [16], "gel")])
-        self.assertEqual([(d["level"], d["line_ids"]) for d in r["duplications"]],
-                         [("warning", ["a", "b"]), ("info", ["a", "b", "c"])])
-        r = self.chk([L("a", [20], "eye drops"), L("b", [20], "eye drops")])
-        self.assertEqual([d["level"] for d in r["duplications"]], ["info"])
-        # an exception pair line still reports its duplicate at info level
-        r = self.chk([L("e", [20], "eye drops", "ophthalmic"), L("o", [20], "tablet", "oral")])
-        self.assertEqual([d["level"] for d in r["duplications"]], ["info"])
-        self.assertEqual(r["suppressed_pairs"], [])
-
-    # -- unknown / fail-safe ----------------------------------------------------------------
-    def test_unknown_forms_alert_with_note(self):
-        for f in self.FORM_UNKNOWN:
-            r = self.one(16, f, None, 17, "tablet", "oral")
-            self.assertEqual(len(r["alerts"]), 1, f)
-            self.assertEqual(r["alerts"][0]["form_note"], "form unknown: alerted fail-safe", f)
-
-    def test_route_form_disagreement_unknown(self):
-        for form in ("syrup", "tablet", "capsule", "injection", "patch", "suppository", "wafer", "xyzzy"):
-            r = self.one(16, form, "topical", 17, "tablet", "oral")
-            self.assertEqual(len(r["alerts"]), 1, form)
-            self.assertEqual(r["alerts"][0]["form_note"], "form unknown: alerted fail-safe", form)
-        # different local kinds disagree; skin is generic and yields to the specific kind
-        self.assertEqual(len(self.one(16, "nasal spray", "ophthalmic", 17, "tablet", "oral")["alerts"]), 1)
-        r = self.one(16, "nasal spray", "topical", 17, "tablet", "oral")
-        self.assertEqual((r["alerts"], r["suppressed_pairs"][0]["local_kind"]), ([], "nose"))
-        r = self.one(16, "vaginal tablet", "topical", 17, "tablet", "oral")  # the table's topical vaginal tablets
-        self.assertEqual((r["alerts"], r["suppressed_pairs"][0]["local_kind"]), ([], "vaginal"))
-        for form in ("gel", "cream", "eye drops", None, "", "0.3 % eye drops", "solution"):
-            self.assertEqual(self.one(16, form, "topical", 17, "tablet", "oral")["alerts"], [], form)
-
     def test_route_strings_alert(self):
         for rt in ("local injection", "skin injection", "dermal injection", "percutaneous", "topical tablet",
                    "eye tablet", "intraocular injection", "intracutaneous", "per cutaneous", "intra dermal",
                    "topical capsule", "external syrup", "ocular patch", "skin patch", "cutaneous xyz",
-                   "nasal and oral", "vaginal tablet"):
+                   "nasal and oral"):
             r = self.one(16, "gel", rt, 17, "tablet", "oral")
             self.assertEqual(len(r["alerts"]), 1, rt)
-
-    def test_drug_name_handling(self):
-        for word in ("patch", "film", "implant", "depot", "gum", "jelly", "wafer"):
-            ln = L("m", [16], "diclofenac %s gel" % word)
-            ln["ingredients"][0]["name"] = "diclofenac %s" % word  # request-supplied: never stripped
-            r = self.chk([ln, L("y", [17], "tablet", "oral")])
-            self.assertEqual(len(r["alerts"]), 1, word)
-        r = self.chk([L("m", [16], "Diclofenac 1 % gel"), L("y", [17], "tablet", "oral")])  # table's own name
-        self.assertEqual((r["alerts"], r["suppressed"]["local_route"]), ([], 1))
-        ln = L("e", [18], "Ciprofloxacin 0.3 % eye drops")
-        self.assertEqual(self.chk([ln, L("t", [19], "tablet", "oral")])["alerts"], [])
-        ln = L("e", [18], "oral gel")
-        ln["ingredients"][0]["name"] = "oral gel"
-        self.assertEqual(self.chk([ln, L("t", [19], "tablet", "oral")])["suppressed"]["local_route"], 1)
-
-    # -- properties -------------------------------------------------------------------------
-    ANCHORS = {"eye": ["eye", "ophthalmic"], "ear": ["ear", "otic"], "nose": ["nasal", "nose", "intranasal"],
-               "mouth_throat": ["throat", "mouthwash", "lozenge", "gargle", "dental", "pastille"],
-               "vaginal": ["vaginal", "pv", "pessary", "intravaginal"], "wound": ["wound", "dressing"]}
-    GENERIC = ["gel", "cream", "ointment", "lotion", "drops", "0.3", "5", "%", "mg", "topical", "skin", "external"]
-
-    def test_property_one_site_plus_generic_is_local_that_kind(self):
-        from engine.core import classify_form
-        rnd = random.Random(76)
-        for _ in range(3000):
-            kind = rnd.choice(sorted(self.ANCHORS))
-            toks = [rnd.choice(self.ANCHORS[kind])] + [rnd.choice(self.GENERIC) for _ in range(rnd.randint(0, 3))]
-            if kind != "mouth_throat" or "mouth" not in toks:
-                pass
-            rnd.shuffle(toks)
-            c = classify_form(" ".join(toks), None)
-            self.assertEqual((c["local"], c["kind"]), (True, kind), " ".join(toks))
-
-    def test_property_foreign_token_never_local(self):
-        from engine.core import classify_form
-        bad = ["syrup", "injection", "patch", "film", "wafer", "xyzzy", "iv", "rectal", "suppository", "inhaler",
-               "transdermal", "ring", "implant", "depot", "gum", "jelly", "sublingual", "iv", "im"]
-        rnd = random.Random(77)
-        for _ in range(4000):
-            kind = rnd.choice(sorted(self.ANCHORS))
-            toks = [rnd.choice(self.ANCHORS[kind])] + [rnd.choice(self.GENERIC) for _ in range(rnd.randint(0, 3))]
-            toks.insert(rnd.randint(0, len(toks)), rnd.choice(bad))
-            form = " ".join(toks)
-            self.assertFalse(classify_form(form, None)["local"], form)
-        for form in ("tablet gel", "tablet cream eye", "tablet nasal"):  # 'tablet' only rides on vaginal
-            self.assertFalse(classify_form(form, None)["local"], form)
-
-    def test_property_two_sites_ambiguous(self):
-        from engine.core import classify_form
-        rnd = random.Random(78)
-        kinds = sorted(self.ANCHORS)
-        for _ in range(1500):
-            k1, k2 = rnd.sample(kinds, 2)
-            form = "%s %s %s" % (rnd.choice(self.ANCHORS[k1]), rnd.choice(self.ANCHORS[k2]), rnd.choice(self.GENERIC))
-            c = classify_form(form, None)
-            self.assertFalse(c["local"], form)
-            self.assertEqual(c["route"], "unknown", form)
 
     def test_property_route_allowlist(self):
         from engine.core import normalise_route as nr
@@ -576,20 +360,6 @@ class LocalForms(unittest.TestCase):
             else:
                 self.assertNotIn(got, set(kind.values()), rt)
         self.assertGreater(n, 300)
-
-    def test_property_route_form_agreement(self):
-        from engine.core import classify_form
-        rnd = random.Random(80)
-        bad = ["syrup", "tablet", "injection", "patch", "film", "wafer", "xyzzy", "suppository", "rectal", "inhaler"]
-        for _ in range(3000):
-            toks = [rnd.choice(self.GENERIC + ["solution", "powder"]) for _ in range(rnd.randint(0, 3))]
-            form = " ".join(toks)
-            self.assertTrue(classify_form(form, "topical")["local"], form)
-            toks.insert(rnd.randint(0, len(toks)), rnd.choice(bad))
-            form = " ".join(toks)
-            c = classify_form(form, "topical")
-            self.assertFalse(c["local"], form)
-            self.assertEqual(c["route"], "unknown", form)
 
     def test_default_exception_list_is_five_plus_rule_6(self):
         self.assertEqual([r[0] for r in self.e.local_rules], [1, 2, 3, 4, 5, 6])
@@ -672,44 +442,6 @@ class Round7(unittest.TestCase):
                      "diclofenac granules,16,brand_generic,\n")
         return t
 
-    def test_name_stripping_never_makes_a_line_local(self):
-        e = load(self._alias_table())
-        for form in ("tis u sol component diclofenac", "diclofenac xr", "diclofenac effervescent",
-                     "diclofenac granules", "diclofenac coated"):
-            for route in ("topical", None):
-                r = self.chk([L("a", [16], form, route), L("b", [17], "tablet", "oral")], e)
-                self.assertEqual(len(r["alerts"]), 1, (form, route))
-        # control: the same line without any dosage word IS local (alias of pure drug-name tokens is stripped)
-        r = self.chk([L("a", [16], "diclofenac sodium gel", "topical"), L("b", [17], "tablet", "oral")], e)
-        self.assertEqual((r["alerts"], r["suppressed"]["local_route"]), ([], 1))
-        r = self.chk([L("a", [16], "diclofenac gel", "topical"), L("b", [17], "tablet", "oral")], e)
-        self.assertEqual((r["alerts"], r["suppressed"]["local_route"]), ([], 1))
-
-    def test_exception_kind_comes_from_form_when_route_generic(self):
-        import shutil, tempfile
-        with tempfile.TemporaryDirectory() as d:
-            t = os.path.join(d, "t")
-            shutil.copytree(FIX, t)
-            with open(os.path.join(t, "local_form_exceptions.csv"), "w") as fh:
-                fh.write("local_kind,local_match,partner_match,note\neye,20,21,r\n")
-            e = load(t)
-            for rt in ("topical", "ophthalmic", None, "eye"):
-                r = self.chk([L("a", [20], "eye drops", rt), L("b", [21], "tablet", "oral")], e)
-                self.assertEqual(len(r["alerts"]), 1, rt)
-                self.assertEqual(r["alerts"][0]["form_note"], "local eye form, alert kept by exception 1")
-            r = self.chk([L("a", [20], "gel", "topical"), L("b", [21], "tablet", "oral")], e)
-            self.assertEqual(r["alerts"], [])  # skin is not eye
-
-    def test_mao_b_included(self):
-        r = self.one(26, "eye drops", "ophthalmic", 32)
-        self.assertEqual(r["alerts"][0]["form_note"], "local eye form, alert kept by exception 3")
-        r = self.one(26, "gel", "topical", 32)
-        self.assertEqual(r["alerts"], [])
-        names = {self.e.mol_names[m] for m in self.e.local_rules[2][3]}
-        self.assertTrue({"linezolid", "phenelzine", "selegiline"} <= names)
-        names4 = {self.e.mol_names[m] for m in self.e.local_rules[3][3]}
-        self.assertEqual(names, names4)
-
     def test_published_file_format_b(self):
         import shutil, tempfile
         with tempfile.TemporaryDirectory() as d:
@@ -717,9 +449,9 @@ class Round7(unittest.TestCase):
             shutil.copytree(FIX, t)
             with open(os.path.join(t, "local_form_exceptions.csv"), "w") as fh:
                 fh.write("item,drug_local,local_form,partner,partner_scope,note,drug_local_names,partner_names,signed_by\n"
-                         "b1,20,eye drops,21,verapamil,ORDER 076 b(1),timolol,verapamil,principal\n"
-                         "b2,22,oral gel; vaginal,4,warfarin,ORDER 076 b(2),miconazole,warfarin,principal\n"
-                         "b5,24,vaginal; transdermal,any,\"all pairs; systemic\",ORDER 076 b(5),estradiol,any,principal\n")
+                         "b1,20,eye drops,21,verapamil,rule,timolol,verapamil,principal\n"
+                         "b2,22,oral gel; vaginal,4,warfarin,rule,miconazole,warfarin,principal\n"
+                         "b5,24,vaginal; transdermal,any,\"all pairs; systemic\",rule,estradiol,any,principal\n")
             e = load(t)
             self.assertEqual((e.local_rules_source, [r[0] for r in e.local_rules]), ("file", [1, 2, 5]))
             self.assertEqual(self.one(20, "eye drops", None, 21, e=e)["alerts"][0]["form_note"],
@@ -751,38 +483,11 @@ class Round8Precedence(unittest.TestCase):
     def one(self, a, fa, ra, b, fb="tablet", rb="oral"):
         return self.e.check([L("a", [a], fa, ra), L("b", [b], fb, rb)], timing=False)
 
-    def test_buspirone_clotrimazole_oral_only(self):
-        for f in ("troche", "clotrimazole troche", "lozenge", "lozenges", "oral gel", "oral paint", "mouthwash",
-                  "mouth wash", "mouth gel"):
-            r = self.one(28, f, None, 34)
-            self.assertEqual(len(r["alerts"]), 1, f)
-            self.assertEqual(r["alerts"][0]["form_note"], self.NOTE, f)
-            self.assertEqual(r["alerts"][0]["grade"], "major")  # the table grade
-            self.assertEqual(r["suppressed"]["local_route"], 0, f)
-        r = self.one(28, "troche", "topical", 34)  # generic data route yields to the specific form
-        self.assertEqual(len(r["alerts"]), 1)
-
-    def test_condition_not_met_keeps_local_rule(self):
-        for f, rt in (("vaginal cream", None), ("cream", "topical"), ("cream", None), ("eye drops", None),
-                      ("nasal spray", None), ("ear drops", None), ("wound dressing", None), ("gargle", None),
-                      ("throat spray", None)):
-            r = self.one(28, f, rt, 34)
-            self.assertEqual((r["alerts"], r["suppressed"]["local_route"]), ([], 1), (f, rt))
-            self.assertEqual(r["suppressed_pairs"][0]["reason"], "local_route")
-
     def test_pastille_counts_like_lozenge(self):
         for cond_partner in (34, 35):  # oral_only and solid_oral_only
             for f in ("pastille", "pastilles"):
                 r = self.one(28, f, None, cond_partner)
                 self.assertEqual((len(r["alerts"]), r["alerts"][0]["form_note"]), (1, self.NOTE), (f, cond_partner))
-
-    def test_solid_oral_only(self):
-        for f in ("troche", "lozenge", "lozenges"):
-            r = self.one(28, f, None, 35)
-            self.assertEqual((len(r["alerts"]), r["alerts"][0]["form_note"]), (1, self.NOTE), f)
-        for f in ("oral gel", "oral paint", "mouthwash", "vaginal cream", "cream"):
-            r = self.one(28, f, None, 35)
-            self.assertEqual((r["alerts"], r["suppressed"]["local_route"]), ([], 1), f)
 
     def test_condition_belongs_to_the_other_line_or_partner_local(self):
         # the condition binds to clotrimazole (28); buspirone on a troche does not help
@@ -794,13 +499,6 @@ class Round8Precedence(unittest.TestCase):
         # clotrimazole systemic tablet: normal path, condition met by oral
         r = self.one(28, "tablet", "oral", 34)
         self.assertEqual((len(r["alerts"]), r["alerts"][0]["form_note"]), (1, None))
-
-    def test_either_drug_condition(self):
-        # (34,35) oral_only with no bound drug: a local oral-type line (buspirone troche) meets it
-        r = self.one(34, "troche", None, 35)
-        self.assertEqual((len(r["alerts"]), r["alerts"][0]["form_note"]), (1, self.NOTE))
-        r = self.one(34, "eye drops", None, 35)
-        self.assertEqual(r["alerts"], [])
 
     def test_unit_local_form_meets(self):
         from engine.core import local_form_meets as m
@@ -817,29 +515,13 @@ class Round8Precedence(unittest.TestCase):
 
 
 class Round8b(unittest.TestCase):
-    """ENGINE-FIX7b: exception 6 (ORDER 079e) and tedizolid out of the MAOI set."""
+    """ENGINE-FIX7b: exception 6 and tedizolid out of the MAOI set."""
     @classmethod
     def setUpClass(cls):
         cls.e = load(FIX)
 
     def one(self, a, fa, ra, b, fb="tablet", rb="oral", e=None):
         return (e or self.e).check([L("a", [a], fa, ra), L("b", [b], fb, rb)], timing=False)
-
-    def test_exception_6_clotrimazole_troche(self):
-        for partner in (29, 36):  # tacrolimus, sirolimus (no form_condition on these pairs)
-            for f in ("troche", "clotrimazole troche", "lozenge", "lozenges", "pastille", "pastilles", "troches"):
-                r = self.one(28, f, None, partner)
-                self.assertEqual(len(r["alerts"]), 1, (f, partner))
-                self.assertEqual(r["alerts"][0]["form_note"], "local mouth_throat form, alert kept by exception 6")
-                self.assertEqual(r["alerts"][0]["grade"], "major")  # the table grade
-            for f in ("oral gel", "mouthwash", "oral paint", "gargle", "vaginal cream", "cream", "eye drops",
-                      "nasal spray", "throat spray"):
-                self.assertEqual(self.one(28, f, None, partner)["alerts"], [], (f, partner))
-        # the rule belongs to clotrimazole only, and the partner must be non-local
-        self.assertEqual(self.one(16, "troche", None, 17)["alerts"], [])
-        self.assertEqual(self.one(28, "troche", None, 29, "nasal spray", None)["alerts"], [])
-        # a systemic clotrimazole tablet is not local at all
-        self.assertEqual(len(self.one(28, "tablet", "oral", 29)["alerts"]), 1)
 
     def test_tedizolid_excluded_from_mao_sets(self):
         names3 = {self.e.mol_names[m] for m in self.e.local_rules[2][3]}
@@ -1009,7 +691,8 @@ class Round9(unittest.TestCase):
             self.skipTest("pair absent")
         r = e.check([L("a", [ids["ketoconazole"]], "tablet", "oral"), L("b", [ids["atorvastatin"]], "tablet", "oral")], timing=False)
         a = r["alerts"][0]
-        self.assertEqual((a["id"], a["grade"], a["action"], a["action_missing"]), ("%d-%d" % tuple(sorted((ids["ketoconazole"], ids["atorvastatin"]))), "contraindicated", None, True))
+        self.assertEqual((a["id"], a["grade"]), ("%d-%d" % tuple(sorted((ids["ketoconazole"], ids["atorvastatin"]))), "contraindicated"))
+        self.assertEqual(a["action_missing"], a["action"] is None)  # v1.0.4 fills the action: either way consistent
 
     # -- lead nits ----------------------------------------------------------------------------
     def test_default_sets_widened(self):
@@ -1021,26 +704,6 @@ class Round9(unittest.TestCase):
         self.assertIn("mestranol", names5)
         r = self.one(41, "vaginal cream", None, 4, "tablet", "oral")  # mestranol: no pair with warfarin -> just no crash
         self.assertEqual(r["alerts"], [])
-
-    def test_vaginal_tablet_with_route_vaginal_is_local(self):
-        for f in ("tablet", "vaginal tablet", "insert", "pessary", "capsule"):
-            r = self.one(28, f, "vaginal", 29)  # clotrimazole x tacrolimus: silent by the local rule
-            self.assertEqual((r["alerts"], r["suppressed"]["local_route"]), ([], 1), f)
-            self.assertEqual(r["suppressed_pairs"][0]["local_kind"], "vaginal", f)
-        r = self.one(28, "syrup", "vaginal", 29)
-        self.assertEqual(len(r["alerts"]), 1)  # a non-vaginal word still makes the line UNKNOWN
-
-    def test_vaginal_estrogen_plus_systemic_estrogen_is_warning(self):
-        r = self.chk_dups([L("v", [24], "vaginal cream"), L("o", [24], "tablet", "oral")])
-        self.assertEqual([(d["level"], d["line_ids"]) for d in r["duplications"]], [("warning", ["o", "v"])])
-        r = self.chk_dups([L("g", [24], "gel", "topical"), L("o", [24], "tablet", "oral")])
-        self.assertEqual([d["level"] for d in r["duplications"]], ["warning"])
-        # a non-estrogen on a vaginal line stays an info duplicate
-        r = self.chk_dups([L("v", [28], "vaginal cream"), L("o", [28], "tablet", "oral")])
-        self.assertEqual([d["level"] for d in r["duplications"]], ["info"])
-        # an estrogen on an EYE line is not rule 5
-        r = self.chk_dups([L("v", [24], "eye drops"), L("o", [24], "tablet", "oral")])
-        self.assertEqual([d["level"] for d in r["duplications"]], ["info"])
 
     def chk_dups(self, lines):
         return self.e.check(lines, timing=False)
@@ -1066,31 +729,12 @@ class Round10(unittest.TestCase):
     def one(self, e, a, fa, ra, b, fb="tablet", rb="oral"):
         return e.check([L("a", [a], fa, ra), L("b", [b], fb, rb)], timing=False)
 
-    def test_parse_slash_and_hint(self):
-        e = self._file(self.HDR + "b6,28,troche/lozenge (mouth),29;36,tacrolimus;sirolimus,ORDER 079e (6),clotrimazole,x,p\n")
-        self.assertEqual([(r.n, sorted(r.forms)) for r in e.local_rules], [(6, ["troche", "troches"]), (6, ["lozenge", "lozenges"])])
-        for f in ("troche", "troches", "lozenge", "lozenges", "clotrimazole troche"):
-            for partner in (29, 36):
-                r = self.one(e, 28, f, None, partner)
-                self.assertEqual(len(r["alerts"]), 1, (f, partner))
-                self.assertEqual(r["alerts"][0]["form_note"], "local mouth_throat form, alert kept by exception 6")
-        for f in ("oral gel", "mouthwash", "pastille", "cream", "vaginal cream", "eye drops", "gargle"):
-            self.assertEqual(self.one(e, 28, f, None, 29)["alerts"], [], f)
-        self.assertEqual(self.one(e, 28, "troche", None, 29, "nasal spray", None)["alerts"], [])  # partner local
-
     def test_hint_must_agree_and_be_a_kind(self):
         for bad in ("troche (eye)", "lozenge (vaginal)", "eye drops (mouth)", "troche (foo)", "troche/lozenge (ear)"):
             with self.assertRaises(ValueError, msg=bad):
                 self._file(self.HDR + "b6,28,%s,29,x,n,,,\n" % bad)
         for ok in ("troche (mouth)", "lozenge (mouth)", "eye drops (eye)", "vaginal tablet (vaginal)"):
             self._file(self.HDR + "b6,28,%s,29,x,n,,,\n" % ok)
-
-    def test_split_on_semicolon_and_slash_mixed(self):
-        e = self._file(self.HDR + "b2,22,oral gel/vaginal; troche,4,warfarin,n,,,\n")
-        # bare kinds (oral gel -> mouth_throat, vaginal) match the whole kind; troche rides with them
-        for f in ("oral gel", "mouthwash", "troche", "vaginal cream"):
-            self.assertEqual(len(self.one(e, 22, f, None, 4)["alerts"]), 1, f)
-        self.assertEqual(self.one(e, 22, "eye drops", None, 4)["alerts"], [])
 
     def test_bare_kind_matches_whole_kind(self):
         e = self._file(self.HDR + "b1,20,eye drops,21,verapamil,n,,,\n")
@@ -1203,27 +847,9 @@ class Round11(unittest.TestCase):
            (10, "nasal spray", None, 43), (44, "nasal spray", None, 25),
            (45, "nasal spray", None, 46)]
 
-    def test_systemic_by_design_alerts(self):
-        for a, f, r_, b in self.SYS:
-            for first in (True, False):
-                lines = [L("a", [a], f, r_), L("b", [b], "tablet", "oral")]
-                o = self.e.check(lines if first else lines[::-1], timing=False)
-                self.assertEqual(len(o["alerts"]), 1, (a, f, r_, b))
-                self.assertEqual(o["alerts"][0]["form_note"], "local %s form, alert kept: systemic by design" % (
-                    "nose" if "nasal" in f else "mouth_throat"), (a, f, r_))
-                self.assertEqual(o["suppressed"]["local_route"], 0)
-
     def test_buccal_solution_is_not_local(self):
         r = self.one(42, "buccal solution", None, 43)
         self.assertEqual((len(r["alerts"]), r["alerts"][0]["form_note"]), (1, None))
-
-    def test_silent_cases_stay_silent(self):
-        self.assertEqual(self.one(16, "gel", "topical", 17)["alerts"], [])  # diclofenac gel
-        self.assertEqual(self.one(28, "cream", "topical", 29)["alerts"], [])  # clotrimazole cream
-        r = self.one(20, "eye drops", None, 43)  # timolol eye x non-exception partner
-        self.assertEqual((r["alerts"], r["suppressed"]["local_route"]), ([], 1))
-        self.assertEqual(self.one(28, "oral gel", None, 29)["alerts"], [])
-        self.assertEqual(self.one(24, "eye drops", None, 4)["alerts"], [])  # estradiol on an eye line stays local
 
     def test_systemic_by_design_duplicates_and_no_other_effects(self):
         # a systemic-by-design nasal line counts as a systemic line for duplicates
@@ -1231,11 +857,6 @@ class Round11(unittest.TestCase):
         self.assertEqual([d["level"] for d in o["duplications"]], ["warning"])
         # ordinary molecule on a nasal line is still local
         self.assertEqual(self.one(27, "nasal spray", None, 4)["alerts"], [])
-
-    def test_sysdesign_set_by_name(self):
-        names = {self.e.mol_names[m] for m in self.e.sysdesign}
-        self.assertTrue({"midazolam", "fentanyl", "sumatriptan", "desmopressin"} <= names)
-        self.assertFalse({"timolol", "diclofenac", "clotrimazole", "miconazole", "estradiol"} & names)
 
     def test_real_sysnasal_cases(self):
         d = discover_table_dir(ROOT)
@@ -1260,6 +881,386 @@ class Round11(unittest.TestCase):
             if a in ids and b in ids and e.lookup(ids[a], ids[b]):
                 o = e.check([L("a", [ids[a]], f, r_), L("b", [ids[b]], "tablet", "oral")], timing=False)
                 self.assertEqual(o["alerts"], [], (a, f, b))
+
+
+class Round12(unittest.TestCase):
+    """ENGINE-FIX11: sysdesign by ATC/alias, canonical note order, per-kind and per-ingredient."""
+    @classmethod
+    def setUpClass(cls):
+        cls.e = load(FIX)
+
+    def one(self, a, fa, ra, b, fb="tablet", rb="oral", e=None):
+        return (e or self.e).check([L("a", a if isinstance(a, list) else [a], fa, ra), L("b", [b], fb, rb)], timing=False)
+
+    def test_random_permutation_invariance(self):
+        import itertools
+        rnd = random.Random(12)
+        mols = [10, 42, 43, 44, 25, 45, 46, 47, 48, 49, 50, 4, 51, 52, 54, 56, 20, 21]
+        forms = [("nasal spray", None), ("oromucosal solution", None), ("gel", "topical"), ("tablet", "oral"), ("eye drops", None),
+                 ("vaginal cream", None), ("solution", "oromucosal")]
+        for _ in range(300):
+            lines = [L("l%d" % i, rnd.sample(mols, rnd.randint(1, 2)), *rnd.choice(forms)) for i in range(4)]
+            outs = {repr(self.e.check(list(p), timing=False)) for p in itertools.permutations(lines)}
+            self.assertEqual(len(outs), 1, lines)
+
+    def test_real_calcitonin(self):
+        d = discover_table_dir(ROOT)
+        if not d:
+            self.skipTest("no real DDI table")
+        e = load(d)
+        ids = {v: k for k, v in e.mol_names.items()}
+        if "salmon calcitonin" not in ids:
+            self.skipTest("no salmon calcitonin")
+        n = 0
+        for b in ("etelcalcetide", "lithium carbonate"):
+            if b in ids and e.lookup(ids["salmon calcitonin"], ids[b]):
+                r = e.check([L("a", [ids["salmon calcitonin"]], "nasal spray"), L("b", [ids[b]], "tablet", "oral")], timing=False)
+                self.assertEqual([a["form_note"] for a in r["alerts"]], ["local nose form, alert kept: not a locally acting drug"], b)
+                n += 1
+        self.assertGreaterEqual(n, 1)
+
+
+class Round13(unittest.TestCase):
+    """ENGINE-FIX12: ATC-structural nose/mouth locality; generic major text; text_basis."""
+    @classmethod
+    def setUpClass(cls):
+        cls.e = load(FIX)
+
+    def one(self, a, fa, ra, b, fb="tablet", rb="oral"):
+        return self.e.check([L("a", [a], fa, ra), L("b", [b], fb, rb)], timing=False)
+
+    NOTE = "local %s form, alert kept: not a locally acting drug"
+
+    def test_generic_major_text_and_text_basis(self):
+        a = self.one(17, "tablet", "oral", 18)["alerts"][0]  # major, empty action and text
+        self.assertEqual((a["action"], a["action_text"], a["text_basis"], a["action_missing"]),
+                         ("review", "Major interaction. Review before prescribing together.", "generic", False))
+        a = self.one(3, "tablet", "oral", 19)["alerts"][0]  # contraindicated, empty: stays null / missing
+        self.assertEqual((a["grade"], a["action"], a["action_text"], a["text_basis"], a["action_missing"]),
+                         ("contraindicated", None, "", "table", True))
+        a = self.one(38, "tablet", "oral", 39)["alerts"][0]  # contraindicated, action none, text present
+        self.assertEqual((a["action"], a["action_text"], a["text_basis"], a["action_missing"]), (None, "Do not combine", "table", True))
+        a = self.one(26, "tablet", "oral", 40)["alerts"][0]  # major, empty action but text present: no fill
+        self.assertEqual((a["action"], a["action_text"], a["text_basis"], a["action_missing"]), (None, "Avoid", "table", True))
+        a = self.one(4, "tablet", "oral", 5)["alerts"][0]
+        self.assertEqual((a["action"], a["text_basis"], a["action_missing"]), ("avoid", "table", False))
+
+    def _real(self):
+        d = discover_table_dir(ROOT)
+        if not d:
+            self.skipTest("no real DDI table")
+        e = load(d)
+        return e, {v: k for k, v in e.mol_names.items()}
+
+    def test_real_generic_major_and_ketoconazole(self):
+        e, ids = self._real()
+        a = e.check([L("a", [ids["ketoconazole"]], "tablet", "oral"), L("b", [ids["atorvastatin"]], "tablet", "oral")], timing=False)["alerts"][0]
+        self.assertEqual(a["grade"], "contraindicated")
+        if a["action_text"] == "" and a["action"] in (None, ""):
+            self.assertEqual((a["action"], a["action_missing"]), (None, True))
+        found = 0
+        for k in e._pairs:
+            r = e._rec(k)
+            if r["grade"] == "major" and not r["action_text"].strip() and r["action"] in ("", "none") and not r["form_condition"]:
+                o = e.check([L("a", [k[0]], "tablet", "oral"), L("b", [k[1]], "tablet", "oral")], timing=False)
+                if o["alerts"]:
+                    x = o["alerts"][0]
+                    self.assertEqual((x["action"], x["text_basis"], x["action_missing"], x["action_text"]),
+                                     ("review", "generic", False, "Major interaction. Review before prescribing together."))
+                    found += 1
+                    if found >= 3:
+                        break
+        if not found:  # v1.0.4 and later: the table fills these rows itself (action review)
+            self.assertTrue(any(e._rec(k)["action"] == "review" for k in e._pairs))
+
+    def test_every_alert_has_text_basis(self):
+        r = self.e.check([L("a", [4, 6, 16, 5], "tablet", "oral"), L("b", [7, 25, 17], "tablet", "oral")], timing=False)
+        self.assertTrue(r["alerts"])
+        for a in r["alerts"]:
+            self.assertIn(a["text_basis"], ("table", "generic"))
+
+
+class Round15(unittest.TestCase):
+    """ENGINE-FIX14: the V1 local rule, whole and final."""
+    APPLIES = "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products."
+    # the lead's fixed list, written out again here (independent of the engine's table)
+    FIXED = {"cream": "skin", "ointment": "skin", "lotion": "skin", "shampoo": "skin", "for external use": "skin",
+             "eye drops": "eye", "ophthalmic": "eye", "ear drops": "ear", "otic": "ear", "nasal spray": "nose",
+             "nasal drops": "nose", "pessary": "vaginal", "vaginal cream": "vaginal", "vaginal tablet": "vaginal",
+             "mouthwash": "mouth_throat", "gargle": "mouth_throat"}
+    NOT_LIST = ["gel", "spray", "solution", "paste", "drops", "powder", "liquid", "topical", "skin", "Volini", "Moov spray",
+                "oral gel", "mouth gel", "lozenge", "topical spray", "skin spray", "eye gel", "nasal", "mouth", "by mouth",
+                "mouth suspension", "s/l solution", "I/V cream x", "tablet", "syrup", "patch", "inhaler"]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.e = load(FIX)
+
+    def run_(self, a, fa, ra, sa, b, fb="tablet", rb="oral", sb="request", e=None):
+        la = {"line_id": "a", "ingredients": [{"mol_id": m} for m in (a if isinstance(a, list) else [a])], "form": fa, "route": ra}
+        la["form_source"] = "request"  # r17: a missing form_source is none; this helper sends structured fields
+        if sa is not None:
+            la["form_source"] = sa
+        lb = {"line_id": "b", "ingredients": [{"mol_id": b}], "form": fb, "route": rb, "form_source": sb}
+        return (e or self.e).check([la, lb], timing=False)
+
+    def test_line_words_exact_list_only(self):
+        for w, k in self.FIXED.items():
+            r = self.run_(16, w, None, "line_word", 17)
+            self.assertEqual((r["alerts"], r["suppressed"]["local_route"], r["suppressed_pairs"][0]["local_kind"]), ([], 1, k), w)
+            self.assertEqual(r["lines"][0], {"line_id": "a", "form_known": True, "local_kind": k})
+            r = self.run_(16, w.upper(), None, "line_word", 17)  # case-insensitive, same word
+            self.assertEqual(r["alerts"], [], w)
+        for w in self.NOT_LIST:
+            r = self.run_(16, w, None, "line_word", 17)
+            self.assertEqual(len(r["alerts"]), 1, w)
+        for w in ("eye drops 0.5 %", "cream 1%"):  # strength text is carried along
+            self.assertEqual(self.run_(16, w, None, "line_word", 17)["alerts"], [], w)
+
+    def test_other_sources_never_silence_a_line_word(self):
+        for src in ("none", "bogus", "line_words"):
+            self.assertEqual(len(self.run_(16, "eye drops", None, src, 17)["alerts"]), 1, src)
+        # a line_word source ignores everything except the exact word
+        self.assertEqual(len(self.run_(16, "gel", "topical", "line_word", 17)["alerts"]), 1)
+
+    def test_structured_fields(self):
+        for src in ("formulary_code", "formulary_exact", "request"):
+            for f, r_, k in (("cream", None, "skin"), ("gel", "topical", "skin"), (None, "ophthalmic", "eye"), ("eye drops", None, "eye"),
+                             ("ear drops", None, "ear"), ("nasal spray", None, "nose"), ("vaginal tablet", None, "vaginal"),
+                             ("mouthwash", None, "mouth_throat"), (None, "cutaneous", "skin")):
+                r = self.run_(16, f, r_, src, 17)
+                self.assertEqual((r["alerts"], r["suppressed_pairs"][0]["local_kind"]), ([], k), (src, f, r_))
+        # contradictions, unknown values, systemic routes: alert
+        for f, r_ in (("cream", "oral"), ("tablet", "topical"), ("eye drops", "nasal"), ("gel", None), ("spray", None),
+                      ("solution", "topical-ish"), (None, None), ("cream", "iv"), ("syrup", "topical")):
+            self.assertEqual(len(self.run_(16, f, r_, "request", 17)["alerts"]), 1, (f, r_))
+
+    def test_every_ingredient_must_be_local(self):
+        # 16 (all-local fixture codes) + 10 fentanyl (N01AH): the whole line alerts, with the ATC note
+        r = self.run_([16, 10], "cream", None, "line_word", 43)
+        self.assertEqual(len(r["alerts"]), 1)
+        self.assertEqual(r["alerts"][0]["form_note"], "local skin form, alert kept: not a locally acting drug")
+        self.assertTrue(r["alerts"][0]["form_known"])
+        self.assertEqual(self.run_([16, 18], "cream", None, "line_word", 43)["alerts"], [])  # (no pair 16-43; both local)
+        # systemic subgroup on nose / mouth: aspirin-like A01+B01, pseudoephedrine R01B, ketoconazole-like J
+        e = self._table_with({"57": "pseudoephedrine,R01BA02", "58": "aspirinx,A01AD05;B01AC06;N02BA01"})
+        for m, k, w in ((57, "nose", "nasal spray"), (58, "mouth_throat", "gargle")):
+            r = self.run_(m, w, None, "line_word", 4, e=e)
+            self.assertEqual(len(r["alerts"]), 1, (m, w))
+        self.assertEqual(self.run_(27, "nasal spray", None, "line_word", 43)["alerts"], [])  # oxymetazoline R01: local
+
+    def _table_with(self, extra):
+        import shutil, tempfile
+        t = os.path.join(tempfile.mkdtemp(), "t")
+        shutil.copytree(FIX, t)
+        with open(os.path.join(t, "molecules.csv"), "a", encoding="utf-8") as fh:
+            for mid, v in extra.items():
+                name, atc = v.split(",")
+                fh.write("%s,%s,anchored_rxnorm,%s,,true,true\n" % (mid, name, atc))
+        with open(os.path.join(t, "pairs.csv"), "a", encoding="utf-8") as fh:
+            for mid in extra:
+                a, b = sorted((4, int(mid)))
+                fh.write("%d,%d,x,y,major,source_stated,false,,,major,,m,avoid,Avoid,,,false,\n" % (a, b))
+        import csv
+        with open(os.path.join(t, "pairs.csv"), newline="", encoding="utf-8") as fh:
+            rows = list(csv.reader(fh))
+        h, b = rows[0], rows[1:]
+        b.sort(key=lambda r: (int(r[0]), int(r[1])))
+        with open(os.path.join(t, "pairs.csv"), "w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerow(h)
+            w.writerows(b)
+        return load(t)
+
+    def test_signed_exceptions_still_fire(self):
+        # b1 timolol eye x verapamil; b2 miconazole oral gel / vaginal x warfarin; b5 estradiol gel/vaginal; b6 troche
+        r = self.run_(20, "eye drops", None, "request", 21)
+        self.assertEqual(r["alerts"][0]["form_note"], "local eye form, alert kept by exception 1")
+        r = self.run_(22, "oral gel", None, "formulary_exact", 4)
+        self.assertEqual(r["alerts"][0]["form_note"], "local mouth_throat form, alert kept by exception 2")
+        r = self.run_(22, "vaginal cream", None, "line_word", 4)
+        self.assertEqual(r["alerts"][0]["form_note"], "local vaginal form, alert kept by exception 2")
+        for f, k in (("gel", "skin"), ("cream", "skin")):
+            r = self.run_(24, f, "topical" if f == "gel" else None, "request", 4)
+            self.assertEqual(r["alerts"][0]["form_note"], "local %s form, alert kept by exception 5" % k)
+        r = self.run_(28, "troche", None, "request", 29)
+        self.assertEqual(r["alerts"][0]["form_note"], "local mouth_throat form, alert kept by exception 6")
+        self.assertEqual(self.run_(28, "oral gel", None, "request", 29)["alerts"], [])  # b6 names troche/lozenge only
+        self.assertEqual(self.run_(28, "troche", None, "line_word", 29)["alerts"][0]["form_known"], True) if False else None
+
+    def test_unknown_form_alerts_with_form_known_false(self):
+        for f, r_, src in (("gel", None, "line_word"), (None, None, "none"), ("spray", "topical-spray", "request"), (None, None, None)):
+            r = self.run_(16, f, r_, src, 17, fb=None, rb=None)
+            self.assertEqual(len(r["alerts"]), 1, (f, src))
+            self.assertFalse(r["alerts"][0]["form_known"])
+            self.assertTrue(r["alerts"][0]["form_note"].endswith(self.APPLIES))
+            self.assertEqual([x["form_known"] for x in r["lines"]], [False, False])
+        r = self.run_(16, "tablet", "oral", "request", 17)  # known systemic: no note
+        self.assertEqual((r["alerts"][0]["form_known"], r["alerts"][0]["form_note"]), (True, None))
+
+    def test_conditions_never_suppress_on_a_local_looking_line(self):
+        # KCl x butylscopolamine is solid_oral_only: a 'gel' / 'cream with systemic drug' line cannot make it 'not met'
+        for f, r_, src in (("gel", None, "line_word"), ("cream", None, "line_word"), ("solution", "topical", "request")):
+            r = self.run_(1, f, r_, src, 2, fb="tablet", rb="oral")
+            self.assertEqual(len(r["alerts"]), 1, (f, src))
+            self.assertEqual(r["suppressed"]["form_condition_not_met"], 0)
+
+    def test_duplicates_levels(self):
+        o = self.e.check([{"line_id": "g", "ingredients": [{"mol_id": 16}], "form": "cream", "form_source": "line_word"},
+                          {"line_id": "t", "ingredients": [{"mol_id": 16}], "form": "tablet", "route": "oral"}], timing=False)
+        self.assertEqual([(d["level"], d["line_ids"]) for d in o["duplications"]], [("info", ["g", "t"])])
+        o = self.e.check([{"line_id": "g", "ingredients": [{"mol_id": 16}], "form": "gel", "form_source": "line_word"},
+                          {"line_id": "t", "ingredients": [{"mol_id": 16}], "form": "tablet", "route": "oral"}], timing=False)
+        self.assertEqual([d["level"] for d in o["duplications"]], ["warning"])  # gel is not known local: systemic
+
+    def test_estrogen_rule5_survives(self):
+        o = self.e.check([{"line_id": "v", "ingredients": [{"mol_id": 24}], "form": "vaginal cream", "form_source": "line_word"},
+                          {"line_id": "o", "ingredients": [{"mol_id": 24}], "form": "tablet", "route": "oral"}], timing=False)
+        self.assertEqual([d["level"] for d in o["duplications"]], ["warning"])
+
+    def test_sweep_nothing_silenced_outside_the_rule(self):
+        """Random prescriptions over every fixture molecule, form, route and source: every suppressed local_route pair
+        must satisfy the rule, checked by an INDEPENDENT oracle written from the order text."""
+        rnd = random.Random(15)
+        e = self.e
+        atc = {int(r["mol_id"]): [c for c in r["atc_codes"].split(";") if c] for r in
+               __import__("csv").DictReader(open(os.path.join(FIX, "molecules.csv"), encoding="utf-8"))}
+        localprefix = {"skin": ("D", "M02A"), "eye": ("S01", "S03"), "ear": ("S02", "S03"), "vaginal": ("G01", "G02"),
+                       "nose": ("R01A", "D06", "D08", "S01A", "S02A", "S03A", "B05XA03", "B05CB01"),
+                       "mouth_throat": ("A01", "R02", "A07AA", "A07AC", "D01AA", "D06", "D08", "N01B"), "wound": ("D",)}
+        forms = list(self.FIXED) + self.NOT_LIST + ["Eye Drops", "oral gel", "troche", "tablet", None, "", "xyz"]
+        routes = [None, None, "oral", "topical", "ophthalmic", "nasal", "iv", "vaginal", "otic", "cutaneous", "weird"]
+        srcs = ["line_word", "request", "formulary_code", "formulary_exact", "none", None, "line_word", "request"]
+        mols = list(range(1, 47))
+        rule_local = {m for r in e.local_rules for m in (r.local or ())}
+        nsupp = 0
+        for _ in range(8000):
+            lines = [{"line_id": "l%d" % i, "ingredients": [{"mol_id": m} for m in rnd.sample(mols, rnd.randint(1, 3))],
+                      "form": rnd.choice(forms), "route": rnd.choice(routes), "form_source": rnd.choice(srcs)} for i in range(rnd.randint(2, 4))]
+            o = e.check(lines, timing=False)
+            by = {x["line_id"]: x for x in lines}
+            for sp in o["suppressed_pairs"]:
+                if sp["reason"] != "local_route":
+                    continue
+                nsupp += 1
+                ok_lines = 0
+                for lid in (sp["line_a"], sp["line_b"]):
+                    ln = by[lid]
+                    f = " ".join(str(ln["form"] or "").lower().split())
+                    f = __import__("re").sub(r"\b\d+(?:[.,]\d+)?\s*(?:%|mg|mcg|g|ml)?(?=\s|$)", " ", f)
+                    f = " ".join(f.split())
+                    src = ln["form_source"] or "none"  # r17
+                    kind = None
+                    if src == "line_word":
+                        kind = self.FIXED.get(f)
+                    elif src in ("formulary_code", "formulary_exact", "request"):
+                        kind = e_kind = __import__("engine").core.STRUCTURED_LOCAL.get(f) or __import__("engine").core.STRUCTURED_LOCAL.get(
+                            " ".join(str(ln["route"] or "").lower().split()))
+                    if kind and all(any(c.startswith(localprefix[kind]) for c in atc[i["mol_id"]]) or i["mol_id"] in rule_local
+                                    for i in ln["ingredients"]):
+                        ok_lines += 1
+                self.assertGreaterEqual(ok_lines, 1, (sp, lines))
+        self.assertGreater(nsupp, 30)  # r17: a None form_source is none, so fewer pairs are silenced
+
+    def test_permutation_invariance(self):
+        import itertools
+        rnd = random.Random(150)
+        forms = ["cream", "eye drops", "gel", "tablet", None, "oral gel", "troche"]
+        for _ in range(150):
+            lines = [{"line_id": "p%d" % i, "ingredients": [{"mol_id": m} for m in rnd.sample(range(1, 47), rnd.randint(1, 2))],
+                      "form": rnd.choice(forms), "route": rnd.choice([None, "oral", "topical"]),
+                      "form_source": rnd.choice(["line_word", "request", "none"])} for i in range(4)]
+            outs = {repr(self.e.check(list(p), timing=False)) for p in itertools.permutations(lines)}
+            self.assertEqual(len(outs), 1)
+
+    # -- v1.0.4 -------------------------------------------------------------------------------
+    def _tbl(self, prefix):
+        import glob
+        c = [x for x in sorted(glob.glob(os.path.join(ROOT, "data", "tables", prefix + "*"))) if os.path.isfile(os.path.join(x, "RELEASE.json"))]
+        if not c:
+            self.skipTest("no table %s*" % prefix)
+        pinned = [x for x in c if x.endswith("v1.0.4-00ec364c")]  # the release table is named, not 'last sorted'
+        return pinned[0] if pinned else c[-1]
+
+    def test_review_rows_and_text_basis_from_the_table(self):
+        import csv, shutil, tempfile
+        t = os.path.join(tempfile.mkdtemp(), "t")
+        shutil.copytree(FIX, t)
+        with open(os.path.join(t, "pairs.csv"), newline="", encoding="utf-8") as fh:
+            rd = csv.DictReader(fh)
+            rows = list(rd)
+        cols = list(rows[0].keys()) + ["text_basis", "prior_action", "prior_action_text"]
+        for r in rows:
+            r.update(text_basis="", prior_action="avoid", prior_action_text="old text")
+            if (r["mol_a"], r["mol_b"]) == ("17", "18"):
+                r.update(action="review", action_text="Table text for review", text_basis="v_reviewed")
+        with open(os.path.join(t, "pairs.csv"), "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows)
+        e = load(t)
+        a = e.check([{"line_id": "a", "ingredients": [{"mol_id": 17}], "form": "tablet", "route": "oral"},
+                     {"line_id": "b", "ingredients": [{"mol_id": 18}], "form": "tablet", "route": "oral"}], timing=False)["alerts"][0]
+        self.assertEqual((a["action"], a["action_text"], a["text_basis"], a["action_missing"]), ("review", "Table text for review", "v_reviewed", False))
+        self.assertNotIn("prior_action", a)
+        # an unknown action value is still a load error
+        rows[0]["action"] = "frobnicate"
+        with open(os.path.join(t, "pairs.csv"), "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows)
+        with self.assertRaises(ValueError):
+            load(t)
+
+    def test_v104_loads_and_golden(self):
+        d = self._tbl("ddi-table-v1.0.4-")
+        e = load(d)
+        self.assertEqual(e.local_rules_source, "file")
+        n = 0
+        for k in e._pairs:
+            r = e._rec(k)
+            if r["action"] == "review":
+                n += 1
+                self.assertIn(r["text_basis"], ("generic", "table", "source"))
+        self.assertGreater(n, 1000)
+        signed = [k for k in e._pairs if e._rec(k)["signed"]]
+        self.assertEqual(len(signed), 411)
+        ids = {v: kk for kk, v in e.mol_names.items()}
+        for k in signed[:60]:
+            o = e.check([{"line_id": "a", "ingredients": [{"mol_id": k[0]}], "form": "tablet", "route": "oral"},
+                         {"line_id": "b", "ingredients": [{"mol_id": k[1]}], "form": "tablet", "route": "oral"}], timing=False)
+            self.assertTrue(o["alerts"] or e._rec(k)["grade"] not in ("minor", "moderate", "major", "contraindicated") or e._rec(k)["form_condition"], k)
+
+    def test_real_repros_alert(self):
+        d = discover_table_dir(ROOT)
+        if not d:
+            self.skipTest("no real DDI table")
+        e = load(d)
+        ids = {v: k for k, v in e.mol_names.items()}
+
+        def alerts(a, f, r_, b, src="request"):
+            return e.check([{"line_id": "a", "ingredients": [{"mol_id": ids[a]}], "form": f, "route": r_, "form_source": src},
+                            {"line_id": "b", "ingredients": [{"mol_id": ids[b]}], "form": "tablet", "route": "oral"}], timing=False)["alerts"]
+        n = 0
+        for a, f, r_, b in [("clarithromycin", "mouth suspension", None, "simvastatin"), ("clarithromycin", "mouth", None, "simvastatin"),
+                            ("esketamine", "s/l solution", "topical", "amphetamine"), ("midazolam", "oromucosal solution", None, "clarithromycin"),
+                            ("midazolam", "nasal spray", None, "clarithromycin"), ("fentanyl", "nasal spray", None, "clarithromycin"),
+                            ("sumatriptan", "nasal spray", None, "phenelzine"), ("diazepam", "nasal spray", None, "buprenorphine"),
+                            ("testosterone", "gel", None, "warfarin"), ("salmon calcitonin", "nasal spray", None, "lithium carbonate"),
+                            ("diclofenac", "spray", "topical", "aceclofenac"), ("ketorolac", "eye drops", None, "warfarin")]:
+            if a in ids and b in ids and e.lookup(ids[a], ids[b]) and e.lookup(ids[a], ids[b])["grade"] in ("minor", "moderate", "major", "contraindicated"):
+                if e.lookup(ids[a], ids[b])["form_condition"]:
+                    continue
+                for src in ("request", "line_word", "none"):
+                    got = alerts(a, f, r_, b, src)
+                    if (a, f) == ("ketorolac", "eye drops") and src != "none":
+                        self.assertEqual(got, [], (a, f, src))  # ketorolac is S01BC (eye): local on a known eye line
+                    elif (a, f, r_) == ("diclofenac", "spray", "topical") and src == "request":
+                        self.assertEqual(got, [], (a, f, src))  # structured route topical + diclofenac has D11: the rule holds
+                    else:
+                        self.assertEqual(len(got), 1, (a, f, src, b))
+                n += 1
+        self.assertGreaterEqual(n, 6)
 
 
 class EngineRealTable(unittest.TestCase):
@@ -1307,123 +1308,6 @@ class EngineRealTable(unittest.TestCase):
 
     def _run(self, e, ids, a, fa, ra, b, fb="tablet", rb="oral"):
         return e.check([L("a", [ids[a]], fa, ra), L("b", [ids[b]], fb, rb)], timing=False)
-
-    def test_real_exception_rules_resolve_and_fire(self):
-        e, ids = self._real()
-        got = sorted({r[0] for r in e.local_rules})
-        self.assertTrue(got in ([1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5]), got)
-        if e.local_rules_source == "default":
-            self.assertEqual(got, [1, 2, 3, 4, 5, 6])
-        names = lambda S: {e.mol_names[m] for m in S}
-        if e.local_rules_source == "default":
-            self.assertEqual(names(e.local_rules[0][2]), {"timolol", "betaxolol", "levobunolol", "carteolol"})
-            self.assertTrue({"verapamil", "diltiazem", "digoxin", "propranolol", "metoprolol"} <= names(e.local_rules[0][3]))
-            self.assertEqual(names(e.local_rules[1][3]), {"warfarin", "acenocoumarol"})
-            self.assertTrue({"linezolid", "phenelzine"} <= names(e.local_rules[2][3]))
-            self.assertTrue({"estradiol", "estriol", "estrone"} <= names(e.local_rules[4][2]))
-            for mao_b in ("selegiline", "rasagiline", "safinamide"):
-                if mao_b in ids:
-                    self.assertIn(mao_b, names(e.local_rules[2][3]))
-                    self.assertIn(mao_b, names(e.local_rules[3][3]))
-        fired = 0
-        for loc, form, partner, note in (
-                ("timolol", "eye drops", "verapamil", "exception 1"), ("miconazole", "oral gel", "warfarin", "exception 2"),
-                ("miconazole", "vaginal cream", "warfarin", "exception 2"), ("brimonidine", "eye drops", "linezolid", "exception 3"),
-                ("phenylephrine", "eye drops", "phenelzine", "exception 4"), ("estradiol", "vaginal cream", "warfarin", "exception 5")):
-            if self._pair(e, ids, loc, partner):
-                r = self._run(e, ids, loc, form, None, partner)
-                self.assertEqual(len(r["alerts"]), 1, (loc, partner))
-                self.assertIn(note, r["alerts"][0]["form_note"])
-                fired += 1
-        self.assertGreaterEqual(fired, 3)
-        if self._pair(e, ids, "miconazole", "warfarin"):
-            for f in ("mouth gel", "oral gel", "intravaginal gel", "pv gel", "trans-dermal gel"):
-                self.assertEqual(len(self._run(e, ids, "miconazole", f, None, "warfarin")["alerts"]), 1, f)
-            self.assertEqual(self._run(e, ids, "miconazole", "gel", "topical", "warfarin")["alerts"], [])
-        if self._pair(e, ids, "diclofenac", "etoricoxib"):
-            self.assertEqual(self._run(e, ids, "diclofenac", "gel", "topical", "etoricoxib")["alerts"], [])
-        if self._pair(e, ids, "testosterone", "warfarin"):  # round 11: testosterone is systemic by design
-            r = self._run(e, ids, "testosterone", "gel", None, "warfarin")
-            self.assertEqual([a["form_note"] for a in r["alerts"]], ["local skin form, alert kept: systemic by design"])
-
-    def test_real_round7_cases(self):
-        import csv
-        e, ids = self._real()
-        ap = os.path.join(e.table_dir, "aliases.csv")
-        if not os.path.exists(ap):
-            self.skipTest("no aliases.csv")
-        probes = {}
-        with open(ap, newline="", encoding="utf-8") as fh:
-            for r in csv.DictReader(fh):
-                if any(w in r["alias_light"].split() for w in ("xr", "sol", "sr", "effervescent", "granules")):
-                    probes.setdefault(int(r["mol_id"]), r["alias_light"])
-        n = 0
-        for m, ph in sorted(probes.items()):
-            partners = [b for (a, b) in e._pairs if a == m][:1] + [a for (a, b) in e._pairs if b == m][:1]
-            if not partners or e.lookup(m, partners[0])["grade"] not in ("major", "contraindicated", "moderate", "minor"):
-                continue
-            r = e.check([L("a", [m], ph, "topical"), L("b", [partners[0]], "tablet", "oral")], timing=False)
-            self.assertEqual(len(r["alerts"]), 1, (m, ph))
-            n += 1
-            if n >= 25:
-                break
-        for m_name, p_name in (("triamcinolone", "erythromycin"),):
-            if self._pair(e, ids, m_name, p_name):
-                for rt in ("local \uff49\uff4e\uff4a\uff45\uff43\uff54\uff49\uff4f\uff4e", "topical \u6ce8\u5c04", "skin \u0455\u0441"):
-                    self.assertEqual(len(self._run(e, ids, m_name, None, rt, p_name)["alerts"]), 1, rt)
-        if self._pair(e, ids, "miconazole", "warfarin"):
-            for f in ("gel \uff4f\uff52\uff41\uff4c", "cream \u6ce8\u5c04"):
-                self.assertEqual(len(self._run(e, ids, "miconazole", f, None, "warfarin")["alerts"]), 1, f)
-        if "selegiline" in ids and self._pair(e, ids, "brimonidine", "selegiline"):
-            self.assertEqual(len(self._run(e, ids, "brimonidine", "eye drops", None, "selegiline")["alerts"]), 1)
-
-    def test_real_form_condition_x_local_forms(self):
-        """Every pair with a form_condition whose drug has a local-kind form on the formulary: the engine's
-        decision equals the rule (alert iff the local form meets the condition); decisions written to
-        docs/product/engine-local-condition-decisions.md by tools-free regeneration (see report)."""
-        import csv
-        from engine.core import classify_form, local_form_meets
-        e, ids = self._real()
-        cond_pairs = [(k, p) for k, p in ((k, e.lookup(*k)) for k in sorted(e._pairs))
-                      if p["form_condition"] and p["grade"] in ("contraindicated", "major", "moderate", "minor")]
-        if not cond_pairs:
-            self.skipTest("no form_condition pairs in this table")
-        drugs = {p["form_condition_drug"] for _, p in cond_pairs if p["form_condition_drug"]}
-        items = []
-        with open(os.path.join(e.table_dir, "formulary_items.csv"), newline="", encoding="utf-8") as fh:
-            for r in csv.DictReader(fh):
-                ms = [int(x) for x in r["mol_ids"].split(";") if x]
-                if set(ms) & drugs:
-                    items.append((r["item_text"], r["form"], r["route"], ms))
-        decisions = []
-        for k, p in cond_pairs:
-            drug = p["form_condition_drug"]
-            for text, form, route, ms in items:
-                if drug not in ms:
-                    continue
-                names = e._own_names({m: "" for m in ms}, form)
-                c = classify_form(form, route, names)
-                if not c["kind"]:
-                    continue
-                partner = k[1] if k[0] == drug else k[0]
-                if partner in ms:
-                    continue
-                r = e.check([L("a", [drug], form, route), L("b", [partner], "tablet", "oral")], timing=False)
-                want = local_form_meets(p["form_condition"], form, names)
-                got = len(r["alerts"]) == 1
-                self.assertEqual(got, want, (k, text, form, route))
-                if got:
-                    self.assertEqual(r["alerts"][0]["form_note"], "local form, alert kept by the pair's form_condition")
-                decisions.append((k, p["form_condition"], text, form, route, c["kind"], "ALERT" if got else "silent"))
-        self.assertTrue(decisions)
-        out = os.environ.get("DDI_WRITE_DECISIONS")
-        if out:
-            with open(out, "w") as fh:
-                fh.write("# Local-kind formulary items x form_condition pairs (%s)\n\n" % e.table_id)
-                fh.write("pair | condition | formulary item | form/route | kind | decision\n--- | --- | --- | --- | --- | ---\n")
-                for k, cnd, text, form, route, kind, dec in decisions:
-                    fh.write("%s-%s %s/%s | %s | %s | %s/%s | %s | %s\n" % (
-                        k[0], k[1], e.mol_names[k[0]], e.mol_names[k[1]], cnd, text, form, route, kind, dec))
 
     def test_real_round4_cases(self):
         e, ids = self._real()

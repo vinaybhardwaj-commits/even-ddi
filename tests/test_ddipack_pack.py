@@ -276,8 +276,20 @@ class FixtureTests(unittest.TestCase):
             ddipack.open(os.path.join(self.tmp, "other.db"))
 
 
+def _is_pack_file(p):
+    try:
+        with open(p, "rb") as f:
+            return f.read(16).startswith(b"SQLite format 3")
+    except OSError:
+        return False
+
+
 def discover_real():
+    """The real table FOLDER (these tests compare the pack with the folder's CSV files). A .ddipack given as
+    DDI_TABLE_DIR has no folder to compare with: None, and the tests skip with that reason."""
     d = os.environ.get("DDI_TABLE_DIR")
+    if d and os.path.isfile(d) and _is_pack_file(d):
+        return None
     cands = [d] if d else []
     cands += [os.path.join(ROOT, "data", "tables", "CURRENT"), os.path.join(ROOT, "data", "tables", "STAGING")]
     for c in cands:
@@ -294,7 +306,7 @@ class RealTableTests(unittest.TestCase):
     def test_real(self):
         tdir = discover_real()
         if not tdir:
-            self.skipTest("no real table found (DDI_TABLE_DIR, data/tables/CURRENT|STAGING|ddi-table-v0.9-*)")
+            self.skipTest("needs a table FOLDER to compare with (DDI_TABLE_DIR is a .ddipack, or no real table found)")
         tmp = tempfile.mkdtemp(prefix="ddipack_real_")
         self.addCleanup(shutil.rmtree, tmp, True)
         out = os.path.join(tmp, os.path.basename(tdir) + ".ddipack")
@@ -319,6 +331,27 @@ class RealTableTests(unittest.TestCase):
                 self.assertEqual(x, y, fn); n += 1
             self.assertEqual(n, p.count(fn))
             self.assertEqual(n, len(folder_rows(tdir, fn)))
+
+
+    def test_content_digest_is_a_property_of_the_table(self):
+        """Two builds, a build read back, and the folder read directly all give ONE content digest."""
+        from ddipack.canon import content_digests
+        tdir = discover_real()
+        if not tdir:
+            self.skipTest("needs a table FOLDER to compare with (DDI_TABLE_DIR is a .ddipack, or no real table found)")
+        tmp = tempfile.mkdtemp(prefix="ddipack_pin_")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        outs = []
+        for i, c in enumerate(("pin-a", "pin-b")):
+            o = os.path.join(tmp, "p%d.ddipack" % i)
+            B.build(tdir, o, commit=c)
+            outs.append(o)
+        with ddipack.open(outs[0]) as a, ddipack.open(outs[1]) as b, ddipack.source(tdir) as f:
+            folder = content_digests(f)[0]
+            self.assertEqual(a.content_sha256, b.content_sha256)
+            self.assertEqual(a.content_sha256, folder)
+            self.assertEqual(a.recompute_content()[0], folder)
+            self.assertEqual(content_digests(a)[0], folder)
 
 
 if __name__ == "__main__":

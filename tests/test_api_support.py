@@ -1,4 +1,4 @@
-"""Lane P3 test support: fakes honouring PRODUCT-INTERFACES, table discovery, HTTP helpers."""
+"""Test support: fakes honouring the resolver/engine interfaces, table discovery, HTTP helpers."""
 import csv
 import glob
 import http.client
@@ -159,7 +159,7 @@ class Keys:
 class LiveServer:
     """Starts api.server on an ephemeral loopback port; always stopped by the test."""
 
-    def __init__(self, service, rate=None, log=None, keys=None):
+    def __init__(self, service, rate=None, log=None, keys=None, read_timeout=10.0):
         from api.keys import KeyStore
         from api.ratelimit import RateLimiter
         from api.reqlog import RequestLog
@@ -168,7 +168,7 @@ class LiveServer:
         self.tmp = tempfile.mkdtemp(prefix="ddi-live-")
         self.logpath = log or os.path.join(self.tmp, "requests.log")
         self.srv = make_server(service, "127.0.0.1", 0, KeyStore(self.keys.path),
-                               RateLimiter(*(rate or (1000, 1000))), RequestLog(self.logpath))
+                               RateLimiter(*(rate or (1000, 1000))), RequestLog(self.logpath), read_timeout=read_timeout)
         self.port = self.srv.server_address[1]
         self.t = threading.Thread(target=self.srv.serve_forever, daemon=True)
         self.t.start()

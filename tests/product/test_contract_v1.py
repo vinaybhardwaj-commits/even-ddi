@@ -1,10 +1,11 @@
-"""API CONTRACT TESTS (ORDER 071 / ADD-071.md) against a server started with a THROWAWAY key in a temp dir.
+"""API CONTRACT TESTS against a server started with a THROWAWAY key in a temp dir.
 Uses the real api.serve when it supports --keys (071 round shipped), else the contract-faithful fake (labelled in the output)."""
+import re
 import hashlib, http.client, json, os, secrets, socket, subprocess, sys, tempfile, time, unittest
 from urllib.parse import urlparse
 
 from tests.product import backends, fake_v1
-from tests.product.tabledata import FIXTURE, ROOT
+from tests.product.tabledata import FIXTURE, ROOT, Table
 
 VERSIONS = ("table_version", "engine_version", "api_version")
 REAL = backends.real_available()["api"]
@@ -13,6 +14,9 @@ DOC_LOG_KEYS = {"ts", "path", "key_id", "client_ref", "status", "n_items", "n_re
 
 
 def real_table():
+    """The table under test (run.py sets P4_TABLE), else the discovered real table."""
+    if os.environ.get("P4_TABLE"):
+        return os.environ["P4_TABLE"]
     from tests.product.tabledata import discover_real
     return discover_real()[0]
 
@@ -46,6 +50,10 @@ def call(url, method, path, body=None, headers=None):
     return r.status, js, dict(r.getheaders())
 
 
+# text_basis values: the engine's own (generic, none, table) and opaque audit codes from the table build (a lowercase code)
+TEXT_BASIS = ("generic", "none", "table")
+
+
 class V1(unittest.TestCase):
     TABLE = FIXTURE
     RATE = "20:40"
@@ -68,6 +76,7 @@ class V1(unittest.TestCase):
             self.assertTrue(js.get(k), "%s missing %s" % (where, k))
         self.assertEqual(js["api_version"], "v1")
         self.assertEqual(js["table_version"], js.get("table_id", js["table_version"]))
+        self.assertEqual(js["table_id"], Table(self.TABLE).table_id, where + ": answer table_id must be the served RELEASE.json table_id")
 
     ITEMS = {"items": [{"text": "warfarin"}, {"text": "aspirin"}, {"text": "xyzzy plugh"}], "client_ref": "ref-1"}
 
@@ -78,6 +87,26 @@ class V1(unittest.TestCase):
             self.versions(js, "/v1/check")
             self.assertEqual([a["id"] for a in js["alerts"]], ["1-2"])
             self.assertEqual(js["client_ref"], "ref-1")
+
+    def test_order_082c_minor_only_in_information(self):
+        items = {"items": [{"text": "warfarin"}, {"text": "paracetamol"}]}  # fixture pair: minor
+        st, a, _ = call(self.url, "POST", "/v1/check", items, self.auth())
+        self.assertEqual(st, 200)
+        self.assertEqual((a["alerts"], a["information"], a["minor_withheld"]), ([], [], 1))
+        st, b, _ = call(self.url, "POST", "/v1/check", dict(items, options={"include_minor": True}), self.auth())
+        self.assertEqual(st, 200)
+        self.assertEqual([x["grade"] for x in b["information"]], ["minor"])
+        self.assertEqual((b["alerts"], b["minor_withheld"]), ([], 0))
+        st, c, _ = call(self.url, "POST", "/v1/check", dict(items, options={"include_minor": "yes"}), self.auth())
+        self.assertEqual(st, 400); self.versions(c, "400 include_minor")
+
+    def test_served_table_is_pinned_and_matches_release(self):
+        st, js, _ = call(self.url, "GET", "/v1/version")
+        self.assertEqual(st, 200)
+        self.assertEqual(js["table_id"], Table(self.TABLE).table_id)
+        if REAL:
+            self.assertIs(js.get("pinned"), True)
+            self.assertEqual(js.get("pack_format"), "ddipack-1")
 
     def test_unresolved_listed_explicitly(self):
         st, js, _ = call(self.url, "POST", "/v1/check", self.ITEMS, self.auth())
@@ -187,6 +216,7 @@ class V1(unittest.TestCase):
 
 @unittest.skipUnless(REAL, "real api.serve needed")
 class V1RealTable(unittest.TestCase):
+    TABLE = None
     """Real table: CI/major pairs the table has no action for must say so (action_missing), e.g. ketoconazole + atorvastatin."""
 
     @classmethod
@@ -194,7 +224,7 @@ class V1RealTable(unittest.TestCase):
         d = real_table()
         if not d:
             raise unittest.SkipTest("no real table")
-        cls.table = d
+        cls.table = cls.TABLE = d
         cls.url, cls.stop, cls.kind, cls.key, cls.log_path = boot(d, "100000:100000")
         print("\ncontract tests (real table %s) served by: %s" % (os.path.basename(d), cls.kind))
 
@@ -209,17 +239,23 @@ class V1RealTable(unittest.TestCase):
     def test_action_missing_on_contraindicated_without_action(self):
         st, js, _ = self.post([{"text": "ketoconazole"}, {"text": "atorvastatin"}])
         self.assertEqual(st, 200)
+        self.assertEqual((js["table_id"], js["table_version"]), (Table(self.table).table_id,) * 2)
         al = [a for a in js["alerts"] if a["name_a"] == "ketoconazole" or a["name_b"] == "ketoconazole"]
         self.assertEqual(len(al), 1, js["alerts"])
         a = al[0]
         self.assertEqual(a["grade"], "contraindicated")
-        self.assertIs(a.get("action_missing"), True)
-        self.assertIsNone(a["action"])
+        import csv
+        row = next(r for r in csv.DictReader(open(os.path.join(self.table, "pairs.csv"))) if (int(r["mol_a"]), int(r["mol_b"])) == (a["mol_a"], a["mol_b"]))
+        if row["action"] in ("", "none") and not row["action_text"]:  # table carries no action: null + action_missing (older tables)
+            self.assertIs(a.get("action_missing"), True)
+            self.assertIsNone(a["action"])
+        else:  # table carries an action (v1.0.4: 'review' accepted): served as is, never flagged missing
+            self.assertFalse(a.get("action_missing"))
+            self.assertEqual(a["action"], row["action"])
 
     def test_action_missing_never_silently_none_for_ci_major(self):
         import csv
         rows = [r for r in csv.DictReader(open(os.path.join(self.table, "pairs.csv"))) if r["grade"] in ("contraindicated", "major")]
-        rows = rows[:: max(1, len(rows) // 60)]
         names = {int(r["mol_id"]): r["preferred_name"] for r in csv.DictReader(open(os.path.join(self.table, "molecules.csv")))}
         checked = 0
         for r in rows:
@@ -230,12 +266,17 @@ class V1RealTable(unittest.TestCase):
                 continue  # name did not resolve to the molecule or a form condition applied: not this test's subject
             checked += 1
             x = al[0]
+            self.assertTrue(x.get("text_basis") in TEXT_BASIS or re.fullmatch(r"[a-z0-9_]+", str(x.get("text_basis"))), (names[a], names[b]))
             if r["action"] in ("none", ""):
-                self.assertIs(x.get("action_missing"), True, (names[a], names[b]))
-                self.assertIsNone(x["action"])
+                if r["grade"] == "major" and not (r["action_text"] or "").strip():  # major with neither action nor text: generic review text
+                    self.assertEqual((x["action"], x.get("action_missing"), x.get("text_basis")), ("review", False, "generic"), (names[a], names[b]))
+                else:  # contraindicated, or major whose row has text but action none (v1.0.3: acyclovir x xylometazoline): null + action_missing, never "no action needed"
+                    self.assertIs(x.get("action_missing"), True, (names[a], names[b]))
+                    self.assertIsNone(x["action"], (names[a], names[b]))
             else:
                 self.assertFalse(x.get("action_missing"), (names[a], names[b]))
         self.assertGreater(checked, 10)
+        self.assertGreater(checked, len(rows) // 2, "too many rows skipped: %d checked of %d" % (checked, len(rows)))
 
     def test_no_interaction_data_for_unknown_molecule_rows(self):
         st, js, _ = self.post([{"text": "warfarin"}, {"text": "xyzzy plugh"}])

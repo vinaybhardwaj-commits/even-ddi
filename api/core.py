@@ -1,9 +1,10 @@
 """Pure request logic: validation, resolve -> engine -> answer. No HTTP here.
 
-resolver and engine are injected objects honouring .bc/PRODUCT-INTERFACES.md,
+resolver and engine are injected objects honouring the product interface notes,
 so this module is tested against fakes and run against the real packages.
 """
 import csv
+import hashlib
 import json
 import os
 import re
@@ -18,9 +19,14 @@ _BODY_KEYS = {"items", "options", "client_ref", "context"}
 _CLIENT_REF = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
 LOG_NAME_MAX = 80
 LOG_PAIRS_MAX = 200
-_ITEM_KEYS = {"line_id", "text", "code", "form", "route", "dose"}
+_ITEM_KEYS = {"line_id", "text", "code", "form", "route", "dose", "status", "start", "stop"}
+ITEM_STATUSES = ("active", "prn", "stopped", "planned", "held")
+LINE_ID_MAX = 128
+_ISO_DATE = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})", re.ASCII)
+_ISO_DATETIME = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})T([01][0-9]|2[0-3]):([0-5][0-9])(:[0-5][0-9])?(Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])?", re.ASCII)
+ALERT_ID_RECIPE = 2
 _OPTION_KEYS = {"min_grade", "include_minor"}
-ALERT_GRADES = ("contraindicated", "major", "moderate")  # minor is information, not an alert (ORDER 082c)
+ALERT_GRADES = ("contraindicated", "major", "moderate")  # minor is information, not an alert
 _OPTIONAL_STR = ("code", "form", "route", "dose")
 
 
@@ -69,6 +75,32 @@ def _valid_text(obj):
         elif isinstance(o, list):
             stack.extend(o)
     return True
+
+
+def _iso_ok(v):
+    """True for an ISO 8601 date YYYY-MM-DD or date-time YYYY-MM-DDThh:mm[:ss][Z|+hh:mm] (a real calendar date)."""
+    m = _ISO_DATE.fullmatch(v) or _ISO_DATETIME.fullmatch(v)
+    if not m:
+        return False
+    try:
+        datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return False
+    return True
+
+
+def alert_id(a, lines=None):
+    """Stable id of an alert's own content (recipe 2): the pair, what the prescriber is told, and the form_known /
+    local_kind of both lines (so a fail-safe topical alert and a known systemic one of the same pair differ).
+    `lines` maps line_id -> the engine's per-line dict.
+    Not the table id, line ids or provenance fields, so a table release that leaves the advice unchanged keeps it."""
+    payload = json.dumps([ALERT_ID_RECIPE, a.get("mol_a"), a.get("mol_b"), a.get("grade"), a.get("action"),
+                          a.get("action_text"), a.get("form_condition")]
+                         + [v for lid in (a.get("line_a"), a.get("line_b"))
+                            for v in ((lines or {}).get(lid, {}).get("form_known"),
+                                      (lines or {}).get(lid, {}).get("local_kind"))],
+                         ensure_ascii=False, separators=(",", ":"))
+    return "a%d-%s" % (ALERT_ID_RECIPE, hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16])
 
 
 class BadRequest(Exception):
@@ -195,7 +227,7 @@ class Service:
         if extra:
             raise BadRequest("%d unknown field(s)" % len(extra))
         cref = body.get("client_ref")
-        if cref is not None and not (isinstance(cref, str) and _CLIENT_REF.match(cref)):
+        if cref is not None and not (isinstance(cref, str) and _CLIENT_REF.fullmatch(cref)):
             raise BadRequest("client_ref must be a string of 1-64 characters from A-Z a-z 0-9 . _ : -")
         ctx = body.get("context")
         if ctx is not None and not isinstance(ctx, dict):
@@ -234,8 +266,10 @@ class Service:
             if text is None and not (isinstance(code, str) and code.strip()):
                 raise BadRequest("items[%d] needs text or code" % i)
             lid = it.get("line_id", "L%d" % i)
-            if not isinstance(lid, str) or not lid:
+            if not isinstance(lid, str):
                 raise BadRequest("items[%d].line_id must be a non-empty string" % i)
+            if not 1 <= len(lid) <= LINE_ID_MAX:
+                raise BadRequest("items[%d].line_id must be 1-%d characters" % (i, LINE_ID_MAX))
             if lid in seen:
                 raise BadRequest("items[%d].line_id duplicates an earlier line_id" % i)
             seen.add(lid)
@@ -244,6 +278,15 @@ class Service:
                 v = it.get(k)
                 if v is not None and not isinstance(v, str):
                     raise BadRequest("items[%d].%s must be a string or null" % (i, k))
+                rec[k] = v
+            st = it.get("status")
+            if st is not None and st not in ITEM_STATUSES:  # also rejects non-strings
+                raise BadRequest("items[%d].status must be one of %s" % (i, ", ".join(ITEM_STATUSES)))
+            rec["status"] = st
+            for k in ("start", "stop"):
+                v = it.get(k)
+                if v is not None and not (isinstance(v, str) and _iso_ok(v)):
+                    raise BadRequest("items[%d].%s must be an ISO 8601 date or date-time" % (i, k))
                 rec[k] = v
             clean.append(rec)
         return {"items": clean, "min_grade": min_grade, "include_minor": include_minor, "client_ref": cref,
@@ -291,6 +334,33 @@ class Service:
                         out.add(k)
         return sorted(out)
 
+    @staticmethod
+    def line_form_fields(r, it):
+        """(form, route, form_source) the engine sees for a resolved line.
+        form_source is the resolver's own value. It is 'request' only where the CLIENT's structured form/route
+        produced it; a local word the resolver read from the line's text is never promoted to 'request'. A missing or
+        unknown value is 'none' (the engine never treats a line from text as structured)."""
+        form, route, fs = r.get("form"), r.get("route"), r.get("form_source")
+        if fs not in ("formulary_code", "formulary_exact", "request", "line_word", "none"):
+            fs = "none"
+        c_form, c_route = (it.get("form") or "").strip(), (it.get("route") or "").strip()
+        if fs == "request" and not (c_form or c_route):
+            fs = "none"  # 'request' without a client field is not a client field
+        if fs in ("line_word", "none", "formulary_code", "formulary_exact") and c_route:
+            try:
+                from engine.core import STRUCTURED_LOCAL, _norm_val
+                from resolver.normalise import canonical_route
+                ok = canonical_route(it["route"]) and canonical_route(it["route"]) == route
+            except Exception:
+                ok = False
+            if ok:
+                # the client's own route is a structured field: the line is judged on it, and a LOCAL form word that
+                # came from the line's text is not a structured field (a plain dosage form stays: it can contradict)
+                if fs in ("line_word", "none") and form and _norm_val(form) in STRUCTURED_LOCAL:
+                    form = None
+                fs = "request"
+        return form, route, fs
+
     def check(self, raw):
         """bytes -> (status, dict, info). Never a partial answer. info feeds the request log
         (counts + unresolved/no-data names only; never other item text)."""
@@ -310,11 +380,19 @@ class Service:
                 r = dict(self.resolver.resolve(it["text"], code=it["code"],
                                                form=it["form"], route=it["route"]))
                 r["line_id"] = it["line_id"]
+                # echoed untouched, no effect on the check (reserved for v2). `status` is the resolver's own key
+                # (resolved/unresolved), so the item's status is echoed as `item_status`.
+                r["item_status"], r["start"], r["stop"] = it["status"], it["start"], it["stop"]
+                r.setdefault("form_known", None)
+                r.setdefault("local_kind", None)  # replaced by the engine's per-line answer below
+                if (not it["text"]) and (it["code"] or "").strip() and r.get("unresolved_reason") == "empty":
+                    r["unresolved_reason"] = "no_match"  # a code-only line with an unknown code: not "empty"
                 resolved.append(r)
                 if r.get("status") == "resolved":
                     ings = r.get("ingredients") or []
+                    f_form, f_route, f_src = self.line_form_fields(r, it)
                     lines.append({"line_id": it["line_id"], "ingredients": ings,
-                                  "form": r.get("form"), "route": r.get("route"), "dose": it["dose"]})
+                                  "form": f_form, "route": f_route, "dose": it["dose"], "form_source": f_src})
                     for ing in ings:
                         hp = ing.get("has_pairs")
                         if hp is None:
@@ -324,13 +402,25 @@ class Service:
                             nodata.append({"line_id": it["line_id"], "text": r.get("input", it["text"]),
                                            "mol_id": ing["mol_id"], "name": ing.get("name"),
                                            "reason": "no table rows"})
+                    for part in r.get("unchecked_parts") or []:
+                        # a partly checked line lists each part it could not check, so it cannot be missed
+                        unresolved.append({"line_id": it["line_id"], "text": part.get("text"),
+                                           "reason": part.get("reason") or "not_checkable_component",
+                                           "part_of_line": True})
                 else:
                     unresolved.append({"line_id": it["line_id"], "text": it["text"] or (it["code"] or ""),
                                        "reason": r.get("unresolved_reason") or "no_match"})
             res = self.engine.check(lines)
+            info_by_line = {d.get("line_id"): d for d in (res.get("lines") or [])}
+            for r in resolved:
+                d = info_by_line.get(r["line_id"])
+                if d is not None:
+                    r["form_known"], r["local_kind"] = d.get("form_known"), d.get("local_kind")  # the engine's own value
             all_alerts = sorted(res.get("alerts") or [], key=alert_sort_key)
             minor = [a for a in all_alerts if a.get("grade") == "minor"]
             alerts = [a for a in all_alerts if a.get("grade") != "minor"]  # minor is information, never an alert
+            for a in all_alerts:
+                a["alert_id"] = alert_id(a, info_by_line)
             if min_grade is not None:
                 cut = GRADE_RANK[min_grade]
                 alerts = [a for a in alerts if GRADE_RANK.get(a.get("grade"), 99) <= cut]

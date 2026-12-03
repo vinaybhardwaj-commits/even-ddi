@@ -20,7 +20,7 @@ def sha256_file(path):
 
 
 def detect_form(path):
-    """Return 'A' (JSON Lines), 'B' (pair CSV) or 'C' (CDMSS TSV) from the first non-empty line."""
+    """Return 'A' (JSON Lines), 'B' (pair CSV) or 'C' (reference-checker TSV) from the first non-empty line."""
     with open(path, encoding="utf-8-sig") as f:
         for line in f:
             s = line.strip()
@@ -29,7 +29,7 @@ def detect_form(path):
             if s.startswith("{"):
                 return "A"
             tcols = [c.strip().lower() for c in s.split("\t")]
-            if {"cdmss_grade", "item_a", "item_b", "n"} <= set(tcols):
+            if {"ref_grade", "item_a", "item_b", "n"} <= set(tcols):
                 return "C"
             cols = [c.strip().lower() for c in next(csv.reader([s]))]
             if "drug_a" in cols and "drug_b" in cols and any(c in N_ALIASES for c in cols):
@@ -106,7 +106,7 @@ def read_form_a(path):
 
 
 def read_form_c(path):
-    """Form C: TSV cdmss_grade, item_a, item_b, n. -> (rows, rejected line numbers)."""
+    """Form C: TSV ref_grade, item_a, item_b, n. -> (rows, rejected line numbers)."""
     from .core import RANK
     rows, rejected, ix = [], [], None
     with open(path, encoding="utf-8-sig", newline="") as f:
@@ -118,9 +118,9 @@ def read_form_c(path):
             if ix is None:
                 h = [c.strip().lower() for c in rec]
                 try:
-                    ix = [h.index(k) for k in ("cdmss_grade", "item_a", "item_b", "n")]
+                    ix = [h.index(k) for k in ("ref_grade", "item_a", "item_b", "n")]
                 except ValueError:
-                    raise InputError("Form C header must have cdmss_grade, item_a, item_b, n")
+                    raise InputError("Form C header must have ref_grade, item_a, item_b, n")
                 continue
             try:
                 g, a, b, n = (rec[k].strip() for k in ix)
@@ -130,5 +130,5 @@ def read_form_c(path):
             except (ValueError, IndexError):
                 rejected.append(i)
                 continue
-            rows.append({"line": i, "cdmss_grade": g.lower(), "item_a": a, "item_b": b, "n": n})
+            rows.append({"line": i, "ref_grade": g.lower(), "item_a": a, "item_b": b, "n": n})
     return rows, rejected

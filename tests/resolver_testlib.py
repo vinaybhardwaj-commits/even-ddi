@@ -21,3 +21,20 @@ def discover_table():
     cands = sorted(p for p in base.glob("ddi-table-v0.9-*") if (p / "RELEASE.json").exists()) \
         if base.is_dir() else []
     return cands[-1] if cands else None
+
+
+def named_table_dir(name):
+    """data/tables/<name> if unpacked there; else the DDI_TABLE_DIR folder when its RELEASE.json is that table (a .ddipack
+    given to DDI_TABLE_DIR is unpacked into a temp folder by tests/__init__); else a path that does not exist."""
+    d = ROOT / "data" / "tables" / name
+    if (d / "RELEASE.json").is_file():
+        return str(d)
+    env = os.environ.get("DDI_TABLE_DIR")
+    if env and (Path(env) / "RELEASE.json").is_file():
+        try:
+            import json
+            if json.loads((Path(env) / "RELEASE.json").read_text(encoding="utf-8")).get("table_id") == name:
+                return env
+        except (OSError, ValueError):
+            pass
+    return str(d)

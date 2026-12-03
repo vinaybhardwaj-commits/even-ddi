@@ -1,4 +1,4 @@
-"""Lane P3 round 2: thread safety. 8 threads x 500 POST /v1/check against one warm service; every answer
+"""Thread safety. 8 threads x 500 POST /v1/check against one warm service; every answer
 must equal the single-threaded answer for the same body (timing_ms excluded). Fixture always; real table if any."""
 import http.client
 import json

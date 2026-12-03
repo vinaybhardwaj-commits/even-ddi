@@ -1,5 +1,5 @@
 """Backends for the packs: real modules (resolver/engine/api) when importable, else the reference fakes."""
-import hashlib, importlib.util, json, os, secrets, socket, subprocess, sys, tempfile, time, urllib.parse, urllib.request
+import atexit, hashlib, importlib.util, shutil, json, os, secrets, socket, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 
 from . import fakes
 from .tabledata import ROOT
@@ -10,6 +10,29 @@ def real_available():
     if ROOT not in sys.path:
         sys.path.insert(0, ROOT)
     return {m: importlib.util.find_spec(m) is not None and os.path.isdir(os.path.join(ROOT, m)) for m in ("resolver", "engine", "api")}
+
+
+_PACKS = {}
+
+
+def pinned_pack(table_dir):
+    """Build (once per table folder) a .ddipack in a temp dir and return (path, content_sha256). api.serve is always started on this
+    pack with --expect-content-sha256 (never --no-pin-i-know). The pin is the content digest of the pack just built from the folder."""
+    d = os.path.realpath(table_dir)
+    if d not in _PACKS:
+        tmp = tempfile.mkdtemp(prefix="p4pack-")
+        atexit.register(shutil.rmtree, tmp, True)
+        out = os.path.join(tmp, "table.ddipack")
+        subprocess.run([sys.executable, "-m", "ddipack.build", "--table", d, "--out", out], cwd=ROOT, check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        sha = None
+        for line in open(out + ".sha256"):
+            parts = line.split()
+            if len(parts) == 2 and parts[0] == "content_sha256":
+                sha = parts[1].lower()
+        assert sha, "no content_sha256 in the sidecar"
+        _PACKS[d] = (out, sha)
+    return _PACKS[d]
 
 
 class Modules:
@@ -34,8 +57,8 @@ class Modules:
     def check_lines(self, lines):
         return self.engine.check(lines)
 
-    def check_items(self, items):
-        return fakes.compose(self.resolver, self.engine, items)
+    def check_items(self, items, options=None):
+        return fakes.compose(self.resolver, self.engine, items, options)
 
 
 class HttpWithEngine:
@@ -59,8 +82,11 @@ class Http:
             h["Authorization"] = "Bearer " + self.key
         return h
 
-    def check_items(self, items, **extra):
-        req = urllib.request.Request(self.url + "/v1/check", json.dumps(dict(items=items, **extra)).encode(), self._hdr())
+    def check_items(self, items, options=None, **extra):
+        body = dict(items=items, **extra)
+        if options:
+            body["options"] = options
+        req = urllib.request.Request(self.url + "/v1/check", json.dumps(body).encode(), self._hdr())
         with urllib.request.urlopen(req, timeout=60) as r:
             return json.loads(r.read())
 
@@ -72,6 +98,10 @@ class Http:
 
     def health(self):
         with urllib.request.urlopen(self.url + "/v1/health", timeout=10) as r:
+            return json.loads(r.read())
+
+    def version(self):
+        with urllib.request.urlopen(self.url + "/v1/version", timeout=10) as r:
             return json.loads(r.read())
 
 
@@ -93,12 +123,13 @@ def start_api(table_dir, use_fakes=False, mutation=None, mods=None, rate="100000
     """Start an API on an ephemeral port. Returns (url, stop, kind, key). Real api.serve (subprocess, throwaway key) when present."""
     if real_available()["api"] and not use_fakes:
         kt = kt or ThrowawayKey()
+        pack, pin = pinned_pack(table_dir)
         s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
-        p = subprocess.Popen([sys.executable, "-m", "api.serve", "--table", table_dir, "--host", "127.0.0.1", "--port", str(port),
-                              "--keys", kt.keys_path, "--log", kt.log_path, "--rate", rate],
+        p = subprocess.Popen([sys.executable, "-m", "api.serve", "--table", pack, "--host", "127.0.0.1", "--port", str(port),
+                              "--keys", kt.keys_path, "--log", kt.log_path, "--rate", rate, "--expect-content-sha256", pin],
                              cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         url = "http://127.0.0.1:%d" % port
-        for _ in range(600):
+        for _ in range(1800):
             try:
                 Http(url).health(); break
             except Exception:
@@ -110,7 +141,7 @@ def start_api(table_dir, use_fakes=False, mutation=None, mods=None, rate="100000
 
         def stop():
             p.terminate(); p.wait(10); kt.tmp.cleanup()
-        return url, stop, "real api.serve /v1 (subprocess, throwaway key)", kt.key
+        return url, stop, "real api.serve /v1 (subprocess, throwaway key, .ddipack + --expect-content-sha256 pin)", kt.key
     m = mods or Modules(table_dir, use_fakes, mutation)
     url, stop = fakes.serve_fake(table_dir, mutation, m.resolver, m.engine)
     return url, stop, "FAKE api wrapper over resolver=%s engine=%s" % (m.kind["resolver"], m.kind["engine"]), None

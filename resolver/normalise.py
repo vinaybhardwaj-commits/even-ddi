@@ -1,4 +1,4 @@
-"""Normalisation for the resolver (one implementation, documented in docs/product/resolver.md).
+"""Normalisation for the resolver (one implementation).
 
 LIGHT normalisation (= the schema's ``alias_light``): Unicode NFKD, drop combining marks,
 casefold, every run of non-letter/non-digit characters becomes one space, trim.  Letters of any
@@ -51,7 +51,7 @@ FORM_TOKENS = {
     "drops": "drops", "drop": "drops",
     "inj": "injection", "injection": "injection", "injections": "injection",
     "infusion": "injection", "vial": "injection", "ampoule": "injection", "amp": "injection",
-    "cream": "topical", "gel": "topical", "oint": "topical", "ointment": "topical",
+    "cream": "topical", "gel": "gel", "oint": "topical", "ointment": "topical",
     "lotion": "topical", "liniment": "topical", "paste": "topical", "paint": "topical",
     "spray": "spray", "inhaler": "inhaler", "powder": "powder", "sachet": "sachet", "granules": "granules", "linctus": "syrup",
     "mouthwash": "mouth wash", "wash": "wash", "gargle": "gargle", "lozenge": "lozenge", "lozenges": "lozenge",
@@ -60,6 +60,7 @@ FORM_TOKENS = {
 # words that put a drops/solution/ointment line on the eye or the ear
 _EYE = {"eye", "ophthalmic", "opthalmic", "ophthalmology"}
 _EAR = {"ear", "otic"}
+_SKIN_WORDS = {"topical", "skin", "external", "cutaneous", "dermal", "local", "scalp"}
 _NOSE = {"nasal", "nose", "nostril"}
 _VAG = {"vaginal", "vag", "pessary"}
 # table `form` cells that are really a site
@@ -152,6 +153,8 @@ def parse_form(tokens):
             if raw:                      # the kind word is kept: "nasal spray", "eye drops", "vaginal cream"
                 w = {"drop": "drops", "gtt": "drops", "tab": "tablet", "cap": "capsule"}.get(raw[0], raw[0])
                 return site + " " + w
+    if "gel" in forms and ts & _SKIN_WORDS:
+        return "topical"
     for p in _FORM_PRIORITY:
         if p in forms:
             return p
@@ -162,6 +165,75 @@ def parse_form(tokens):
     if ts & RELEASE_FORMS:
         return "tablet"             # Metformin MR / SR / XL ... : a release tablet
     return None
+
+
+# the line-word list.  A line carries a KNOWN local form only when it has
+# exactly ONE list phrase and NO other form / route token; the exact matched phrase is the form handed to the engine.
+LIST_PHRASES = {
+    ("cream",): "cream", ("ointment",): "ointment", ("lotion",): "lotion", ("shampoo",): "shampoo",
+    ("eye", "drops"): "eye drops", ("eye", "drop"): "eye drops", ("ophthalmic",): "ophthalmic",
+    ("ear", "drops"): "ear drops", ("ear", "drop"): "ear drops", ("otic",): "otic",
+    ("nasal", "spray"): "nasal spray", ("nasal", "drops"): "nasal drops", ("nasal", "drop"): "nasal drops",
+    ("pessary",): "pessary", ("pessaries",): "pessary",
+    ("vaginal", "cream"): "vaginal cream", ("vaginal", "tablet"): "vaginal tablet", ("vaginal", "tablets"): "vaginal tablet",
+    ("vaginal", "tab"): "vaginal tablet", ("vaginal", "tabs"): "vaginal tablet",
+    ("mouthwash",): "mouthwash", ("gargle",): "gargle", ("for", "external", "use"): "for external use",
+}
+_PHRASE_KINDS = {"cream": "skin", "ointment": "skin", "lotion": "skin", "shampoo": "skin", "for external use": "skin",
+                 "eye drops": "eye", "ophthalmic": "eye", "ear drops": "ear", "otic": "ear", "nasal spray": "nose",
+                 "nasal drops": "nose", "pessary": "vaginal", "vaginal cream": "vaginal", "vaginal tablet": "vaginal",
+                 "mouthwash": "mouth", "gargle": "mouth"}
+_OTHER_FORM_ROUTE = (frozenset(FORM_TOKENS) | frozenset(ROUTE_TOKENS) | INJECTION_WORDS | _EYE | _EAR | _NOSE | _VAG
+                     | _SKIN_WORDS | RELEASE_MODIFIERS
+                     | {"tablet", "tablets", "capsule", "capsules", "syrup", "suspension", "oral", "po", "injection",
+                        "infusion", "sachet", "granules", "mouth", "wash", "throat", "intravenous", "intramuscular",
+                        "subcutaneous", "sublingual", "buccal", "rectal", "suppository", "pv", "pr", "inhaler", "patch"})
+_PHRASE_MAX = max(len(k) for k in LIST_PHRASES)
+
+# The form vocabulary.  A key made only of these words is never an alias, and a salt-stripped
+# remainder made only of them is not a molecule.
+FORM_WORDS = (frozenset(FORM_TOKENS) | frozenset(k[0] for k in LIST_PHRASES if len(k) == 1)
+              | {"suppository", "suppositories", "patch", "patches", "pessaries", "pessary", "film", "implant",
+                 "enema", "foam", "dressing", "plaster", "spray", "tablets", "capsules", "eye", "ear", "nasal",
+                 "vaginal", "oral", "external", "use", "for", "mouth", "of", "the"})
+
+
+def form_only(key):
+    """True when every word of the (light) key is a form word: 'cream', 'eye drops', 'gel'."""
+    toks = key.split()
+    return bool(toks) and all(t in FORM_WORDS for t in toks)
+
+
+def list_phrases(tokens):
+    """-> (matched phrases in order, leftover tokens).  Longest phrase first, no overlap."""
+    found, left, i, n = [], [], 0, len(tokens)
+    while i < n:
+        for L in range(_PHRASE_MAX, 0, -1):
+            ph = LIST_PHRASES.get(tuple(tokens[i:i + L])) if i + L <= n else None
+            if ph:
+                found.append(ph)
+                i += L
+                break
+        else:
+            left.append(tokens[i])
+            i += 1
+    return found, left
+
+
+def line_word_form(tokens):
+    """-> ('ok', phrase) for exactly ONE list phrase and no other form/route token; ('ambiguous', None) when the line has
+    a list phrase (or two site kinds) together with another form/route/list token; ('none', None) when it has no list
+    phrase and no site word."""
+    found, left = list_phrases(tokens)
+    other = [t for t in left if t in _OTHER_FORM_ROUTE]
+    if len(found) == 1 and not other:
+        return "ok", found[0]
+    if found:
+        return "ambiguous", None
+    sites = {k for k, w in (("eye", _EYE), ("ear", _EAR), ("nose", _NOSE), ("vag", _VAG)) if set(tokens) & w}
+    if len(sites) > 1:
+        return "ambiguous", None
+    return "none", None
 
 
 def parse_route(tokens, form):
@@ -177,6 +249,23 @@ def parse_route(tokens, form):
     return "oral" if form in _ORAL_IMPLIED else None
 
 
+# the whole-value local list.  A multi-token form/route value that would map to a LOCAL kind
+# is canonicalised only when the WHOLE value (case/space-insensitive) is a listed local value; otherwise it is passed
+# through unchanged (the engine then knows no local kind and alerts).  Never a first-token rewrite.
+LOCAL_WHOLE = frozenset({
+    "cream", "ointment", "lotion", "shampoo", "for external use", "eye drops", "eye drop", "ophthalmic", "ear drops",
+    "ear drop", "otic", "nasal spray", "nasal drops", "nasal drop", "pessary", "vaginal cream", "vaginal tablet",
+    "vaginal tablets", "vaginal tab", "mouthwash", "mouth wash", "gargle", "topical", "cutaneous", "skin", "external",
+    "eye", "eye ointment", "ear", "nose", "nasal", "vaginal", "oral gel", "mouth gel", "oromucosal", "oropharyngeal",
+    "lozenge", "lozenges", "troche", "troches", "pastille", "pastilles", "wound", "local", "oint", "gel"})
+_LOCAL_RESULTS = frozenset({"topical", "ophthalmic", "otic", "nasal", "vaginal", "shampoo", "mouth wash", "gargle",
+                            "lozenge", "toothpaste", "soap", "oral gel", "gel", "spray", "wash"})
+
+
+def _local_result(r):
+    return r in _LOCAL_RESULTS or (r or "").split(" ")[0] in ("eye", "ear", "nasal", "vaginal")
+
+
 def canonical_form(value):
     """Form string from a request/table cell -> canonical token if recognisable, else light text."""
     if value is None:
@@ -186,7 +275,10 @@ def canonical_form(value):
         return None
     if lt in _SITE_FORMS:
         return _SITE_FORMS[lt]
-    return parse_form(lt.split()) or lt
+    r = parse_form(lt.split()) or lt
+    if len(lt.split()) > 1 and lt not in LOCAL_WHOLE and _local_result(r):
+        return lt                     # E1: a structured multi-word value is local only when wholly a listed local value
+    return r
 
 
 def canonical_route(value):
@@ -195,7 +287,36 @@ def canonical_route(value):
     lt = light(str(value))
     if not lt or lt in UNKNOWN_ROUTES:
         return None
-    for t in lt.split():
+    toks = lt.split()
+    for t in toks:
         if t in ROUTE_TOKENS:
-            return ROUTE_TOKENS[t]
+            r = ROUTE_TOKENS[t]
+            if len(toks) > 1 and lt not in LOCAL_WHOLE and _local_result(r):
+                return lt             # E1: 'local infiltration', 'eye injection' ... pass through unchanged
+            return r
     return lt
+
+
+# ONE FIXED LIST of words that are formulation words, salts, packaging text or vehicle /
+# supplement words.  A combination part made only of these (plus strengths and form words) is not a checkable component:
+# it is dropped from the molecule set and reported in `unchecked_parts` (reason not_checkable_component).
+DROP_WORDS = frozenset({
+    # formulation words
+    "liposomal", "liposome", "lipid", "complex", "lyophilised", "lyophilized", "lypholised", "lypholized",
+    "lyophilisate", "emulsion", "suspension", "dispersible", "hydrated", "dihydrate", "trihydrate", "anhydrous",
+    # salts
+    "hydrobromide", "hydrochloride", "hydrocholire", "hcl", "sodium", "potassium", "sulphate", "sulfate", "maleate",
+    "mesylate", "besylate", "tartrate", "succinate", "fumarate", "phosphate", "acetate", "citrate",
+    # vehicle / supplement words
+    "mineral", "minerals", "multimineral", "multiminerals", "vitamin", "vitamins", "multivitamin", "multivitamins",
+    "vitamine", "vit", "min", "haemoglobin", "hemoglobin", "aloe", "aloevera", "vera", "chlorbutol", "b", "complex",
+    "trace", "elements", "antioxidants", "natural", "herbs", "extract",
+    # packaging text
+    "tablet", "tablets", "tab", "cap", "capsule", "inj", "injection", "syrup", "s",
+})
+
+
+def droppable(part):
+    """True when a folded combination part is only formulation / salt / packaging / supplement words (+ numbers)."""
+    toks = [t for t in light(strip_text(part)).split() if not any(c.isdigit() for c in t)]
+    return bool(toks) and all(t in DROP_WORDS for t in toks)

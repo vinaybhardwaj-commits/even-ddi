@@ -87,6 +87,8 @@ class FakeEngine:
         self.table_id = t.table_id
         self.refuted = bool(t.release.get("refuted"))
         self.pairs = t.pairs
+        from .localrule import Rule
+        self.rule = Rule(t)
         self.mutation = mutation
 
     @staticmethod
@@ -110,7 +112,13 @@ class FakeEngine:
         m = self.mutation
         alerts, sup, sp = [], {"insufficient": 0, "form_condition_not_met": 0, "same_line": 0, "local_route": 0}, []
         n = 0
-        loc = lambda l: ((l.get("route") or "").lower() in ("topical", "ophthalmic", "otic", "nasal", "vaginal")) or (not l.get("route") and (l.get("form") or "").lower() in TOPICAL)
+        def kind_of(l):
+            r, f = (l.get("route") or "").lower(), (l.get("form") or "").lower()
+            k = {"topical": "skin", "ophthalmic": "eye", "otic": "ear", "nasal": "nose", "vaginal": "vaginal", "wound": "wound"}.get(r)
+            if k or r:
+                return k
+            return "skin" if f in TOPICAL else ("mouth_throat" if f in ("lozenge", "troche") else ("wound" if f == "wound" else None))
+        loc = lambda l, mol: kind_of(l) is not None and self.rule.local(kind_of(l), mol)  # V1 rule, per ingredient (localrule.Rule)
         for i in range(len(lines)):
             for j in range(len(lines)):
                 if i == j or j < i:
@@ -129,12 +137,12 @@ class FakeEngine:
                             continue
                         n += 1
                         g = row["grade"]
-                        if loc(la) or loc(lb):
+                        if loc(la, ia["mol_id"]) or loc(lb, ib["mol_id"]):
                             if m != "no_local_route":
                                 sup["local_route"] += 1
                                 if m != "silent_local":
                                     x, y = (la, lb) if ia["mol_id"] == key[0] else (lb, la)
-                                    sp.append({"mol_a": key[0], "mol_b": key[1], "line_a": x["line_id"], "line_b": y["line_id"], "grade": g, "reason": "local_route", "local_kind": "skin"})
+                                    sp.append({"mol_a": key[0], "mol_b": key[1], "line_a": x["line_id"], "line_b": y["line_id"], "grade": g, "reason": "local_route", "local_kind": kind_of(la if loc(la, ia["mol_id"]) else lb)})
                                 continue
                         if g == "insufficient" and m != "alert_insufficient":
                             sup["insufficient"] += 1; continue
@@ -145,12 +153,17 @@ class FakeEngine:
                             if int(row["form_condition_drug"]) not in (ia["mol_id"], ib["mol_id"]):
                                 holder = la
                             r = self._cond(cond, holder.get("form"), holder.get("route"))
+                            if r is False and kind_of(holder) is not None:
+                                r = None  # a local-looking line is never read as 'not met' (alert kept, noted)
                             if r is False:
                                 sup["form_condition_not_met"] += 1; continue
                             if r is None:
                                 if m == "no_failsafe":
                                     sup["form_condition_not_met"] += 1; continue
                                 note = "form unknown: alerted fail-safe"
+                        for ln_, ing_ in ((la, ia), (lb, ib)):
+                            if kind_of(ln_) is not None and not self.rule.local(kind_of(ln_), ing_["mol_id"]) and not note:
+                                note = "local %s form, alert kept: ingredient is not in the local set of that kind" % kind_of(ln_)
                         x, y = (la, lb) if ia["mol_id"] == key[0] else (lb, la)
                         if g == "insufficient":
                             g = "minor"
@@ -170,7 +183,7 @@ class FakeEngine:
         for l in lines:
             for x in l["ingredients"]:
                 by.setdefault(x["mol_id"], [x["name"], [], False])
-                by[x["mol_id"]][1].append(l["line_id"]); by[x["mol_id"]][2] = by[x["mol_id"]][2] or loc(l)
+                by[x["mol_id"]][1].append(l["line_id"]); by[x["mol_id"]][2] = by[x["mol_id"]][2] or loc(l, x["mol_id"])
         dups = [{"mol_id": k, "name": v[0], "line_ids": sorted(set(v[1])), "level": "info" if v[2] else "warning"} for k, v in sorted(by.items()) if len(set(v[1])) > 1]
         if m == "no_duplication":
             dups = []
@@ -194,7 +207,13 @@ def compose(resolver, engine, items, options=None):
         elif getattr(engine, "mutation", None) != "drop_unresolved":
             unresolved.append({"line_id": lid, "text": it.get("text", ""), "reason": r["unresolved_reason"]})
     e = engine.check(lines)
-    return {"table_id": e["table_id"], "refuted": engine.refuted, "resolved": resolved, "alerts": e["alerts"],
+    inc = bool((options or {}).get("include_minor"))
+    minor = [a for a in e["alerts"] if a["grade"] == "minor"]
+    if getattr(engine, "mutation", None) == "minor_in_alerts":
+        minor = []
+    alerts = [a for a in e["alerts"] if a not in minor]
+    return {"table_id": e["table_id"], "table_version": e["table_id"], "refuted": engine.refuted, "resolved": resolved, "alerts": alerts,
+            "information": minor if inc else [], "minor_withheld": 0 if inc else len(minor),
             "duplications": e["duplications"], "suppressed": e["suppressed"], "suppressed_pairs": e.get("suppressed_pairs", []), "unresolved": unresolved, "timing_ms": e["timing_ms"]}
 
 
@@ -217,6 +236,10 @@ def serve_fake(table_dir, mutation=None, res=None, eng=None):
         def do_GET(self):
             if self.path in ("/health", "/v1/health"):
                 self._send(200, {"status": "ok", "table_id": eng.table_id, "refuted": eng.refuted, "pairs": len(eng.pairs)})
+            elif self.path.startswith("/v1/resolve"):
+                from urllib.parse import parse_qs, urlparse
+                q = (parse_qs(urlparse(self.path).query).get("q") or [""])[0]
+                self._send(200, {"resolved": res.resolve(q), "table_id": eng.table_id, "table_version": eng.table_id})
             else:
                 self._send(404, {"error": "not found", "table_id": eng.table_id})
 

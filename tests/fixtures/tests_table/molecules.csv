@@ -1,34 +1,34 @@
 mol_id,preferred_name,status,atc_codes,class_tags,on_formulary,systemic_on_formulary
 1,warfarin,anchored_rxnorm,,,true,true
-2,aspirin,anchored_rxnorm,,,true,true
+2,aspirin,anchored_rxnorm,D07AA02;S01BA01;S02CA01;R01AD05;G01AA01;A01AB09,,true,true
 3,ibuprofen,anchored_rxnorm,,,true,true
-4,clarithromycin,anchored_rxnorm,,,true,true
+4,clarithromycin,anchored_rxnorm,D07AA02;S01BA01;S02CA01;R01AD05;G01AA01;A01AB09,,true,true
 5,simvastatin,anchored_rxnorm,,,true,true
-6,amiodarone,anchored_rxnorm,,,true,true
+6,amiodarone,anchored_rxnorm,D07AA02;S01BA01;S02CA01;R01AD05;G01AA01;A01AB09,,true,true
 7,sertraline,anchored_rxnorm,,,true,true
-8,tramadol,anchored_rxnorm,,,true,true
+8,tramadol,anchored_rxnorm,D07AA02;S01BA01;S02CA01;R01AD05;G01AA01;A01AB09,,true,true
 9,linezolid,anchored_rxnorm,,,true,true
-10,sildenafil,anchored_rxnorm,,,true,true
+10,sildenafil,anchored_rxnorm,D07AA02;S01BA01;S02CA01;R01AD05;G01AA01;A01AB09,,true,true
 11,isosorbide mononitrate,anchored_rxnorm,,,true,true
-12,methotrexate,anchored_rxnorm,,,true,true
+12,methotrexate,anchored_rxnorm,D07AA02;S01BA01;S02CA01;R01AD05;G01AA01;A01AB09,,true,true
 13,trimethoprim,anchored_rxnorm,,,true,true
-14,digoxin,anchored_rxnorm,,,true,true
+14,digoxin,anchored_rxnorm,D07AA02;S01BA01;S02CA01;R01AD05;G01AA01;A01AB09,,true,true
 15,verapamil,anchored_rxnorm,,,true,true
-16,metformin,anchored_rxnorm,,,true,true
+16,metformin,anchored_rxnorm,D07AA02;S01BA01;S02CA01;R01AD05;G01AA01;A01AB09,,true,true
 17,amlodipine,anchored_rxnorm,,,true,true
-18,paracetamol,anchored_rxnorm,,,true,true
+18,paracetamol,anchored_rxnorm,D07AA02;S01BA01;S02CA01;R01AD05;G01AA01;A01AB09,,true,true
 19,omeprazole,anchored_rxnorm,,,true,true
-20,clopidogrel,anchored_rxnorm,,,true,true
+20,clopidogrel,anchored_rxnorm,D07AA02;S01BA01;S02CA01;R01AD05;G01AA01;A01AB09,,true,true
 21,ciprofloxacin,anchored_rxnorm,,,true,true
-22,calcium carbonate,anchored_rxnorm,,,true,true
+22,calcium carbonate,anchored_rxnorm,D07AA02;S01BA01;S02CA01;R01AD05;G01AA01;A01AB09,,true,true
 23,levothyroxine,anchored_rxnorm,,,true,true
-24,ondansetron,anchored_rxnorm,,,true,true
+24,ondansetron,anchored_rxnorm,D07AA02;S01BA01;S02CA01;R01AD05;G01AA01;A01AB09,,true,true
 25,haloperidol,anchored_rxnorm,,,true,true
-26,fluconazole,anchored_rxnorm,,,true,true
+26,fluconazole,anchored_rxnorm,D07AA02;S01BA01;S02CA01;R01AD05;G01AA01;A01AB09,,true,true
 27,phenytoin,anchored_rxnorm,,,true,true
-28,lithium,anchored_rxnorm,,,true,true
+28,lithium,anchored_rxnorm,D07AA02;S01BA01;S02CA01;R01AD05;G01AA01;A01AB09,,true,true
 29,enalapril,anchored_rxnorm,,,true,true
-30,spironolactone,anchored_rxnorm,,,true,true
+30,spironolactone,anchored_rxnorm,D07AA02;S01BA01;S02CA01;R01AD05;G01AA01;A01AB09,,true,true
 31,potassium chloride,anchored_rxnorm,,,true,true
-32,tetracycline,anchored_rxnorm,,,true,true
+32,tetracycline,anchored_rxnorm,D07AA02;S01BA01;S02CA01;R01AD05;G01AA01;A01AB09,,true,true
 33,mupirocin,anchored_rxnorm,,,true,false

@@ -1,4 +1,4 @@
-"""Release lane: the API binds 0.0.0.0 ONLY when DDI_IN_CONTAINER=1; version falls back to a VERSION file."""
+"""Release: the API binds 0.0.0.0 ONLY when DDI_IN_CONTAINER=1; version falls back to a VERSION file."""
 import os
 import tempfile
 import unittest

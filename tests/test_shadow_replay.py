@@ -204,7 +204,7 @@ class MultiInput(unittest.TestCase):
         md, r = replay.run_many(TABLE, [FORM_B, FORM_C, FORM_A], loaders=loaders())
         self.assertEqual(len(r["inputs"]), 3)
         self.assertIn("Combined summary", md)
-        for t in ("PAIR-LEVEL REPLAY", "CDMSS COMPARISON", "PER-PRESCRIPTION REPLAY"):
+        for t in ("PAIR-LEVEL REPLAY", "REFERENCE-CHECKER COMPARISON", "PER-PRESCRIPTION REPLAY"):
             self.assertIn(t, md)
 
     def test_cli_several_inputs(self):
@@ -216,7 +216,7 @@ class MultiInput(unittest.TestCase):
 
     def test_bad_form_c_grade_rejected(self):
         with tempfile.NamedTemporaryFile("w", suffix=".tsv", delete=False) as f:
-            f.write("cdmss_grade\titem_a\titem_b\tn\nsevere\ta\tb\t3\nmajor\ta\tb\t4\n")
+            f.write("ref_grade\titem_a\titem_b\tn\nsevere\ta\tb\t3\nmajor\ta\tb\t4\n")
         self.addCleanup(os.unlink, f.name)
         rows, rej = inputs.read_form_c(f.name)
         self.assertEqual((len(rows), rej), (1, [2]))
@@ -259,6 +259,8 @@ class RealEngineFakeResolver(unittest.TestCase):
         _, a = replay.run(TABLE, FORM_A, loaders=ld)
         self.assertEqual(a["top_grade"], {"contraindicated": 1, "major": 2, "moderate": 0, "minor": 1})
         _, c = replay.run(TABLE, FORM_C, loaders=ld)
+        # the topical combination (kind known: line_word, all ingredients locally acting by ATC) is silent as local_route
+        self.assertEqual(c["suppressed"]["local_route"], 1)
         self.assertEqual({k: v["n"] for k, v in c["silent"].items()},
                          {"local_route": 47, "duplicate": 30, "unresolved": 10, "insufficient": 5, "absent": 4})
 

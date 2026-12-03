@@ -1,7 +1,9 @@
 """HTTP layer: ThreadingHTTPServer, JSON in/out, loopback only, API-key auth, rate limit, request log."""
 import json
 import os
+import select
 import socket
+import threading
 import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -26,9 +28,10 @@ ROUTES = {
 }
 
 
-def make_handler(service, keys, limiter, reqlog, fail_limiter=None):
+def make_handler(service, keys, limiter, reqlog, fail_limiter=None, read_timeout=10.0):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
+        timeout = read_timeout  # socket timeout: a stalled client cannot hold a thread
         server_version = "ddi-api"
         sys_version = ""
 
@@ -45,7 +48,8 @@ def make_handler(service, keys, limiter, reqlog, fail_limiter=None):
             self.send_header("Content-Length", str(len(data)))
             for k, v in (headers or {}).items():
                 self.send_header(k, v)
-            if close:
+            if close or self.server.draining:
+                close = True
                 self.send_header("Connection", "close")
                 self.close_connection = True
             self.end_headers()
@@ -58,22 +62,48 @@ def make_handler(service, keys, limiter, reqlog, fail_limiter=None):
                 short = self.responses[code][0].lower()
             except (KeyError, TypeError):
                 short = "error"
+            if getattr(self, "request_version", "HTTP/0.9") not in ("HTTP/1.0", "HTTP/1.1"):
+                self.request_version = "HTTP/1.1"  # never the HTTP/0.9 form (no status line)
             try:
                 self._send(code, service.error(short), close=True)
             except OSError:
                 self.close_connection = True
 
-        def _drain(self, limit=8 * 1024 * 1024):
-            """Discard an unread (bounded) body so the client can read the answer."""
+        def _drain(self):
+            """Discard a small unread body (<= MAX_BODY, bounded by the socket timeout) so the client can read
+            the answer. Larger bodies are NOT drained: the connection is closed after the answer."""
             try:
-                left = min(int(self.headers.get("Content-Length") or 0), limit)
-            except ValueError:
-                return
-            while left > 0:
-                chunk = self.rfile.read(min(65536, left))
-                if not chunk:
-                    break
-                left -= len(chunk)
+                left = int(self.headers.get("Content-Length") or 0)
+                if left > MAX_BODY:
+                    return
+                while left > 0:
+                    chunk = self.rfile.read(min(65536, left))
+                    if not chunk:
+                        break
+                    left -= len(chunk)
+            except (ValueError, OSError):
+                self.close_connection = True
+
+        def handle_one_request(self):
+            srv = self.server
+            srv._waiting_begin(self.connection, self._fresh)
+            try:
+                super().handle_one_request()
+            finally:
+                srv._waiting_end()
+                self._fresh = False
+                if srv.draining:  # answered: do not keep the connection for another request
+                    self.close_connection = True
+
+        _fresh = True
+
+        def parse_request(self):
+            self.server._waiting_end()  # the request line has arrived: this connection is now busy
+            ok = super().parse_request()
+            if ok and self.request_version == "HTTP/0.9":  # version-less request line: answer with a status line
+                self.request_version = "HTTP/1.0"
+                self.close_connection = True
+            return ok
 
         def _key(self):
             h = self.headers.get("Authorization", "")
@@ -174,10 +204,13 @@ def make_handler(service, keys, limiter, reqlog, fail_limiter=None):
                 self._log(t0, path, key_id, 400)
                 return self._send(400, service.error("bad Content-Length"), close=True)
             if n > MAX_BODY:
-                self._drain()
                 self._log(t0, path, key_id, 413)
                 return self._send(413, service.error("request body over %d bytes" % MAX_BODY), close=True)
-            raw = self.rfile.read(n)
+            try:
+                raw = self.rfile.read(n)
+            except socket.timeout:  # stalled sender: give up, answer, close
+                self._log(t0, path, key_id, 408)
+                return self._send(408, service.error("timed out reading the request body"), close=True)
             if len(raw) != n:
                 self._log(t0, path, key_id, 400)
                 return self._send(400, service.error("body shorter than Content-Length"), close=True)
@@ -202,6 +235,94 @@ class Server(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
     request_queue_size = 64
+    FRESH_GRACE = 1.0  # drain: a new connection that has sent nothing this long after the signal is closed
+
+    def __init__(self, *a, **k):
+        self._conns = 0          # connection threads alive (counted from accept, so a thread that has not started yet is counted)
+        self._waiting = {}       # thread id -> [socket, fresh]: connections blocked waiting for a request line
+        self._idle = threading.Condition()
+        self.draining = False    # plain attributes: set from the signal handler, which must not take a lock
+        self.drain_t0 = 0.0
+        super().__init__(*a, **k)
+
+    def begin_drain(self):
+        """Mark the server as draining (safe from a signal handler: no lock, no I/O). Answers sent from now on
+        carry Connection: close and idle keep-alive connections are closed by drain()."""
+        if not self.draining:
+            self.drain_t0 = time.monotonic()
+            self.draining = True
+
+    def process_request(self, request, client_address):
+        with self._idle:
+            self._conns += 1
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self._done()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._waiting_end()
+            self._done()
+
+    def _done(self):
+        with self._idle:
+            self._conns -= 1
+            self._idle.notify_all()
+
+    def _waiting_begin(self, sock, fresh):
+        with self._idle:
+            self._waiting[threading.get_ident()] = [sock, fresh]
+
+    def _waiting_end(self):
+        with self._idle:
+            self._waiting.pop(threading.get_ident(), None)
+
+    def _sweep_waiting(self):
+        """Close (read side) every connection that is only waiting for a next request and has nothing to read:
+        keep-alive connections at once, brand-new ones after FRESH_GRACE. One with bytes already arrived is left
+        alone: it is a request and gets its answer."""
+        with self._idle:
+            cands = [v[:] for v in self._waiting.values()]
+        grace_over = time.monotonic() - self.drain_t0 >= self.FRESH_GRACE
+        for sock, fresh in cands:
+            if fresh and not grace_over:
+                continue
+            try:
+                if select.select([sock], [], [], 0)[0]:
+                    continue
+                sock.shutdown(socket.SHUT_RD)
+            except (OSError, ValueError):
+                pass
+
+    def drain(self, timeout=10.0):
+        """Shutdown path (SIGTERM), called after serve_forever has stopped: serve the connections already waiting in
+        the listen queue, close the listening socket (new connections are refused from here on), close idle
+        keep-alive connections, then wait up to `timeout` seconds for the requests in flight.
+        Returns the number of requests still running when the time ran out (0 = all finished)."""
+        self.begin_drain()
+        deadline = time.monotonic() + timeout
+        try:
+            while time.monotonic() < deadline and select.select([self.socket], [], [], 0.05)[0]:
+                self._handle_request_noblock()
+        except (OSError, ValueError):
+            pass
+        try:
+            self.socket.close()
+        except OSError:
+            pass
+        while True:
+            self._sweep_waiting()
+            with self._idle:
+                if self._conns <= 0:
+                    return 0
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    return max(0, self._conns - len(self._waiting))  # requests being served; idle ones are just closed
+                self._idle.wait(min(left, 0.02))
 
     def server_bind(self):
         super().server_bind()
@@ -213,7 +334,8 @@ class Server(ThreadingHTTPServer):
         return s, a
 
 
-def make_server(service, host="127.0.0.1", port=0, keys=None, limiter=None, reqlog=None, fail_limiter=None):
+def make_server(service, host="127.0.0.1", port=0, keys=None, limiter=None, reqlog=None, fail_limiter=None,
+                read_timeout=10.0):
     if not host_allowed(host):
         raise ValueError("refusing to bind %r: loopback only (127.0.0.1/localhost); 0.0.0.0 needs DDI_IN_CONTAINER=1" % host)
     if keys is None:
@@ -225,4 +347,4 @@ def make_server(service, host="127.0.0.1", port=0, keys=None, limiter=None, reql
         from .ratelimit import RateLimiter as _RL
         fail_limiter = _RL(10, 20)  # failed auth per remote address: 10/s, burst 20
     return Server(("127.0.0.1" if host == "localhost" else host, port),
-                  make_handler(service, keys, limiter, reqlog, fail_limiter))
+                  make_handler(service, keys, limiter, reqlog, fail_limiter, read_timeout))

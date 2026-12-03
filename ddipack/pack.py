@@ -1,4 +1,4 @@
-"""Reader side of ddipack-1 (see docs/product/DDIPACK-FORMAT.md)."""
+"""Reader side of ddipack-1 (format ddipack-1)."""
 import builtins
 import csv
 import hashlib

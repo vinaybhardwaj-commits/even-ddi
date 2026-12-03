@@ -1,4 +1,4 @@
-"""Lane P3 round 2: /v1, keys, versions, client_ref, request log, rate limit, code-only, advisories,
+"""/v1, keys, versions, client_ref, request log, rate limit, code-only, advisories,
 context, no_interaction_data, no_row_pairs, pinned pack. Fakes on the fixture table; throwaway keys."""
 import json
 import os
@@ -177,7 +177,7 @@ class TestClientRefContextLog(Base):
     def test_context_object_ignored_and_logged_as_flag(self):
         a = self.check({"items": [{"text": "warfarin"}, {"text": "aspirin"}]})[1]
         b = self.check({"items": [{"text": "warfarin"}, {"text": "aspirin"}],
-                        "context": {"age": 71, "sex": "x", "qtc": 480, "anything": [1]}})[1]
+                        "context": {"age": 71, "sex": "x", "qtc": 48017, "anything": [1]}})[1]
         a.pop("timing_ms"); b.pop("timing_ms")
         self.assertEqual(a, b)
         for bad in ([], "x", 5):
@@ -185,7 +185,7 @@ class TestClientRefContextLog(Base):
         lg = self.srv.log_lines()
         self.assertFalse(lg[0]["context_present"])
         self.assertTrue(lg[1]["context_present"])
-        self.assertNotIn("480", slurp(self.srv.logpath))
+        self.assertNotIn("48017", slurp(self.srv.logpath))
 
     def test_top_level_and_item_unknown_keys(self):
         self.assertEqual(self.check({"items": [], "bogus": 1})[0], 400)
@@ -409,7 +409,7 @@ class TestPackAndPin(unittest.TestCase):
         self.assertEqual(serve.main(["--table", self.pack, "--keys", ks.path, "--log", os.path.join(self.d, "l.log")]), 2)
 
     def test_forged_pack_with_rewritten_sidecar_refused(self):
-        """Refuter F2: change a grade in the rows, rewrite the sidecar with the new file sha and the ORIGINAL
+        """Change a grade in the rows, rewrite the sidecar with the new file sha and the ORIGINAL
         content sha. The pinned start must refuse (content is recomputed from the rows)."""
         import hashlib, shutil, sqlite3
         from api.serve import load_service, open_table

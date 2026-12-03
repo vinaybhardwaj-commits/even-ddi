@@ -1,7 +1,9 @@
-"""engine_version / resolver_version = the git tree id of the package directory as committed
-(`git rev-parse HEAD:engine`, first 12 chars), plus '-dirty' when the directory has uncommitted changes.
-It identifies the code that runs, not the checkout. These packages carry no version number of their own,
-so none is invented. 'unknown' if git is unavailable."""
+"""engine_version / resolver_version = the version of the release that runs:
+1. the installed package version (importlib.metadata, distribution "ddi-checker"), else
+2. the one-word VERSION file at the root of a checkout or clone, else
+3. "unknown".
+The same value on an installed package, a clone and the container image. package_version() (the git tree id of a
+package directory) is kept as a helper; module_version() does not use it."""
 import os
 import subprocess
 
@@ -42,7 +44,15 @@ def _version_file(directory):
         return None
 
 
+def _installed_version():
+    try:
+        from importlib import metadata
+        v = metadata.version("ddi-checker")
+    except Exception:       # not installed (a clone), or no metadata
+        return None
+    return v if v and len(v) <= 40 else None
+
+
 def module_version(mod):
     d = os.path.dirname(os.path.abspath(getattr(mod, "__file__", ".")))
-    v = package_version(d)
-    return v if v != "unknown" else (_version_file(d) or "unknown")
+    return _installed_version() or _version_file(d) or "unknown"

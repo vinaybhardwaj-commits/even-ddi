@@ -13,7 +13,7 @@ Design notes (decisions the interface left open):
   alertable-or-insufficient grade (grade 'none' rows are not counted).
 * pairs_checked = cross-line ingredient pairs looked up (same-molecule duplicates excluded).
 * Lines are identified by position; line_id is a label and must be unique (ValueError).
-* Local-form rule (ORDER 076b, replaces v1.1): lines whose form/route is LOCAL (skin, eye, ear, nose,
+* Local-form rule: lines whose form/route is LOCAL (skin, eye, ear, nose,
   mouth_throat, vaginal, wound) raise no alert with any other line except pairs matched by the exception
   rules (local_form_exceptions.csv, else the principal default of five); suppressed_pairs lists the rest
   (also insufficient / form_condition_not_met, each with a reason; local_route entries carry local_kind).
@@ -33,11 +33,13 @@ RANK = {"contraindicated": 0, "major": 1, "moderate": 2, "minor": 3}
 ALERT_GRADES = frozenset(RANK)
 GRADE_VOCAB = ALERT_GRADES | {"insufficient", "none"}
 COND_VOCAB = frozenset({"", "solid_oral_only", "oral_only", "systemic_only", "iv_only"})
-ACTION_VOCAB = frozenset({"", "avoid", "change_dose", "cap_dose", "separate_timing", "monitor", "none"})
+ACTION_VOCAB = frozenset({"", "avoid", "change_dose", "cap_dose", "separate_timing", "monitor", "none", "review"})
 FORM_NOTE = "form unknown: alerted fail-safe"
-LOCAL_KINDS = ("skin", "eye", "ear", "nose", "mouth_throat", "vaginal", "wound")  # closed (ORDER 076b)
+LOCAL_KINDS = ("skin", "eye", "ear", "nose", "mouth_throat", "vaginal", "wound")  # closed
 LOCAL_ROUTES = frozenset(LOCAL_KINDS)
 UNKNOWN = "unknown"
+SAME_CLASS_TOPICAL_TEXT = ("Two NSAIDs prescribed together, one of them topical. "
+                          "Absorption from the skin product is low; consider whether both are needed.")
 
 # ---- ONE token table for route AND form words. Fail safe BY CONSTRUCTION: a line is LOCAL only
 # through the closed allowlists below. Any token outside them means NOT local: a known systemic
@@ -244,6 +246,8 @@ def _local_form_kind(rest):
             continue
         if x == "spray" and kinds and kinds <= {"nose", "mouth_throat"}:
             continue
+        if x == "spray" and not kinds and ts & {"topical", "skin", "cutaneous", "external"}:
+            continue  # ENGINE-FIX12 item 4: 'topical spray' / 'skin spray' = skin-local
         if x in ("tablet", "tablets", "insert", "capsule", "capsules") and "vaginal" in kinds:
             continue
         if x == "oral" and ts & {"gel", "paint"}:
@@ -326,6 +330,9 @@ def classify_form(form, route=None, names=()):
         if r in LOCAL_ROUTES and _toks(form):
             if all(x in _GENERIC or x.isdigit() or x in _NEUTRAL for x in _form_tokens(form, names)):
                 pass  # only generic/neutral words: nothing contradicts the local route
+            elif r == "skin" and all(x == "spray" or x in _GENERIC or x.isdigit() or x in _NEUTRAL
+                                     for x in _form_tokens(form, names)):
+                pass  # ENGINE-FIX12 item 4: 'spray' with route topical/skin/cutaneous = skin-local
             elif r == "vaginal" and all(x in _GENERIC or x.isdigit() or x in _NEUTRAL or x in _VAG_UNITS
                                         for x in _form_tokens(form, names)):
                 pass  # route vaginal + tablet/insert/capsule: a vaginal product (076b lists vaginal tablets as local)
@@ -483,13 +490,82 @@ def _parse_local_form(text, ctx):
     return parts, transdermal, strength
 
 
+# ===== the V1 local rule, whole and final ==================================================
+# A line is silenced as local ONLY when BOTH hold: (1) its local kind is KNOWN from the item's own structured data
+# (form_source formulary_code / formulary_exact / request: form or route value in STRUCTURED_LOCAL) or from a word of
+# LINE_WORDS (form_source line_word); (2) EVERY ingredient is in the ATC local set of that kind (Engine._is_local_drug).
+# Everything else ALERTS. No name stripping, no tokenizer inference.
+LINE_WORDS = {
+    "cream": "skin", "ointment": "skin", "lotion": "skin", "shampoo": "skin", "for external use": "skin",
+    "eye drops": "eye", "ophthalmic": "eye", "ear drops": "ear", "otic": "ear",
+    "nasal spray": "nose", "nasal drops": "nose",
+    "pessary": "vaginal", "vaginal cream": "vaginal", "vaginal tablet": "vaginal",
+    "mouthwash": "mouth_throat", "gargle": "mouth_throat",
+}
+STRUCTURED_LOCAL = dict(LINE_WORDS)  # the enumerated local list for structured form / route values
+STRUCTURED_LOCAL.update({
+    "topical": "skin", "cutaneous": "skin", "skin": "skin", "external": "skin",
+    "eye": "eye", "eye ointment": "eye", "ear": "ear", "nose": "nose", "nasal": "nose",
+    "vaginal": "vaginal", "mouth wash": "mouth_throat", "oral gel": "mouth_throat", "mouth gel": "mouth_throat",
+    "oromucosal": "mouth_throat", "oropharyngeal": "mouth_throat", "lozenge": "mouth_throat", "lozenges": "mouth_throat",
+    "troche": "mouth_throat", "troches": "mouth_throat", "pastille": "mouth_throat", "pastilles": "mouth_throat",
+    "wound": "wound",
+})
+_PLAIN_FORMS = frozenset({"gel", "solution", "suspension", "drops", "spray", "paste", "powder", "liquid", "foam", "emulsion", ""})
+FORM_SOURCES = frozenset({"formulary_code", "formulary_exact", "request", "line_word", "none"})
+APPLIES_NOTE = "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products."
+_STRENGTH = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:%|mg|mcg|g|ml)?(?=\s|$)")
+
+
+def _norm_val(v):
+    t = unicodedata.normalize("NFKC", str(v or "")).lower().replace("_", " ")
+    t = _STRENGTH.sub(" ", t)
+    return " ".join(t.replace("-", " ").split())
+
+
+def line_local_kind(form, route, form_source="none"):
+    """The line's KNOWN local kind, or None (not known -> the line alerts). See the rule above."""
+    src = form_source if form_source else "none"  # a missing form_source is 'none' (fail-safe, never 'request')
+    if src not in FORM_SOURCES or src == "none":
+        return None
+    f, r = _norm_val(form), _norm_val(route)
+    if src == "line_word":
+        k = LINE_WORDS.get(f)
+        cands = [k] if k else []
+    else:
+        cands = [k for k in (STRUCTURED_LOCAL.get(f), STRUCTURED_LOCAL.get(r)) if k]
+    if not cands or len(set(cands)) != 1:
+        return None
+    # a value that classifies as a SYSTEMIC route or a solid oral/injectable form contradicts the local kind, and so
+    # does any form word that is neither in the list nor a plain dosage-form word ('xr', 'depo', 'patch', ...)
+    if (form or "").strip() and f not in STRUCTURED_LOCAL:
+        if f not in _PLAIN_FORMS:
+            return None
+        solid, rt = normalise_form(form)
+        if solid is True or rt in _SYSTEMIC:
+            return None
+    if (route or "").strip() and r not in STRUCTURED_LOCAL:
+        # a non-empty route outside the enumerated list contradicts the form unless it normalises to the
+        # SAME local kind; injection sites, 'unknown', 'NA', '?' and every systemic route -> not local
+        if normalise_route(route) != cands[0]:
+            return None
+    return cands[0]
+
+
+def _fcm(cond, form, route, er):
+    """form_condition_met for check(): a line that is local-looking or of unknown form can never make a condition
+    'not met' (None -> the alert stays)."""
+    if er in LOCAL_ROUTES or er == UNKNOWN:
+        return None
+    return form_condition_met(cond, form, route)
+
+GENERIC_MAJOR_TEXT = "Major interaction. Review before prescribing together."
+
+
 class Engine:
     def __init__(self, table_dir):
         t0 = time.perf_counter()
         self.table_dir = table_dir
-        self._alias_index = None
-        self._phr = {}
-        self._drug_vocab = None
         rel_path = os.path.join(table_dir, "RELEASE.json")
         if not os.path.exists(rel_path):
             raise ValueError("incomplete release (no RELEASE.json): %s" % table_dir)
@@ -583,7 +659,8 @@ class Engine:
             return {int(r["mol_id"]) for r in mols if tag in _split(r.get("class_tags"))}
         estro = (by_atc("G03C") | by_name("estradiol", "estriol", "estrone", "estrone sulfate", "mestranol", "quinestrol", "estropipate")
                 | by_contains("conjugated estrogen", "estrogens, conjugated", "esterified estrogen", "estrogens, esterified"))
-        self.sysdesign = self._sysdesign(mols, estro)
+        self.mol_tags = {int(r["mol_id"]): frozenset(t.strip().lower() for t in _split(r.get("class_tags"))) for r in mols}
+        self.mol_atc = {int(r["mol_id"]): tuple(c.strip().upper() for c in _split(r.get("atc_codes"))) for r in mols}
         if os.path.exists(path):
             fn = "local_form_exceptions.csv"
             rows = _read(table_dir, fn)
@@ -640,7 +717,7 @@ class Engine:
                 | by_contains("methylene blue", "methylthioninium"))
         maoi -= by_name("tedizolid")  # ENGINE-FIX7b: tedizolid is never in the MAOI set, whatever tag/ATC says
         rules = [
-            # PRINCIPAL DEFAULT (ORDER 076b) five rules + rule 6 (ORDER 079e, lead round 8b)
+            # PRINCIPAL DEFAULT five rules + rule 6
             (1, frozenset({"eye"}), frozenset(by_name("timolol", "betaxolol", "levobunolol", "carteolol")),
              frozenset(by_name("verapamil", "diltiazem", "digoxin") | by_atc("C07")), "eye beta-blocker x CCB/digoxin/beta-blocker", None),
             (2, frozenset({"mouth_throat", "vaginal"}), frozenset(by_name("miconazole")),
@@ -649,39 +726,50 @@ class Engine:
             (4, frozenset({"eye"}), frozenset(by_name("phenylephrine")), frozenset(maoi),
              "phenylephrine x MAOI (strength unknown to the engine: all phenylephrine eye lines)", None),
             (5, frozenset({"vaginal", "skin"}), frozenset(estro), None, "vaginal/skin estrogens: systemic (transdermal) for all pairs", None),
-            # ORDER 079e (lead round 8b): clotrimazole troches/lozenges/pastilles are swallowed enough to interact
+            # clotrimazole troches/lozenges/pastilles are swallowed enough to interact
             (6, frozenset({"mouth_throat"}), frozenset(by_name("clotrimazole")),
              frozenset(by_name("tacrolimus", "ciclosporin", "cyclosporine", "sirolimus")),
-             "clotrimazole troche/lozenge/pastille x tacrolimus, ciclosporin, sirolimus (ORDER 079e)",
+             "clotrimazole troche/lozenge/pastille x tacrolimus, ciclosporin, sirolimus",
              frozenset({"troche", "troches", "lozenge", "lozenges", "pastille", "pastilles"})),
         ]
         return [Rule(*t) for t in rules], "default"
 
-    SYSDESIGN_NAMES = ("midazolam", "fentanyl", "sufentanil", "buprenorphine", "butorphanol", "naloxone", "nalbuphine",
-                       "ketorolac", "sumatriptan", "zolmitriptan", "dihydroergotamine", "esketamine", "ketamine",
-                       "desmopressin", "oxytocin", "calcitonin", "nicotine", "testosterone", "glyceryl trinitrate",
-                       "nitroglycerin", "isosorbide dinitrate", "scopolamine", "hyoscine", "insulin")
+    # NOSE and MOUTH_THROAT lines are local only for LOCALLY ACTING molecules (by ATC, below); every other
+    # molecule on such a line is systemic (note "not a locally acting drug"). SKIN: explicit systemic-by-design set
+    # (word -> ATC prefixes; eye/ear/wound/vaginal never; estrogens are rule 5).
+    LOCAL_ATC = {  # qualifying ATC prefixes per local kind
+        "skin": ("D", "M02A"), "wound": ("D",), "eye": ("S01", "S03"), "ear": ("S02", "S03"),
+        "vaginal": ("G01", "G02"),
+        "nose": ("R01A", "D06", "D08", "S01A", "S02A", "S03A", "B05XA03", "B05CB01"),
+        "mouth_throat": ("A01", "R02", "A07AA", "A07AC", "D01AA", "D06", "D08", "N01B"),
+    }
+    # systemic-use subgroups, EVERY kind (F1): a molecule with ANY code here is never locally acting
+    NEVER_LOCAL_ATC = ("R01B", "D01B", "D05B", "D10B", "D11AH05", "D11AH07", "D11AH08", "D11AH10", "S01EC01", "S01EC05",
+                       "S01LA01", "G02AB", "G02CB", "G02CX02")
+    # nose / mouth only: a molecule with ANY code in a systemic group is not locally acting
+    SYSTEMIC_ATC = ("A", "B01", "C", "H", "J", "L", "M01", "N", "P", "R03", "R06", "V03")
+    SYSTEMIC_ATC_EXEMPT = ("A01", "A07AA", "A07AC", "C05A", "N01B")
 
-    def _sysdesign(self, mols, estro):
-        """PRINCIPAL flag (round 11): molecules that are systemic by design keep their alerts on any local line.
-        Built-in set matched by preferred name or alias (case-insensitive, exact), plus the estrogen set."""
-        want = set(self.SYSDESIGN_NAMES)
-        out = set()  # estrogens are covered by rule 5 (vaginal/skin only), not here
-        for r in mols:
-            if r["preferred_name"].strip().lower() in want or r["preferred_name"].strip().lower().split(" ")[0] in ("insulin",):
-                out.add(int(r["mol_id"]))
-        ap = os.path.join(self.table_dir, "aliases.csv")
-        if os.path.exists(ap):
-            known = {int(r["mol_id"]) for r in mols}
-            with open(ap, newline="", encoding="utf-8-sig") as f:
-                rd = csv.reader(f)
-                hdr = next(rd, [])
-                if "alias_light" in hdr and "mol_id" in hdr:
-                    ia, im_ = hdr.index("alias_light"), hdr.index("mol_id")
-                    for row in rd:
-                        if len(row) > max(ia, im_) and row[ia].strip().lower() in want and row[im_].isdigit() and int(row[im_]) in known:
-                            out.add(int(row[im_]))
-        return frozenset(out)
+    def _pair_mols(self):
+        pm = getattr(self, "_pair_mol_set", None)
+        if pm is None or getattr(self, "_pair_mol_n", -1) != len(self._pairs):
+            pm = frozenset(m for k in self._pairs for m in k)
+            self._pair_mol_set, self._pair_mol_n = pm, len(self._pairs)
+        return pm
+
+    def _is_local_drug(self, mol, kind):
+        """In the ATC local set for this kind (systemic subgroups removed). A molecule NAMED as the local drug by an
+        exception rule (b1-b6) counts as local so the rule decides."""
+        if any(kind in r.kinds and r.local and mol in r.local for r in self.local_rules):
+            return True
+        codes = self.mol_atc.get(mol, ())
+        if any(c.startswith(self.NEVER_LOCAL_ATC) for c in codes):
+            return False
+        if not any(c.startswith(self.LOCAL_ATC[kind]) for c in codes):
+            return False
+        if kind in ("nose", "mouth_throat"):
+            return not any(c.startswith(self.SYSTEMIC_ATC) and not c.startswith(self.SYSTEMIC_ATC_EXEMPT) for c in codes)
+        return True
 
     def _override(self, kind, ings):
         for r in self.local_rules:
@@ -695,39 +783,6 @@ class Engine:
                     and (r.forms is None or form_tokens & r.forms)):
                 return r
         return None
-
-    def _vocab(self):
-        if self._drug_vocab is None:
-            self._drug_vocab = frozenset(t for nm in self.mol_names.values() for t in _toks(nm))
-        return self._drug_vocab
-
-    def _own_names(self, mols, form):
-        """The table's own preferred_name + aliases of these mol_ids (never request-supplied names)."""
-        if self._alias_index is None:
-            idx = {}
-            ap = os.path.join(self.table_dir, "aliases.csv")
-            if os.path.exists(ap):
-                with open(ap, newline="", encoding="utf-8") as f:
-                    rd = csv.reader(f)
-                    hdr = next(rd)
-                    ia, im_ = hdr.index("alias_light"), hdr.index("mol_id")
-                    for row in rd:
-                        idx.setdefault(int(row[im_]), []).append(row[ia])
-            self._alias_index = idx
-        ft = set(_toks(form))
-        out = set()
-        for m in mols:
-            ph = self._phr.get(m)
-            if ph is None:
-                names = set(self._alias_index.get(m, ()))
-                if self.mol_names.get(m):
-                    names.add(self.mol_names[m])
-                # stripping may never be the step that makes a line local: only phrases made purely of
-                # drug-name tokens (tokens of molecules' preferred names) are strippable
-                ph = self._phr[m] = [(n, frozenset(_toks(n))) for n in names]
-                ph = self._phr[m] = [(n, tk) for n, tk in ph if tk and tk <= self._vocab()]
-            out.update(n for n, tk in ph if tk and tk <= ft)  # only phrases that can occur in this form
-        return tuple(sorted(out))
 
     def _expand_class_rules(self, mols, rules):
         by_tag = {}
@@ -755,7 +810,7 @@ class Engine:
             self._pairs[k] = {
                 "grade": g, "grade_basis": "class_rule_signed" if signed else "class_rule",
                 "signed": signed, "rule_ids": [w[0] for w in win], "policy_id": None, "action": "",
-                "action_text": win[0][2], "mechanism": "", "evidence": [], "form_condition": "",
+                "action_text": win[0][2], "text_basis": None, "mechanism": "", "evidence": [], "form_condition": "",
                 "form_condition_drug": None, "review_v": False,
                 "name_a": self.mol_names.get(k[0], ""), "name_b": self.mol_names.get(k[1], "")}
         return len(hits)
@@ -771,8 +826,8 @@ class Engine:
             "grade": r["grade"], "grade_basis": r.get("grade_basis", ""),
             "signed": _b(r.get("signed", "")), "rule_ids": [x for x in ri.split(";") if x] if ri else [],
             "policy_id": r.get("policy_id") or None, "action": r.get("action", ""),
-            "action_text": r.get("action_text", ""), "mechanism": r.get("mechanism", ""),
-            "evidence": [x for x in ev.split(";") if x] if ev else [],
+            "action_text": r.get("action_text", ""), "text_basis": (r.get("text_basis") or "").strip() or None,
+            "mechanism": r.get("mechanism", ""), "evidence": [x for x in ev.split(";") if x] if ev else [],
             "form_condition": r.get("form_condition", ""),
             "form_condition_drug": int(fcd) if fcd else None,
             "review_v": _b(r.get("review_v", "")),
@@ -791,7 +846,7 @@ class Engine:
         """Lines are identified by POSITION internally; line_id is only a label and must be
         unique (ValueError otherwise). A line whose form/route is LOCAL (skin, eye, ear, nose,
         mouth_throat, vaginal, wound) raises no interaction alert with any other line, whatever the
-        grade, except pairs matched by the exception rules (ORDER 076b); skipped pairs are counted in
+        grade, except pairs matched by the exception rules; skipped pairs are counted in
         suppressed.local_route and listed in suppressed_pairs with the local kind."""
         t0 = time.perf_counter()
         sup = {"insufficient": 0, "form_condition_not_met": 0, "same_line": 0, "local_route": 0}
@@ -801,30 +856,40 @@ class Engine:
             dup = sorted({i for i in ids if ids.count(i) > 1})
             raise ValueError("duplicate line_id: %s" % ", ".join(dup))
         norm = []
-        line_names = []
         line_ovr = []
+        line_atc = []
+        line_info = []
         for i, ln in enumerate(lines):
             ings = {}
             for ing in ln.get("ingredients") or []:
                 m = int(ing["mol_id"])
                 ings.setdefault(m, ing.get("name") or self.mol_names.get(m, ""))
-            names = self._own_names(ings, ln.get("form")) if form_needs_names(ln.get("form"), ln.get("route")) else ()
-            line_names.append(tuple(names))
-            c = classify_form(ln.get("form"), ln.get("route"), tuple(names))
-            kind, ovr = c["kind"], None
-            if kind:  # rule with partner 'any' (rule 5): an estrogen on such a local line is SYSTEMIC for the whole line
-                n_o = self._override(kind, ings)
+            form, route = ln.get("form"), ln.get("route")
+            fs = ln.get("form_source") or "none"  # only an explicit 'request' counts as structured
+            lk = line_local_kind(ln.get("form_word") or form if fs == "line_word" else form, route, fs)  # KNOWN local kind or None
+            c = classify_form(form, route)
+            kind, ovr, atc_note = None, None, None
+            if lk:
+                n_o = self._override(lk, ings)  # rule with partner 'any' (rule 5): an estrogen is SYSTEMIC for the line
                 if n_o is not None:
-                    ovr = "local %s form, alert kept by exception %d" % (kind, n_o)
-                    kind = None
-                elif any(m in self.sysdesign for m in ings):  # round 11: systemic by design
-                    ovr = "local %s form, alert kept: systemic by design" % kind
-                    kind = None
+                    ovr = (lk, ids[i], "local %s form, alert kept by exception %d" % (lk, n_o))
+                elif ings and all(self._is_local_drug(m, lk) for m in ings
+                                  if not (fs == "request" and m not in self._pair_mols())):
+                    # a STRUCTURED (request) local route ignores ingredients with no pair rows at all
+                    kind = lk  # BOTH conditions hold: silenced as local (unless an exception rule keeps the pair)
+                else:
+                    atc_note = (lk, ids[i], "local %s form, alert kept: not a locally acting drug" % lk)
+                er = lk
+            else:
+                er = UNKNOWN if c["route"] in LOCAL_ROUTES else c["route"]  # the tokenizer never decides 'local'
+            form_known = bool(lk) or er in _SYSTEMIC or (c["solid"] is not None and er != UNKNOWN)
             line_ovr.append(ovr)
-            norm.append((ids[i], ings, ln.get("form"), ln.get("route"), kind, c["route"]))
+            line_atc.append(atc_note)
+            line_info.append({"line_id": ids[i], "form_known": form_known, "local_kind": lk if kind else None})
+            norm.append((ids[i], ings, form, route, kind, er))
         pairs, checked, alerts = self._pairs, 0, []
         holders = {}
-        for lid, ings, _, _, kind, _ in norm:
+        for ix, (lid, ings, _, _, kind, _) in enumerate(norm):
             for m in ings:
                 holders.setdefault(m, []).append((lid, kind is not None))
         dups = []
@@ -841,6 +906,22 @@ class Engine:
             elif len(locl) > 1:
                 dups.append({"mol_id": m, "name": name, "line_ids": locl, "level": "info",
                              "message": "same ingredient in more than one local product"})
+        # systemic NSAID line + set-aside SKIN line with an NSAID (a different molecule) -> quiet notice
+        for i, (lid_s, ings_s, _, _, kind_s, _) in enumerate(norm):
+            if kind_s is not None:
+                continue
+            ns = sorted(m for m in ings_s if self._is_nsaid(m))
+            if not ns:
+                continue
+            for j, (lid_l, ings_l, _, _, kind_l, _) in enumerate(norm):
+                if kind_l != "skin":
+                    continue
+                nl = sorted(m for m in ings_l if self._is_nsaid(m))
+                if any(a_ != b_ for a_ in ns for b_ in nl):
+                    ms_ = sorted(set(ns) | set(nl))
+                    dups.append({"mol_id": ms_[0], "name": self._dup_name(ms_[0], norm), "line_ids": sorted([lid_s, lid_l]),
+                                 "level": "info", "kind": "same_class_topical", "mol_ids": ms_,
+                                 "message": SAME_CLASS_TOPICAL_TEXT})
         for lid, ings, _, _, _, _ in norm:
             ms = sorted(ings)
             for i in range(len(ms)):
@@ -858,6 +939,8 @@ class Engine:
                         if x == y:
                             continue
                         checked += 1
+                        ki, kj = kind_i, kind_j
+                        nts = [t for t in (line_atc[i], line_atc[j]) if t]
                         k = (x, y) if x < y else (y, x)
                         p = pairs.get(k)
                         if p is None or p["grade"] == "none":
@@ -866,37 +949,40 @@ class Engine:
                         if x < y:
                             la, fa, ra, lb, fb, rb = lid_i, form_i, route_i, lid_j, form_j, route_j
                             na, nb = nx, ny
+                            era, erb = er_i, er_j
                         else:
                             la, fa, ra, lb, fb, rb = lid_j, form_j, route_j, lid_i, form_i, route_i
                             na, nb = ny, nx
+                            era, erb = er_j, er_i
                         absorbed = None
                         prec = False
-                        if kind_i or kind_j:
-                            if kind_i and kind_j:
+                        if ki or kj:
+                            if ki and kj:
                                 n_ex = None  # local x local: silent by rule
-                            elif kind_i:
-                                n_ex = self._exception(kind_i, x, y, set(_form_tokens(norm[i][2], line_names[i])))
+                            elif ki:
+                                n_ex = self._exception(ki, x, y, set(_toks(norm[i][2])) | set(_toks(norm[i][3])))
                             else:
-                                n_ex = self._exception(kind_j, y, x, set(_form_tokens(norm[j][2], line_names[j])))
-                            if n_ex is None and not (kind_i and kind_j) and g in ALERT_GRADES:
+                                n_ex = self._exception(kj, y, x, set(_toks(norm[j][2])) | set(_toks(norm[j][3])))
+                            if n_ex is None and not (ki and kj) and g in ALERT_GRADES:
                                 # ENGINE-FIX7: the pair's own form_condition beats the local rule when the
                                 # line of form_condition_drug is the local line and MEETS it
                                 pc = self._rec(k)
                                 cond0 = pc["form_condition"]
                                 if cond0:
                                     drug0 = pc["form_condition_drug"]
-                                    loc_mol, loc_idx = (x, i) if kind_i else (y, j)
+                                    loc_mol, loc_idx = (x, i) if ki else (y, j)
                                     if drug0 in (None, loc_mol):
                                         lf = norm[loc_idx][2]
-                                        prec = local_form_meets(cond0, lf, line_names[loc_idx])
+                                        prec = local_form_meets(cond0, lf)
                             if n_ex is None and not prec:
                                 sup["local_route"] += 1
-                                lk = "+".join(sorted({kind_i, kind_j} - {None}))
+                                lk = "+".join(sorted({ki, kj} - {None}))
                                 sp.append(self._sp(k[0], k[1], la, lb, g, "local_route", lk))
                                 continue
                             absorbed = (PRECEDENCE_NOTE if prec else
                                         "local %s form, alert kept by exception %d%s" % (
-                                        kind_i or kind_j, n_ex.n, " (%s)" % n_ex.strength if n_ex.strength else ""))
+                                        ki or kj, n_ex.n, " (%s)" % n_ex.strength if n_ex.strength else ""))
+                            nts.append((ki or kj, lid_i if ki else lid_j, absorbed))
                         if g not in ALERT_GRADES:
                             sup["insufficient"] += 1
                             sp.append(self._sp(k[0], k[1], la, lb, g, "insufficient"))
@@ -907,11 +993,11 @@ class Engine:
                         if cond:
                             drug = p["form_condition_drug"]
                             if drug == k[0]:
-                                res = form_condition_met(cond, fa, ra)
+                                res = _fcm(cond, fa, ra, era)
                             elif drug == k[1]:
-                                res = form_condition_met(cond, fb, rb)
+                                res = _fcm(cond, fb, rb, erb)
                             else:
-                                r1, r2 = form_condition_met(cond, fa, ra), form_condition_met(cond, fb, rb)
+                                r1, r2 = _fcm(cond, fa, ra, era), _fcm(cond, fb, rb, erb)
                                 res = True if (r1 is True or r2 is True) else (None if (r1 is None or r2 is None) else False)
                             if prec:
                                 res = True  # decided above from the local form words
@@ -923,28 +1009,43 @@ class Engine:
                                 continue
                             if res is None:
                                 note = FORM_NOTE
-                        if note is None and not cond and UNKNOWN in (er_i, er_j):
-                            note = FORM_NOTE  # a line whose route/form could not be classified
-                        for ov in (line_ovr[i], line_ovr[j]):
-                            if ov and ov != absorbed:
-                                absorbed = ov if not absorbed else absorbed + "; " + ov
-                        if absorbed:
-                            note = absorbed if note is None else note + "; " + absorbed
+                        nts.extend(ov for ov in (line_ovr[i], line_ovr[j]) if ov)
+                        if nts:  # canonical order: by kind, then line_id (never input order)
+                            txt = "; ".join(t for _, _, t in sorted(set(nts)))
+                            note = txt if note is None else note + "; " + txt
+                        fk = line_info[i]["form_known"] and line_info[j]["form_known"]
+                        if not fk:  # form not known -> the alert stays, with the soft note
+                            note = APPLIES_NOTE if note is None else note + "; " + APPLIES_NOTE
+                        act, atext, basis = p["action"], p["action_text"], p["text_basis"] or "table"  # the table value wins
+                        miss = act in ("", "none") and g in ("contraindicated", "major")
+                        if miss and g == "major" and not (atext or "").strip():
+                            act, atext, basis, miss = "review", GENERIC_MAJOR_TEXT, p["text_basis"] or "generic", False  # engine fill only when the table has none
+                        elif miss:
+                            act = None
                         alerts.append({
                             "id": "%d-%d" % k, "line_a": la, "line_b": lb, "mol_a": k[0], "mol_b": k[1],
                             "name_a": p["name_a"] or na, "name_b": p["name_b"] or nb, "grade": g,
                             "grade_basis": p["grade_basis"], "signed": p["signed"],
                             "rule_ids": list(p["rule_ids"]), "policy_id": p["policy_id"],
-                            "action": None if p["action"] in ("", "none") and g in ("contraindicated", "major") else p["action"],
-                            "action_missing": p["action"] in ("", "none") and g in ("contraindicated", "major"),
-                            "action_text": p["action_text"],
+                            "action": act, "action_missing": miss, "action_text": atext, "text_basis": basis,
                             "mechanism": p["mechanism"], "evidence": list(p["evidence"]),
-                            "form_condition": cond, "form_note": note, "review_v": p["review_v"]})
+                            "form_condition": cond, "form_note": note, "form_known": fk, "review_v": p["review_v"]})
         alerts.sort(key=lambda a: (RANK[a["grade"]], a["mol_a"], a["mol_b"], a["line_a"], a["line_b"]))
         sp.sort(key=lambda d: (d["reason"], d["mol_a"], d["mol_b"], d["line_a"], d["line_b"]))
         return {"table_id": self.table_id, "alerts": alerts, "duplications": dups,
+                "lines": sorted(line_info, key=lambda d: d["line_id"]),
                 "suppressed": sup, "suppressed_pairs": sp, "pairs_checked": checked,
                 "timing_ms": (time.perf_counter() - t0) * 1000.0 if timing else 0.0}
+
+    NSAID_ATC = ("M01AA", "M01AB", "M01AC", "M01AE", "M01AG", "M01AH", "M02AA")
+
+    def _is_nsaid(self, mol):
+        """NSAID class from the TABLE only: ATC M01AA/AB/AC/AE/AG/AH or M02AA (M01AX holds non-NSAIDs). The class tag
+        'nsaid' counts ONLY for a molecule with no ATC code at all."""
+        codes = self.mol_atc.get(mol, ())
+        if codes:
+            return any(c.startswith(self.NSAID_ATC) for c in codes)
+        return "nsaid" in getattr(self, "mol_tags", {}).get(mol, ())
 
     @staticmethod
     def _sp(a, b, la, lb, grade, reason, local_kind=None):

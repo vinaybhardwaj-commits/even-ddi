@@ -3,12 +3,17 @@
 import argparse
 import atexit
 import csv
+import errno
+import glob
 import hashlib
 import json
 import os
 import shutil
+import signal
 import sys
 import tempfile
+import threading
+import time
 
 from .core import Service
 from .keys import DEFAULT_KEYS, KeyStore
@@ -18,11 +23,103 @@ from .server import host_allowed, make_server
 from .versions import module_version
 
 
+_TEMP_DIRS = []
+
+
+def _cleanup():
+    """Remove the ddi-pack-* temp folders. Idempotent; atexit does not run on SIGTERM, so main() calls it."""
+    while _TEMP_DIRS:
+        shutil.rmtree(_TEMP_DIRS.pop(), True)
+
+
+class Terminate(BaseException):
+    """Raised by the SIGTERM/SIGINT handler so the normal finally blocks run."""
+
+
+_SERVER = []   # the running server, once it exists
+
+
+def _on_signal(signum, frame):
+    """SIGTERM/SIGINT. Once the server runs this only sets a flag and asks it to stop from a helper thread: nothing
+    is raised into serve_forever, so a connection that was accepted is always answered. Before that (the table is
+    still loading) there is nothing to drain and the signal aborts the start."""
+    if not _SERVER:
+        raise Terminate(signum)
+    srv = _SERVER[0]
+    srv.begin_drain()
+    threading.Thread(target=srv.shutdown, daemon=True).start()
+
+
+DRAIN_SECONDS = 10.0   # SIGTERM: requests in flight get this long to finish
+PID_FILE = "owner.pid"
+_PREFIX = "ddi-pack-"
+
+
+def _proc_start(pid):
+    """Process start time (clock ticks since boot, /proc/PID/stat field 22), or None where unavailable."""
+    try:
+        with open("/proc/%d/stat" % pid, encoding="ascii", errors="replace") as f:
+            return f.read().rsplit(")", 1)[1].split()[19]
+    except (OSError, IndexError):
+        return None
+
+
+def _write_owner(d):
+    st = _proc_start(os.getpid())
+    with open(os.path.join(d, PID_FILE), "w", encoding="ascii") as f:
+        f.write("%d %s\n" % (os.getpid(), st or "-"))
+
+
+def _owner_alive(d):
+    """True / False from the pid file; None when there is no readable pid file."""
+    try:
+        with open(os.path.join(d, PID_FILE), encoding="ascii") as f:
+            parts = f.read().split()
+        pid = int(parts[0])
+    except (OSError, ValueError, IndexError):
+        return None
+    if pid <= 0:
+        return None
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True  # exists, owned by someone else
+    except OSError:
+        return True
+    cur = _proc_start(pid)
+    return not (len(parts) > 1 and parts[1] != "-" and cur is not None and cur != parts[1])  # pid reused
+
+
+def reap_stale_temp_dirs(tmp=None):
+    """Remove ddi-pack-* folders in the temp dir whose owning process is gone (kill -9 leaves them).
+    Never touches a folder whose owner is alive or unknown (no readable owner.pid), nor one of this process. Returns the removed paths."""
+    removed = []
+    base = tmp or tempfile.gettempdir()
+    for d in glob.glob(os.path.join(glob.escape(base), _PREFIX + "*")):
+        try:
+            if os.path.islink(d) or not os.path.isdir(d) or d in _TEMP_DIRS:
+                continue
+            if os.stat(d).st_uid != os.getuid():
+                continue
+            alive = _owner_alive(d)
+            if alive is None or alive:
+                continue  # no readable owner.pid (older leftover, or being created): manual cleanup only
+            shutil.rmtree(d, True)
+            removed.append(d)
+        except OSError:
+            continue
+    return removed
+
+
 def _materialize(pack):
     """Export a .ddipack to a private temp folder (resolver/engine read folders)."""
-    d = tempfile.mkdtemp(prefix="ddi-pack-")
+    d = tempfile.mkdtemp(prefix=_PREFIX)
     os.chmod(d, 0o700)
-    atexit.register(shutil.rmtree, d, True)
+    _TEMP_DIRS.append(d)
+    _write_owner(d)
+    atexit.register(_cleanup)
     for name in pack.names():
         cols = pack.columns(name)
         with open(os.path.join(d, name), "w", encoding="utf-8", newline="") as f:
@@ -106,32 +203,64 @@ def main(argv=None):
     ap.add_argument("--log", default=DEFAULT_LOG)
     ap.add_argument("--rate", default="50:100", help="requests/s per key, optionally :burst (default 50:100)")
     ap.add_argument("--auth-fail-rate", default="10:20", help="failed-auth limit per remote address, R[:BURST] (default 10:20)")
+    ap.add_argument("--read-timeout", type=float, default=10.0, help="socket read timeout in seconds (default 10)")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=18100)
     a = ap.parse_args(argv)
     if not host_allowed(a.host):
         print("refusing host %r: loopback only (127.0.0.1/localhost); 0.0.0.0 only with DDI_IN_CONTAINER=1" % a.host, file=sys.stderr)
         return 2
+    old = {}
+    if threading.current_thread() is threading.main_thread():
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            old[sig] = signal.signal(sig, _on_signal)
+    srv = None
     try:
-        rate, burst = parse_rate(a.rate)
-        frate, fburst = parse_rate(a.auth_fail_rate)
-        keys = KeyStore(a.keys)
-        svc = load_service(a.table, a.expect_content_sha256, a.expect_file_sha256, a.no_pin_i_know)
-        if not svc.pinned:
-            print("WARNING: *** STARTED WITHOUT A TABLE PIN (--no-pin-i-know): staging only, the table content is NOT verified against a reviewed digest ***", file=sys.stderr, flush=True)
-    except Exception as e:  # refuse to start; message names the problem, never a key
-        print("refusing to start: %s: %s" % (type(e).__name__, e), file=sys.stderr)
-        return 2
-    srv = make_server(svc, a.host, a.port, keys, RateLimiter(rate, burst), RequestLog(a.log), RateLimiter(frate, fburst))
-    print("ddi-api listening on %s:%d table=%s refuted=%s content_sha256=%s" % (
-        srv.server_address[0], srv.server_address[1], svc.table_id, svc.refuted, svc.content_sha256), flush=True)
-    try:
-        srv.serve_forever()
-    except KeyboardInterrupt:
-        pass
+        reap_stale_temp_dirs()
+        try:
+            rate, burst = parse_rate(a.rate)
+            frate, fburst = parse_rate(a.auth_fail_rate)
+            keys = KeyStore(a.keys)
+            svc = load_service(a.table, a.expect_content_sha256, a.expect_file_sha256, a.no_pin_i_know)
+            if not svc.pinned:
+                print("WARNING: *** STARTED WITHOUT A TABLE PIN (--no-pin-i-know): staging only, the table content is NOT verified against a reviewed digest ***", file=sys.stderr, flush=True)
+        except Exception as e:  # refuse to start; message names the problem, never a key
+            print("refusing to start: %s: %s" % (type(e).__name__, e), file=sys.stderr)
+            return 2
+        try:
+            srv = make_server(svc, a.host, a.port, keys, RateLimiter(rate, burst), RequestLog(a.log), RateLimiter(frate, fburst), a.read_timeout)
+        except OSError as e:
+            if e.errno == errno.EADDRINUSE:
+                print("port %d is in use" % a.port, file=sys.stderr)
+                return 3
+            print("cannot listen on port %d: %s" % (a.port, e.strerror or "error"), file=sys.stderr)
+            return 3
+        print("ddi-api listening on %s:%d table=%s refuted=%s content_sha256=%s" % (
+            srv.server_address[0], srv.server_address[1], svc.table_id, svc.refuted, svc.content_sha256), flush=True)
+        _SERVER.append(srv)
+        try:
+            srv.serve_forever(poll_interval=0.1)
+        except (KeyboardInterrupt, Terminate):
+            pass
+        # drain: stop accepting, let requests in flight finish (at most DRAIN_SECONDS), then clean up and exit 0
+        for sig in old:
+            signal.signal(sig, signal.SIG_IGN)
+        left = srv.drain(DRAIN_SECONDS)
+        if left:
+            print("shutdown: %d request(s) still running after %.0f s were cut" % (left, DRAIN_SECONDS), file=sys.stderr, flush=True)
+        return 0
+    except Terminate:
+        return 0
     finally:
-        srv.server_close()
-    return 0
+        for sig in old:  # a second signal during cleanup must not abort it
+            signal.signal(sig, signal.SIG_IGN)
+        if srv is not None:
+            if _SERVER and _SERVER[0] is srv:
+                _SERVER.clear()
+            srv.server_close()
+        _cleanup()
+        for sig, h in old.items():
+            signal.signal(sig, h)
 
 
 if __name__ == "__main__":

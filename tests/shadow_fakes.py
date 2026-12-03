@@ -1,4 +1,4 @@
-"""Fake resolver and engine that follow .bc/PRODUCT-INTERFACES.md, reading only the fixture table's files.
+"""Fake resolver and engine that follow the product interface notes, reading only the fixture table's files.
 Stand-ins until resolver-v1 / engine-v1 are merged. Test-only code."""
 import csv
 import json
@@ -58,7 +58,7 @@ class FakeResolver:
             ms = sorted({self.alias[light(x)] for x in t.split("+")})
             out["ingredients"] = [self._ing(m, "combination") for m in ms]
             if any(self.mol[m] in SKIN_ONLY for m in ms):
-                src = ("ingredient_rule", "topical", "topical")
+                src = ("line_word", "cream", "topical")  # a listed line word, as the real resolver emits (engine r17)
         else:
             out["unresolved_reason"] = "no_match"
         if out["ingredients"]:

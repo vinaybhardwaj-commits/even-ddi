@@ -1,4 +1,4 @@
-"""Round 2 / v1.1: topical-ophthalmic-otic forms, ingredient_rule, route vocabulary, salts, no-pair fuzzy, noise."""
+"""Topical-ophthalmic-otic forms, ingredient_rule, route vocabulary, salts, no-pair fuzzy, noise."""
 import unittest
 
 import resolver
@@ -15,18 +15,19 @@ class V11(unittest.TestCase):
     def setUpClass(cls):
         cls.r = resolver.load(FIXTURE)
 
-    def test_skin_only_ingredient_rule(self):
+    def test_no_ingredient_rule(self):
+        """No topical inference from ingredients, ever."""
         for t in ("Diclofenac+Linseed+Menthol+Methyl Salicylate", "Benzyl Nicotinate+Heparin",
                   "Diclofenac+Linseed Oil+Menthol+Methyl Salicylate"):
             x = self.r.resolve(t)
             self.assertEqual(x["status"], "resolved", t)
-            self.assertEqual((x["form"], x["route"], x["form_source"]), ("topical", "topical", "ingredient_rule"), t)
+            self.assertEqual((x["form"], x["route"], x["form_source"]), (None, None, "none"), t)
         x = self.r.resolve("Diclofenac+Menthol", form="tablet")        # request wins
         self.assertEqual((x["form"], x["form_source"]), ("tablet", "request"))
 
     def test_eye_and_ear(self):
         x = self.r.resolve("Ciprofloxacin 0.3 %")                      # a bare % never implies an eye drop
-        self.assertEqual((x["status"], x["form"], x["route"], x["form_source"]), ("resolved", None, None, None))
+        self.assertEqual((x["status"], x["form"], x["route"], x["form_source"]), ("resolved", None, None, "none"))
         x = self.r.resolve("Ciprofloxacin eye drops")
         self.assertEqual((x["status"], x["form"], x["route"]), ("resolved", "eye drops", "ophthalmic"))
         x = self.r.resolve("Ciprofloxacin ear drops")
@@ -41,7 +42,7 @@ class V11(unittest.TestCase):
         self.assertEqual(N.canonical_route("intravenous"), "iv")
         self.assertEqual(N.canonical_form("eye"), "ophthalmic")
         self.assertEqual(N.canonical_form("nasal"), "nasal")
-        self.assertEqual(N.canonical_form("gel"), "topical")
+        self.assertEqual(N.canonical_form("gel"), "gel")
 
     def test_release_suffix_is_not_a_combination(self):
         for t in ("Metformin MR", "Metformin SR 500", "metformin XR", "Metformin ER tab", "Metformin ODT", "metformin LA"):
@@ -78,27 +79,24 @@ class V11(unittest.TestCase):
         x = self.r.resolve("Paracetamol 500 Mg+Cefoperazone Sodium")
         self.assertIn("cefoperazone", names(x))
         # remainder is not a molecule: keep the full name
-        x = self.r.resolve("sodium picosulfate")
-        self.assertEqual((names(x), x["ingredients"][0].get("salt_stripped")), (["sodium picosulfate"], None))
+        x = self.r.resolve("sodium picosulfate")      # a label with no pair rows is never 'resolved'
+        self.assertEqual((x["status"], x["unresolved_reason"], x["ingredients"]), ("unresolved", "name_only_no_pairs", []))
         # the salt word alone never resolves anything
         self.assertEqual(self.r.resolve("sodium")["status"], "unresolved")
         # an explicit V link is not overridden by the salt rule
         self.assertEqual(self.r.resolve("estrone sulfate")["ingredients"][0]["match"], "interaction_link")
 
     def test_no_pairs_fuzzy_upgrade(self):
-        x = self.r.resolve("Rivaroxiban")
-        i = x["ingredients"][0]
-        self.assertEqual((i["name"], i["match"], i["has_pairs"], i["fuzzy_from_no_data_mol"]),
-                         ("rivaroxaban", "fuzzy", True, 25))
-        self.assertEqual(self.r.resolve("Propranlol")["ingredients"][0]["name"], "propranolol")
-        x = self.r.resolve("zzqname")                       # no near candidate: stays, has_pairs false
-        i = x["ingredients"][0]
-        self.assertEqual((i["name"], i["has_pairs"], i["mol_status"], i["match"]), ("zzqname", False, "name_only", "exact_alias"))
-        self.assertNotIn("fuzzy_from_no_data_mol", i)
+        x = self.r.resolve("Rivaroxiban")          # no fuzzy upgrade to another molecule
+        for i in x["ingredients"]:
+            self.assertNotEqual(i["match"], "fuzzy")
+            self.assertNotIn("fuzzy_from_no_data_mol", i)
+        self.assertEqual([i for i in self.r.resolve("Propranlol")["ingredients"] if i["match"] == "fuzzy"], [])
+        x = self.r.resolve("zzqname")                       # label without pair rows -> could not check
+        self.assertEqual((x["status"], x["unresolved_reason"], x["ingredients"]), ("unresolved", "name_only_no_pairs", []))
         self.assertTrue(self.r.resolve("rivaroxaban")["ingredients"][0]["has_pairs"])
         x = self.r.resolve("Rivaroxiban + Paracetamol")      # also inside a combination
-        self.assertEqual(sorted(names(x)), ["paracetamol", "rivaroxaban"])
-        self.assertEqual(next(i for i in x["ingredients"] if i["name"] == "rivaroxaban")["match"], "fuzzy")
+        self.assertNotIn("fuzzy", [i["match"] for i in x["ingredients"]])
 
     def test_spelling_from_table_confirmed_fix(self):
         x = self.r.resolve("Torasemide")

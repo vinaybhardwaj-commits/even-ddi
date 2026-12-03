@@ -1,0 +1,331 @@
+{
+ "content_sha256": "7a46e80ffd6d73d14fcbe5ca2ac76b510dd5381f8864ebd77c9489f40464e844",
+ "form_conditions": [
+  {
+   "form_condition": "systemic_only",
+   "form_condition_drug": "3",
+   "grade": "major",
+   "mol_a": 3,
+   "mol_b": 12,
+   "name_a": "ibuprofen",
+   "name_b": "methotrexate"
+  },
+  {
+   "form_condition": "iv_only",
+   "form_condition_drug": "27",
+   "grade": "moderate",
+   "mol_a": 6,
+   "mol_b": 27,
+   "name_a": "amiodarone",
+   "name_b": "phenytoin"
+  },
+  {
+   "form_condition": "solid_oral_only",
+   "form_condition_drug": "21",
+   "grade": "moderate",
+   "mol_a": 21,
+   "mol_b": 22,
+   "name_a": "ciprofloxacin",
+   "name_b": "calcium carbonate"
+  },
+  {
+   "form_condition": "oral_only",
+   "form_condition_drug": "23",
+   "grade": "moderate",
+   "mol_a": 22,
+   "mol_b": 23,
+   "name_a": "calcium carbonate",
+   "name_b": "levothyroxine"
+  },
+  {
+   "form_condition": "oral_only",
+   "form_condition_drug": "32",
+   "grade": "moderate",
+   "mol_a": 22,
+   "mol_b": 32,
+   "name_a": "calcium carbonate",
+   "name_b": "tetracycline"
+  }
+ ],
+ "n_form_condition": 5,
+ "n_pairs": 52,
+ "n_signed": 27,
+ "refuted": false,
+ "release_counts_signed": 27,
+ "signed": [
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1,
+   "mol_b": 2,
+   "name_a": "warfarin",
+   "name_b": "aspirin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1,
+   "mol_b": 3,
+   "name_a": "warfarin",
+   "name_b": "ibuprofen",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1,
+   "mol_b": 4,
+   "name_a": "warfarin",
+   "name_b": "clarithromycin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1,
+   "mol_b": 6,
+   "name_a": "warfarin",
+   "name_b": "amiodarone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "minor",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1,
+   "mol_b": 18,
+   "name_a": "warfarin",
+   "name_b": "paracetamol",
+   "signed_grade": "minor"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 1,
+   "mol_b": 26,
+   "name_a": "warfarin",
+   "name_b": "fluconazole",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "moderate",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 2,
+   "mol_b": 3,
+   "name_a": "aspirin",
+   "name_b": "ibuprofen",
+   "signed_grade": "moderate"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "systemic_only",
+   "form_condition_drug": "3",
+   "mol_a": 3,
+   "mol_b": 12,
+   "name_a": "ibuprofen",
+   "name_b": "methotrexate",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 4,
+   "mol_b": 5,
+   "name_a": "clarithromycin",
+   "name_b": "simvastatin",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 5,
+   "mol_b": 6,
+   "name_a": "simvastatin",
+   "name_b": "amiodarone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 5,
+   "mol_b": 15,
+   "name_a": "simvastatin",
+   "name_b": "verapamil",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 6,
+   "mol_b": 14,
+   "name_a": "amiodarone",
+   "name_b": "digoxin",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 6,
+   "mol_b": 24,
+   "name_a": "amiodarone",
+   "name_b": "ondansetron",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 6,
+   "mol_b": 25,
+   "name_a": "amiodarone",
+   "name_b": "haloperidol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 7,
+   "mol_b": 8,
+   "name_a": "sertraline",
+   "name_b": "tramadol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 7,
+   "mol_b": 9,
+   "name_a": "sertraline",
+   "name_b": "linezolid",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 8,
+   "mol_b": 9,
+   "name_a": "tramadol",
+   "name_b": "linezolid",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 10,
+   "mol_b": 11,
+   "name_a": "sildenafil",
+   "name_b": "isosorbide mononitrate",
+   "signed_grade": "contraindicated"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 12,
+   "mol_b": 13,
+   "name_a": "methotrexate",
+   "name_b": "trimethoprim",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 14,
+   "mol_b": 15,
+   "name_a": "digoxin",
+   "name_b": "verapamil",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 19,
+   "mol_b": 20,
+   "name_a": "omeprazole",
+   "name_b": "clopidogrel",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 24,
+   "mol_b": 25,
+   "name_a": "ondansetron",
+   "name_b": "haloperidol",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 25,
+   "mol_b": 28,
+   "name_a": "haloperidol",
+   "name_b": "lithium",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 28,
+   "mol_b": 29,
+   "name_a": "lithium",
+   "name_b": "enalapril",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 29,
+   "mol_b": 30,
+   "name_a": "enalapril",
+   "name_b": "spironolactone",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "major",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 29,
+   "mol_b": 31,
+   "name_a": "enalapril",
+   "name_b": "potassium chloride",
+   "signed_grade": "major"
+  },
+  {
+   "exported_grade": "contraindicated",
+   "form_condition": "",
+   "form_condition_drug": "",
+   "mol_a": 30,
+   "mol_b": 31,
+   "name_a": "spironolactone",
+   "name_b": "potassium chloride",
+   "signed_grade": "contraindicated"
+  }
+ ],
+ "signed_raised_by_regulator": [
+  "sertraline + tramadol: signed major, exported contraindicated"
+ ],
+ "table_id": "ddi-table-v0.9-f1a7e570"
+}

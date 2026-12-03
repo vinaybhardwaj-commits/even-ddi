@@ -1,0 +1,56 @@
+"""Library entry: the same Service the HTTP server uses, with no server, network or keys.
+
+open_checker() reuses api.serve.load_service (table loading, pin and checksum refusal, warm-up).
+Checker.check(request) returns exactly the body POST /v1/check would send for the same request.
+"""
+import json
+
+from .core import Service
+from .serve import NoPin, _cleanup, load_service
+
+
+class TableRefused(Exception):
+    """The table was refused (bad/missing pin, checksum mismatch, unreadable table). Message is one line."""
+
+
+class Checker:
+    def __init__(self, service):
+        self.service = service
+
+    def check_bytes(self, raw):
+        """Raw JSON request bytes -> (http_status, body_dict). Same call the HTTP handler makes."""
+        status, body, _info = self.service.check(raw)
+        return status, body
+
+    def check_status(self, request):
+        """request dict -> (http_status, body_dict)."""
+        try:
+            raw = json.dumps(request).encode("utf-8")
+        except (TypeError, ValueError):
+            raw = b"\xff"  # not serialisable as JSON: let the service answer 400 exactly as for bad JSON
+        return self.check_bytes(raw)
+
+    def check(self, request):
+        """request dict -> response body dict (errors are dicts with an 'error' key; use check_status for the code)."""
+        return self.check_status(request)[1]
+
+    def close(self):
+        _cleanup()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+
+def open_checker(table_path, expect_content_sha256=None, expect_file_sha256=None, no_pin=False):
+    """Open a table folder or .ddipack. Raises TableRefused on any refusal (same rules as api.serve:
+    a pin is required unless no_pin=True, staging only; env DDI_TABLE_CONTENT_SHA256 / DDI_TABLE_FILE_SHA256 also pin)."""
+    try:
+        svc = load_service(table_path, expect_content_sha256, expect_file_sha256, no_pin)
+    except NoPin as e:
+        raise TableRefused(str(e)) from None
+    except Exception as e:
+        raise TableRefused("%s: %s" % (type(e).__name__, e)) from None
+    return Checker(svc)

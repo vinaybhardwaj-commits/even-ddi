@@ -14,25 +14,25 @@ mol_id,preferred_name,status,atc_codes,class_tags,on_formulary,systemic_on_formu
 13,caffeine,anchored_rxnorm,N06BC01,,true,true
 14,haloperidol,anchored_rxnorm,N05AD01,qt_known,true,true
 15,orphan drug,name_only,,,false,false
-16,diclofenac,anchored_rxnorm,M01AB05,,true,true
+16,diclofenac,anchored_rxnorm,D99ZZ99;S01ZZ99;S02ZZ99;R01AX99;A01AX99;G01ZZ99,,true,true
 17,etoricoxib,anchored_rxnorm,M01AH05,,true,true
-18,ciprofloxacin,anchored_rxnorm,J01MA02,,true,true
+18,ciprofloxacin,anchored_rxnorm,D99ZZ99;S01ZZ99;S02ZZ99;R01AX99;A01AX99;G01ZZ99,,true,true
 19,tizanidine,anchored_rxnorm,M03BX02,,true,true
 20,timolol,anchored_rxnorm,S01ED01,,true,true
 21,verapamil,anchored_rxnorm,C08DA01,,true,true
-22,miconazole,anchored_rxnorm,J02AB02,,true,true
+22,miconazole,anchored_rxnorm,J02AB02;A07AC01;D01AC02,,true,true
 23,linezolid,anchored_rxnorm,J01XX08,,true,true
 24,estradiol,anchored_rxnorm,G03CA03,,true,true
 25,phenelzine,anchored_rxnorm,N06AF03,maoi,true,true
 26,brimonidine,anchored_rxnorm,S01EA05,,true,true
 27,oxymetazoline,anchored_rxnorm,R01AA05,,true,true
-28,clotrimazole,anchored_rxnorm,D01AC01,,true,true
+28,clotrimazole,anchored_rxnorm,A01AB18;D01AC01;G01AF02;D99ZZ99;S01ZZ99;S02ZZ99;R01AX99;A01AX99;G01ZZ99,,true,true
 29,tacrolimus,anchored_rxnorm,L04AD02,,true,true
 30,propranolol,anchored_rxnorm,C07AA05,,true,true
 31,phenylephrine,anchored_rxnorm,S01GA05,,true,true
 32,selegiline,anchored_rxnorm,N04BD01,,true,true
 33,sodium chloride,anchored_rxnorm,B05XA03,,true,true
-34,buspirone,anchored_rxnorm,N05BE01,,true,true
+34,buspirone,anchored_rxnorm,D99ZZ99;S01ZZ99;S02ZZ99;R01AX99;A01AX99;G01ZZ99,,true,true
 35,drugx,name_only,,,true,true
 36,sirolimus,anchored_rxnorm,L04AA10,,true,true
 37,tedizolid,anchored_rxnorm,N06AF99,maoi,true,true
@@ -45,3 +45,13 @@ mol_id,preferred_name,status,atc_codes,class_tags,on_formulary,systemic_on_formu
 44,sumatriptan,anchored_rxnorm,N02CC01,,true,true
 45,desmopressin,anchored_rxnorm,H01BA02,,true,true
 46,carbamazepine,anchored_rxnorm,N03AF01,,true,true
+47,salmon calcitonin,anchored_rxnorm,H05BA01,,true,true
+48,lithium carbonate,anchored_rxnorm,N05AN01,,true,true
+49,etelcalcetide,anchored_rxnorm,H05BX04,,true,true
+50,ketorolac,anchored_rxnorm,M01AB15,,true,true
+51,hyoscine,anchored_rxnorm,A04AD01,,true,true
+52,donepezil,anchored_rxnorm,N06DA02,,true,true
+53,calcitonin,anchored_rxnorm,,,true,true
+54,lidocaine,anchored_rxnorm,N01BB02,,true,true
+55,hyoscine butylbromide,anchored_rxnorm,A03BB01,,true,true
+56,nitroglycerin,anchored_rxnorm,C01DA02,,true,true

@@ -1,12 +1,12 @@
-"""PHI guard (round 3). Applied to every string that comes from the INPUT file before it reaches a report or json.
+"""PHI guard . Applied to every string that comes from the INPUT file before it reaches a report or json.
 Table-derived text (action_text, molecule names) is not touched.
-- e-mail-like tokens and phone-like tokens are dropped;
+- e-mail-like tokens and number-like tokens are dropped;
 - digit runs of 6 or more are masked to '[digits]';
 - unresolved strings are cut to 60 characters (cut=True).
 Names of people cannot be detected; that stays the input contract's job (no PHI in the file)."""
 import re
 
-DESCRIPTION = ("on: e-mail-like and phone-like tokens dropped, digit runs of 6+ masked to [digits], "
+DESCRIPTION = ("on: e-mail-like and number-like tokens dropped, digit runs of 6+ masked to [digits], "
                "unresolved strings cut to 60 characters")
 CUT = 60
 _EMAIL = re.compile(r"[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+")

@@ -1,0 +1,444 @@
+[
+{
+"items": [
+{
+"text": "warfarin",
+"line_id": "rx0",
+"dose": "5 mg"
+},
+{
+"text": "ibuprofen",
+"form": "tablet",
+"route": "oral"
+}
+],
+"options": {
+"min_grade": "major"
+},
+"client_ref": "v:0"
+},
+{
+"items": [
+{
+"text": "sertraline"
+},
+{
+"text": "timolol eye drops"
+},
+{
+"text": "digoxin"
+}
+],
+"options": {
+"include_minor": true
+}
+},
+{
+"items": [
+{
+"text": "clopidogrel"
+},
+{
+"text": "zzqxv"
+},
+{
+"text": "tramadol"
+},
+{
+"text": "omeprazole"
+}
+]
+},
+{
+"items": [
+{
+"text": "dabigatran",
+"line_id": "rx3"
+},
+{
+"text": "warfarin"
+},
+{
+"text": "ibuprofen"
+},
+{
+"text": "Ecosprin 75"
+},
+{
+"text": "aspirin"
+}
+],
+"options": {
+"include_minor": true
+}
+},
+{
+"items": [
+{
+"text": "amiodarone"
+},
+{
+"text": "sertraline"
+},
+{
+"text": "timolol eye drops"
+},
+{
+"text": "digoxin"
+},
+{
+"text": "paracetamol"
+},
+{
+"text": "dabigatran",
+"form": "tablet",
+"route": "oral"
+}
+]
+},
+{
+"items": [
+{
+"text": "aspirin",
+"dose": "5 mg"
+},
+{
+"text": "clopidogrel"
+}
+],
+"options": {
+"include_minor": true
+}
+},
+{
+"items": [
+{
+"text": "paracetamol",
+"line_id": "rx6"
+},
+{
+"text": "dabigatran"
+},
+{
+"text": "warfarin"
+}
+],
+"options": {
+"min_grade": "major"
+}
+},
+{
+"items": [
+{
+"text": "omeprazole"
+},
+{
+"text": "amiodarone"
+},
+{
+"text": "sertraline"
+},
+{
+"text": "timolol eye drops"
+}
+],
+"options": {
+"include_minor": true
+},
+"client_ref": "v:7"
+},
+{
+"items": [
+{
+"text": "Ecosprin 75"
+},
+{
+"text": "aspirin"
+},
+{
+"text": "clopidogrel"
+},
+{
+"text": "zzqxv"
+},
+{
+"text": "tramadol",
+"form": "tablet",
+"route": "oral"
+}
+]
+},
+{
+"items": [
+{
+"text": "digoxin",
+"line_id": "rx9"
+},
+{
+"text": "paracetamol"
+},
+{
+"text": "dabigatran"
+},
+{
+"text": "warfarin"
+},
+{
+"text": "ibuprofen"
+},
+{
+"text": "Ecosprin 75"
+}
+],
+"options": {
+"include_minor": true
+}
+},
+{
+"items": [
+{
+"text": "tramadol",
+"dose": "5 mg"
+},
+{
+"text": "omeprazole"
+}
+]
+},
+{
+"items": [
+{
+"text": "ibuprofen"
+},
+{
+"text": "Ecosprin 75"
+},
+{
+"text": "aspirin"
+}
+],
+"options": {
+"include_minor": true
+}
+},
+{
+"items": [
+{
+"text": "timolol eye drops",
+"line_id": "rx12"
+},
+{
+"text": "digoxin"
+},
+{
+"text": "paracetamol"
+},
+{
+"text": "dabigatran",
+"form": "tablet",
+"route": "oral"
+}
+],
+"options": {
+"min_grade": "major"
+}
+},
+{
+"items": [
+{
+"text": "zzqxv"
+},
+{
+"text": "tramadol"
+},
+{
+"text": "omeprazole"
+},
+{
+"text": "amiodarone"
+},
+{
+"text": "sertraline"
+}
+],
+"options": {
+"include_minor": true
+}
+},
+{
+"items": [
+{
+"text": "warfarin"
+},
+{
+"text": "ibuprofen"
+},
+{
+"text": "Ecosprin 75"
+},
+{
+"text": "aspirin"
+},
+{
+"text": "clopidogrel"
+},
+{
+"text": "zzqxv"
+}
+],
+"client_ref": "v:14"
+},
+{
+"items": [
+{
+"text": "sertraline",
+"line_id": "rx15",
+"dose": "5 mg"
+},
+{
+"text": "timolol eye drops"
+}
+],
+"options": {
+"include_minor": true
+}
+},
+{
+"items": [
+{
+"text": "clopidogrel"
+},
+{
+"text": "zzqxv"
+},
+{
+"text": "tramadol",
+"form": "tablet",
+"route": "oral"
+}
+]
+},
+{
+"items": [
+{
+"text": "dabigatran"
+},
+{
+"text": "warfarin"
+},
+{
+"text": "ibuprofen"
+},
+{
+"text": "Ecosprin 75"
+}
+],
+"options": {
+"include_minor": true
+}
+},
+{
+"items": []
+},
+{
+"items": [
+{
+"code": "F001"
+}
+]
+},
+{
+"items": [
+{
+"text": ""
+}
+]
+},
+{
+"items": [
+{
+"text": "warfarin"
+},
+{
+"text": "aspirin"
+},
+{
+"text": "warfarin"
+}
+]
+},
+{
+"items": [
+{
+"text": "a",
+"line_id": "x"
+},
+{
+"text": "b",
+"line_id": "x"
+}
+]
+},
+{
+"items": [
+{
+"text": "a",
+"bogus": 1
+}
+]
+},
+{
+"items": "no"
+},
+{
+"items": [
+{
+"text": "a",
+"line_id": 5
+}
+]
+},
+{
+"items": [
+{
+"text": "warfarin",
+"line_id": "w"
+},
+{
+"text": "aspirin",
+"line_id": "a"
+},
+{
+"text": "Tab Aspirin",
+"line_id": "a2"
+}
+],
+"options": {
+"include_minor": true
+},
+"context": {
+"age": 70
+}
+},
+{
+"items": [
+{
+"text": "x",
+"dose": 5
+}
+]
+},
+{
+"items": [
+{
+"text": "warfarin"
+}
+],
+"options": {
+"min_grade": "zzz"
+}
+},
+{
+"nope": 1
+}
+]

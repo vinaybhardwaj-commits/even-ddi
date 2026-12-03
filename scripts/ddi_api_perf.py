@@ -134,7 +134,7 @@ def main():
             cap = r[0]
         else:
             break
-    md = ["# DDI API HTTP timing, round 3 (/v1/check, API key auth ON, request log ON)", "",
+    md = ["# DDI API HTTP timing, (/v1/check, API key auth ON, request log ON)", "",
           "- Label: **%s**" % label,
           "- Workload: `scripts/ddi_api_workload.py` seed %d, %d distinct prescriptions, mean %.1f items per request (1-14): brands, formulary codes, item text, generics with strengths, fuzzy (misspelt), unresolved." % (a.seed, a.n_rx, nitems),
           "- Method: OPEN LOOP. %d client processes, keep-alive. Each request has a scheduled send time (aggregate rate = row rate); latency = response end minus SCHEDULED time, so queueing behind a slow response is counted (no coordinated omission). 2 runs per rate, the worse p99 shown. >= %.0f s per run, >= 400 requests." % (CLIENTS, a.seconds),

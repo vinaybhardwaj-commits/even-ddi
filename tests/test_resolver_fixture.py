@@ -62,18 +62,18 @@ class ResolverFixture(unittest.TestCase):
 
     def test_fuzzy_lengths(self):
         x = self.r.resolve("paracetmol")                     # 10 chars, 1 edit
-        self.assertEqual((mols(x), x["ingredients"][0]["match"]), ([1], "fuzzy"))
-        self.assertEqual(mols(self.r.resolve("lithiu")), [19])        # 6 chars, 1 edit
+        self.assertEqual((x["status"], mols(x)), ("unresolved", []))      # suggestion only
+        self.assertEqual(mols(self.r.resolve("lithiu")), [])         # 6 chars, 1 edit: still no molecule
         self.assertEqual(self.r.resolve("senne")["unresolved_reason"], "no_match")   # 5 chars: never fuzzy
         self.assertEqual(self.r.resolve("senn")["status"], "unresolved")
         self.assertEqual(self.r.resolve("ibuprfoen")["status"], "unresolved")  # 9 chars, 2 edits
-        self.assertEqual(mols(self.r.resolve("neomycin sulphate")), [9])       # 17 chars, 2 edits
-        self.assertEqual(mols(self.r.resolve("amoxycilin")), [2])
+        self.assertEqual(mols(self.r.resolve("neomycin sulphate")), [9])       # exact salt-parent rule, not fuzzy
+        self.assertEqual(mols(self.r.resolve("amoxycilin")), [])
 
     def test_fuzzy_tie_is_ambiguous_not_a_guess(self):
         x = self.r.resolve("nimedipine")
         self.assertEqual((x["status"], x["unresolved_reason"]), ("unresolved", "ambiguous"))
-        self.assertEqual(mols(self.r.resolve("nixedipine")), [21])
+        self.assertEqual(mols(self.r.resolve("nixedipine")), [])
 
     def test_never_inside_a_word(self):
         self.assertEqual(self.r.resolve("cassenna")["status"], "unresolved")
@@ -106,7 +106,9 @@ class ResolverFixture(unittest.TestCase):
         for t in ("Vitamins", "vitamins syrup", "Physiotherapy", "Vitamin"):
             x = self.r.resolve(t)
             self.assertEqual((x["status"], x["unresolved_reason"]), ("unresolved", "non_drug"), t)
-        self.assertEqual(self.r.resolve("paracetamol + vitamins")["unresolved_reason"], "non_drug")
+        x = self.r.resolve("paracetamol + vitamins")      # 'vitamins' is a listed supplement word
+        self.assertEqual((x["status"], [i["name"] for i in x["ingredients"]]), ("resolved", ["paracetamol"]))
+        self.assertEqual([u["reason"] for u in x["unchecked_parts"]], ["not_checkable_component"])
 
     def test_neomycin_never_framycetin(self):
         self.assertEqual(mols(self.r.resolve("neomycin")), [9])
@@ -141,26 +143,26 @@ class ResolverFixture(unittest.TestCase):
         x = self.r.resolve("TAB PARACETAMOL 500MG", form="syrup", route="iv")
         self.assertEqual((x["form"], x["form_source"], x["route"]), ("syrup", "request", "iv"))
         x = self.r.resolve("syp paracetamol", code="F001")             # item beats text
-        self.assertEqual((x["form"], x["form_source"], x["route"]), ("tablet", "formulary_item", "oral"))
-        x = self.r.resolve("Voveran tab")                              # brand beats text
-        self.assertEqual((x["form"], x["form_source"], x["route"]), ("topical", "brand", "topical"))
+        self.assertEqual((x["form"], x["form_source"], x["route"]), ("tablet", "formulary_code", "oral"))
+        x = self.r.resolve("Voveran tab")                              # a form word in the line beats a partial brand match
+        self.assertEqual((x["form"], x["form_source"], x["route"]), ("tablet", "line_word", "oral"))
         x = self.r.resolve("tab paracetamol")                          # text only
-        self.assertEqual((x["form"], x["form_source"], x["route"]), ("tablet", "text", "oral"))
+        self.assertEqual((x["form"], x["form_source"], x["route"]), ("tablet", "line_word", "oral"))
         x = self.r.resolve("paracetamol")
-        self.assertEqual((x["form"], x["form_source"]), (None, None))
+        self.assertEqual((x["form"], x["form_source"]), (None, "none"))
         x = self.r.resolve("Dolo 650", form="Dispersible Tablet")      # request normalised
         self.assertEqual((x["form"], x["form_source"]), ("dispersible", "request"))
         x = self.r.resolve("Zerodol")                                  # brand forms conflict -> no brand form
-        self.assertEqual(x["form_source"], None)
+        self.assertEqual(x["form_source"], "none")
         x = self.r.resolve("DICLOFENAC GEL")
-        self.assertEqual((x["form"], x["form_source"], x["route"]), ("topical", "formulary_item", "topical"))
+        self.assertEqual((x["form"], x["form_source"], x["route"]), ("gel", "formulary_exact", "topical"))
 
     def test_text_form_parse(self):
         cases = {"paracetamol tab": "tablet", "paracetamol tablets": "tablet", "amoxicillin cap": "capsule",
                  "paracetamol syp": "syrup", "paracetamol syrup": "syrup", "ceftriaxone inj": "injection",
                  "azithromycin susp": "suspension", "azithromycin dispersible tablet": "dispersible",
                  "ibuprofen chewable tab": "chewable", "ofloxacin eye drops": "eye drops",
-                 "diclofenac cream": "topical", "diclofenac gel": "topical", "neomycin oint": "topical",
+                 "diclofenac cream": "cream", "diclofenac gel": "gel", "neomycin oint": "topical",
                  "cetirizine oral solution": "solution", "cetirizine elixir": "elixir",
                  "cetirizine caplet": "caplet", "metformin MR": "tablet", "metformin XL": "tablet"}
         for t, f in cases.items():

@@ -1,6 +1,6 @@
 {
  "basis_vocab": [
-  "fable_v3",
+  "draft_v3",
   "imputed_class",
   "policy_v_signed",
   "regulator",
@@ -12,7 +12,7 @@
  "build_hash": "f1a7e570",
  "counts": {
   "pairs": 52,
-  "signed": 25
+  "signed": 27
  },
  "created_ist": "2026-12-02 00:00",
  "form_condition_vocab": [
@@ -33,10 +33,10 @@
   "class_rules.csv": "d6a5ff3bb72154621f5e73eef7dc8db01c49a2220f12d602c797b26a7e4f94dd",
   "formulary_items.csv": "12c1e01c20fe30f09ffcf69ed9bccb3d1a0d45151a60953ca9737db8d2d4a4cc",
   "interaction_links.csv": "d34aceb0264a7bc362bf8af5e2f7005b67a5fedf549b90dd8fdf369257cbdb5d",
-  "molecules.csv": "b05ae629c2a2fe7707148d0c9522f54da345e811fa89bc845153cfa6c4873440",
+  "molecules.csv": "182793c7765cf112a8ebbe019c4e08c2248ed2adb22c96ef4c94615c8a258665",
   "non_drug_terms.csv": "25d6c46bb1d75fa36603da75d5b1349d45ef833f700d60854b9b5235c7785691",
-  "pairs.csv": "2b4fe7bbf826ec8255729aae0f2bf52149640fb54b4844313ffa92ded7ea38ee",
-  "signed_set.csv": "b37aff4f1907d5f27342f81c6d65d25a6400c3dbfb9731b5b8ea69030edb8890"
+  "pairs.csv": "097ad636f0780e0bbfbe43efc23cfab72d975d1c410e410d46acd0070f9451e4",
+  "signed_set.csv": "d1908d2bda9027ffd82188be791a45039c83faf02d896c04b134cb19313fe9ad"
  },
  "signed_raised_by_regulator": [
   "sertraline + tramadol: signed major, exported contraindicated"

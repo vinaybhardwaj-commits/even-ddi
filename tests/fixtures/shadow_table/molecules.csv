@@ -7,11 +7,11 @@ mol_id,preferred_name,status,atc_codes,class_tags,on_formulary,systemic_on_formu
 6,simvastatin,anchored_rxnorm,C10AA01,,true,true
 7,paracetamol,anchored_rxnorm,N02BE01,,true,true
 8,metformin,anchored_rxnorm,A10BA02,,true,true
-9,diclofenac,anchored_rxnorm,,,true,true
+9,diclofenac,anchored_rxnorm,M01AB05;M02AA15,,true,true
 10,aceclofenac,anchored_rxnorm,,,true,true
 11,domperidone,anchored_rxnorm,,qt_possible,true,true
 12,azithromycin,anchored_rxnorm,,qt_possible,true,true
-13,menthol,anchored_rxnorm,,,true,true
-14,methyl salicylate,anchored_rxnorm,,,true,true
+13,menthol,anchored_rxnorm,M02AX,,true,true
+14,methyl salicylate,anchored_rxnorm,M02AC,,true,true
 15,etoricoxib,anchored_rxnorm,,,true,true
 16,ondansetron,anchored_rxnorm,,qt_known,true,true

@@ -1,0 +1,2430 @@
+[
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [
+    {
+     "action": "avoid",
+     "action_missing": false,
+     "action_text": "Warfarin with ibuprofen: bleeding risk.",
+     "evidence": [
+      "fixture:1"
+     ],
+     "form_condition": "",
+     "form_known": false,
+     "form_note": "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.",
+     "grade": "major",
+     "grade_basis": "source_stated",
+     "id": "1-3",
+     "line_a": "rx0",
+     "line_b": "L1",
+     "mechanism": "fixture mechanism",
+     "mol_a": 1,
+     "mol_b": 3,
+     "name_a": "warfarin",
+     "name_b": "ibuprofen",
+     "policy_id": null,
+     "review_v": false,
+     "rule_ids": [],
+     "signed": false,
+     "text_basis": "table"
+    }
+   ],
+   "api_version": "v1",
+   "client_ref": "v:0",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 1,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 1,
+       "mol_status": "name_only",
+       "name": "warfarin"
+      }
+     ],
+     "input": "warfarin",
+     "line_id": "rx0",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": "tablet",
+     "form_source": "request",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 3,
+       "mol_status": "name_only",
+       "name": "ibuprofen"
+      }
+     ],
+     "input": "ibuprofen",
+     "line_id": "L1",
+     "route": "oral",
+     "status": "resolved",
+     "unresolved_reason": null
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": []
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 0,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 5,
+       "mol_status": "name_only",
+       "name": "sertraline"
+      }
+     ],
+     "input": "sertraline",
+     "line_id": "L0",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": "eye drops",
+     "form_source": "line_word",
+     "ingredients": [],
+     "input": "timolol eye drops",
+     "line_id": "L1",
+     "route": "ophthalmic",
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "digoxin",
+     "line_id": "L2",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "L1",
+     "reason": "no_match",
+     "text": "timolol eye drops"
+    },
+    {
+     "line_id": "L2",
+     "reason": "no_match",
+     "text": "digoxin"
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 0,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "clopidogrel",
+     "line_id": "L0",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "zzqxv",
+     "line_id": "L1",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 6,
+       "mol_status": "name_only",
+       "name": "tramadol"
+      }
+     ],
+     "input": "tramadol",
+     "line_id": "L2",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "omeprazole",
+     "line_id": "L3",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "L0",
+     "reason": "no_match",
+     "text": "clopidogrel"
+    },
+    {
+     "line_id": "L1",
+     "reason": "no_match",
+     "text": "zzqxv"
+    },
+    {
+     "line_id": "L3",
+     "reason": "no_match",
+     "text": "omeprazole"
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [
+    {
+     "action": "avoid",
+     "action_missing": false,
+     "action_text": "Warfarin with aspirin: bleeding risk.",
+     "evidence": [
+      "fixture:1"
+     ],
+     "form_condition": "",
+     "form_known": false,
+     "form_note": "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.",
+     "grade": "major",
+     "grade_basis": "signed_v",
+     "id": "1-2",
+     "line_a": "L1",
+     "line_b": "L4",
+     "mechanism": "fixture mechanism",
+     "mol_a": 1,
+     "mol_b": 2,
+     "name_a": "warfarin",
+     "name_b": "aspirin",
+     "policy_id": null,
+     "review_v": false,
+     "rule_ids": [],
+     "signed": true,
+     "text_basis": "table"
+    },
+    {
+     "action": "avoid",
+     "action_missing": false,
+     "action_text": "Warfarin with ibuprofen: bleeding risk.",
+     "evidence": [
+      "fixture:1"
+     ],
+     "form_condition": "",
+     "form_known": false,
+     "form_note": "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.",
+     "grade": "major",
+     "grade_basis": "source_stated",
+     "id": "1-3",
+     "line_a": "L1",
+     "line_b": "L2",
+     "mechanism": "fixture mechanism",
+     "mol_a": 1,
+     "mol_b": 3,
+     "name_a": "warfarin",
+     "name_b": "ibuprofen",
+     "policy_id": null,
+     "review_v": false,
+     "rule_ids": [],
+     "signed": false,
+     "text_basis": "table"
+    },
+    {
+     "action": "separate_timing",
+     "action_missing": false,
+     "action_text": "Aspirin with ibuprofen: separate timing.",
+     "evidence": [
+      "fixture:1"
+     ],
+     "form_condition": "",
+     "form_known": false,
+     "form_note": "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.",
+     "grade": "moderate",
+     "grade_basis": "source_stated",
+     "id": "2-3",
+     "line_a": "L4",
+     "line_b": "L2",
+     "mechanism": "fixture mechanism",
+     "mol_a": 2,
+     "mol_b": 3,
+     "name_a": "aspirin",
+     "name_b": "ibuprofen",
+     "policy_id": null,
+     "review_v": false,
+     "rule_ids": [],
+     "signed": false,
+     "text_basis": "table"
+    }
+   ],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 3,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "dabigatran",
+     "line_id": "rx3",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "name_only_no_pairs"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 1,
+       "mol_status": "name_only",
+       "name": "warfarin"
+      }
+     ],
+     "input": "warfarin",
+     "line_id": "L1",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 3,
+       "mol_status": "name_only",
+       "name": "ibuprofen"
+      }
+     ],
+     "input": "ibuprofen",
+     "line_id": "L2",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "Ecosprin 75",
+     "line_id": "L3",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 2,
+       "mol_status": "name_only",
+       "name": "aspirin"
+      }
+     ],
+     "input": "aspirin",
+     "line_id": "L4",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "rx3",
+     "reason": "name_only_no_pairs",
+     "text": "dabigatran"
+    },
+    {
+     "line_id": "L3",
+     "reason": "no_match",
+     "text": "Ecosprin 75"
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 1,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "amiodarone",
+     "line_id": "L0",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 5,
+       "mol_status": "name_only",
+       "name": "sertraline"
+      }
+     ],
+     "input": "sertraline",
+     "line_id": "L1",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": "eye drops",
+     "form_source": "line_word",
+     "ingredients": [],
+     "input": "timolol eye drops",
+     "line_id": "L2",
+     "route": "ophthalmic",
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "digoxin",
+     "line_id": "L3",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 4,
+       "mol_status": "name_only",
+       "name": "paracetamol"
+      }
+     ],
+     "input": "paracetamol",
+     "line_id": "L4",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": "tablet",
+     "form_source": "request",
+     "ingredients": [],
+     "input": "dabigatran",
+     "line_id": "L5",
+     "route": "oral",
+     "status": "unresolved",
+     "unresolved_reason": "name_only_no_pairs"
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "L0",
+     "reason": "no_match",
+     "text": "amiodarone"
+    },
+    {
+     "line_id": "L2",
+     "reason": "no_match",
+     "text": "timolol eye drops"
+    },
+    {
+     "line_id": "L3",
+     "reason": "no_match",
+     "text": "digoxin"
+    },
+    {
+     "line_id": "L5",
+     "reason": "name_only_no_pairs",
+     "text": "dabigatran"
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 0,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 2,
+       "mol_status": "name_only",
+       "name": "aspirin"
+      }
+     ],
+     "input": "aspirin",
+     "line_id": "L0",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "clopidogrel",
+     "line_id": "L1",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "L1",
+     "reason": "no_match",
+     "text": "clopidogrel"
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 1,
+   "no_interaction_data": [],
+   "pairs_checked": 1,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 4,
+       "mol_status": "name_only",
+       "name": "paracetamol"
+      }
+     ],
+     "input": "paracetamol",
+     "line_id": "rx6",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "dabigatran",
+     "line_id": "L1",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "name_only_no_pairs"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 1,
+       "mol_status": "name_only",
+       "name": "warfarin"
+      }
+     ],
+     "input": "warfarin",
+     "line_id": "L2",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "L1",
+     "reason": "name_only_no_pairs",
+     "text": "dabigatran"
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [],
+   "api_version": "v1",
+   "client_ref": "v:7",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 0,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "omeprazole",
+     "line_id": "L0",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "amiodarone",
+     "line_id": "L1",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 5,
+       "mol_status": "name_only",
+       "name": "sertraline"
+      }
+     ],
+     "input": "sertraline",
+     "line_id": "L2",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": "eye drops",
+     "form_source": "line_word",
+     "ingredients": [],
+     "input": "timolol eye drops",
+     "line_id": "L3",
+     "route": "ophthalmic",
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "L0",
+     "reason": "no_match",
+     "text": "omeprazole"
+    },
+    {
+     "line_id": "L1",
+     "reason": "no_match",
+     "text": "amiodarone"
+    },
+    {
+     "line_id": "L3",
+     "reason": "no_match",
+     "text": "timolol eye drops"
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 1,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "Ecosprin 75",
+     "line_id": "L0",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 2,
+       "mol_status": "name_only",
+       "name": "aspirin"
+      }
+     ],
+     "input": "aspirin",
+     "line_id": "L1",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "clopidogrel",
+     "line_id": "L2",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "zzqxv",
+     "line_id": "L3",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": "tablet",
+     "form_source": "request",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 6,
+       "mol_status": "name_only",
+       "name": "tramadol"
+      }
+     ],
+     "input": "tramadol",
+     "line_id": "L4",
+     "route": "oral",
+     "status": "resolved",
+     "unresolved_reason": null
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "L0",
+     "reason": "no_match",
+     "text": "Ecosprin 75"
+    },
+    {
+     "line_id": "L2",
+     "reason": "no_match",
+     "text": "clopidogrel"
+    },
+    {
+     "line_id": "L3",
+     "reason": "no_match",
+     "text": "zzqxv"
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [
+    {
+     "action": "avoid",
+     "action_missing": false,
+     "action_text": "Warfarin with ibuprofen: bleeding risk.",
+     "evidence": [
+      "fixture:1"
+     ],
+     "form_condition": "",
+     "form_known": false,
+     "form_note": "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.",
+     "grade": "major",
+     "grade_basis": "source_stated",
+     "id": "1-3",
+     "line_a": "L3",
+     "line_b": "L4",
+     "mechanism": "fixture mechanism",
+     "mol_a": 1,
+     "mol_b": 3,
+     "name_a": "warfarin",
+     "name_b": "ibuprofen",
+     "policy_id": null,
+     "review_v": false,
+     "rule_ids": [],
+     "signed": false,
+     "text_basis": "table"
+    }
+   ],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [
+    {
+     "action": "monitor",
+     "action_missing": false,
+     "action_text": "Warfarin with paracetamol: monitor INR.",
+     "evidence": [
+      "fixture:1"
+     ],
+     "form_condition": "",
+     "form_known": false,
+     "form_note": "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.",
+     "grade": "minor",
+     "grade_basis": "source_stated",
+     "id": "1-4",
+     "line_a": "L3",
+     "line_b": "L1",
+     "mechanism": "fixture mechanism",
+     "mol_a": 1,
+     "mol_b": 4,
+     "name_a": "warfarin",
+     "name_b": "paracetamol",
+     "policy_id": null,
+     "review_v": false,
+     "rule_ids": [],
+     "signed": false,
+     "text_basis": "table"
+    }
+   ],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 3,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "digoxin",
+     "line_id": "rx9",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 4,
+       "mol_status": "name_only",
+       "name": "paracetamol"
+      }
+     ],
+     "input": "paracetamol",
+     "line_id": "L1",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "dabigatran",
+     "line_id": "L2",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "name_only_no_pairs"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 1,
+       "mol_status": "name_only",
+       "name": "warfarin"
+      }
+     ],
+     "input": "warfarin",
+     "line_id": "L3",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 3,
+       "mol_status": "name_only",
+       "name": "ibuprofen"
+      }
+     ],
+     "input": "ibuprofen",
+     "line_id": "L4",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "Ecosprin 75",
+     "line_id": "L5",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "rx9",
+     "reason": "no_match",
+     "text": "digoxin"
+    },
+    {
+     "line_id": "L2",
+     "reason": "name_only_no_pairs",
+     "text": "dabigatran"
+    },
+    {
+     "line_id": "L5",
+     "reason": "no_match",
+     "text": "Ecosprin 75"
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 0,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 6,
+       "mol_status": "name_only",
+       "name": "tramadol"
+      }
+     ],
+     "input": "tramadol",
+     "line_id": "L0",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "omeprazole",
+     "line_id": "L1",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "L1",
+     "reason": "no_match",
+     "text": "omeprazole"
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [
+    {
+     "action": "separate_timing",
+     "action_missing": false,
+     "action_text": "Aspirin with ibuprofen: separate timing.",
+     "evidence": [
+      "fixture:1"
+     ],
+     "form_condition": "",
+     "form_known": false,
+     "form_note": "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.",
+     "grade": "moderate",
+     "grade_basis": "source_stated",
+     "id": "2-3",
+     "line_a": "L2",
+     "line_b": "L0",
+     "mechanism": "fixture mechanism",
+     "mol_a": 2,
+     "mol_b": 3,
+     "name_a": "aspirin",
+     "name_b": "ibuprofen",
+     "policy_id": null,
+     "review_v": false,
+     "rule_ids": [],
+     "signed": false,
+     "text_basis": "table"
+    }
+   ],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 1,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 3,
+       "mol_status": "name_only",
+       "name": "ibuprofen"
+      }
+     ],
+     "input": "ibuprofen",
+     "line_id": "L0",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "Ecosprin 75",
+     "line_id": "L1",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 2,
+       "mol_status": "name_only",
+       "name": "aspirin"
+      }
+     ],
+     "input": "aspirin",
+     "line_id": "L2",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "L1",
+     "reason": "no_match",
+     "text": "Ecosprin 75"
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 0,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": "eye drops",
+     "form_source": "line_word",
+     "ingredients": [],
+     "input": "timolol eye drops",
+     "line_id": "rx12",
+     "route": "ophthalmic",
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "digoxin",
+     "line_id": "L1",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 4,
+       "mol_status": "name_only",
+       "name": "paracetamol"
+      }
+     ],
+     "input": "paracetamol",
+     "line_id": "L2",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": "tablet",
+     "form_source": "request",
+     "ingredients": [],
+     "input": "dabigatran",
+     "line_id": "L3",
+     "route": "oral",
+     "status": "unresolved",
+     "unresolved_reason": "name_only_no_pairs"
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "rx12",
+     "reason": "no_match",
+     "text": "timolol eye drops"
+    },
+    {
+     "line_id": "L1",
+     "reason": "no_match",
+     "text": "digoxin"
+    },
+    {
+     "line_id": "L3",
+     "reason": "name_only_no_pairs",
+     "text": "dabigatran"
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [
+    {
+     "action": "avoid",
+     "action_missing": false,
+     "action_text": "Sertraline with tramadol: serotonin syndrome.",
+     "evidence": [
+      "fixture:1"
+     ],
+     "form_condition": "",
+     "form_known": false,
+     "form_note": "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.",
+     "grade": "major",
+     "grade_basis": "rule_signed",
+     "id": "5-6",
+     "line_a": "L4",
+     "line_b": "L1",
+     "mechanism": "fixture mechanism",
+     "mol_a": 5,
+     "mol_b": 6,
+     "name_a": "sertraline",
+     "name_b": "tramadol",
+     "policy_id": null,
+     "review_v": true,
+     "rule_ids": [],
+     "signed": true,
+     "text_basis": "table"
+    }
+   ],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 1,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "zzqxv",
+     "line_id": "L0",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 6,
+       "mol_status": "name_only",
+       "name": "tramadol"
+      }
+     ],
+     "input": "tramadol",
+     "line_id": "L1",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "omeprazole",
+     "line_id": "L2",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "amiodarone",
+     "line_id": "L3",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 5,
+       "mol_status": "name_only",
+       "name": "sertraline"
+      }
+     ],
+     "input": "sertraline",
+     "line_id": "L4",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "L0",
+     "reason": "no_match",
+     "text": "zzqxv"
+    },
+    {
+     "line_id": "L2",
+     "reason": "no_match",
+     "text": "omeprazole"
+    },
+    {
+     "line_id": "L3",
+     "reason": "no_match",
+     "text": "amiodarone"
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [
+    {
+     "action": "avoid",
+     "action_missing": false,
+     "action_text": "Warfarin with aspirin: bleeding risk.",
+     "evidence": [
+      "fixture:1"
+     ],
+     "form_condition": "",
+     "form_known": false,
+     "form_note": "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.",
+     "grade": "major",
+     "grade_basis": "signed_v",
+     "id": "1-2",
+     "line_a": "L0",
+     "line_b": "L3",
+     "mechanism": "fixture mechanism",
+     "mol_a": 1,
+     "mol_b": 2,
+     "name_a": "warfarin",
+     "name_b": "aspirin",
+     "policy_id": null,
+     "review_v": false,
+     "rule_ids": [],
+     "signed": true,
+     "text_basis": "table"
+    },
+    {
+     "action": "avoid",
+     "action_missing": false,
+     "action_text": "Warfarin with ibuprofen: bleeding risk.",
+     "evidence": [
+      "fixture:1"
+     ],
+     "form_condition": "",
+     "form_known": false,
+     "form_note": "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.",
+     "grade": "major",
+     "grade_basis": "source_stated",
+     "id": "1-3",
+     "line_a": "L0",
+     "line_b": "L1",
+     "mechanism": "fixture mechanism",
+     "mol_a": 1,
+     "mol_b": 3,
+     "name_a": "warfarin",
+     "name_b": "ibuprofen",
+     "policy_id": null,
+     "review_v": false,
+     "rule_ids": [],
+     "signed": false,
+     "text_basis": "table"
+    },
+    {
+     "action": "separate_timing",
+     "action_missing": false,
+     "action_text": "Aspirin with ibuprofen: separate timing.",
+     "evidence": [
+      "fixture:1"
+     ],
+     "form_condition": "",
+     "form_known": false,
+     "form_note": "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.",
+     "grade": "moderate",
+     "grade_basis": "source_stated",
+     "id": "2-3",
+     "line_a": "L3",
+     "line_b": "L1",
+     "mechanism": "fixture mechanism",
+     "mol_a": 2,
+     "mol_b": 3,
+     "name_a": "aspirin",
+     "name_b": "ibuprofen",
+     "policy_id": null,
+     "review_v": false,
+     "rule_ids": [],
+     "signed": false,
+     "text_basis": "table"
+    }
+   ],
+   "api_version": "v1",
+   "client_ref": "v:14",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 3,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 1,
+       "mol_status": "name_only",
+       "name": "warfarin"
+      }
+     ],
+     "input": "warfarin",
+     "line_id": "L0",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 3,
+       "mol_status": "name_only",
+       "name": "ibuprofen"
+      }
+     ],
+     "input": "ibuprofen",
+     "line_id": "L1",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "Ecosprin 75",
+     "line_id": "L2",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 2,
+       "mol_status": "name_only",
+       "name": "aspirin"
+      }
+     ],
+     "input": "aspirin",
+     "line_id": "L3",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "clopidogrel",
+     "line_id": "L4",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "zzqxv",
+     "line_id": "L5",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "L2",
+     "reason": "no_match",
+     "text": "Ecosprin 75"
+    },
+    {
+     "line_id": "L4",
+     "reason": "no_match",
+     "text": "clopidogrel"
+    },
+    {
+     "line_id": "L5",
+     "reason": "no_match",
+     "text": "zzqxv"
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 0,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 5,
+       "mol_status": "name_only",
+       "name": "sertraline"
+      }
+     ],
+     "input": "sertraline",
+     "line_id": "rx15",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": "eye drops",
+     "form_source": "line_word",
+     "ingredients": [],
+     "input": "timolol eye drops",
+     "line_id": "L1",
+     "route": "ophthalmic",
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "L1",
+     "reason": "no_match",
+     "text": "timolol eye drops"
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 0,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "clopidogrel",
+     "line_id": "L0",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "zzqxv",
+     "line_id": "L1",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    },
+    {
+     "form": "tablet",
+     "form_source": "request",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 6,
+       "mol_status": "name_only",
+       "name": "tramadol"
+      }
+     ],
+     "input": "tramadol",
+     "line_id": "L2",
+     "route": "oral",
+     "status": "resolved",
+     "unresolved_reason": null
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "L0",
+     "reason": "no_match",
+     "text": "clopidogrel"
+    },
+    {
+     "line_id": "L1",
+     "reason": "no_match",
+     "text": "zzqxv"
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [
+    {
+     "action": "avoid",
+     "action_missing": false,
+     "action_text": "Warfarin with ibuprofen: bleeding risk.",
+     "evidence": [
+      "fixture:1"
+     ],
+     "form_condition": "",
+     "form_known": false,
+     "form_note": "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.",
+     "grade": "major",
+     "grade_basis": "source_stated",
+     "id": "1-3",
+     "line_a": "L1",
+     "line_b": "L2",
+     "mechanism": "fixture mechanism",
+     "mol_a": 1,
+     "mol_b": 3,
+     "name_a": "warfarin",
+     "name_b": "ibuprofen",
+     "policy_id": null,
+     "review_v": false,
+     "rule_ids": [],
+     "signed": false,
+     "text_basis": "table"
+    }
+   ],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 1,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "dabigatran",
+     "line_id": "L0",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "name_only_no_pairs"
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 1,
+       "mol_status": "name_only",
+       "name": "warfarin"
+      }
+     ],
+     "input": "warfarin",
+     "line_id": "L1",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 3,
+       "mol_status": "name_only",
+       "name": "ibuprofen"
+      }
+     ],
+     "input": "ibuprofen",
+     "line_id": "L2",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "Ecosprin 75",
+     "line_id": "L3",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "no_match"
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "L0",
+     "reason": "name_only_no_pairs",
+     "text": "dabigatran"
+    },
+    {
+     "line_id": "L3",
+     "reason": "no_match",
+     "text": "Ecosprin 75"
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 0,
+   "refuted": false,
+   "resolved": [],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": []
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 0,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": "tablet",
+     "form_source": "formulary_code",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "formulary_code",
+       "mol_id": 1,
+       "mol_status": "name_only",
+       "name": "warfarin"
+      }
+     ],
+     "input": "",
+     "line_id": "L0",
+     "route": "oral",
+     "status": "resolved",
+     "unresolved_reason": null
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": []
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [],
+   "api_version": "v1",
+   "duplications": [],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 0,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [],
+     "input": "",
+     "line_id": "L0",
+     "route": null,
+     "status": "unresolved",
+     "unresolved_reason": "empty"
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": [
+    {
+     "line_id": "L0",
+     "reason": "empty",
+     "text": ""
+    }
+   ]
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [
+    {
+     "action": "avoid",
+     "action_missing": false,
+     "action_text": "Warfarin with aspirin: bleeding risk.",
+     "evidence": [
+      "fixture:1"
+     ],
+     "form_condition": "",
+     "form_known": false,
+     "form_note": "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.",
+     "grade": "major",
+     "grade_basis": "signed_v",
+     "id": "1-2",
+     "line_a": "L0",
+     "line_b": "L1",
+     "mechanism": "fixture mechanism",
+     "mol_a": 1,
+     "mol_b": 2,
+     "name_a": "warfarin",
+     "name_b": "aspirin",
+     "policy_id": null,
+     "review_v": false,
+     "rule_ids": [],
+     "signed": true,
+     "text_basis": "table"
+    },
+    {
+     "action": "avoid",
+     "action_missing": false,
+     "action_text": "Warfarin with aspirin: bleeding risk.",
+     "evidence": [
+      "fixture:1"
+     ],
+     "form_condition": "",
+     "form_known": false,
+     "form_note": "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.",
+     "grade": "major",
+     "grade_basis": "signed_v",
+     "id": "1-2",
+     "line_a": "L2",
+     "line_b": "L1",
+     "mechanism": "fixture mechanism",
+     "mol_a": 1,
+     "mol_b": 2,
+     "name_a": "warfarin",
+     "name_b": "aspirin",
+     "policy_id": null,
+     "review_v": false,
+     "rule_ids": [],
+     "signed": true,
+     "text_basis": "table"
+    }
+   ],
+   "api_version": "v1",
+   "duplications": [
+    {
+     "level": "warning",
+     "line_ids": [
+      "L0",
+      "L2"
+     ],
+     "message": "same ingredient on more than one systemic line",
+     "mol_id": 1,
+     "name": "warfarin"
+    }
+   ],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 2,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 1,
+       "mol_status": "name_only",
+       "name": "warfarin"
+      }
+     ],
+     "input": "warfarin",
+     "line_id": "L0",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 2,
+       "mol_status": "name_only",
+       "name": "aspirin"
+      }
+     ],
+     "input": "aspirin",
+     "line_id": "L1",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 1,
+       "mol_status": "name_only",
+       "name": "warfarin"
+      }
+     ],
+     "input": "warfarin",
+     "line_id": "L2",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": []
+  }
+ ],
+ [
+  400,
+  {
+   "api_version": "v1",
+   "engine_version": "1.0.0",
+   "error": "items[1].line_id duplicates an earlier line_id",
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api"
+  }
+ ],
+ [
+  400,
+  {
+   "api_version": "v1",
+   "engine_version": "1.0.0",
+   "error": "items[0]: 1 unknown field(s)",
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api"
+  }
+ ],
+ [
+  400,
+  {
+   "api_version": "v1",
+   "engine_version": "1.0.0",
+   "error": "items is required and must be a list",
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api"
+  }
+ ],
+ [
+  400,
+  {
+   "api_version": "v1",
+   "engine_version": "1.0.0",
+   "error": "items[0].line_id must be a non-empty string",
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api"
+  }
+ ],
+ [
+  200,
+  {
+   "advisories": [],
+   "alerts": [
+    {
+     "action": "avoid",
+     "action_missing": false,
+     "action_text": "Warfarin with aspirin: bleeding risk.",
+     "evidence": [
+      "fixture:1"
+     ],
+     "form_condition": "",
+     "form_known": false,
+     "form_note": "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.",
+     "grade": "major",
+     "grade_basis": "signed_v",
+     "id": "1-2",
+     "line_a": "w",
+     "line_b": "a",
+     "mechanism": "fixture mechanism",
+     "mol_a": 1,
+     "mol_b": 2,
+     "name_a": "warfarin",
+     "name_b": "aspirin",
+     "policy_id": null,
+     "review_v": false,
+     "rule_ids": [],
+     "signed": true,
+     "text_basis": "table"
+    },
+    {
+     "action": "avoid",
+     "action_missing": false,
+     "action_text": "Warfarin with aspirin: bleeding risk.",
+     "evidence": [
+      "fixture:1"
+     ],
+     "form_condition": "",
+     "form_known": false,
+     "form_note": "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.",
+     "grade": "major",
+     "grade_basis": "signed_v",
+     "id": "1-2",
+     "line_a": "w",
+     "line_b": "a2",
+     "mechanism": "fixture mechanism",
+     "mol_a": 1,
+     "mol_b": 2,
+     "name_a": "warfarin",
+     "name_b": "aspirin",
+     "policy_id": null,
+     "review_v": false,
+     "rule_ids": [],
+     "signed": true,
+     "text_basis": "table"
+    }
+   ],
+   "api_version": "v1",
+   "duplications": [
+    {
+     "level": "warning",
+     "line_ids": [
+      "a",
+      "a2"
+     ],
+     "message": "same ingredient on more than one systemic line",
+     "mol_id": 2,
+     "name": "aspirin"
+    }
+   ],
+   "engine_version": "1.0.0",
+   "information": [],
+   "minor_withheld": 0,
+   "no_interaction_data": [],
+   "pairs_checked": 2,
+   "refuted": false,
+   "resolved": [
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 1,
+       "mol_status": "name_only",
+       "name": "warfarin"
+      }
+     ],
+     "input": "warfarin",
+     "line_id": "w",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": null,
+     "form_source": "none",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 2,
+       "mol_status": "name_only",
+       "name": "aspirin"
+      }
+     ],
+     "input": "aspirin",
+     "line_id": "a",
+     "route": null,
+     "status": "resolved",
+     "unresolved_reason": null
+    },
+    {
+     "form": "tablet",
+     "form_source": "line_word",
+     "ingredients": [
+      {
+       "has_pairs": true,
+       "match": "exact_alias",
+       "mol_id": 2,
+       "mol_status": "name_only",
+       "name": "aspirin"
+      }
+     ],
+     "input": "Tab Aspirin",
+     "line_id": "a2",
+     "route": "oral",
+     "status": "resolved",
+     "unresolved_reason": null
+    }
+   ],
+   "suppressed": {
+    "form_condition_not_met": 0,
+    "insufficient": 0,
+    "local_route": 0,
+    "same_line": 0
+   },
+   "suppressed_pairs": [],
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api",
+   "unresolved": []
+  }
+ ],
+ [
+  400,
+  {
+   "api_version": "v1",
+   "engine_version": "1.0.0",
+   "error": "items[0].dose must be a string or null",
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api"
+  }
+ ],
+ [
+  400,
+  {
+   "api_version": "v1",
+   "engine_version": "1.0.0",
+   "error": "options.min_grade must be one of contraindicated, major, moderate, minor",
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api"
+  }
+ ],
+ [
+  400,
+  {
+   "api_version": "v1",
+   "engine_version": "1.0.0",
+   "error": "1 unknown field(s)",
+   "table_id": "ddi-table-v0.9-fix00api",
+   "table_version": "ddi-table-v0.9-fix00api"
+  }
+ ]
+]

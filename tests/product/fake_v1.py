@@ -1,4 +1,4 @@
-"""Contract-faithful FAKE of the ORDER 071 API (ADD-071.md), used to validate test_contract_v1 until api-v1 ships the 071 round."""
+"""Contract-faithful FAKE of the v1 API contract, used to validate test_contract_v1 until api-v1 ships the 071 round."""
 import hashlib, hmac, json, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse

@@ -1,4 +1,4 @@
-"""Round 3: compare this run with a previous run's --json (same form). Reports only what the two runs show."""
+"""Compare this run with a previous run's --json (same form). Reports only what the two runs show."""
 
 
 def _b_state(r):

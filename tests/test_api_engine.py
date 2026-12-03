@@ -1,4 +1,4 @@
-"""Lane P3: API on the REAL engine package (fixture table) with the fake resolver."""
+"""API on the REAL engine package (fixture table) with the fake resolver."""
 import json
 import unittest
 
@@ -34,7 +34,8 @@ class TestRealEngine(unittest.TestCase):
 
     def test_unknown_form_failsafe_note_and_dose(self):
         st, o = self.srv.request("POST", "/check", {"items": [{"text": "ciprofloxacin"}, {"text": "tizanidine", "dose": "2 mg"}]})
-        self.assertEqual(o["alerts"][0]["form_note"], "form unknown: alerted fail-safe")
+        self.assertTrue(o["alerts"][0]["form_note"].startswith("form unknown: alerted fail-safe"), o["alerts"][0]["form_note"])
+        self.assertIs(o["alerts"][0]["form_known"], False)
 
     def test_health_matches_engine(self):
         st, h = self.srv.request("GET", "/health")
