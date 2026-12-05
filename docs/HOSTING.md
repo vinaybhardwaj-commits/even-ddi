@@ -381,6 +381,8 @@ The old paths `/health` and `/check` still work. They are aliases. Use `/v1/...`
 
 ## 7. The request log
 
+Weekly digest of what the service did not say (unread lines, pairs with no data, withheld minors, needs-input counts): `python3 scripts/silence_digest.py requests.log`. Check a table against the golden set: `python3 -m canary --table FILE.ddipack --expect-content-sha256 HEX`.
+
 One line of JSON per request. The file is `requests.log` in the state folder (or the file you gave with `--log`). It is created with mode `0600`.
 
 A line looks like this **(measured)**:
@@ -398,7 +400,9 @@ A line looks like this **(measured)**:
 | `client_ref` | The opaque tag the client sent, or `null`. |
 | `n_items`, `n_resolved`, `n_unresolved` | Counts of lines in the request. |
 | `alerts_by_grade` | How many alerts of each grade were returned. |
-| `context_present` | `true` if the client sent the reserved `context` field. Its content is never logged. |
+| `context_present` | `true` if the client sent `context`. Its content is never logged. |
+| `minor_withheld` | Minor alerts left out because `include_minor` was off. Written only when above 0. |
+| `needs_input` | Count of `dose_advice` entries per `needs <input>` text. No patient value. Written only when not empty. |
 | `unresolved` | The names the service could not match. Drug names only. Each is cut to 80 characters. |
 | `no_data` | Drug names that were found but have no pair data in the table. |
 | `no_row_pairs`, `no_row_pairs_total` | Pairs of drug names for which the table has no row (at most 200 are listed). |
@@ -406,7 +410,7 @@ A line looks like this **(measured)**:
 
 What is **not** in the log:
 
-- No patient fields. The API has none. A request holds drug lines and an optional tag.
+- No patient fields. A request may carry them in `context`; none of their values is logged.
 - No request body. No dose text. No item text, except the names of items that did not resolve.
 - No keys, no `Authorization` header.
 - No IP addresses.

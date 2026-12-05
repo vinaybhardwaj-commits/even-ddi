@@ -11,7 +11,10 @@ import re
 import time
 from datetime import datetime, timezone
 
+from engine.dosing import Advisor
+from engine.emit import scrub
 from engine.public import publish
+from engine.v4 import DOSE_UNITS, ITEM_FIELDS, RELEASES, RULE_ROUTES, Layers, dose_notes, not_loaded
 
 from . import API_VERSION, SERVICE_VERSION
 from .unrecognised import STRING_MAX, did_you_mean
@@ -23,13 +26,14 @@ _BODY_KEYS = {"items", "options", "client_ref", "context"}
 _CLIENT_REF = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
 LOG_NAME_MAX = 80
 LOG_PAIRS_MAX = 200
-_ITEM_KEYS = {"line_id", "text", "code", "form", "route", "dose", "status", "start", "stop", "generic_name", "brand_name"}
+_ITEM_KEYS = {"line_id", "text", "code", "form", "route", "dose", "status", "start", "stop", "generic_name", "brand_name",
+              "prn", "release", "daily_dose", "dose_unit"}
 ITEM_STATUSES = ("active", "prn", "stopped", "planned", "held")
 LINE_ID_MAX = 128
 _ISO_DATE = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})", re.ASCII)
 _ISO_DATETIME = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})T([01][0-9]|2[0-3]):([0-5][0-9])(:[0-5][0-9])?(Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])?", re.ASCII)
 ALERT_ID_RECIPE = 2
-_OPTION_KEYS = {"min_grade", "include_minor"}
+_OPTION_KEYS = {"min_grade", "include_minor", "v4"}
 ALERT_GRADES = ("contraindicated", "major", "moderate")  # minor is information, not an alert
 RECORD_LISTS = ("alerts", "information", "ungraded_pairs", "suppressed_pairs")  # the lists of interaction records
 _OPTIONAL_STR = ("code", "form", "route", "dose")
@@ -113,6 +117,31 @@ def alert_id(a, lines=None):
     return "a%d-%s" % (ALERT_ID_RECIPE, hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16])
 
 
+def say_listing(records, resolved):
+    """Puts `composition_note` on every record about a drug whose line was read through a brand composition taken from a
+    public product listing."""
+    src = {r.get("line_id"): r["composition_source"] for r in resolved if r.get("composition_source")}
+    if not src:
+        return
+    for a in records:
+        got = []
+        for side in ("a", "b"):
+            s = src.get(a.get("line_" + side))
+            if s and a.get("mol_" + side) in s["mol_ids"]:
+                got.append({"line_id": a.get("line_" + side), "note": s["note"], "urls": s["urls"]})
+        if got:
+            a["composition_note"] = got
+
+
+def withheld_minor(a):
+    """A minor pair the client's own include_minor setting kept out of `information`: which drugs on which lines."""
+    d = {k: a.get(k) for k in ("alert_id", "line_a", "line_b", "mol_a", "mol_b", "name_a", "name_b", "grade")}
+    d["withheld_by"] = "include_minor"
+    if a.get("cap"):  # a pair the table grades higher, shown as minor by a cap: say so even when withheld
+        d["action"], d["action_text"], d["cap"] = a.get("action"), a.get("action_text"), a["cap"]
+    return d
+
+
 class BadRequest(Exception):
     """Input rejected; message is safe to return (never echoes input values)."""
 
@@ -154,13 +183,16 @@ def _count_table(table_dir):
 
 
 class Service:
-    def __init__(self, resolver, engine, table_dir=None, info=None):
+    def __init__(self, resolver, engine, table_dir=None, info=None, v4_data=None):
         """info: optional dict engine_version, resolver_version, table_sha256, content_sha256, pack_format."""
         if resolver.table_id != engine.table_id:
             raise ValueError("resolver and engine loaded different tables")
         info = info or {}
         self.resolver = resolver
         self.engine = engine
+        self.dosing = Advisor(merged=getattr(engine, "merged", None))
+        # None: started without the V4 data pack; a request that asks for the layers is told nothing was checked
+        self.layers = None if v4_data is None else Layers(v4_data, merged=getattr(engine, "merged", None))
         self.table_id = engine.table_id
         self.refuted = bool(engine.refuted)
         self.engine_version = info.get("engine_version", "unversioned")
@@ -193,7 +225,10 @@ class Service:
         d = self.base()
         d.update({"service_version": SERVICE_VERSION, "resolver_version": self.resolver_version,
                   "table_sha256": self.table_sha256, "content_sha256": self.content_sha256, "pinned": self.pinned,
-                  "pack_format": self.pack_format})
+                  "pack_format": self.pack_format,
+                  # the data of the v4 layers; null when the service was started without that pack
+                  "v4_data": None if self.layers is None else {"table_id": self.layers.table_id,
+                                                               "content_sha256": self.layers.content_sha256}})
         return d
 
     def error(self, message, **extra):
@@ -221,7 +256,7 @@ class Service:
 
     # ---- /check
     def parse(self, raw):
-        """bytes -> dict(items, min_grade, client_ref, context_present); raises BadRequest."""
+        """bytes -> dict(items, min_grade, client_ref, context, context_present); raises BadRequest."""
         if _too_deep(raw):
             raise BadRequest("JSON nested deeper than %d levels" % MAX_DEPTH)
         try:
@@ -251,6 +286,7 @@ class Service:
         opts = body.get("options")
         min_grade = None
         include_minor = False
+        v4 = False
         if opts is not None:
             if not isinstance(opts, dict):
                 raise BadRequest("options must be an object")
@@ -263,11 +299,15 @@ class Service:
             include_minor = opts.get("include_minor", False)
             if not isinstance(include_minor, bool):
                 raise BadRequest("options.include_minor must be true or false")
+            v4 = opts.get("v4", False)
+            if not isinstance(v4, bool):
+                raise BadRequest("options.v4 must be true or false")
         clean, seen = [], set()
         for i, it in enumerate(items):
             if not isinstance(it, dict):
                 raise BadRequest("items[%d] must be an object" % i)
-            extra = sorted(set(it) - _ITEM_KEYS)
+            # the v4 line facts are fields only of a request that asks for the layers
+            extra = sorted(set(it) - (_ITEM_KEYS if v4 else _ITEM_KEYS.difference(ITEM_FIELDS)))
             if extra:
                 raise BadRequest("items[%d]: %d unknown field(s)" % (i, len(extra)))
             text = it.get("text")
@@ -306,9 +346,22 @@ class Service:
                 if v is not None and not (isinstance(v, str) and _iso_ok(v)):
                     raise BadRequest("items[%d].%s must be an ISO 8601 date or date-time" % (i, k))
                 rec[k] = v
+            # optional facts of the line, used only by the v4 layers
+            prn, release, dose, unit = it.get("prn"), it.get("release"), it.get("daily_dose"), it.get("dose_unit")
+            if prn is not None and not isinstance(prn, bool):
+                raise BadRequest("items[%d].prn must be true, false or null" % i)
+            if release is not None and release not in RELEASES:
+                raise BadRequest("items[%d].release must be one of %s" % (i, ", ".join(RELEASES)))
+            if dose is not None and (isinstance(dose, bool) or not isinstance(dose, (int, float))
+                                     or not 0 < dose < 1e9):
+                raise BadRequest("items[%d].daily_dose must be a positive number or null" % i)
+            if unit is not None and not (isinstance(unit, str) and unit.strip().lower() in DOSE_UNITS):
+                raise BadRequest("items[%d].dose_unit must be mg or microgram" % i)
+            rec.update(prn=True if prn is None and st == "prn" else prn, release=release, daily_dose=dose,
+                       dose_unit=None if unit is None else DOSE_UNITS[unit.strip().lower()])
             clean.append(rec)
         return {"items": clean, "min_grade": min_grade, "include_minor": include_minor, "client_ref": cref,
-                "context_present": ctx is not None}
+                "context": ctx, "context_present": ctx is not None, "v4": v4}
 
     def _has_rows(self):
         """Fallback when the resolver gives no has_pairs: molecules with any table row."""
@@ -384,7 +437,8 @@ class Service:
         spelling suggestions. A line sent by name fields, and a part of a line, carry no suggestions of their own, so
         each of `names` that was not recognised is read alone for them. Display only: none of this is ever checked.
         `lookups` is the request's remaining number of such extra reads, held in a one-item list."""
-        out = (did_you_mean(r.get("candidate_sets")) or did_you_mean(r.get("candidates"))
+        out = (did_you_mean(r.get("part_suggestions") and r.get("suggestions"))
+               or did_you_mean(r.get("candidate_sets")) or did_you_mean(r.get("candidates"))
                or did_you_mean(r.get("suggestions")))
         if out or reason not in ("no_match", "combination_component_unresolved"):
             return out
@@ -393,7 +447,8 @@ class Service:
             name = (name or "").strip()
             if name and len(name) <= STRING_MAX and lookups[0] > 0:
                 lookups[0] -= 1
-                found.extend(self.resolver.resolve(name, code=None, form=None, route=None).get("suggestions") or [])
+                x = self.resolver.resolve(name, code=None, form=None, route=None)
+                found.extend(x.get("suggestions") or [a["read_as"] for a in x.get("spelling_assumed") or ()])
         return did_you_mean(found)
 
     def check(self, raw):
@@ -438,8 +493,16 @@ class Service:
                     f_form, f_route, f_src = self.line_form_fields(r, it)
                     lines.append({"line_id": it["line_id"], "ingredients": ings,
                                   "form": f_form, "route": f_route, "form_source": f_src,
+                                  # the words written about the line, read only for the topical cap (engine.caps)
+                                  "written": [it.get(k) for k in ("text", "brand_name", "generic_name", "form")],
                                   # a line with a part left unchecked may be a combination: its dose is nobody's
-                                  "dose": None if r.get("unchecked_parts") else it["dose"]})
+                                  "dose": None if r.get("unchecked_parts") else it["dose"],
+                                  "geri": {"prn": it["prn"], "release": it["release"],
+                                           "daily_dose": None if r.get("unchecked_parts") else it["daily_dose"],
+                                           "dose_unit": it["dose_unit"],
+                                           "start_date": it["start"][:10] if it["start"] else None,
+                                           "route": (it["route"] or "").strip().lower()
+                                           if (it["route"] or "").strip().lower() in RULE_ROUTES else None}})
                     for ing in ings:
                         hp = ing.get("has_pairs")
                         if hp is None:
@@ -492,6 +555,7 @@ class Service:
                         "duplications": res.get("duplications") or [],
                         "information": minor if req["include_minor"] else [],
                         "minor_withheld": 0 if req["include_minor"] else len(minor),
+                        "minor_withheld_pairs": [] if req["include_minor"] else [withheld_minor(a) for a in minor],
                         "unresolved": unresolved,
                         "no_interaction_data": nodata,
                         "advisories": [],
@@ -501,7 +565,30 @@ class Service:
                         "pairs_checked": res.get("pairs_checked", 0)})
             if req["client_ref"] is not None:
                 out["client_ref"] = req["client_ref"]
+            say_listing(out["alerts"] + out["information"] + out["minor_withheld_pairs"] + out["ungraded_pairs"]
+                        + out["suppressed_pairs"], resolved)
             nrp = self._no_row_pairs(lines, all_alerts, res.get("suppressed_pairs") or [])
+            # additive: patient-parameter dose advice, apart from every interaction list
+            advice, used = self.dosing.advise(
+                lines, req["context"], {k: v.get("local_kind") for k, v in info_by_line.items() if v.get("local_kind")},
+                layers=req["v4"])
+            out["dose_advice"] = scrub(advice)
+            if used is not None:
+                out["dose_advice_context"] = scrub(used)
+            # additive: geriatric, allergy and population layers, apart from every interaction list; only when asked
+            if req["v4"] and self.layers is None:
+                out["v4"] = not_loaded()
+            elif req["v4"]:
+                out["v4"] = scrub(self.layers.check(
+                    lines, req["context"], resolver=self.resolver,
+                    local_kinds={k: v.get("local_kind") for k, v in info_by_line.items() if v.get("local_kind")},
+                    unread_lines=[u.get("text") or "line %s" % u.get("line_id") for u in unresolved]))
+                if used is not None:
+                    out["dose_advice_context"]["notes"] = dose_notes(out["dose_advice_context"]["notes"])
+            needed = {}
+            for a in advice:
+                if a["needs"]:
+                    needed[a["needs"]] = needed.get(a["needs"], 0) + 1
         except ValueError as e:
             if str(e).startswith("duplicate line_id"):
                 return 400, self.error("duplicate line_id"), info
@@ -516,7 +603,8 @@ class Service:
                     no_data=sorted({(n["name"] or "")[:LOG_NAME_MAX] for n in nodata}),
                     no_row_pairs=[list(p) for p in nrp[:LOG_PAIRS_MAX]],
                     no_row_pairs_total=len(nrp),
-                    unrecognised=[s for s in unrecognised if isinstance(s, str) and s.strip()])
+                    unrecognised=[s for s in unrecognised if isinstance(s, str) and s.strip()],
+                    minor_withheld=out["minor_withheld"], needs_input=needed)
         try:  # last step: internal identifiers and paths never leave. A failure here sends nothing
             for k in RECORD_LISTS:
                 out[k] = [publish(r) for r in out[k]]

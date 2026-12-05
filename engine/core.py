@@ -39,6 +39,7 @@ import time
 import unicodedata
 from collections import namedtuple
 
+from . import caps, predicted
 from .condition import Subject, evaluate
 from .emit import carry
 
@@ -624,6 +625,7 @@ class Engine:
         self.class_expanded = self._expand_class_rules(mols, rules)
         self.local_rules, self.local_rules_source = self._load_local_rules(table_dir, mols)
         self.merged = self._load_merged_ids(table_dir)
+        self.predicted = predicted.load()  # signed limits for predicted facts (none are compiled yet)
         self.signed_set = [
             {"mol_a": int(r["mol_a"]), "mol_b": int(r["mol_b"]), "signed_grade": r["signed_grade"]}
             for r in _read(table_dir, "signed_set.csv", False)]
@@ -1010,6 +1012,8 @@ class Engine:
         line_ovr = []
         line_atc = []
         line_info = []
+        topical = set()  # line ids that are only a local product (engine.caps)
+        kept = set()  # ids of alerts a local-form exception rule or the row's own local-form condition holds
         for i, ln in enumerate(lines):
             ings = {}
             for ing in ln.get("ingredients") or []:
@@ -1038,6 +1042,8 @@ class Engine:
             line_atc.append(atc_note)
             line_info.append({"line_id": ids[i], "form_known": form_known, "local_kind": lk if kind else None})
             norm.append((ids[i], ings, form, route, kind, er))
+            if ovr is None and caps.topical_line(tuple(ln.get("written") or ()) + (form,), route, list(ings)):
+                topical.add(ids[i])
         pairs, checked, alerts = self._pairs, 0, []
         holders = {}
         for ix, (lid, ings, _, _, kind, _) in enumerate(norm):
@@ -1212,6 +1218,8 @@ class Engine:
                             act, atext, basis, miss = "review", GENERIC_MAJOR_TEXT, p["text_basis"] or "generic", False  # engine fill only when the table has none
                         elif miss:
                             act = None
+                        if absorbed:
+                            kept.add((k, la, lb))
                         alerts.append({
                             "id": "%d-%d" % k, "line_a": la, "line_b": lb, "mol_a": k[0], "mol_b": k[1],
                             "name_a": p["name_a"] or na, "name_b": p["name_b"] or nb, "grade": g,
@@ -1221,6 +1229,7 @@ class Engine:
                             "mechanism": p["mechanism"], "evidence": list(p["evidence"]),
                             "form_condition": cond, "form_note": note, "form_known": fk, "review_v": p["review_v"], **cf})
         alerts = [self._carry((a["mol_a"], a["mol_b"]), a) for a in alerts]
+        alerts = [self._cap(a, topical, kept) for a in alerts]
         alerts = self._merge_alerts(alerts, line_info)
 
         def merged_key(d):
@@ -1245,6 +1254,25 @@ class Engine:
         if codes:
             return any(c.startswith(self.NSAID_ATC) for c in codes)
         return "nsaid" in getattr(self, "mol_tags", {}).get(mol, ())
+
+    def _cap(self, a, topical, kept):
+        if a["grade"] not in caps.ABOVE_MINOR:
+            return a
+        k = (a["mol_a"], a["mol_b"])
+        if k in caps.ABSORPTION_PAIRS:
+            return caps.apply(a, "absorption")
+        if not (a["line_a"] in topical or a["line_b"] in topical) or (k, a["line_a"], a["line_b"]) in kept:
+            return a
+        if self._exception_pair(k[0], k[1]):
+            return a
+        risk = caps.systemic_risk(a, self.mol_atc.get(k[0], ()), self.mol_atc.get(k[1], ()))
+        return a if risk is None else caps.apply(a, "topical", risk)
+
+    def _exception_pair(self, x, y):
+        """True when a local-form exception rule names these two medicines, whatever the form: never capped."""
+        return any(r.local is not None and r.partner is not None
+                   and ((x in r.local and y in r.partner) or (y in r.local and x in r.partner))
+                   for r in self.local_rules)
 
     @staticmethod
     def _condition_fields(met, text):

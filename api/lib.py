@@ -44,11 +44,14 @@ class Checker:
         self.close()
 
 
-def open_checker(table_path, expect_content_sha256=None, expect_file_sha256=None, no_pin=False):
+def open_checker(table_path, expect_content_sha256=None, expect_file_sha256=None, no_pin=False,
+                 v4_path=None, v4_expect_content_sha256=None):
     """Open a table folder or .ddipack. Raises TableRefused on any refusal (same rules as api.serve:
-    a pin is required unless no_pin=True, staging only; env DDI_TABLE_CONTENT_SHA256 / DDI_TABLE_FILE_SHA256 also pin)."""
+    a pin is required unless no_pin=True, staging only; env DDI_TABLE_CONTENT_SHA256 / DDI_TABLE_FILE_SHA256 also pin).
+    v4_path / v4_expect_content_sha256 (env DDI_V4_PACK / DDI_V4_CONTENT_SHA256): the V4 data pack, same rules."""
     try:
-        svc = load_service(table_path, expect_content_sha256, expect_file_sha256, no_pin)
+        svc = load_service(table_path, expect_content_sha256, expect_file_sha256, no_pin,
+                           v4_path, v4_expect_content_sha256)
     except NoPin as e:
         raise TableRefused(str(e)) from None
     except Exception as e:

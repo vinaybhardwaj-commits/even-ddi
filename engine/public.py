@@ -30,7 +30,7 @@ GRADE_BASIS = {
     "principal_ruling_D68": "clinician_ruling", "policy_v_signed": "clinician_policy",
     "model_v3": "model_assessment", "model_v3_hr": "model_assessment", "model_v3_raise": "model_assessment",
     "fest_register_unsigned": "regulator_source", _REVIEW + "_r1": "second_review",
-    "name_move_copy": "copied_record",
+    "evidence_panel": "evidence_panel",
 }
 OTHER_BASIS = "other_basis"
 _PUBLIC_BASIS = (frozenset(GRADE_BASIS.values()) | {OTHER_BASIS}) - frozenset(k for k, v in GRADE_BASIS.items() if k != v)
@@ -66,10 +66,9 @@ def _tag(word, token):
 # the public spellings this module itself writes, matched whole; anything looser still fails closed
 _REF = r"ref-[0-9a-f]{10}"
 _PUBLIC_TAG = re.compile(r"(?:model_assessment|class_rule|inherited_statement|clinician_ruling|editorial_record|"
-                         r"label_statement|source_set|second_review|grade_floor|copied_record|other_provenance):%s\Z"
+                         r"label_statement|source_set|second_review|grade_floor|other_provenance):%s\Z"
                          % _REF)
 _PUBLIC_TOKEN = re.compile(r"class_peers:\d+ of \d+\Z|same_substance:\d+ and \d+\Z|"
-                           r"copied_record:(?:\d+(?:-\d+)?|no peer text|molecule \d+ to \d+)\Z|"
                            r"ansm:(?:contraindicated|major|moderate|minor) \([^/]*\)\Z")
 _PUBLIC_RULE = re.compile(r"(?:class_rule:%s|regulator_source:FEST [^/]*)\Z" % _REF)
 _PUBLIC_POLICY = re.compile(r"clinician_policy:%s\Z" % _REF)
@@ -97,7 +96,6 @@ _EVIDENCE = (  # first match wins
     (re.compile(r"src:", re.I), "source_set"),
     (re.compile(_REVIEW + ":", re.I), "second_review"),
     (re.compile(r"floor:", re.I), "grade_floor"),
-    (re.compile(r"copied from|name_move:", re.I), "copied_record"),
 )
 _INTERNAL = re.compile(r"order\s?\d|(?<![A-Za-z])D-\d|principal|signed", re.I)
 
@@ -121,17 +119,9 @@ def evidence_token(t):
     m = re.match(r"peers:(\d+)/(\d+)\Z", t)
     if m:
         return "class_peers:%s of %s" % m.groups()
-    m = re.match(r"(?:copy-of |from:|text_from:)(\d+(?:-\d+)?)\Z", t)
-    if m:
-        return "copied_record:" + m.group(1)
     m = re.match(r"same-substance (\d+)/(\d+)\Z", t)
     if m:
         return "same_substance:%s and %s" % m.groups()
-    if t == "text_from:no peer text":
-        return "copied_record:no peer text"
-    m = re.match(r"name_move:(\d+)>(\d+)\Z", t)
-    if m:
-        return "copied_record:molecule %s to %s" % m.groups()
     for rx, word in _EVIDENCE:
         if rx.match(t):
             return _tag(word, t)

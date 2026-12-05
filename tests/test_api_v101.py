@@ -207,7 +207,7 @@ class RealResolver(unittest.TestCase):
         self.assertEqual(info["unrecognised"], ["qwertyzzz", "xqzzyplugh"])
 
     def test_misspelt_names_get_suggestions(self):
-        st, o, _ = ask(self.svc, {"items": [{"text": "Tab Clopidogril 75mg"}, {"generic_name": "aspirn"},
+        st, o, _ = ask(self.svc, {"items": [{"text": "Tab Clopidgril 75mg"}, {"generic_name": "aspirn"},
                                             {"brand_name": "Ecosprn 75"}, {"text": "Ecosprn 75"},
                                             {"line_id": "w", "text": "warfarin"}]})
         self.assertEqual(st, 200, o)

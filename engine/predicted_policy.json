@@ -1,0 +1,111 @@
+{
+ "format": 1,
+ "signed_on": "2026-12-05",
+ "signed_by": "clinical owner",
+ "policies": [
+  {
+   "id": "POL-CEILING",
+   "rule": {
+    "max_predicted_grade": "major",
+    "max_predicted_action": "avoid",
+    "contraindicated": "only from the label or a clinician-entered pair"
+   }
+  },
+  {
+   "id": "POL-NO-BLANKET-STEPDOWN",
+   "rule": {
+    "blanket_step_down": false,
+    "label": "always wins",
+    "uncertainty": "separate confidence field and \"predicted\" tag"
+   }
+  },
+  {
+   "id": "POL-BOOSTING",
+   "rule": {
+    "when": "deliberate boosting: ritonavir or cobicistat with an antiretroviral",
+    "set_grade": "none"
+   }
+  },
+  {
+   "id": "POL-CLEARANCE-LT30",
+   "rule": {
+    "when": "affected pathway carries <30% of clearance",
+    "effect": "step down",
+    "steps": 1
+   }
+  },
+  {
+   "id": "POL-INVITRO",
+   "rule": {
+    "assign_strength_class": false,
+    "max_grade": "moderate",
+    "never_action": "avoid",
+    "confidence": "low",
+    "alert_text": "laboratory data only",
+    "modelled_level_rise_assigns_class": false,
+    "until": "model is validated"
+   }
+  },
+  {
+   "id": "POL-AGE-KIDNEY-COUNT",
+   "rule": {
+    "age_over_65_steps_up": [
+     "sedation",
+     "breathing",
+     "anticholinergic",
+     "bleeding",
+     "QT",
+     "low sugar"
+    ],
+    "age_alone_steps_up_enzyme_rules": false,
+    "kidney_impairment_steps_up": [
+     "digoxin",
+     "dabigatran/edoxaban",
+     "metformin",
+     "methotrexate",
+     "potassium",
+     "nephrotoxins",
+     "gabapentinoids",
+     "sulfonylureas"
+    ],
+    "five_or_more_drugs_raises_every_pair": false,
+    "count_rules": [
+     "3+ drugs sharing one effect",
+     "2+ inhibitors of one enzyme"
+    ]
+   }
+  },
+  {
+   "id": "POL-AGE-ANTICOAG",
+   "rule": {
+    "when": "age >65, anticoagulant pair",
+    "effect": "step up"
+   }
+  },
+  {
+   "id": "POL-ONE-STEP-CAP",
+   "rule": {
+    "max_total_patient_factor_step_up": 1
+   }
+  },
+  {
+   "id": "POL-WIDE-MARGIN",
+   "rule": {
+    "when": "victim drug has a wide safety margin",
+    "effect": "step down",
+    "steps": null,
+    "steps_note": "size not stated on sheet"
+   }
+  },
+  {
+   "id": "POL-MODIFIERS",
+   "rule": {
+    "apply_status": "adopted",
+    "covered_by_signed": "already carried by signed text, tiers or policy; do not apply twice",
+    "max_total_patient_factor_step_up": 1,
+    "max_predicted_grade": "major",
+    "label": "always wins"
+   }
+  }
+ ]
+}

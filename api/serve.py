@@ -1,5 +1,6 @@
 """python3 -m api.serve --table DIR|FILE.ddipack --keys FILE --log FILE --rate R[:BURST]
-       [--expect-content-sha256 HEX] --host 127.0.0.1 --port N
+       [--expect-content-sha256 HEX] [--v4-data FILE.ddipack --v4-expect-content-sha256 HEX] --host 127.0.0.1 --port N
+Environment: DDI_V4_PACK / DDI_V4_CONTENT_SHA256 = --v4-data / --v4-expect-content-sha256.
 Environment: DDI_UNRECOGNISED_LOG=FILE turns on the unrecognised-name log (off when unset or empty)."""
 import argparse
 import atexit
@@ -176,13 +177,30 @@ def open_table(path, expect_sha=None, expect_file_sha=None, no_pin=False):
     return tdir, {"content_sha256": content, "table_sha256": table_sha, "pack_format": fmt, "pinned": pinned}
 
 
-def load_service(table, expect_sha=None, expect_file_sha=None, no_pin=False):
+def open_v4(path=None, expect_sha=None, no_pin=False):
+    """-> the data of the V4 data pack, or None when no pack is named. Refuses (raises) as for the table: any
+    mismatch, a pack without a pin unless no_pin, and a pin with no pack."""
+    from ddipack import v4data
+    path = path or os.environ.get("DDI_V4_PACK") or None
+    expect_sha = (expect_sha or os.environ.get("DDI_V4_CONTENT_SHA256") or "").strip().lower() or None
+    if not path:
+        if expect_sha:
+            raise ValueError("a V4 data pin is given but no V4 data pack: give --v4-data (or DDI_V4_PACK)")
+        return None
+    if not expect_sha and not no_pin:
+        raise NoPin("no pin for the V4 data pack: give --v4-expect-content-sha256, "
+                    "or --no-pin-i-know for staging only")
+    return v4data.load(path, expect_sha)
+
+
+def load_service(table, expect_sha=None, expect_file_sha=None, no_pin=False, v4_path=None, v4_expect_sha=None):
     import engine
     import resolver
     tdir, info = open_table(table, expect_sha, expect_file_sha, no_pin)
+    v4 = open_v4(v4_path, v4_expect_sha, no_pin)
     info["engine_version"] = module_version(engine)
     info["resolver_version"] = module_version(resolver)
-    svc = Service(resolver.load(tdir), engine.load(tdir), tdir, info)
+    svc = Service(resolver.load(tdir), engine.load(tdir), tdir, info, v4_data=v4)
     warm_up(svc)
     return svc
 
@@ -200,6 +218,8 @@ def main(argv=None):
     ap.add_argument("--table", required=True, help="table folder, .ddipack file or STAGING pointer file")
     ap.add_argument("--expect-content-sha256", default=None)
     ap.add_argument("--expect-file-sha256", default=None, help="pin the .ddipack file bytes")
+    ap.add_argument("--v4-data", default=None, help="V4 data pack (.ddipack with its .sha256 sidecar)")
+    ap.add_argument("--v4-expect-content-sha256", default=None, help="pin the content of the V4 data pack")
     ap.add_argument("--no-pin-i-know", action="store_true", help="start WITHOUT a pin (staging only; logged loudly)")
     ap.add_argument("--keys", default=DEFAULT_KEYS)
     ap.add_argument("--log", default=DEFAULT_LOG)
@@ -223,7 +243,8 @@ def main(argv=None):
             rate, burst = parse_rate(a.rate)
             frate, fburst = parse_rate(a.auth_fail_rate)
             keys = KeyStore(a.keys)
-            svc = load_service(a.table, a.expect_content_sha256, a.expect_file_sha256, a.no_pin_i_know)
+            svc = load_service(a.table, a.expect_content_sha256, a.expect_file_sha256, a.no_pin_i_know,
+                               a.v4_data, a.v4_expect_content_sha256)
             if not svc.pinned:
                 print("WARNING: *** STARTED WITHOUT A TABLE PIN (--no-pin-i-know): staging only, the table content is NOT verified against a reviewed digest ***", file=sys.stderr, flush=True)
         except Exception as e:  # refuse to start; message names the problem, never a key

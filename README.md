@@ -28,14 +28,14 @@ A drug-drug interaction (DDI) is a pair of medicines that can cause harm when ta
 - It also lists the lines it did **not** check (`unresolved` and `no_interaction_data`).
 - It looks everything up in one table file. The table is the file that holds all the interaction knowledge.
 - It needs no internet while it runs. It uses no AI model, no special graphics hardware and no database server.
-- It has no patient field. It does keep the text of lines it could not read in its log. Never put a patient's name or number in a medicine line.
+- Its patient fields are optional and are never logged. It does keep the text of lines it could not read in its log. Never put a patient's name or number in a medicine line.
 - It never changes a grade.
 
 ## What it is not
 
-- It does **not** check dose, age, kidney function or heart rhythm.
-- It does **not** check allergies.
-- It does **not** look at the patient. The same two medicines give the same answer for everyone.
+- It does **not** check dose or heart rhythm. Kidney, liver and age statements from labels are shown as `dose_advice` for some medicines only; potassium, sodium, diagnoses and vitals are accepted and not used.
+- Allergies, pregnancy, lactation and older-age criteria are checked only by the unreviewed V4 candidate layers ([docs/V4.md](docs/V4.md)).
+- Interaction alerts do **not** look at the patient. The same two medicines give the same alert for everyone.
 - It does **not** replace a pharmacist.
 - It may set a pair aside without an alert, for example a skin cream with a tablet. Those pairs are listed in `suppressed_pairs` for a pharmacist.
 

@@ -1,0 +1,4493 @@
+{
+ "format": 1,
+ "modifiers": [
+  {
+   "rule_id": "PKE-1A2-01",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-01",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-01",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-01",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-01",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-01",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-1A2-02",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-02",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-02",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-02",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-02",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-02",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-1A2-03",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-03",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-03",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-03",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-03",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-03",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-1A2-04",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-04",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-04",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-04",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-04",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-04",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-1A2-05",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-05",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-05",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-05",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-05",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-05",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-1A2-06",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-06",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-06",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-06",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-06",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-06",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-1A2-07",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-07",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-07",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-07",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-07",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-1A2-08",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-08",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-08",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-08",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-08",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-1A2-09",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-09",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-09",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-09",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-09",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-1A2-10",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-10",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-10",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-10",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-1A2-10",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2B6-01",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-01",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-01",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-01",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-01",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-01",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2B6-02",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-02",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-02",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-02",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-02",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-02",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2B6-03",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-03",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-03",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-03",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-03",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-03",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2B6-04",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-04",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-04",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-04",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-04",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-04",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2B6-05",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-05",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-05",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-05",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-05",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-05",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2B6-06",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-06",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-06",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-06",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-06",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-06",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2B6-07",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-07",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-07",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-07",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-07",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2B6-08",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-08",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-08",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-08",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-08",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2B6-09",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-09",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-09",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-09",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-09",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2B6-10",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-10",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-10",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-10",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2B6-10",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C8-01",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-01",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-01",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-01",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-01",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-01",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C8-02",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-02",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-02",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-02",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-02",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-02",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C8-03",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-03",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-03",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-03",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-03",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-03",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C8-04",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-04",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-04",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-04",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-04",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-04",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C8-05",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-05",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-05",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-05",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-05",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-05",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C8-06",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-06",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-06",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-06",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-06",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-06",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C8-07",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-07",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-07",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-07",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-07",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C8-08",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-08",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-08",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-08",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-08",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C8-09",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-09",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-09",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-09",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-09",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C8-10",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-10",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-10",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-10",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C8-10",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C9-01",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-01",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-01",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-01",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-01",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-01",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C9-02",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-02",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-02",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-02",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-02",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-02",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C9-03",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-03",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-03",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-03",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-03",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-03",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C9-04",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-04",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-04",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-04",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-04",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-04",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C9-05",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-05",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-05",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-05",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-05",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-05",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C9-06",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-06",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-06",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-06",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-06",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-06",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C9-07",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-07",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-07",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-07",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-07",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C9-08",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-08",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-08",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-08",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-08",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C9-09",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-09",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-09",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-09",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-09",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C9-10",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-10",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-10",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-10",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C9-10",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C19-01",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-01",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-01",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-01",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-01",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-01",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C19-02",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-02",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-02",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-02",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-02",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-02",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C19-03",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-03",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-03",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-03",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-03",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-03",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C19-04",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-04",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-04",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-04",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-04",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-04",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C19-05",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-05",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-05",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-05",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-05",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-05",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C19-06",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-06",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-06",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-06",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-06",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-06",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C19-07",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-07",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-07",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-07",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-07",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C19-08",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-08",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-08",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-08",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-08",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C19-09",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-09",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-09",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-09",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-09",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2C19-10",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-10",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-10",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-10",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2C19-10",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2D6-01",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-01",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-01",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-01",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-01",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-01",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2D6-02",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-02",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-02",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-02",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-02",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-02",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2D6-03",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-03",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-03",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-03",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-03",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-03",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2D6-04",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-04",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-04",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-04",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-04",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-04",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2D6-05",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-05",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-05",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-05",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-05",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-05",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2D6-06",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-06",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-06",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-06",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-06",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-06",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2D6-07",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-07",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-07",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-07",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-07",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2D6-08",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-08",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-08",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-08",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-08",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2D6-09",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-09",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-09",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-09",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-09",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-2D6-10",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-10",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-10",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-10",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-2D6-10",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-3A-01",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-01",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-01",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-01",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-01",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-01",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-3A-02",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-02",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-02",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-02",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-02",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-02",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-3A-03",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-03",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-03",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-03",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-03",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-03",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-3A-04",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-04",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-04",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-04",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-04",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-04",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-3A-05",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-05",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-05",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-05",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-05",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-05",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-3A-06",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-06",
+   "direction": "raises",
+   "modifier": "Substrate harm is QT, respiratory depression or bleeding",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-06",
+   "direction": "raises",
+   "modifier": "Perpetrator also blocks a second clearance route of the substrate (e.g. P-gp, OATP1B)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-06",
+   "direction": "raises",
+   "modifier": "Two or more inhibitors of the same enzyme",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-06",
+   "direction": "raises",
+   "modifier": "Age over 65 and substrate harm is sedation/CNS (falls) or bleeding",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-06",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-3A-07",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-07",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-07",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-07",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-07",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-3A-08",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-08",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-08",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-08",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-08",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-3A-09",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-09",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-09",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-09",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-09",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-3A-10",
+   "direction": "raises",
+   "modifier": "Loss of effect is dangerous (antiretroviral, immunosuppressant, anticoagulant, antiepileptic, anticancer, hormonal contraceptive)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-10",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-10",
+   "direction": "lowers",
+   "modifier": "Inducer course under 5 days",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-10",
+   "direction": "lowers",
+   "modifier": "Substrate is a prodrug activated by this enzyme: direction reverses",
+   "effect": "no grade change; do not apply as loss of effect, check for raised effect",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-3A-10",
+   "direction": "lowers",
+   "modifier": "Class assignment from in vitro data only",
+   "effect": "POL-INVITRO: cap moderate",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-WKIND-01;PKE-WKIND-02",
+   "direction": "raises",
+   "modifier": "Substrate has a narrow therapeutic index",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-NTI-01;PKE-NTI-02;PKE-NTI-03;PKT-NTI-01",
+   "direction": "raises",
+   "modifier": "A second inhibitor / two or more PK raisers on the narrow-margin drug",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-PRODRUG-01;PKE-PRODRUG-02",
+   "direction": "raises",
+   "modifier": "Failure is high-stakes or irreversible (antiplatelet after stent, adjuvant cancer therapy)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-PRODRUG-03",
+   "direction": "raises",
+   "modifier": "Active metabolite causes respiratory depression",
+   "effect": "signed text: steps up if the metabolite sedates or bleeds",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKE-STACK-01",
+   "direction": "lowers",
+   "modifier": "Both inhibitors weak, substrate moderately sensitive without narrow margin",
+   "effect": "to moderate",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKE-MIXED-01",
+   "direction": "raises",
+   "modifier": "Narrow-therapeutic-index substrate",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-PGP-01",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-PGP-01",
+   "direction": "raises",
+   "modifier": "Renal impairment (eGFR <60)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-PGP-01",
+   "direction": "raises",
+   "modifier": "Hypokalaemia",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-PGP-02",
+   "direction": "raises",
+   "modifier": "CrCl <50 mL/min",
+   "effect": "step up one; action avoid",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-PGP-02",
+   "direction": "raises",
+   "modifier": "Age over 75",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-PGP-02",
+   "direction": "raises",
+   "modifier": "Concurrent antiplatelet or NSAID",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-PGP-03",
+   "direction": "raises",
+   "modifier": "Loperamide at high dose",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-OATP-01",
+   "direction": "raises",
+   "modifier": "Inhibitor also inhibits CYP3A (3A-metabolised statin)",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-OATP-01",
+   "direction": "raises",
+   "modifier": "Inhibitor also inhibits BCRP with rosuvastatin",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-OATP-01",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-OATP-01",
+   "direction": "raises",
+   "modifier": "Hypothyroidism",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-OATP-01",
+   "direction": "raises",
+   "modifier": "Renal impairment",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-OATP-02",
+   "direction": "raises",
+   "modifier": "Cytotoxic substrate",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-OATP-02",
+   "direction": "raises",
+   "modifier": "Repaglinide with gemfibrozil",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-BCRP-01",
+   "direction": "raises",
+   "modifier": "Inhibitor also inhibits OATP1B",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-OAT-01;PKT-OAT-02",
+   "direction": "raises",
+   "modifier": "Renal impairment",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-OAT-01;PKT-OAT-02",
+   "direction": "raises",
+   "modifier": "High-dose methotrexate",
+   "effect": "signed tier: major, avoid",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKT-OAT-01;PKT-OAT-02",
+   "direction": "lowers",
+   "modifier": "Probenecid used deliberately to boost a penicillin/beta-lactam",
+   "effect": "to minor",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-OCT-01",
+   "direction": "raises",
+   "modifier": "eGFR <45",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PKT-OCT-01",
+   "direction": "raises",
+   "modifier": "Contrast or acute illness",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-01",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-01",
+   "direction": "raises",
+   "modifier": "Female sex",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-01",
+   "direction": "raises",
+   "modifier": "Low potassium or magnesium",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-01",
+   "direction": "raises",
+   "modifier": "Bradycardia (HR <50)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-01",
+   "direction": "raises",
+   "modifier": "Heart failure",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-01",
+   "direction": "raises",
+   "modifier": "Baseline QTc >470 ms (men) or >480 ms (women)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-01",
+   "direction": "raises",
+   "modifier": "A third QT drug",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-01",
+   "direction": "raises",
+   "modifier": "A PK interaction raising either QT drug",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-01",
+   "direction": "lowers",
+   "modifier": "ECG on both drugs shows QTc <450 ms and ECG/electrolytes monitored in a supervised setting",
+   "effect": "grade kept; action monitor",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-02",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-02",
+   "direction": "raises",
+   "modifier": "Female sex",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-02",
+   "direction": "raises",
+   "modifier": "Low potassium or magnesium",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-02",
+   "direction": "raises",
+   "modifier": "Bradycardia (HR <50)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-02",
+   "direction": "raises",
+   "modifier": "Heart failure",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-02",
+   "direction": "raises",
+   "modifier": "Baseline QTc >470 ms (men) or >480 ms (women)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-02",
+   "direction": "raises",
+   "modifier": "A third QT drug",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-02",
+   "direction": "raises",
+   "modifier": "A PK interaction raising either QT drug",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-02",
+   "direction": "lowers",
+   "modifier": "ECG on both drugs shows QTc <450 ms and ECG/electrolytes monitored in a supervised setting",
+   "effect": "grade kept; action monitor",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-02",
+   "direction": "lowers",
+   "modifier": "Single low dose of the possible-risk drug",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-03",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-03",
+   "direction": "raises",
+   "modifier": "Female sex",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-03",
+   "direction": "raises",
+   "modifier": "Low potassium or magnesium",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-03",
+   "direction": "raises",
+   "modifier": "Bradycardia (HR <50)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-03",
+   "direction": "raises",
+   "modifier": "Heart failure",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-03",
+   "direction": "raises",
+   "modifier": "Baseline QTc >470 ms (men) or >480 ms (women)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-03",
+   "direction": "raises",
+   "modifier": "A third QT drug",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-03",
+   "direction": "raises",
+   "modifier": "A PK interaction raising either QT drug",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-03",
+   "direction": "lowers",
+   "modifier": "ECG on both drugs shows QTc <450 ms and ECG/electrolytes monitored in a supervised setting",
+   "effect": "grade kept; action monitor",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-04",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-04",
+   "direction": "raises",
+   "modifier": "Female sex",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-04",
+   "direction": "raises",
+   "modifier": "Low potassium or magnesium",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-04",
+   "direction": "raises",
+   "modifier": "Bradycardia (HR <50)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-04",
+   "direction": "raises",
+   "modifier": "Heart failure",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-04",
+   "direction": "raises",
+   "modifier": "Baseline QTc >470 ms (men) or >480 ms (women)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-04",
+   "direction": "raises",
+   "modifier": "A third QT drug",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-04",
+   "direction": "raises",
+   "modifier": "A PK interaction raising either QT drug",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-04",
+   "direction": "lowers",
+   "modifier": "ECG on both drugs shows QTc <450 ms and ECG/electrolytes monitored in a supervised setting",
+   "effect": "grade kept; action monitor",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-04",
+   "direction": "lowers",
+   "modifier": "Single low dose of the possible-risk drug",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-05",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-05",
+   "direction": "raises",
+   "modifier": "Female sex",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-05",
+   "direction": "raises",
+   "modifier": "Low potassium or magnesium",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-05",
+   "direction": "raises",
+   "modifier": "Bradycardia (HR <50)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-05",
+   "direction": "raises",
+   "modifier": "Heart failure",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-05",
+   "direction": "raises",
+   "modifier": "Baseline QTc >470 ms (men) or >480 ms (women)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-05",
+   "direction": "raises",
+   "modifier": "A third QT drug",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-05",
+   "direction": "raises",
+   "modifier": "A PK interaction raising either QT drug",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-05",
+   "direction": "lowers",
+   "modifier": "ECG on both drugs shows QTc <450 ms and ECG/electrolytes monitored in a supervised setting",
+   "effect": "grade kept; action monitor",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-05",
+   "direction": "lowers",
+   "modifier": "Single low dose of the possible-risk drug",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-06",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-06",
+   "direction": "raises",
+   "modifier": "Female sex",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-06",
+   "direction": "raises",
+   "modifier": "Low potassium or magnesium",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-06",
+   "direction": "raises",
+   "modifier": "Bradycardia (HR <50)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-06",
+   "direction": "raises",
+   "modifier": "Heart failure",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-06",
+   "direction": "raises",
+   "modifier": "Baseline QTc >470 ms (men) or >480 ms (women)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-06",
+   "direction": "raises",
+   "modifier": "A third QT drug",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-06",
+   "direction": "raises",
+   "modifier": "A PK interaction raising either QT drug",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-06",
+   "direction": "lowers",
+   "modifier": "ECG on both drugs shows QTc <450 ms and ECG/electrolytes monitored in a supervised setting",
+   "effect": "grade kept; action monitor",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-08",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-08",
+   "direction": "raises",
+   "modifier": "Female sex",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-08",
+   "direction": "raises",
+   "modifier": "Low potassium or magnesium",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-08",
+   "direction": "raises",
+   "modifier": "Bradycardia (HR <50)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-08",
+   "direction": "raises",
+   "modifier": "Heart failure",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-08",
+   "direction": "raises",
+   "modifier": "Baseline QTc >470 ms (men) or >480 ms (women)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-08",
+   "direction": "raises",
+   "modifier": "A third QT drug",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-QT-08",
+   "direction": "raises",
+   "modifier": "A PK interaction raising either QT drug",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-STACK-01",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-STACK-01",
+   "direction": "lowers",
+   "modifier": "All contributors weak or conditional-risk for the effect",
+   "effect": "to moderate",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-SER-01",
+   "direction": "raises",
+   "modifier": "Irreversible MAO inhibitor",
+   "effect": "already major; no grade change",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-SER-02;PD-SER-03",
+   "direction": "raises",
+   "modifier": "Three or more serotonergic drugs",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-SER-02;PD-SER-03",
+   "direction": "raises",
+   "modifier": "A PK interaction raising either drug",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-ACH-01;PD-ACH-02",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-ACH-01;PD-ACH-02",
+   "direction": "raises",
+   "modifier": "Dementia",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-ACH-01;PD-ACH-02",
+   "direction": "raises",
+   "modifier": "Prostatic enlargement",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-ACH-01;PD-ACH-02",
+   "direction": "raises",
+   "modifier": "Glaucoma",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-01",
+   "direction": "raises",
+   "modifier": "Age over 75, or over 65 with a prior bleed",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-01",
+   "direction": "raises",
+   "modifier": "Renal impairment (eGFR <30)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-01",
+   "direction": "raises",
+   "modifier": "A third drug affecting haemostasis",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-01",
+   "direction": "raises",
+   "modifier": "A PK interaction raising anticoagulant level",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-01",
+   "direction": "lowers",
+   "modifier": "Documented bridging or switching",
+   "effect": "grade kept; action review",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-02",
+   "direction": "raises",
+   "modifier": "Age over 75, or over 65 with a prior bleed",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-02",
+   "direction": "raises",
+   "modifier": "Renal impairment (eGFR <30)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-02",
+   "direction": "raises",
+   "modifier": "A third drug affecting haemostasis",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-02",
+   "direction": "raises",
+   "modifier": "A PK interaction raising anticoagulant level",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-03",
+   "direction": "raises",
+   "modifier": "Age over 75, or over 65 with a prior bleed",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-03",
+   "direction": "raises",
+   "modifier": "Renal impairment (eGFR <30)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-03",
+   "direction": "raises",
+   "modifier": "A third drug affecting haemostasis",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-03",
+   "direction": "raises",
+   "modifier": "A PK interaction raising anticoagulant level",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-03",
+   "direction": "lowers",
+   "modifier": "Topical NSAID",
+   "effect": "to moderate",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-04",
+   "direction": "raises",
+   "modifier": "Age over 75, or over 65 with a prior bleed",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-04",
+   "direction": "raises",
+   "modifier": "Renal impairment (eGFR <30)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-04",
+   "direction": "raises",
+   "modifier": "A third drug affecting haemostasis",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-04",
+   "direction": "raises",
+   "modifier": "A PK interaction raising anticoagulant level",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-04",
+   "direction": "lowers",
+   "modifier": "Deliberate dual antiplatelet therapy within a documented period",
+   "effect": "grade kept; action monitor",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-05",
+   "direction": "raises",
+   "modifier": "Age over 75, or over 65 with a prior bleed",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-05",
+   "direction": "raises",
+   "modifier": "Renal impairment (eGFR <30)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-05",
+   "direction": "raises",
+   "modifier": "A third drug affecting haemostasis",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-BLD-05",
+   "direction": "raises",
+   "modifier": "A PK interaction raising anticoagulant level",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-K-01",
+   "direction": "raises",
+   "modifier": "eGFR <45",
+   "effect": "signed tier: major, review",
+   "factor": "patient",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PD-K-01",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-K-01",
+   "direction": "raises",
+   "modifier": "Diabetes",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-K-01",
+   "direction": "raises",
+   "modifier": "Heart failure",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-K-02",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-K-02",
+   "direction": "raises",
+   "modifier": "Diabetes",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-K-02",
+   "direction": "raises",
+   "modifier": "Renal impairment (eGFR <45)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-NEPH-01",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-NEPH-01",
+   "direction": "raises",
+   "modifier": "eGFR <60",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-NEPH-01",
+   "direction": "raises",
+   "modifier": "Dehydration or sepsis",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-NEPH-01",
+   "direction": "raises",
+   "modifier": "Three or more nephrotoxins",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-NEPH-02",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-NEPH-02",
+   "direction": "raises",
+   "modifier": "eGFR <60",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-NEPH-02",
+   "direction": "raises",
+   "modifier": "Dehydration",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-CNS-01",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "signed text: steps to major",
+   "factor": "patient",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PD-CNS-01",
+   "direction": "raises",
+   "modifier": "Three or more CNS depressants",
+   "effect": "signed text: steps to major",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PD-CNS-01",
+   "direction": "raises",
+   "modifier": "Hepatic impairment",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-CNS-02",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-CNS-02",
+   "direction": "raises",
+   "modifier": "COPD",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-CNS-02",
+   "direction": "raises",
+   "modifier": "Sleep apnoea",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-CNS-02",
+   "direction": "raises",
+   "modifier": "Opioid-naive patient",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-CNS-02",
+   "direction": "raises",
+   "modifier": "A PK interaction raising opioid or sedative level",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-CNS-02",
+   "direction": "lowers",
+   "modifier": "Monitored ICU or sedation setting",
+   "effect": "grade kept; action monitor",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-RESP-01",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-RESP-01",
+   "direction": "raises",
+   "modifier": "COPD",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-RESP-01",
+   "direction": "raises",
+   "modifier": "Sleep apnoea",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-RESP-01",
+   "direction": "raises",
+   "modifier": "Opioid-naive patient",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-RESP-01",
+   "direction": "raises",
+   "modifier": "eGFR <60 (opioid with gabapentinoid only)",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-GLU-01;PD-GLU-02",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-GLU-01;PD-GLU-02",
+   "direction": "raises",
+   "modifier": "eGFR <30",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-GLU-01;PD-GLU-02",
+   "direction": "raises",
+   "modifier": "Poor or irregular intake",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-GLU-01;PD-GLU-02",
+   "direction": "raises",
+   "modifier": "A PK interaction raising sulfonylurea level",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-GLU-03;PD-GLU-05",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-GLU-03;PD-GLU-05",
+   "direction": "raises",
+   "modifier": "eGFR <30",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-GLU-03;PD-GLU-05",
+   "direction": "raises",
+   "modifier": "Poor or irregular intake",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "adopted"
+  },
+  {
+   "rule_id": "PD-GLU-03;PD-GLU-05",
+   "direction": "lowers",
+   "modifier": "Cardioselective beta-blocker",
+   "effect": "signed tier: none",
+   "factor": "drug/regimen",
+   "status": "covered_by_signed"
+  },
+  {
+   "rule_id": "PKT-OATP-03",
+   "direction": "raises",
+   "modifier": "Narrow-margin substrate",
+   "effect": "step up one",
+   "factor": "drug/regimen",
+   "status": "signed_row"
+  },
+  {
+   "rule_id": "PDA-ACH-CHEI",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "signed_row"
+  },
+  {
+   "rule_id": "PDA-ACH-CHEI",
+   "direction": "lowers",
+   "modifier": "Trospium",
+   "effect": "step down one",
+   "factor": "drug/regimen",
+   "status": "signed_row"
+  },
+  {
+   "rule_id": "PD-NEPH-03",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "signed_row"
+  },
+  {
+   "rule_id": "PD-NEPH-03",
+   "direction": "raises",
+   "modifier": "Renal impairment",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "signed_row"
+  },
+  {
+   "rule_id": "PDA-NEPH-VANC-PTZ",
+   "direction": "raises",
+   "modifier": "eGFR <60",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "signed_row"
+  },
+  {
+   "rule_id": "PDA-NEPH-VANC-PTZ",
+   "direction": "raises",
+   "modifier": "Age over 65",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "signed_row"
+  },
+  {
+   "rule_id": "PDA-NEPH-VANC-PTZ",
+   "direction": "raises",
+   "modifier": "Sepsis",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "signed_row"
+  },
+  {
+   "rule_id": "PDA-NEPH-VANC-PTZ",
+   "direction": "raises",
+   "modifier": "Dehydration",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "signed_row"
+  },
+  {
+   "rule_id": "PDA-NEPH-VANC-PTZ",
+   "direction": "raises",
+   "modifier": "Recent contrast",
+   "effect": "step up one",
+   "factor": "patient",
+   "status": "signed_row"
+  }
+ ]
+}

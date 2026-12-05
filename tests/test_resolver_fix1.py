@@ -97,7 +97,7 @@ class Fix2(unittest.TestCase):
         self.assertEqual(self.r.resolve("Stemin Forte")["ingredients"][0]["name"], "betamethasone")   # exact brand
         self.assertNotIn("suggestions", self.r.resolve("zzzzzzzz9"))
         # generic-name typos still work
-        x = self.r.resolve("paracetmol")        # generic typos are suggestions too, never molecules
+        x = self.r.resolve("parcetmol")         # two edits: a suggestion, never a molecule
         self.assertEqual((x["status"], x["ingredients"], x["unresolved_reason"]), ("unresolved", [], "no_match"))
         self.assertTrue(x.get("suggestions"))
 
@@ -176,8 +176,13 @@ class Fix4(unittest.TestCase):
         self.assertEqual(self.r.resolve("Paracetamol")["form_source"], "none")
 
     def test_brand_gives_no_form(self):
-        x = self.r.resolve("Voveran")                      # a brand match identifies ingredients only
+        x = self.r.resolve("Zerodol")                      # a brand match identifies ingredients only
         self.assertEqual((x["form"], x["route"], x["form_source"]), (None, None, "none"))
+
+    def test_a_brand_listed_only_as_a_skin_product_is_a_skin_line(self):
+        # the one exception: every listed product of "Voveran" in this fixture is a gel
+        x = self.r.resolve("Voveran")
+        self.assertEqual((x["form"], x["route"], x["form_source"]), ("for external use", "topical", "line_word"))
 
     def test_partial_item_match_gives_no_form(self):
         x = self.r.resolve("SINAREST SYP 5 ml")            # stripped-variant match: ingredients only

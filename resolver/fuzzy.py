@@ -78,6 +78,7 @@ class FuzzyIndex:
     def __init__(self, keys):
         self.keys = list(set(keys))   # order is irrelevant: candidates are sorted at query time
         self._idx = {}
+        self._all = None
 
     def _build(self, d):
         idx, lo = {}, _MIN_LEN[d]
@@ -112,8 +113,9 @@ class FuzzyIndex:
                         out.update(lst)
         return out
 
-    def nearest(self, q, accept=None):
-        """-> (distance, sorted [keys at that distance]) or (None, []).  Max distance by length."""
+    def nearest(self, q, accept=None, swaps=False):
+        """-> (distance, sorted [keys at that distance]) or (None, []).  Max distance by length.
+        swaps=True: a swap of two neighbouring characters counts as one edit."""
         n = len(q)
         if n < 6:
             return None, []
@@ -123,12 +125,29 @@ class FuzzyIndex:
         cands = self.candidates(q, d)
         if len(cands) > MAX_CANDIDATES:      # query made of very common fragments: no safe single answer
             return None, []
+        swapped = set()
+        if swaps:
+            if self._all is None:
+                self._all = frozenset(self.keys)
+            for i in range(n - 1):
+                s = q[:i] + q[i + 1] + q[i] + q[i + 2:]
+                if s == q:
+                    continue
+                swapped.add(s)
+                if s in self._all:
+                    cands.add(s)
+                if d == 2:
+                    cands.update(self.candidates(s, 1))
         for c in sorted(cands):
             if c.count(" ") != qt:      # never add or drop a word
                 continue
             if accept is not None and not accept(c):
                 continue
             dist = bounded_lev(q, c, min(d, best))
+            for s in swapped:                  # one swap, then the remaining edits
+                more = bounded_lev(s, c, min(d, best) - 1) if min(d, best) >= 1 else None
+                if more is not None and (dist is None or more + 1 < dist):
+                    dist = more + 1
             if dist is None:
                 continue
             if dist < best:

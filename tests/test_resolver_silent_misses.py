@@ -15,6 +15,13 @@ except Exception:
 TSV = Path(__file__).parent / "fixtures" / "silent_misses_v104.tsv"
 
 
+# Rows of the list that are not interactions.  Niacinamide with nicorandil "contraindicated" rests only on the
+# hypersensitivity line of the nicorandil product information (section 4.3: hypersensitivity to nicorandil,
+# nicotinamide or nicotinic acid; label:3d02232db1d837d9).  That is a cross-allergy, and an earlier regrade of false
+# contraindications removed the pair on purpose.  No alert is expected; the line must still read niacinamide.
+ALLERGY_NOT_INTERACTION = frozenset({("renerve plus", "niacinamide", "nicorandil")})
+
+
 def _rows():
     with open(TSV, encoding="utf-8") as f:
         return list(csv.DictReader(f, delimiter="\t"))
@@ -34,6 +41,12 @@ class SilentMisses(unittest.TestCase):
     def not_silent(self, text, missed, partner, code=None):
         """-> 'ALERT' | 'CNC' (fails when silent).  Both line orders, with the engine when present."""
         res = self.R.resolve(text, code=code)
+        row = next((k for k in ALLERGY_NOT_INTERACTION if k[1:] == (missed.lower(), partner.lower())
+                    and text.lower() in (k[0], "")), None)
+        if row:
+            self.assertTrue(res["status"] != "resolved" or missed.lower() in
+                            {i["name"].lower() for i in res["ingredients"]}, (text, missed, res))
+            return "ALLERGY"
         cnc = res["status"] != "resolved" or bool(res.get("unchecked_parts"))
         mm, pm = self.by.get(missed.lower()), self.by.get(partner.lower())
         if mm is None or pm is None or self.E is None:     # molecule not in this table / no engine: the set itself must hold it

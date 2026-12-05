@@ -1,6 +1,6 @@
 [project]
 name = "ddi-checker"
-version = "1.0.1"
+version = "4.0.0"
 description = "Standalone drug-drug interaction checker: resolver, engine and HTTP API over one versioned table file. Python standard library only."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -15,8 +15,10 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["resolver", "engine", "api", "ddipack", "ddi_checker", "ddi_checker.demo", "ddi_checker.demo.v2rules", "shadow"]
+packages = ["resolver", "engine", "api", "canary", "ddipack", "ddi_checker", "ddi_checker.demo", "ddi_checker.demo.v2rules", "shadow"]
 
 [tool.setuptools.package-data]
+"canary" = ["golden.json"]
+"engine" = ["dosing_rules.json", "predicted_policy.json", "predicted_matrix.json"]
 "ddi_checker.demo" = ["examples.json", "v2examples.json", "static/*"]
 "ddi_checker.demo.v2rules" = ["rules_draft.json", "load_tags.json"]

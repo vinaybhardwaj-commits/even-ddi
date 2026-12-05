@@ -351,7 +351,7 @@ A short description appears under the buttons.
 | 3. Moderate interaction (pantoprazole, clopidogrel) | A moderate notice. | Worth knowing. |
 | 4. Duplicate ingredient | A duplicate-therapy warning for paracetamol (the page calls it acetaminophen). Serratiopeptidase is listed as having no interaction data. | The same drug is on two lines. |
 | 5. Skin gel | Two results. With route **topical**, the pair is set aside. With no route, a **major** alert stays. | A skin product is ignored only when the checker is sure it is used on the skin. |
-| 6. Misspelt name | "Not checked: Tab Clopidogril 75mg". | The checker does not guess spellings. |
+| 6. Misspelt name | "Not checked: Tab Clopidgril 75mg". | The checker does not guess spellings. |
 | 7. Supplement interaction (levothyroxine, iron) | A moderate notice. | Supplements can interact too. |
 | 8. Could not check | One name is not recognised. Fish oil has no interaction data. | These lines were not checked. |
 | 9. Inpatient: new order against active orders | The **Inpatient** tab opens. A **major** alert for aspirin with warfarin. Two minor items are hidden. | Only alerts about the new order are shown. |

@@ -55,6 +55,7 @@ FORM_TOKENS = {
     "lotion": "topical", "liniment": "topical", "paste": "topical", "paint": "topical",
     "spray": "spray", "inhaler": "inhaler", "powder": "powder", "sachet": "sachet", "granules": "granules", "linctus": "syrup",
     "mouthwash": "mouth wash", "wash": "wash", "gargle": "gargle", "lozenge": "lozenge", "lozenges": "lozenge",
+    "troche": "lozenge", "troches": "lozenge",
     "toothpaste": "toothpaste", "shampoo": "shampoo", "soap": "soap",
 }
 # words that put a drops/solution/ointment line on the eye or the ear
@@ -240,6 +241,8 @@ def parse_route(tokens, form):
     for t in tokens:
         if t in ROUTE_TOKENS:
             return ROUTE_TOKENS[t]
+    if "troche" in tokens or "troches" in tokens:
+        return "oral"                    # a troche is taken by mouth
     if form in _SITE_ROUTE:
         return _SITE_ROUTE[form]
     if form:

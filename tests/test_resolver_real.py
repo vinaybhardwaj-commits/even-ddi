@@ -98,11 +98,13 @@ class RealTable(unittest.TestCase):
         self.assertEqual(self.r.resolve("telmisartan/hydrochlorothiazide")["status"], "resolved")
 
     def test_fuzzy_brand_and_generic_typos(self):
-        for t, name in (("paracetmol", "acetaminophen"), ("metformn hydrochloride", "metformin"),
-                        ("telmisartn", "telmisartan")):
-            x = self.r.resolve(t)
-            self.assertEqual(x["ingredients"], [], t)             # suggestion only, never a molecule
-            self.assertEqual(x["status"], "unresolved", t)
+        for t, name in (("paracetmol", "acetaminophen"), ("telmisartn", "telmisartan")):
+            x = self.r.resolve(t)                                 # one edit, one drug: read, and the answer says so
+            self.assertEqual([i["name"] for i in x["ingredients"]], [name], t)
+            self.assertEqual(len(x["spelling_assumed"]), 1, t)
+        for t in ("parcetmol", "telmsartn"):
+            x = self.r.resolve(t)                                 # two edits: never a molecule
+            self.assertEqual((x["status"], x["ingredients"]), ("unresolved", []), t)
         self.assertEqual(self.r.resolve("zz5qx")["status"], "unresolved")
 
 
@@ -240,9 +242,9 @@ class RealTable(unittest.TestCase):
 
     # ---- 
     def test_h1_stripped_matches_never_supply_local_form(self):
-        x = self.r.resolve("Predmet 16 mg tab")
-        self.assertEqual(x["status"], "unresolved")
-        self.assertEqual(x["unresolved_reason"], "ambiguous")
+        x = self.r.resolve("Predmet 16 mg tab")               # the held "Predmet 16 Tablet": brand, form and strength
+        self.assertEqual({i["name"] for i in x["ingredients"]}, {"methylprednisolone"})
+        self.assertEqual((x["form"], x["form_source"]), ("tablet", "line_word"))
         for t in ("Inj Magnesium Sulphate 4 g IV", "Magnesium sulphate 50% inj"):
             x = self.r.resolve(t)
             self.assertEqual((x["form"], x["form_source"]), ("injection", "line_word"), t)

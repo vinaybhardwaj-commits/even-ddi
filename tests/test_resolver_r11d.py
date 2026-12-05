@@ -92,10 +92,10 @@ class StrippedVariants(unittest.TestCase):
             self.assertTrue(x.get("candidates"), t)
         for t, want in (("Tab Zinc 50mg", "zinc"), ("Procaine", "procaine"), ("Doxepin", "doxepin")):
             x, a = self.R.resolve(t), self.R.alias.get(want)
-            # bare Procaine is read as penicillin G: the table's `procaine,580,line_ruling_dosed` ruling, applied by
-            # resolver/core.py `mols, tier = ruled[1], "confirmed_fix"`
+            # bare Procaine checks BOTH readings, flagged: the table's `procaine,580,line_ruling_dosed` ruling
             if want == "procaine" and want in self.R._ruled:
-                self.assertEqual({i["name"].lower() for i in x["ingredients"]}, {"penicillin g"}, t)
+                self.assertEqual({i["name"].lower() for i in x["ingredients"]}, {"penicillin g", "procaine"}, t)
+                self.assertTrue(x.get("sources_disagree"), t)
                 continue
             if a and a[0] is None:       # the table itself marks this INN ambiguous: could-not-check, the molecule listed
                 self.assertEqual((x["status"], x["unresolved_reason"]), ("unresolved", "ambiguous"), t)

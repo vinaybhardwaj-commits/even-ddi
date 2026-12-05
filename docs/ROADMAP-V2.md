@@ -21,14 +21,14 @@ v2 is a model, hosted on a GPU, that answers live queries. It sits on top of the
 None of this costs v1 users anything. It is there so v2 needs no breaking change.
 
 1. The answer has an `advisories` array. It is always empty in v1. v2 can add items with `source` and `reviewed` fields.
-2. The request accepts a `context` object (age, sex, kidney function, QTc, pregnancy, doses, routes). v1 ignores it. The request log records only whether it was present.
+2. The request accepts a `context` object. In this candidate it is used for `dose_advice` only (see API.md). The request log records only whether it was present.
 3. The request log keeps, for each call, the unresolved names and the drug pairs that had no table row. That is v2's priority list.
 4. Every answer carries `table_version` and `engine_version`.
 5. Each table release has a full training export as a separate release asset.
 
 ## What you can do now
 
-Send `context` if you have it. It changes nothing today. Clients that already send it will not need to change when v2 arrives.
+Send `context` if you have it. It changes `dose_advice` only, never an alert.
 
 See [API.md](API.md) for the fields.
 

@@ -17,7 +17,7 @@ BANNED = tuple("".join(p) for p in (("fa", "ble"), ("clau", "de"), ("op", "us"),
                                     ("g", "pt"), ("gem", "ini"), ("lla", "ma"), ("mist", "ral"),
                                     ("anthro", "pic"), ("open", "ai")))
 WORDS = BANNED + tuple("".join(p) for p in (("la", "ne"), ("work", "tree"), ("her", "dr"), ("tail", "net"),
-                                            ("bed", "rock")))
+                                            ("bed", "rock"), ("even_", "ruling"), ("copied_", "record")))
 INTERNAL = (
     ("word", re.compile(r"(?<![a-z])(?:%s)s?(?![a-z])" % "|".join(WORDS), re.I)),
     ("order number", re.compile(r"(?<![a-z])order[\s_.-]{0,2}\d", re.I)),

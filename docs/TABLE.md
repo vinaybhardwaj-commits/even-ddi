@@ -191,6 +191,8 @@ total 191776
 | Published source | A published interaction source gives the grade and it is kept. This is most of the table. |
 | Drafted | No source gave a usable grade, or the draft was higher than the source. The project drafted the grade, and kept it only after its own checks. A few were accepted by the clinical lead at a spot check. |
 
+The code `evidence_panel` means: evidence panel, quotes verified. An AI model panel set the grade, its quotes were checked against the sources, and no clinician has accepted it. Count it as drafted. The quotes and links ship in a file beside the table.
+
 The code itself is for a pharmacist or support person who asks "why this grade?". Do not show it to the prescriber. A "drafted" basis is no reason to hide an alert.
 
 ### What changed since v1.0.5

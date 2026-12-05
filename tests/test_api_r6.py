@@ -49,6 +49,9 @@ class ByteIdentical(unittest.TestCase):
             gbody.pop("engine_version", None)
             if st == 200:
                 self.assertIsInstance(o.pop("ungraded_pairs"), list)  # added field: the three-state output
+                self.assertEqual(len(o.pop("minor_withheld_pairs")), o["minor_withheld"])  # added field: names them
+                self.assertIsInstance(o.pop("dose_advice"), list)     # added field: patient-parameter dose advice
+                o.pop("dose_advice_context", None)                    # added field: only where context was sent
             for a in gbody.get("alerts", []) + gbody.get("information", []) + gbody.get("suppressed_pairs", []):
                 public = publish(a)                      # the golden holds the stored spelling of provenance
                 a.update({k: public[k] for k in a})

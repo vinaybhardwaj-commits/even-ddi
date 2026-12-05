@@ -62,18 +62,20 @@ class ResolverFixture(unittest.TestCase):
 
     def test_fuzzy_lengths(self):
         x = self.r.resolve("paracetmol")                     # 10 chars, 1 edit
-        self.assertEqual((x["status"], mols(x)), ("unresolved", []))      # suggestion only
-        self.assertEqual(mols(self.r.resolve("lithiu")), [])         # 6 chars, 1 edit: still no molecule
+        self.assertEqual((x["status"], mols(x)), ("resolved", [1]))       # one edit, one drug: read, and said
+        self.assertEqual(x["spelling_assumed"][0]["read_as"], "paracetamol")
+        self.assertEqual(mols(self.r.resolve("lithiu")), [19])       # 6 chars, 1 edit
         self.assertEqual(self.r.resolve("senne")["unresolved_reason"], "no_match")   # 5 chars: never fuzzy
         self.assertEqual(self.r.resolve("senn")["status"], "unresolved")
-        self.assertEqual(self.r.resolve("ibuprfoen")["status"], "unresolved")  # 9 chars, 2 edits
+        self.assertEqual(mols(self.r.resolve("ibuprfoen")), [14])               # a swap of neighbours is one edit
+        self.assertEqual(self.r.resolve("ibuprfoem")["status"], "unresolved")  # 2 edits: never read
         self.assertEqual(mols(self.r.resolve("neomycin sulphate")), [9])       # exact salt-parent rule, not fuzzy
         self.assertEqual(mols(self.r.resolve("amoxycilin")), [])
 
     def test_fuzzy_tie_is_ambiguous_not_a_guess(self):
         x = self.r.resolve("nimedipine")
         self.assertEqual((x["status"], x["unresolved_reason"]), ("unresolved", "ambiguous"))
-        self.assertEqual(mols(self.r.resolve("nixedipine")), [])
+        self.assertEqual(mols(self.r.resolve("nixedipine")), [21])     # one edit off nifedipine only; nimodipine is two
 
     def test_never_inside_a_word(self):
         self.assertEqual(self.r.resolve("cassenna")["status"], "unresolved")

@@ -127,6 +127,9 @@ def make_handler(service, keys, limiter, reqlog, fail_limiter=None, read_timeout
                    "latency_ms": round((time.perf_counter() - t0) * 1000.0, 3)}
             if info.get("no_row_pairs_total", 0) > len(rec["no_row_pairs"]):
                 rec["no_row_pairs_total"] = info["no_row_pairs_total"]
+            for k in ("minor_withheld", "needs_input"):  # counts only; written when there is something to count
+                if info.get(k):
+                    rec[k] = info[k]
             try:
                 reqlog.write(rec)
             except Exception:

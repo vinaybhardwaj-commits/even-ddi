@@ -22,7 +22,9 @@ class Round8(unittest.TestCase):
         for t in ("INSUGEN 30/70", "paracetmol", "telmisartn", "Rivaroxiban + Paracetamol", "AMONG", "ABHOPE"):
             x = self.r.resolve(t)
             self.assertNotIn("fuzzy", [i["match"] for i in x["ingredients"]], t)
-        x = self.r.resolve("paracetmol")
+        x = self.r.resolve("paracetmol")          # one edit, one drug: read as an assumption, never as fuzzy
+        self.assertEqual([i["match"] for i in x["ingredients"]], ["spelling_assumed"])
+        x = self.r.resolve("parcetmol")
         self.assertEqual((x["status"], x["ingredients"], x["unresolved_reason"]), ("unresolved", [], "no_match"))
         self.assertNotIn("diosmin", names(self.r.resolve("INSUGEN 30/70")))
 

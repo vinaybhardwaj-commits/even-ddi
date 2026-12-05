@@ -10,7 +10,8 @@ from tests.product.tabledata import FIXTURE, ROOT, Table
 VERSIONS = ("table_version", "engine_version", "api_version")
 REAL = backends.real_available()["api"]
 DOC_LOG_KEYS = {"ts", "path", "key_id", "client_ref", "status", "n_items", "n_resolved", "n_unresolved", "alerts_by_grade", "context_present",
-                "latency_ms", "unresolved", "no_data", "no_row_pairs", "no_row_pairs_total"}
+                "latency_ms", "unresolved", "no_data", "no_row_pairs", "no_row_pairs_total",
+                "minor_withheld", "needs_input"}
 
 
 def real_table():
@@ -124,7 +125,9 @@ class V1(unittest.TestCase):
         self.assertEqual(b["advisories"], [])
         for d in (a, b):
             d.pop("timing_ms", None)
-        self.assertEqual(a, b, "context must not change any answer in v1")
+            d.pop("dose_advice", None)          # the only fields context may change
+            d.pop("dose_advice_context", None)
+        self.assertEqual(a, b, "context must not change any other answer field")
         st, js, _ = call(self.url, "POST", "/v1/check", dict(self.ITEMS, context=[1]), self.auth())
         self.assertEqual(st, 400); self.versions(js, "400 context")
         st, js, _ = call(self.url, "POST", "/v1/check", dict(self.ITEMS, surprise=1), self.auth())
@@ -287,6 +290,8 @@ class V1RealTable(unittest.TestCase):
         b = self.post([{"text": "warfarin"}, {"text": "aspirin"}], context={"age": 80, "egfr": 15})[1]
         for d in (a, b):
             d.pop("timing_ms", None)
+            d.pop("dose_advice", None)          # the only fields context may change
+            d.pop("dose_advice_context", None)
         self.assertEqual(a, b)
         self.assertEqual(b["advisories"], [])
 

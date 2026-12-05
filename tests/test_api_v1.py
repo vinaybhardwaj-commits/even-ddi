@@ -179,6 +179,7 @@ class TestClientRefContextLog(Base):
         b = self.check({"items": [{"text": "warfarin"}, {"text": "aspirin"}],
                         "context": {"age": 71, "sex": "x", "qtc": 48017, "anything": [1]}})[1]
         a.pop("timing_ms"); b.pop("timing_ms")
+        a.pop("dose_advice"); b.pop("dose_advice"); b.pop("dose_advice_context")  # the only fields context may change
         self.assertEqual(a, b)
         for bad in ([], "x", 5):
             self.assertEqual(self.check({"items": [], "context": bad})[0], 400)
@@ -209,7 +210,7 @@ class TestClientRefContextLog(Base):
         raw = slurp(self.srv.logpath)
         for forbidden in ("DOSE-1234", '"warfarin"', "aspirin", "paracetamol", "7431913"):
             self.assertNotIn(forbidden, raw, forbidden)
-        self.assertEqual(set(rec) - {"no_row_pairs_total"}, {
+        self.assertEqual(set(rec) - {"no_row_pairs_total", "minor_withheld", "needs_input"}, {
             "ts", "path", "key_id", "status", "client_ref", "n_items", "n_resolved", "n_unresolved",
             "alerts_by_grade", "context_present", "unresolved", "no_data", "no_row_pairs", "latency_ms"})
 

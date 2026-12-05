@@ -153,7 +153,71 @@ A line can be sent three ways:
 | `options.include_minor` | Optional, `true` or `false` (default). See [Minor](#minor). |
 | `options.min_grade` | Optional: `contraindicated`, `major`, `moderate` or `minor`. Keeps only alerts at that grade or worse. **It hides alerts. Do not set it when a prescriber is ordering or signing.** |
 | `client_ref` | Optional. Your own reference, 1 to 64 characters from `A-Z a-z 0-9 . _ : -`. Sent back and written to the service's log. **Never a patient identifier.** |
-| `context` | Optional object. Accepted and ignored. Reserved for a later version. |
+| `context` | Optional object of patient fields, used only for `dose_advice`. It never changes an alert or a grade. See [Patient fields and dose advice](#patient-fields-and-dose-advice). |
+
+### Patient fields and dose advice
+
+All patient fields go in `context`. **All are optional.** They are used only for `dose_advice`: they never change an alert or a grade. A value that cannot be read does not fail the request; `dose_advice_context.notes` says so. Notes never repeat a value that was refused. The checker calls no other system: everything it uses is in the request.
+
+| `context` field | Form |
+|---|---|
+| `age_years` | Number, 0 to 130. |
+| `sex` | `male` or `female` (`m`, `f`). |
+| `weight_kg`, `height_cm` | Numbers. Height is accepted and used in no calculation. |
+| `serum_creatinine` | `{"value": 1.4, "unit": "mg/dL", "date": "2026-11-30"}`. `unit` is `mg/dL` (default) or `umol/L`. A bare number is read as mg per dL. The date is shown back; how old it is is not judged. |
+| `egfr` | eGFR, if you have one, mL per min per 1.73 m2. |
+| `crcl` | Creatinine clearance, if you have one, mL per min. It is used instead of the calculated one. |
+| `child_pugh` | `A`, `B`, `C` or a score 5 to 15. |
+| `potassium`, `sodium` | Numbers, mmol per L. Accepted; **no rule uses them yet.** |
+| `diagnoses` | List of `{"code": "N18.4", "text": "CKD stage 4"}` (ICD-10 code, text, or both) or plain strings. Accepted; **no rule uses them yet.** |
+| `vitals` | `{"systolic_bp": 130, "diastolic_bp": 80, "heart_rate": 72}`. Accepted; **no rule uses them yet.** |
+| `pregnant`, `lactating` | `true` or `false`. Not checked. |
+
+**Current medicines and start dates** are not `context` fields. Send each current medicine as an item beside the new ones, with `"status": "active"` and `"start": "2026-10-01"`. Status and start are echoed back and change nothing in the check.
+
+#### Example: new order with current medicines
+
+```json
+{"items": [
+   {"line_id": "new1", "text": "Tab Forcan 150", "status": "planned"},
+   {"line_id": "cur1", "text": "Tab Warf 5mg", "status": "active", "start": "2026-10-01"},
+   {"line_id": "cur2", "text": "Tab Glycomet 500", "status": "active", "start": "2025-04-12"}],
+ "context": {"age_years": 68, "sex": "female", "weight_kg": 58, "height_cm": 155,
+   "serum_creatinine": {"value": 1.4, "unit": "mg/dL", "date": "2026-11-30"},
+   "potassium": 5.1, "sodium": 136,
+   "diagnoses": [{"code": "E11.9", "text": "type 2 diabetes"}],
+   "vitals": {"systolic_bp": 142, "diastolic_bp": 86, "heart_rate": 78}}}
+```
+
+#### Example: no creatinine
+
+```json
+{"items": [{"line_id": "a", "text": "metformin"}], "context": {"age_years": 60, "sex": "male"}}
+```
+
+The renal entries of `dose_advice` come back with `"status": "needs_value"` and `"needs": "needs eGFR"`, and `dose_advice_context.kidney_function.needs` says `["needs serum creatinine", "needs weight"]`.
+
+#### Kidney function
+
+The checker calculates **eGFR by CKD-EPI 2021 (race-free)**, and **creatinine clearance by Cockcroft-Gault** alongside when a weight is sent (actual weight as sent). Both are rounded to 1 decimal, halves away from zero; `umol/L` is divided by 88.4 and rounded to 2 decimals. Stages are cut at 90, 60, 45, 30 and 15. Neither is calculated under 18 years. A creatinine below 0.1 or above 25 mg per dL is not used.
+
+`dose_advice_context.kidney_function` holds `ckd_epi_2021`, `stage`, `cockcroft_gault`, `conservative` (the lower of the two), `supplied` (the eGFR you sent), `used_for_rules`, `serum_creatinine_date` and `needs`. **When you send an eGFR and a creatinine and the two eGFR values differ, the rules use the lower one.** eGFR rules are compared with the eGFR and creatinine clearance rules with creatinine clearance; one is never used as the other.
+
+#### dose_advice entries
+
+Every checked answer has a `dose_advice` list: renal, hepatic and age statements from product labels for the resolved medicines. It covers only some label statements: **no entry does not mean that no adjustment is needed.**
+
+| `status` | Meaning |
+|---|---|
+| `applies` | The label's condition is met by the values sent. |
+| `applies_if_adult` | Met, but no age was sent. `needs` is `needs age`. |
+| `needs_value` | An input is missing. `needs` names it (`needs eGFR`, `needs CrCl`, `needs eGFR or CrCl`, `needs Child-Pugh`, `needs age`, `needs measured GFR`); `missing_fields` lists request fields that would supply it. |
+| `measure_differs` | A value is there, but not the measure the label states. `needs` names that one. |
+| `cannot_decide` | The label gives no testable condition. Read `evidence_quote`. |
+| `check_sentence` | **Shown, not decided.** Either the rule is marked `action: check_sentence` (shown whenever the medicine is there, whatever the patient), or the number matches but the sentence has conditions that were not tested. Read `evidence_quote`. |
+| `not_for_this_age_group` | An adult statement, a patient under 18. |
+
+A statement whose tested condition is known not to be met is left out.
 
 ### A first request
 
@@ -303,6 +367,8 @@ not checked: 0
 set aside for the pharmacist: 0
 ```
 
+**V4 candidate:** allergies, pregnancy, lactation and older-age criteria are answered in a separate `v4` object, only when asked (`options.v4: true`). See [V4.md](V4.md); it replaces what this page says about those fields.
+
 ## From your medicine line to an item
 
 This is the accepted way to fill an item. [INTEGRATION.md](INTEGRATION.md#worked-example-an-outpatient-prescription-screen) has the full worked example.
@@ -327,6 +393,7 @@ From version 1.0.1 an item may also carry `generic_name` and `brand_name` ([sepa
 | `alerts` | Interactions graded `contraindicated`, `major` or `moderate`. Worst grade first. |
 | `information` | `minor` pairs. Empty unless you set `include_minor`. |
 | `minor_withheld` | How many `minor` pairs were left out. |
+| `minor_withheld_pairs` | In the next version. Names every `minor` pair left out only because `include_minor` is not set: `line_a`, `line_b`, `mol_a`, `mol_b`, `name_a`, `name_b`, `grade` (`minor`), `alert_id`, and `withheld_by: "include_minor"`. `[]` when `include_minor` is `true`. Its length equals `minor_withheld`. |
 | `duplications` | The same ingredient on two lines, and one other case. See [Duplicates](#duplicates). |
 | `unresolved` | Lines, or parts of lines, that were **not checked**. |
 | `no_interaction_data` | Drugs the service knows but has no interaction rows for. **Not checked.** |
@@ -405,7 +472,7 @@ No answer carries a file path or one of our internal identifiers. In interaction
 | `clinician_policy` | A clinician-signed policy. | signed policy |
 | `model_assessment` | Assessed by an AI model, not accepted by a clinician. | model grade |
 | `second_review` | Changed on second review. | review pass |
-| `copied_record` | Copied from another record. | name move |
+| `evidence_panel` | Evidence panel, quotes verified; not accepted by a clinician. | evidence panel |
 | `other_basis` | Anything else. | |
 
 `grade_basis_ref` is a ref for the exact stored spelling, or `null` when the word says it all. `text_basis` uses `clinician_signed` for text a clinician signed.
@@ -425,7 +492,7 @@ No answer carries a file path or one of our internal identifiers. In interaction
 | `regulator_source:…` | Another regulator's grade or page. |
 | `label_statement:ref-…` | A product label or its address. |
 | `flag:…`, `scope:…`, `section:…`, `sections:…`, `class:…` | Descriptive tags, as stored. |
-| `class_peers:<n> of <m>`, `copied_record:…`, `same_substance:<a> and <b>` | Class agreement; where a record was copied from. |
+| `class_peers:<n> of <m>`, `same_substance:<a> and <b>` | Class agreement; two ids of one substance. |
 | `class_rule:ref-…`, `inherited_statement:ref-…`, `grade_floor:ref-…` | A rule that applied. |
 | `clinician_ruling:ref-…` | A clinician ruling or signature. |
 | `model_assessment:ref-…` | An AI model pass. |
@@ -433,6 +500,23 @@ No answer carries a file path or one of our internal identifiers. In interaction
 | `source_set:ref-…`, `second_review:ref-…`, `other_provenance:ref-…` | A set of sources; a review pass; anything else. |
 
 Two ANSM quotes that have not been verified are sent empty (`table_fields.evidence_quote` is `null`, `evidence_verified` is `false`): calcium with strontium, and sorbitol with calcium polystyrene sulfonate. `evidence_verified: true` with an empty quote is possible: the source names both drugs, and there is no quotable English sentence.
+
+**Caps.** Two rules show an interaction as `minor` although the table grades it higher; the record then carries `cap`
+(`rule`, `grade_before`, `action_before`, `action_text_before`, and `risk` for the first), also in
+`minor_withheld_pairs`. `topical`: one line is only a gel, cream, ointment, spray, lotion, patch, eye, ear or nose
+drop or mouthwash (see the exceptions below), and the risk is a whole-body one (two NSAIDs, bleeding with an antithrombotic, QT, serotonin,
+potassium, kidney): `action` `none`, `action_text` "note: topical, low systemic exposure". Pairs held by a local-form
+exception rule keep their grade. `absorption`: listed pairs that interact only in the gut: `action`
+`separate_timing`, `action_text` "separate doses by 2 h", followed by the table's own interval where it has one.
+
+**Which lines are local for the cap.** A line written in one of those forms is local, whatever its co-ingredients are
+(an oil or base with a laxative or mineral code changes nothing). Swallowed, under-the-tongue, buccal, inhaled and
+injected products are not. **A product made to act on the whole body through the skin is not local**, decided by its
+active drug: fentanyl, buprenorphine, nicotine, estradiol, testosterone, rivastigmine, rotigotine, clonidine, glyceryl
+trinitrate, scopolamine or granisetron as a patch, gel, cream, ointment, lotion or spray; likewise selegiline,
+methylphenidate, oxybutynin, ethinyl estradiol, norethindrone and norelgestromin. A nasal spray or drop of sumatriptan,
+zolmitriptan, midazolam, tapentadol, desmopressin, calcitonin, ketamine, esketamine, butorphanol or oxytocin is not
+local either. Alerts on such lines keep the table's grade.
 
 **How `alert_id` is made.** It is `a2-` plus the first 16 characters of the SHA-256 (a standard fingerprint) of this JSON list: `[2, mol_a, mol_b, grade, action, action_text, form_condition, form_known_a, local_kind_a, form_known_b, local_kind_b]`; where `condition_evaluated` is not `null`, its value (`true` or `false`) is added as a last entry, so the checked and the unchecked warning have different ids. The list is written with no spaces, in UTF-8. The four `form_known` and `local_kind` values come from the `resolved` entries of `line_a` and `line_b`. The id changes when the advice changes, or when what is known about either line's form changes. A new table that leaves the advice unchanged keeps it. To remember that a prescriber acknowledged an alert, store `alert_id` with `line_a` and `line_b`.
 
@@ -452,7 +536,7 @@ python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["reso
 |---|---|
 | `status` | `resolved` or `unresolved`. This is the service's flag, not your `status`. |
 | `ingredients` | One entry for each active ingredient found. |
-| `ingredients[].match` | How it was found: `formulary_code`, `exact_alias` (a known name), `brand`, `confirmed_fix`, `interaction_link`, `combination`, `token_longest` (the longest known name inside the text) or `fuzzy` (a corrected spelling). On `fuzzy`, show what was read and ask the prescriber to confirm. Until then, treat the line as unchecked. |
+| `ingredients[].match` | How it was found: `formulary_code`, `exact_alias` (a known name), `brand`, `confirmed_fix`, `interaction_link`, `combination`, `token_longest` (the longest known name inside the text), `spelling_assumed` (a name one letter off, see `spelling_assumed` below) or `fuzzy` (a corrected spelling). On `fuzzy`, show what was read and ask the prescriber to confirm. Until then, treat the line as unchecked. |
 | `ingredients[].has_pairs` | `false` means the table has no rows for this ingredient. |
 | `ingredients[].mol_status` | An audit label for the name. |
 | `form`, `route` | What the service used. |
@@ -477,7 +561,7 @@ These four behaviours are the clinical decision of the first deploying hospital'
 
 ### Minor
 
-`minor` pairs never appear in `alerts`. Ask for them with `include_minor`. This command prints the two parts of the answer without it, then with it:
+`minor` pairs never appear in `alerts`. Ask for them with `include_minor`. Without it, `minor_withheld` counts them and `minor_withheld_pairs` names each one with its lines and grade, so a default request still shows which pairs have a record. This command prints the two parts of the answer without it, then with it:
 
 ```bash
 for opt in false true; do
@@ -565,16 +649,23 @@ alerts: 0 pairs checked: 0
 | `empty` | Nothing usable on the line. |
 | `non_drug` | A known item that is not a drug, such as a dressing. |
 | `ambiguous` | The name fits more than one drug. The service does not guess. |
+| `ambiguous_product` | Products of this brand name hold different ingredients and none has the written strength. Nothing is picked; the sets are in `candidate_sets`. |
+| `read_error` | The service failed to read this line. It is not checked; the other lines are. |
 | `brand_without_ingredients` | A known brand with no listed ingredients. |
 | `name_only_no_pairs` | A known name with no interaction rows. |
 | `combination_component_unresolved` | A combination product whose parts could not all be read. |
 | `not_checkable_component` | One part of a combination could not be checked. |
 | `sources_disagree` | In the next version (v1.0.1): the code and a name sent with it point to different drugs. Neither is checked. |
 | `not_in_every_product` | In the next version (v1.0.1): an ingredient that only some of the products this name could mean contain; pairs with it were not checked. Always `part_of_line`. |
+| `strength_without_ingredient` | The line, or the full name of the product, states more strengths than ingredients were read. Always `part_of_line`. |
+| `combination_name_ingredient_missing` | The product name promises more ingredients (`Trio`) than were read. Always `part_of_line`. |
+| `variant_ingredient_not_recorded` | A variant name (such as `D`) holds nothing the plain brand does not: what it adds is not recorded. Always `part_of_line`. |
 
 A partly checked line appears in `resolved` for the parts read, and in `unresolved` with `"part_of_line": true` for each part not read. Show it as "Not fully checked".
 
 In the next version (v1.0.1), when the products a brand or formulary item name could mean share only some ingredients, only the shared ones are checked: each other ingredient is listed in `unresolved` with `"reason": "not_in_every_product"` and `"part_of_line": true`, and the line in `resolved` carries `"partly_checked": true` (absent otherwise).
+
+A known brand is read when the written strength matches none of its products, as long as those products of the same form hold the same ingredients; the line in `resolved` carries `"strength_not_matched": true` (absent otherwise). When they hold different ingredients the line is not checked: `ambiguous_product`. The nearest strength is never picked. Where the brand is held only in a closely related form (tablet and capsule, spray and drops) with one composition, the line carries `"form_not_matched": true`. `not_in_every_product` is also listed when another record of the same product name and form holds an ingredient the read one lacks. A line that was could-not-check between candidates stays so unless it writes a strength and names the form (or writes a strength with its unit that a product of the name has); one number never turns an ingredient that only some candidates hold into a checked one.
 
 Show every unchecked line with a notice that does not interrupt, for example "Not checked for interactions: Ecosprn 75". The prescription can be submitted. Store that the line was unchecked. This differs from a service that does not answer at all: see [Errors](#errors).
 
@@ -585,7 +676,7 @@ The service sets a pair aside for a local line **only when both are true**:
 1. It **knows** the product is local: from a formulary code or exact formulary item, from a `form` or `route` you sent, or from a clear word such as "eye drops", "cream" or "ointment".
 2. **Every ingredient** of the product acts locally.
 
-Otherwise the alert stays. The word "gel" is not enough. Some local products keep their alert on purpose, such as timolol eye drops with verapamil.
+Otherwise the alert stays. The word "gel" on a generic name is not enough; a brand read as a skin product is described under "Skin products" below. Some local products keep their alert on purpose, such as timolol eye drops with verapamil.
 
 This command shows the three cases:
 
@@ -665,10 +756,20 @@ An unresolved entry of `resolved[]` carries `candidate_sets`: at most 5 readings
 
 `candidates` is unchanged from v1.0.0: lists of ingredient names, only on some `ambiguous` lines. A client written for v1.0.0 needs no change. Lines sent by `generic_name` or `brand_name` carry only `candidate_sets`. Lines sent as plain `text` may also carry `suggestions` and `candidate_products`.
 
+**A misspelt name is never read as a different drug.** A line that looks like a generic name with a letter missing or two neighbouring letters swapped, and reads as another drug, is not checked: `unresolved_reason: "ambiguous"`, with the near generic names first and the other reading after them in `candidate_sets`; `resolved[]` also carries `near_generic`. The same holds for a line that matches a brand only inexactly and is within two edits of the name of another medicine. A brand name the table holds, written with any strength or form, reads as that brand, and so does a brand the formulary stocks. This also holds for a brand name that is a medicine's name with a letter missing or swapped, when the line writes the whole brand name: the brand is read and checked, and `resolved[]` carries `also_close_to` (`{"names", "mol_ids", "note"}`), for example `also close to danazol` on `Danzol` (ketoconazole). **Show `note` to the prescriber**, beside the reading. The near generic is never checked. A combination line that is not checked may carry `part_suggestions` (`{"text", "suggestions"}` for each component), and its `did_you_mean` lists them.
+
+**Skin products.** A line read through a brand that says liniment, gel, cream, ointment, lotion or spray, and names no other way in, is handled as a skin line: `form: "for external use"`, `route: "topical"`. The local-form rules decide what that means; an alert stays when any ingredient is not a locally acting drug. A form or route you send, swallowed gels, miconazole gel and sprays of other kinds of drug are left as they were.
+
+**Compositions from a public listing.** When a reading relies on a brand whose ingredients were taken from a public product listing, `resolved[]` carries `composition_source` (`{"note", "mol_ids", "ingredients", "urls"}`), and every alert, information, minor-withheld, ungraded or suppressed pair about such a drug carries `composition_note`, a list of `{"line_id", "note", "urls"}`. **Show `note` to the prescriber.**
+
+**A name one letter off is read, and the answer says so.** When a line, or one component of a combination, holds a name of six or more characters that the table does not hold, one edit (a letter missing, added, changed, or two neighbours swapped) from a generic name, and only that one drug fits, the line is **resolved** and checked. `ingredients[].match` is `spelling_assumed` and `resolved[]` carries `spelling_assumed`, a list of `{"typed", "read_as", "mol_id", "note"}`. **Show `note` to the prescriber**, for example `Spelling assumed: 'metformn' was read as 'metformin', one letter off. Check the name.` It is not resolved, only suggested, when the name is two edits off, when two drugs fit, or when a held name of another drug within two edits starts with the same five characters (`coumari`: `coumarin` or `coumadin`). One shape is read although a rival is two edits off: the name of a medicine the formulary gives systemically with its **last letter** dropped, or **one inner vowel** dropped (`colchicin`, `amlodipin`). It is still only suggested when a held name of another drug is also one edit away (`asprin`, `sertralin`). A misspelt brand name or synonym is suggested, not resolved.
+
+**Procaine.** A concentration (mg/ml, %, percent) or the words local, anaesthetic or anaesthesia read the local anaesthetic. Units, IU, lakh, million units, penicillin or PPF read procaine penicillin G. Anything else, including a bare `Procaine` or `Procaine injection`, checks both and sets `sources_disagree`.
+
 **Nothing in `did_you_mean`, `candidate_sets`, `candidates` or `suggestions` is ever checked for interactions.** The service does not choose one. If one is right, the prescriber corrects the line and the order is sent again.
 
 ```json
-{"did_you_mean": ["clopidogrel"], "line_id": "L0", "reason": "no_match", "text": "Tab Clopidogril 75mg"}
+{"did_you_mean": ["clopidogrel"], "line_id": "L0", "reason": "no_match", "text": "Tab Clopidgril 75mg"}
 ```
 
 A name that could be several drugs, which was `no_match` in some cases before, is `ambiguous` when the service holds candidate sets for it.

@@ -117,6 +117,7 @@ function alertBox(a, ans, cls, withReason) {
   else if (a.action_missing) b.appendChild(el("div", "", "Action not stated in the table: needs pharmacist review."));
   else b.appendChild(el("div", "quiet", "No specific action text for this pair."));
   if (a.form_note) b.appendChild(el("div", "quiet", a.form_note));
+  (a.composition_note || []).forEach((c) => b.appendChild(el("div", "quiet", nameOf(ans, c.line_id) + ": " + c.note + " " + c.urls.join(" "))));
   if (a.condition_evaluated === false) b.appendChild(el("div", "", "Condition not confirmed. " + a.condition_text));
   return b;
 }
@@ -161,6 +162,9 @@ function renderOne(ans, view, into) {
   // read as (fuzzy) and sources_disagree
   ans.resolved.forEach((r) => {
     (r.ingredients || []).forEach((i) => { if (i.match === "fuzzy") box.appendChild(el("div", "card amber", "Read as: " + i.name + " (from \"" + r.input + "\"). Confirm; this line is not counted as checked.")); });
+    (r.spelling_assumed || []).forEach((a) => { box.appendChild(el("div", "card amber", a.note)); });
+    if (r.also_close_to) box.appendChild(el("div", "card amber", "\"" + r.input + "\": " + r.also_close_to.note));
+    if (r.composition_source) box.appendChild(el("div", "quiet", "\"" + r.input + "\": " + r.composition_source.note + " " + r.composition_source.urls.join(" ")));
     if (r.sources_disagree && r.status !== "unresolved") box.appendChild(el("div", "quiet", "\"" + r.input + "\": the brand and the formulary item list different ingredients; the union of both was checked."));
   });
   // set aside

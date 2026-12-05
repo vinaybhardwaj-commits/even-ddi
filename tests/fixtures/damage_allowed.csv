@@ -1,0 +1,209 @@
+damaged,read,molecule_damaged,lines,reason
+ biotin,biotin,d biotin,13,the damaged string is itself a name the table holds
+ ethylhexyl stearate,ethylhexyl stearate,2 ethylhexyl stearate,13,the damaged string is itself a name the table holds
+aceton,aceclofenac,acetoin,26,held brand name; the damaged molecule name is not one a prescriber means
+aclofen,aceclofenac,baclofen,16,held brand name; the exact full brand name is written and the near generic is shown beside it
+aga,finasteride,agar,1,held brand name; whole product name written
+agra,sildenafil,agar,19,held brand name; the damaged molecule name is not one a prescriber means
+alcium,calcitriol+aspartate+calcium citrate+soy isoflavones,calcium,13,held brand name; stocked by the formulary
+alclox,amoxicillin+cloxacillin,alcloxa,16,held brand name; the damaged molecule name is not one a prescriber means
+aline,amitriptyline,valine,19,held brand name; the exact full brand name is written and the near generic is shown beside it
+alrubicin,epirubicin,valrubicin,25,held brand name; the exact full brand name is written and the near generic is shown beside it
+alsartan,losartan,valsartan,16,held brand name; the exact full brand name is written and the near generic is shown beside it
+altol,atenolol,maltol,16,held brand name; the damaged molecule name is not one a prescriber means
+anazol,anastrozole,danazol,16,held brand name; the exact full brand name is written and the near generic is shown beside it
+arteether,.alpha./.beta. arteethers,artemether,13,the damaged string is itself a name the table holds
+beridil,ambroxol,bepridil,13,held brand name; the exact full brand name is written and the near generic is shown beside it
+beta citronellol ,"beta-citronellol, (+-)-",beta citronellol r,26,the damaged string is itself a name the table holds
+betine,betahistine,betaine,22,held brand name; the exact full brand name is written and the near generic is shown beside it
+brilliant blue ,brilliant blue FCF,brilliant blue g,13,the damaged string is itself a name the table holds
+c12 13 pareth 3,C12-13 pareth-3,c12 13 pareth 23,13,the damaged string is itself a name the table holds
+calium,calcium polystyrene sulfonate,calcium,13,held brand name; the exact full brand name is written and the near generic is shown beside it
+carbose,carboxymethylcellulose,acarbose,13,the damaged string is itself a name the table holds
+carnosin,adenosine,carnosine,13,held brand name; the exact full brand name is written and the near generic is shown beside it
+cerein,diacerein,ceresin,16,held brand name; the damaged molecule name is not one a prescriber means
+cerol,omeprazole,cedrol,16,held brand name; the damaged molecule name is not one a prescriber means
+ceteareth 2,ceteareth-2,ceteareth 12,39,the damaged string is itself a name the table holds
+ceteth 2,ceteth-2,ceteth 20,26,the damaged string is itself a name the table holds
+cetyl peg ppg 10 1 dimethicone hlb  5,cetyl PEG-PPG-10-1 dimethicone (HLB 5),cetyl peg ppg 10 1 dimethicone hlb 1 5,13,the damaged string is itself a name the table holds
+chlorhexidine scrub ,chlorhexidine,chlorhexidine scrub 4,13,the damaged string is itself a name the table holds
+cholinesalicylate,salicylic acid,choline salicylate,13,the damaged string is itself a name the table holds
+ciral,ciprofloxacin,citral,19,held brand name; the damaged molecule name is not one a prescriber means
+clidinium,clidinium,aclidinium,13,the damaged string is itself a name the table holds
+cocain,simethicone+magaldrate,cocaine,13,held brand name; the exact full brand name is written and the near generic is shown beside it
+colchicine,colchicine,colchiceine,13,the damaged string is itself a name the table holds
+cp,chloroquine+primaquine,cpm,1,held brand name; whole product name written
+cresol,cresol,creosol,13,the damaged string is itself a name the table holds
+cyclomethicone ,cyclomethicone,cyclomethicone 4,52,the damaged string is itself a name the table holds
+d c red no 7,D&C red no. 7,d c red no 27,1,the damaged string is itself a name the table holds
+danzol,ketoconazole,danazol,1,held brand name; whole product name written
+dextromethorphan hydrobromide and chlorpheniramine malate,chlorpheniramine+dextromethorphan+malic acid,dextromethorphan hydrobromide and chlorpheniramine maleate,6,"the drugs of the combination are read; 'malate' as written is itself a held name (malic acid), also checked"
+dimethicone 100,dimethicone,dimethicone 1000,13,the damaged string is itself a name the table holds
+ebnol,eberconazole,ebanol,16,held brand name; the damaged molecule name is not one a prescriber means
+ecin,amikacin,escin,22,held brand name; the damaged molecule name is not one a prescriber means
+edeto,torsemide,edetol,22,held brand name; the damaged molecule name is not one a prescriber means
+eloxicam,piroxicam,meloxicam,16,held brand name; the exact full brand name is written and the near generic is shown beside it
+elvonorgestrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+emin,promethazine,hemin,16,held brand name; the exact full brand name is written and the near generic is shown beside it
+eracoxib,etoricoxib,deracoxib,19,held brand name; the damaged molecule name is not one a prescriber means
+esci,escitalopram,escin,16,held brand name; the damaged molecule name is not one a prescriber means
+esna,escitalopram,mesna,19,held brand name; the exact full brand name is written and the near generic is shown beside it
+eta tocopherol,eta-tocopherol,beta tocopherol,13,the damaged string is itself a name the table holds
+ethanol,ethanol,methanol,13,the damaged string is itself a name the table holds
+ethyl acrylate,ethyl acrylate,methyl acrylate,13,the damaged string is itself a name the table holds
+ethylcellulose,ethyl cellulose,methylcellulose,13,the damaged string is itself a name the table holds
+ethylcellulose 10 mpa s,ethylcellulose (10 MPA.S),ethylcellulose 100 mpa s,1,the damaged string is itself a name the table holds
+ethylcellulose 4 mpa s,ethylcellulose (4 MPA.S),ethylcellulose 45 mpa s,1,the damaged string is itself a name the table holds
+ethylene vinyl acetate copolymer 9 vinylacetate,ethylene-vinyl acetate copolymer (9% vinyl acetate),ethylene vinyl acetate copolymer 19 vinylacetate,13,the damaged string is itself a name the table holds
+ethylparaben,ethyl-p-hydroxybenzoate,methylparaben,13,the damaged string is itself a name the table holds
+evonorgestrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+ezin,cetirizine,zein,13,held brand name; the damaged molecule name is not one a prescriber means
+factor i,.gamma.-aminobutyric acid,factor ix,13,the damaged string is itself a name the table holds
+factor ii,prothrombin,factor vii,13,the damaged string is itself a name the table holds
+factor vii,factor VII,factor viia,26,the damaged string is itself a name the table holds
+factor x,factor X,factor ix,13,the damaged string is itself a name the table holds
+glycereth 7 cocoate,PEG-7 glyceryl cocoate,glycereth 17 cocoate,13,the damaged string is itself a name the table holds
+glyceryl  stearate,glyceryl stearate,glyceryl 1 stearate,13,the damaged string is itself a name the table holds
+glycin,amikacin,glycine,19,held brand name; the exact full brand name is written and the near generic is shown beside it
+hepatitis b virus subtype adw hbsag surface protein antigen,hepatitis B surface antigen vaccine,hepatitis b virus subtype adw2 hbsag surface protein antigen,13,the damaged string is itself a name the table holds
+hydrolyzed sheep wool keratin 200 mw,hydrolyzed sheep wool keratin (200 MW),hydrolyzed sheep wool keratin 2000 mw,13,the damaged string is itself a name the table holds
+hydroxyethyl cellulose,hydroxyethyl cellulose,hydroxymethyl cellulose,13,the damaged string is itself a name the table holds
+hydroxyethyl cellulose 100 mpa s at 2,hydroxyethyl cellulose (100 MPA.S at 2%),hydroxyethyl cellulose 1800 mpa s at 2,1,the damaged string is itself a name the table holds
+hydroxypropyl cellulose 160000 wamw,hydroxypropyl cellulose (160000 WAMW),hydroxypropyl cellulose 1600000 wamw,13,the damaged string is itself a name the table holds
+hydroxypropyl cellulose type e,hydroxypropyl cellulose (type e),hydroxypropyl cellulose type el,13,the damaged string is itself a name the table holds
+hydroxypropyl cellulose type l,hydroxypropyl cellulose (type L),hydroxypropyl cellulose type el,13,the damaged string is itself a name the table holds
+hypromelloes ophthalmic,hypromellose,hypromellose ophthalmic,13,"the same drug as the damaged table name, which is a second spelling of it"
+hypromellose 2208 100 mpa s,hypromellose,hypromellose 2208 1500 mpa s,1,the damaged string is itself a name the table holds
+hypromellose opthalmic,hypromellose,hypromellose ophthalmic,13,"the same drug as the damaged table name, which is a second spelling of it"
+imozide,temozolomide,pimozide,19,held brand name; the exact full brand name is written and the near generic is shown beside it
+itral,itraconazole,citral,22,held brand name; the damaged molecule name is not one a prescriber means
+iversol,ivermectin,ioversol,16,held brand name; the exact full brand name is written and the near generic is shown beside it
+l lactic acid,lactate,dl lactic acid,13,the damaged string is itself a name the table holds
+l1 protein human papillomavirus type 6 vaccine,"L1 protein, human papillomavirus type 6 vaccine",l1 protein human papillomavirus type 16 vaccine,13,the damaged string is itself a name the table holds
+laureth 2,laureth-2,laureth 12,39,the damaged string is itself a name the table holds
+laureth 3,laureth-3,laureth 23,26,the damaged string is itself a name the table holds
+leonorgestrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+leovnorgestrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levnoorgestrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levnorgestrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levodropropizine and chlorpheniramine malate,chlorpheniramine+malic acid+levodropropizine,levodropropizine and chlorpheniramine maleate,6,"the drugs of the combination are read; 'malate' as written is itself a held name (malic acid), also checked"
+levonogestrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levonogrestrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levonoregstrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levonorestrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levonorgesrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levonorgesrtol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levonorgestol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levonorgestorl 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levonorgestrl 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levonorgestrlo 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levonorgestro 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levonorgetrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levonorgetsrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levonorgsetrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levonorgstrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levonrgestrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levonrogestrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levoonrgestrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+levoorgestrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+lutin,progesterone,lutein,19,held brand name; the exact full brand name is written and the near generic is shown beside it
+lveonorgestrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+lvonorgestrol 52mg,levonorgestrel,levonorgestrol 52mg,13,"the same drug as the damaged table name, which is a second spelling of it"
+lycolate,glycopyrronium,glycolate,19,held brand name; the damaged molecule name is not one a prescriber means
+magneisum,magnesium sulfate,magnesium,13,held brand name; stocked by the formulary
+magnesium aluminum silicate type ia,magnesium aluminum silicate type Ia,magnesium aluminum silicate type iia,13,the damaged string is itself a name the table holds
+mentol,fluoxetine,menthol,19,held brand name; the exact full brand name is written and the near generic is shown beside it
+methol,niacinamide+mecobalamin,menthol,13,held brand name; the exact full brand name is written and the near generic is shown beside it
+methone,methylprednisolone,menthone,19,held brand name; the damaged molecule name is not one a prescriber means
+methyl lactate,"methyl lactate, L-",menthyl lactate,13,the damaged string is itself a name the table holds
+methyl nicotinate,methylnicotinate,menthyl nicotinate,13,the damaged string is itself a name the table holds
+methyl salicylate,methyl salicylate,menthyl salicylate,13,the damaged string is itself a name the table holds
+methylcellulose 100 cps,methylcellulose,methylcellulose 1500 cps,13,the damaged string is itself a name the table holds
+miomycin,azithromycin,mitomycin,28,held brand name; the exact full brand name is written and the near generic is shown beside it
+neotam,tamoxifen,neotame,19,held brand name; the damaged molecule name is not one a prescriber means
+nicin,amikacin,niacin,16,held brand name; the exact full brand name is written and the near generic is shown beside it
+nonoxynol ,nonoxynol-10,nonoxynol 5,26,the damaged string is itself a name the table holds
+nonoxynol 10,nonoxynol-10,nonoxynol 100,13,the damaged string is itself a name the table holds
+nulin,chlorpheniramine+naphazoline,inulin,13,held brand name; the damaged molecule name is not one a prescriber means
+octoxynol ,octoxynol-13,octoxynol 9,13,the damaged string is itself a name the table holds
+olet 5,olanzapine,oleth 5,1,every such line is a whole held product name or formulary text
+oleth 2,oleth-2,oleth 20,13,the damaged string is itself a name the table holds
+oligopeptide 10,oligopeptide-10,oligopeptide 104,13,the damaged string is itself a name the table holds
+ornidazole,ornidazole,ronidazole,16,the damaged string is itself a name the table holds
+osin,ofloxacin,rosin,16,held brand name; the damaged molecule name is not one a prescriber means
+ovidone,povidone-iodine+sucralfate,povidone,13,held brand name; the damaged molecule name is not one a prescriber means
+pacer,acetaminophen+aceclofenac,spacer,13,held brand name; the damaged molecule name is not one a prescriber means
+paparin,papaverine,paparine,16,held brand name; the damaged molecule name is not one a prescriber means
+pcm,acetaminophen,cpm,1,held brand name; whole product name written
+pea allergenic extract,pea allergenic extract,pear allergenic extract,13,the damaged string is itself a name the table holds
+peg 10 glyceryl stearate,peg-10 glyceryl stearate,peg 120 glyceryl stearate,13,the damaged string is itself a name the table holds
+peg 10 stearate,PEG-10 stearate,peg 100 stearate,26,the damaged string is itself a name the table holds
+peg 2 stearate,diglycol stearate,peg 12 stearate,52,the damaged string is itself a name the table holds
+peg 7 stearate,PEG-7 stearate,peg 75 stearate,13,the damaged string is itself a name the table holds
+petin,paroxetine,pectin,13,held brand name; the damaged molecule name is not one a prescriber means
+polyethylene glycol 1000,polyethylene glycol 1000,polyethylene glycol 10000,39,the damaged string is itself a name the table holds
+polyethylene glycol 10000,polyethylene glycol 10000,polyethylene glycol 100000,13,the damaged string is itself a name the table holds
+polyethylene glycol 100000,polyethylene glycol 100000,polyethylene glycol 1000000,13,the damaged string is itself a name the table holds
+polyethylene glycol 150,triethylene glycol,polyethylene glycol 1450,26,the damaged string is itself a name the table holds
+polyethylene glycol 1540,polyethylene glycol 1500,polyethylene glycol 1450,13,the damaged string is itself a name the table holds
+polyethylene glycol 1800,polyethylene glycol 2000,polyethylene glycol 18000,13,the damaged string is itself a name the table holds
+polyethylene glycol 200,polyethylene glycol 200,polyethylene glycol 2000,13,the damaged string is itself a name the table holds
+polyethylene glycol 2000,polyethylene glycol 2000,polyethylene glycol 12000,26,the damaged string is itself a name the table holds
+polyethylene glycol 200000,polyethylene oxide 200000,polyethylene glycol 2000000,13,the damaged string is itself a name the table holds
+polyethylene glycol 300,polyethylene glycol 300,polyethylene glycol 3000,26,the damaged string is itself a name the table holds
+polyethylene glycol 350,polyethylene glycol 350,polyethylene glycol 3350,26,the damaged string is itself a name the table holds
+polyethylene glycol 350 and ispaghula husk,ispaghula husk+polyethylene glycol 350,polyethylene glycol 3350 and ispaghula husk,13,"each part as written is itself a held name (a polyethylene glycol grade, ispaghula husk)"
+polyethylene glycol 40,polyethylene glycol 2000,polyethylene glycol 400,13,the damaged string is itself a name the table holds
+polyethylene glycol 400,polyethylene glycol 400,polyethylene glycol 4000,26,the damaged string is itself a name the table holds
+polyethylene glycol 500,polyethylene glycol 500,polyethylene glycol 1500,39,the damaged string is itself a name the table holds
+polyethylene glycol 600,polyethylene glycol 600,polyethylene glycol 6000,13,the damaged string is itself a name the table holds
+polyethylene glycol 800,polyethylene glycol 800,polyethylene glycol 8000,13,the damaged string is itself a name the table holds
+polyethylene glycol 8000,polyethylene glycol 8000,polyethylene glycol 18000,13,the damaged string is itself a name the table holds
+polyethylene oxide 200000,polyethylene oxide 200000,polyethylene oxide 2000000,13,the damaged string is itself a name the table holds
+polyquaternium 10 1000 mpa s at 2,polyquaternium-10 (1000 MPA.S at 2%),polyquaternium 10 10000 mpa s at 2,1,the damaged string is itself a name the table holds
+propan,pantoprazole,propane,19,held brand name; the damaged molecule name is not one a prescriber means
+propylene glycol ,propylene glycol,propylene glycol r,13,the damaged string is itself a name the table holds
+propylene glycol  stearate,propylene glycol monostearate,propylene glycol 2 stearate,13,the damaged string is itself a name the table holds
+prosartan,telmisartan,eprosartan,16,held brand name; the exact full brand name is written and the near generic is shown beside it
+quaternium 2,soyethyl morpholinium ethosulfate,quaternium 22,26,the damaged string is itself a name the table holds
+rape seed oil,canola oil,grape seed oil,13,the damaged string is itself a name the table holds
+resol,levosulpiride,cresol,16,held brand name; the damaged molecule name is not one a prescriber means
+rocaine,ropivacaine,procaine,19,held brand name; the exact full brand name is written and the near generic is shown beside it
+rolistat,rosuvastatin,orlistat,22,held brand name; the exact full brand name is written and the near generic is shown beside it
+ronidazole,ronidazole,ornidazole,13,the damaged string is itself a name the table holds
+serne,sertraline,serine,19,held brand name; the damaged molecule name is not one a prescriber means
+sincare,acetaminophen+pseudoephedrine,skincare,25,held brand name; the damaged molecule name is not one a prescriber means
+sodium laureth  sulfate,laureth-3,sodium laureth 5 sulfate,13,the damaged string is itself a name the table holds
+someprazole,omeprazole,esomeprazole,16,held brand name; the exact full brand name is written and the near generic is shown beside it
+space,acetaminophen,spacer,16,held brand name; the damaged molecule name is not one a prescriber means
+steareth 10,steareth-10,steareth 100,13,the damaged string is itself a name the table holds
+steareth 2,steareth-2,steareth 20,26,the damaged string is itself a name the table holds
+streptococcus pneumoniae serotype 1 capsular antigen diphtheria crm197 protein conjugate vaccine,Streptococcus pneumoniae serotype 1 capsular antigen diphtheria CRM197 protein conjugate vaccine,streptococcus pneumoniae serotype 14 capsular antigen diphtheria crm197 protein conjugate vaccine,26,the damaged string is itself a name the table holds
+streptococcus pneumoniae serotype 3 capsular antigen diphtheria crm197 protein conjugate vaccine,Streptococcus pneumoniae serotype 3 capsular antigen diphtheria CRM197 protein conjugate vaccine,streptococcus pneumoniae serotype 31 capsular antigen diphtheria crm197 protein conjugate vaccine,13,the damaged string is itself a name the table holds
+streptococcus pneumoniae serotype 4 capsular antigen diphtheria crm197 protein conjugate vaccine,Streptococcus pneumoniae serotype 4 capsular antigen diphtheria CRM197 protein conjugate vaccine,streptococcus pneumoniae serotype 14 capsular antigen diphtheria crm197 protein conjugate vaccine,13,the damaged string is itself a name the table holds
+streptococcus pneumoniae serotype 7f capsular antigen diphtheria crm197 protein conjugate vaccine,Streptococcus pneumoniae serotype 7F capsular antigen diphtheria CRM197 protein conjugate vaccine,streptococcus pneumoniae serotype 17f capsular antigen diphtheria crm197 protein conjugate vaccine,13,the damaged string is itself a name the table holds
+streptococcus pneumoniae type 1 capsular polysaccharide antigen,Streptococcus pneumoniae type 1 capsular polysaccharide antigen,streptococcus pneumoniae type 14 capsular polysaccharide antigen,13,the damaged string is itself a name the table holds
+streptococcus pneumoniae type 2 capsular polysaccharide antigen,Streptococcus pneumoniae type 2 capsular polysaccharide antigen,streptococcus pneumoniae type 20 capsular polysaccharide antigen,13,the damaged string is itself a name the table holds
+streptococcus pneumoniae type 4 capsular polysaccharide antigen,Streptococcus pneumoniae type 4 capsular polysaccharide antigen,streptococcus pneumoniae type 14 capsular polysaccharide antigen,13,the damaged string is itself a name the table holds
+streptococcus pneumoniae type 7f capsular polysaccharide antigen,Streptococcus pneumoniae type 7F capsular polysaccharide antigen,streptococcus pneumoniae type 17f capsular polysaccharide antigen,13,the damaged string is itself a name the table holds
+strone,progesterone,estrone,25,held brand name; the exact full brand name is written and the near generic is shown beside it
+sucrose  stearate,sucrose monostearate,sucrose 6 stearate,13,the damaged string is itself a name the table holds
+sulpride,levosulpiride,sulpiride,16,held brand name; the exact full brand name is written and the near generic is shown beside it
+tizolam,alprazolam,etizolam,22,held brand name; the exact full brand name is written and the near generic is shown beside it
+topride,glimepiride,itopride,16,held brand name; the exact full brand name is written and the near generic is shown beside it
+tp,telmisartan,tpn,1,held brand name; whole product name written
+triactin,aceclofenac+thiocolchicoside,triacetin,19,held brand name; the damaged molecule name is not one a prescriber means
+tricetin,tricetin,triacetin,13,the damaged string is itself a name the table holds
+tricine,triamcinolone,tricaine,16,held brand name; the damaged molecule name is not one a prescriber means
+trizolam,etizolam,triazolam,19,held brand name; the exact full brand name is written and the near generic is shown beside it
+tulathromycin ,tulathromycin,tulathromycin a,13,the damaged string is itself a name the table holds
+tymol,acetaminophen,thymol,16,held brand name; the damaged molecule name is not one a prescriber means
+ucrose,iron sucrose,sucrose,16,held brand name; the damaged molecule name is not one a prescriber means
+unitinib,imatinib,sunitinib,16,held brand name; the exact full brand name is written and the near generic is shown beside it
+uridin,tolterodine,uridine,19,held brand name; the damaged molecule name is not one a prescriber means
+vitamin b1,thiamine,vitamin b12,4,the damaged string is itself a name the table holds
+vitamin b2,riboflavin,vitamin b12,13,the damaged string is itself a name the table holds
+vitamin k,vitamin K,vitamin k1 / vitamin k2,26,the damaged string is itself a name the table holds
+vitaminb6,pyridoxine,vitamin b6,13,"the same drug as the damaged table name, which is a second spelling of it"
+yellowjacket venom protein,common wasp venom protein,yellow jacket venom protein,13,the damaged string is itself a name the table holds
+zeni,hydroxyprogesterone,zein,13,held brand name; the damaged molecule name is not one a prescriber means
