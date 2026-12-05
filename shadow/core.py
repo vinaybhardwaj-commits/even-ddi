@@ -88,7 +88,12 @@ def silent_reason(chk):
     return ("local_route" if s.get("local_route") or any(x.get("reason") == "local_route" for x in sp) else
             "duplicate" if chk.get("duplications") else
             "insufficient" if s.get("insufficient") else
-            "form_condition_not_met" if s.get("form_condition_not_met") else "absent")
+            "form_condition_not_met" if s.get("form_condition_not_met") else
+            "condition_not_met" if _flagged(chk) else "absent")
+
+
+def _flagged(chk):
+    return any(x.get("state") == "flagged_ungraded" for x in chk.get("ungraded_pairs") or [])
 
 
 def replay_pairs(rows, resolver, engine):
@@ -315,7 +320,8 @@ def replay_reference(rows, resolver, engine):
                 row["silent_reason"] = ("local_route" if row["local_route_pairs"] or s.get("local_route") else
                                         "duplicate" if row["duplicate"] else
                                         "insufficient" if s.get("insufficient") else
-                                        "form_condition_not_met" if s.get("form_condition_not_met") else "absent")
+                                        "form_condition_not_met" if s.get("form_condition_not_met") else
+                                        "condition_not_met" if _flagged(chk) else "absent")
                 if row["silent_reason"] == "absent" and unc:
                     row["silent_reason"] = "not_checked"  # part of an item could not be checked: not "no interaction"
                     out["not_checked_part_rows"].append(row)

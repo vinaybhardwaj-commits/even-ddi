@@ -281,9 +281,61 @@ def canonical_form(value):
     return r
 
 
+# The enumerated structured-route list.  A client's structured route is known
+# only if the WHOLE string (case-insensitive, runs of spaces collapsed; nothing else stripped) is a key here.  A
+# client's route field is often free text, so the list is the spellings
+# seen in client data.  Values -> the interface route kind; anything else is unknown.
+ENUM_ROUTES = {
+    # systemic
+    "oral": "oral", "per oral": "oral", "per os": "oral", "po": "oral", "by mouth": "oral",
+    "iv": "iv", "intravenous": "iv", "im": "im", "intramuscular": "im", "sc": "sc", "subcutaneous": "sc",
+    "sublingual": "sublingual", "rectal": "rectal", "per rectal": "rectal", "inhaled": "inhaled",
+    "inhalation": "inhaled",
+    # local
+    "topical": "topical", "ophthalmic": "ophthalmic", "otic": "otic", "nasal": "nasal", "intranasal": "nasal",
+    "per nasal": "nasal", "vaginal": "vaginal", "per vaginal": "vaginal",
+    # More spellings seen in client lines.  Local ones map to the usual kind: skin unless
+    # the words say mouth / throat.
+    "inhalational": "inhaled", "s.c": "sc", "s.c.": "sc", "i.v": "iv", "i.v.": "iv", "i.m": "im", "i.m.": "im",
+    "intra muscular": "im", "intramuscular-deltoid": "im", "intra muscular-deltoid": "im",
+    "intramuscular deltoid": "im", "intra muscular deltoid": "im",
+    "topical application": "topical", "topical full face": "topical", "local": "topical", "local application": "topical",
+    "external use only": "topical", "on the wound": "topical",
+    "gargle and spit": "gargle", "topical gargle and spit": "gargle",
+}
+
+# A "route" that is really a timing note is NO route (never systemic by guess).  Only these phrases are
+# removed; what is left of the string is read as before ("oral, after meals" keeps "oral").
+_TIMING_NOTE = re.compile(
+    r"\b(?:(?:before|after|with|during|between)\s+(?:food|meals?|breakfast|lunch|dinner|eating)|on an empty stomach"
+    r"|empty stomach)\b")
+
+
+def _without_timing(value):
+    """(text with timing phrases removed and separators trimmed, whether any was removed)."""
+    t = " ".join(str(value).lower().split())
+    u = _TIMING_NOTE.sub(" ", t)
+    if u == t:
+        return t, False
+    return " ".join(u.replace(",", " ").replace(";", " ").split()), True
+
+
+def enum_route(value):
+    """Whole-string, case-insensitive match against ENUM_ROUTES -> route kind, else None (unknown; never fuzzy)."""
+    if value is None:
+        return None
+    return ENUM_ROUTES.get(" ".join(str(value).lower().split()))
+
+
 def canonical_route(value):
     if value is None:
         return None
+    e = enum_route(value)
+    if e:
+        return e
+    rest, had_timing = _without_timing(value)
+    if had_timing:
+        return canonical_route(rest) if rest else None     # a timing note alone is no route
     lt = light(str(value))
     if not lt or lt in UNKNOWN_ROUTES:
         return None
@@ -320,3 +372,21 @@ def droppable(part):
     """True when a folded combination part is only formulation / salt / packaging / supplement words (+ numbers)."""
     toks = [t for t in light(strip_text(part)).split() if not any(c.isdigit() for c in t)]
     return bool(toks) and all(t in DROP_WORDS for t in toks)
+
+
+# The brand STEM.  Both the input and every brand product name are normalised the same way:
+# lower case, '+' and the word 'plus' are one token, punctuation dropped, spaces collapsed, strength / pack text the
+# parser already recognises removed, then ONE trailing form word (or its short form) stripped.  What is left is the stem.
+# Nothing else is dropped: P, PT, D, DSR, H, AM, MR, XT, SR, ER, OD, DS, Forte, Z, plus ... are part of the stem.
+STEM_FORM_WORDS = frozenset({
+    "tab", "tabs", "tablet", "tablets", "cap", "caps", "capsule", "capsules", "syp", "syrup", "inj", "injection",
+    "gel", "cream", "drops", "susp", "suspension", "ointment", "lotion", "sachet", "powder"})
+
+
+def brand_stem(text):
+    """-> stem string ('' when nothing is left).  Same function for the input line and for every product name."""
+    t = strip_text(fold(text or "")).replace("+", " plus ")
+    toks = light(t).split()
+    if toks and toks[-1] in STEM_FORM_WORDS:
+        toks.pop()
+    return " ".join(toks)

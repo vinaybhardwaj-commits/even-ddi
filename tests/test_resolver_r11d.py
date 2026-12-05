@@ -8,7 +8,7 @@ from pathlib import Path
 
 import resolver
 from resolver import normalise as N
-from tests.resolver_testlib import discover_table
+from tests.resolver_testlib import confirmed_fix, discover_table, listed_sets, shared_only
 
 TABLE = discover_table()
 try:
@@ -91,8 +91,17 @@ class StrippedVariants(unittest.TestCase):
             self.assertEqual((x["status"], x["unresolved_reason"]), ("unresolved", "ambiguous"), t)
             self.assertTrue(x.get("candidates"), t)
         for t, want in (("Tab Zinc 50mg", "zinc"), ("Procaine", "procaine"), ("Doxepin", "doxepin")):
-            x = self.R.resolve(t)
-            self.assertIn(want, {i["name"].lower() for i in x["ingredients"]}, t)
+            x, a = self.R.resolve(t), self.R.alias.get(want)
+            # bare Procaine is read as penicillin G: the table's `procaine,580,line_ruling_dosed` ruling, applied by
+            # resolver/core.py `mols, tier = ruled[1], "confirmed_fix"`
+            if want == "procaine" and want in self.R._ruled:
+                self.assertEqual({i["name"].lower() for i in x["ingredients"]}, {"penicillin g"}, t)
+                continue
+            if a and a[0] is None:       # the table itself marks this INN ambiguous: could-not-check, the molecule listed
+                self.assertEqual((x["status"], x["unresolved_reason"]), ("unresolved", "ambiguous"), t)
+                self.assertIn([want], [[n.lower() for n in c] for c in listed_sets(x)], t)
+            else:
+                self.assertIn(want, {i["name"].lower() for i in x["ingredients"]}, t)
 
     def test_d3_reverted_exact_gsrs_alias_wins(self):
         """ADDENDUM 2: 'zinc paste' / 'cellulose gel' are exact aliases of zinc oxide / microcrystalline cellulose."""
@@ -123,7 +132,8 @@ class StrippedVariants(unittest.TestCase):
         self.assertEqual(self.R._vtoks(["sucral", "ano", "20", "gm", "cream"]), ("sucral", "ano"))
 
     def test_larinate_number_picks_the_sibling(self):
-        x = self.R.resolve("Larinate 200 Kit")
+        x = self.R._resolve("Larinate 200 Kit")              # the siblings are never picked between ...
+        shared_only(self, self.R, "Larinate 200 Kit")        # ... r15g: only what they share is checked
         self.assertEqual((x["status"], x["unresolved_reason"]), ("unresolved", "ambiguous"))
         self.assertTrue(["pyrimethamine", "artesunate", "sulfadoxine"] in x["candidates"])
 
@@ -154,5 +164,13 @@ class FamilyNeverNarrowsToOneSibling(unittest.TestCase):
 
     def test_could_not_check(self):
         R = resolver.load(TABLE)
+        settled = 0
         for t in self.NAMES:
-            self.assertNotEqual(R.resolve(t)["status"], "resolved", t)
+            x, fix = R.resolve(t), confirmed_fix(R, N.light(t))
+            if fix:                      # a confirmed name fix of the table answers: exactly that, never a sibling pick
+                settled += 1
+                self.assertEqual({(i["mol_id"], i["match"]) for i in x["ingredients"]},
+                                 {(m, "confirmed_fix") for m in fix}, t)
+            else:
+                self.assertNotEqual(x["status"], "resolved", t)
+        self.assertLess(settled, 3)

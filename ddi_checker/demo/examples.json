@@ -1,0 +1,582 @@
+{
+ "engine_version": "1.0.1",
+ "examples": [
+  {
+   "id": 1,
+   "shows": "Red banner; Continue stays off until a reason is typed.",
+   "tab": "rx",
+   "title": "Contraindicated pair",
+   "variants": [
+    {
+     "expected": {
+      "alerts": [
+       {
+        "grade": "contraindicated",
+        "pair": [
+         "clarithromycin",
+         "simvastatin"
+        ]
+       }
+      ],
+      "duplications": [],
+      "information": [],
+      "no_interaction_data": [],
+      "sources_disagree": [],
+      "suppressed_pairs": [],
+      "unresolved": []
+     },
+     "items": [
+      {
+       "text": "Tab Simvastatin 20mg"
+      },
+      {
+       "text": "Tab Clarithromycin 500mg"
+      }
+     ],
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "shows": "Amber pop-up that must be acknowledged.",
+   "tab": "rx",
+   "title": "Major interaction",
+   "variants": [
+    {
+     "expected": {
+      "alerts": [
+       {
+        "grade": "major",
+        "pair": [
+         "aspirin",
+         "warfarin"
+        ]
+       }
+      ],
+      "duplications": [],
+      "information": [],
+      "no_interaction_data": [],
+      "sources_disagree": [],
+      "suppressed_pairs": [],
+      "unresolved": []
+     },
+     "items": [
+      {
+       "text": "Tab Warfarin 5mg"
+      },
+      {
+       "text": "Tab Aspirin 75mg"
+      }
+     ],
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "shows": "A quiet notice that does not interrupt.",
+   "tab": "rx",
+   "title": "Moderate interaction",
+   "variants": [
+    {
+     "expected": {
+      "alerts": [
+       {
+        "grade": "moderate",
+        "pair": [
+         "clopidogrel",
+         "pantoprazole"
+        ]
+       }
+      ],
+      "duplications": [],
+      "information": [],
+      "no_interaction_data": [],
+      "sources_disagree": [],
+      "suppressed_pairs": [],
+      "unresolved": []
+     },
+     "items": [
+      {
+       "text": "Tab Pantoprazole 40mg"
+      },
+      {
+       "text": "Tab Clopidogrel 75mg"
+      }
+     ],
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "shows": "Duplicate-therapy warning (paracetamol on two lines).",
+   "tab": "rx",
+   "title": "Duplicate ingredient",
+   "variants": [
+    {
+     "expected": {
+      "alerts": [],
+      "duplications": [
+       {
+        "level": "warning",
+        "name": "acetaminophen"
+       }
+      ],
+      "information": [],
+      "no_interaction_data": [
+       "serratiopeptidase"
+      ],
+      "sources_disagree": [],
+      "suppressed_pairs": [],
+      "unresolved": []
+     },
+     "items": [
+      {
+       "text": "aceclofenac+paracetamol+serratiopeptidase"
+      },
+      {
+       "text": "paracetamol 650"
+      }
+     ],
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "shows": "Both runs are shown. Route Topical sets the pair aside; no route keeps the alert.",
+   "tab": "rx",
+   "title": "Skin gel: silent with route Topical, alerts when route unknown",
+   "variants": [
+    {
+     "expected": {
+      "alerts": [],
+      "duplications": [],
+      "information": [],
+      "no_interaction_data": [],
+      "sources_disagree": [],
+      "suppressed_pairs": [
+       {
+        "grade": "major",
+        "local_kind": "skin",
+        "reason": "local_route"
+       }
+      ],
+      "unresolved": []
+     },
+     "items": [
+      {
+       "text": "Tab Aspirin 75mg"
+      },
+      {
+       "route": "topical",
+       "text": "Diclofenac topical gel"
+      }
+     ],
+     "label": "Route = Topical (set aside: local use)"
+    },
+    {
+     "expected": {
+      "alerts": [
+       {
+        "grade": "major",
+        "pair": [
+         "aspirin",
+         "diclofenac"
+        ]
+       }
+      ],
+      "duplications": [],
+      "information": [],
+      "no_interaction_data": [],
+      "sources_disagree": [],
+      "suppressed_pairs": [],
+      "unresolved": []
+     },
+     "items": [
+      {
+       "text": "Tab Aspirin 75mg"
+      },
+      {
+       "text": "Diclofenac topical gel"
+      }
+     ],
+     "label": "Route unknown (alert kept)"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "shows": "A misspelt drug is not guessed: a notice names it as not checked, and the prescription can still be submitted.",
+   "tab": "rx",
+   "title": "Misspelt name",
+   "variants": [
+    {
+     "expected": {
+      "alerts": [],
+      "duplications": [],
+      "information": [],
+      "no_interaction_data": [],
+      "sources_disagree": [],
+      "suppressed_pairs": [],
+      "unresolved": [
+       {
+        "reason": "no_match",
+        "text": "Tab Clopidogril 75mg"
+       }
+      ]
+     },
+     "items": [
+      {
+       "text": "Tab Warfarin 5mg"
+      },
+      {
+       "text": "Tab Clopidogril 75mg"
+      }
+     ],
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "shows": "An iron supplement with levothyroxine: a moderate notice.",
+   "tab": "rx",
+   "title": "Supplement interaction",
+   "variants": [
+    {
+     "expected": {
+      "alerts": [
+       {
+        "grade": "moderate",
+        "pair": [
+         "iron",
+         "levothyroxine"
+        ]
+       }
+      ],
+      "duplications": [],
+      "information": [],
+      "no_interaction_data": [],
+      "sources_disagree": [],
+      "suppressed_pairs": [],
+      "unresolved": []
+     },
+     "items": [
+      {
+       "text": "Tab Levothyroxine 50mcg"
+      },
+      {
+       "text": "Tab Iron 100mg"
+      }
+     ],
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "shows": "Names the checker cannot place, and a drug with no interaction data, are shown plainly. No alert does not mean safe.",
+   "tab": "rx",
+   "title": "Could not check",
+   "variants": [
+    {
+     "expected": {
+      "alerts": [],
+      "duplications": [],
+      "information": [],
+      "no_interaction_data": [
+       "fish oils"
+      ],
+      "sources_disagree": [],
+      "suppressed_pairs": [],
+      "unresolved": [
+       {
+        "reason": "no_match",
+        "text": "nervirun plus tab"
+       }
+      ]
+     },
+     "items": [
+      {
+       "text": "Tab Warfarin 5mg"
+      },
+      {
+       "text": "nervirun plus tab"
+      },
+      {
+       "text": "Cap Fish oil 1000mg"
+      }
+     ],
+     "label": ""
+    }
+   ]
+  },
+  {
+   "active": [
+    {
+     "route": "oral",
+     "text": "Tab Warfarin 5mg"
+    },
+    {
+     "route": "oral",
+     "text": "Tab Pantoprazole 40mg"
+    },
+    {
+     "route": "oral",
+     "text": "Tab Atorvastatin 10mg"
+    },
+    {
+     "route": "oral",
+     "text": "Tab Paracetamol 500"
+    },
+    {
+     "route": "oral",
+     "text": "Tab Metformin 500mg"
+    }
+   ],
+   "expected": {
+    "alerts": [
+     {
+      "grade": "major",
+      "pair": [
+       "aspirin",
+       "warfarin"
+      ]
+     }
+    ],
+    "duplications": [],
+    "information": [
+     {
+      "grade": "minor",
+      "pair": [
+       "aspirin",
+       "pantoprazole"
+      ]
+     },
+     {
+      "grade": "minor",
+      "pair": [
+       "aspirin",
+       "atorvastatin"
+      ]
+     }
+    ],
+    "no_interaction_data": [],
+    "sources_disagree": [],
+    "suppressed_pairs": [],
+    "unresolved": []
+   },
+   "expected_whole_list": {
+    "alerts": [
+     {
+      "grade": "major",
+      "pair": [
+       "aspirin",
+       "warfarin"
+      ]
+     },
+     {
+      "grade": "moderate",
+      "pair": [
+       "acetaminophen",
+       "warfarin"
+      ]
+     },
+     {
+      "grade": "moderate",
+      "pair": [
+       "metformin",
+       "warfarin"
+      ]
+     },
+     {
+      "grade": "moderate",
+      "pair": [
+       "pantoprazole",
+       "warfarin"
+      ]
+     },
+     {
+      "grade": "moderate",
+      "pair": [
+       "atorvastatin",
+       "pantoprazole"
+      ]
+     }
+    ],
+    "duplications": [],
+    "information": [
+     {
+      "grade": "minor",
+      "pair": [
+       "aspirin",
+       "pantoprazole"
+      ]
+     },
+     {
+      "grade": "minor",
+      "pair": [
+       "aspirin",
+       "atorvastatin"
+      ]
+     },
+     {
+      "grade": "minor",
+      "pair": [
+       "atorvastatin",
+       "warfarin"
+      ]
+     }
+    ],
+    "no_interaction_data": [],
+    "sources_disagree": [],
+    "suppressed_pairs": [],
+    "unresolved": []
+   },
+   "id": 9,
+   "new": {
+    "route": "oral",
+    "text": "Tab Aspirin 75mg"
+   },
+   "shows": "Only alerts that involve the new order are shown.",
+   "tab": "ip",
+   "title": "Inpatient: new order against active orders"
+  },
+  {
+   "id": 10,
+   "shows": "One major and one moderate from one prescription.",
+   "tab": "rx",
+   "title": "Three drugs, two alerts",
+   "variants": [
+    {
+     "expected": {
+      "alerts": [
+       {
+        "grade": "major",
+        "pair": [
+         "aspirin",
+         "warfarin"
+        ]
+       },
+       {
+        "grade": "moderate",
+        "pair": [
+         "acetaminophen",
+         "warfarin"
+        ]
+       }
+      ],
+      "duplications": [],
+      "information": [],
+      "no_interaction_data": [],
+      "sources_disagree": [],
+      "suppressed_pairs": [],
+      "unresolved": []
+     },
+     "items": [
+      {
+       "text": "Tab Warfarin 5mg"
+      },
+      {
+       "text": "Tab Aspirin 75mg"
+      },
+      {
+       "text": "Tab Paracetamol 500"
+      }
+     ],
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "shows": "A combination brand: every ingredient is read and checked.",
+   "tab": "rx",
+   "title": "Combination brand",
+   "variants": [
+    {
+     "expected": {
+      "alerts": [
+       {
+        "grade": "moderate",
+        "pair": [
+         "metformin",
+         "warfarin"
+        ]
+       },
+       {
+        "grade": "moderate",
+        "pair": [
+         "glimepiride",
+         "warfarin"
+        ]
+       }
+      ],
+      "duplications": [],
+      "information": [],
+      "no_interaction_data": [],
+      "sources_disagree": [],
+      "suppressed_pairs": [],
+      "unresolved": []
+     },
+     "items": [
+      {
+       "text": "Tab Warfarin 5mg"
+      },
+      {
+       "text": "Tab Tribet"
+      }
+     ],
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "shows": "The combination is checked in part; the part it could not check is listed.",
+   "tab": "rx",
+   "title": "Combination with an unchecked part",
+   "variants": [
+    {
+     "expected": {
+      "alerts": [
+       {
+        "grade": "major",
+        "pair": [
+         "aspirin",
+         "warfarin"
+        ]
+       }
+      ],
+      "duplications": [],
+      "information": [],
+      "no_interaction_data": [],
+      "sources_disagree": [],
+      "suppressed_pairs": [],
+      "unresolved": [
+       {
+        "part_of_line": true,
+        "reason": "not_checkable_component",
+        "text": "mineral"
+       }
+      ]
+     },
+     "items": [
+      {
+       "text": "Tab Warfarin 5mg"
+      },
+      {
+       "text": "Aspirin+Cyanocobalamin+Mineral"
+      }
+     ],
+     "label": ""
+    }
+   ]
+  }
+ ],
+ "service_version": "ddi-api-1.0.1",
+ "table_version": "ddi-table-v1.1.4b-2933a696"
+}

@@ -1,0 +1,65 @@
+:root{--fg:#111;--bg:#fff;--mut:#444;--line:#888;--red:#b00020;--redbg:#ffe3e6;--amb:#8a5300;--ambbg:#fff1cc;--mod:#1b3a6b;--modbg:#eef3fb;--ok:#0b5d1e}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg);padding-bottom:70px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;border-bottom:3px solid var(--fg)}
+h1{font-size:1.35rem;margin:0}h2{font-size:1.2rem;margin:.2rem 0 .6rem}
+.tag{font-size:.8rem;border:2px solid var(--fg);padding:0 6px;border-radius:4px;vertical-align:middle}
+main{max-width:980px;margin:0 auto;padding:12px 16px}
+button{font:inherit;padding:8px 14px;border:2px solid var(--fg);background:#fff;color:var(--fg);border-radius:6px;cursor:pointer;min-height:44px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--fg);color:#fff}
+button.ghost{background:#fff}
+.tab.on{background:var(--fg);color:#fff}
+input,select,textarea{font:inherit;padding:8px;border:2px solid var(--fg);border-radius:6px;background:#fff;color:var(--fg);min-height:44px}
+input[type=search],textarea{width:100%}
+.lbl{font-weight:600;margin:12px 0 4px}
+.row{display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap;align-items:center}
+.row input.t{flex:1 1 260px}
+.row .code{font-size:.8rem;color:var(--mut)}
+.fresults{list-style:none;margin:0 0 8px;padding:0;border:2px solid var(--fg);border-radius:6px;max-height:260px;overflow:auto}
+.fresults li{padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+.fresults li:hover,.fresults li:focus{background:#e6e6e6}
+.actions{margin:10px 0}
+.exlist{display:flex;flex-wrap:wrap;gap:8px}
+.ex{text-align:left;max-width:300px;font-size:.95rem}
+.ex b{display:block}
+.small{font-size:.85rem;color:var(--mut)}
+.card{border:2px solid var(--fg);border-radius:8px;padding:10px 12px;margin:10px 0}
+.card h3{margin:.1rem 0 .4rem;font-size:1.05rem}
+.red{border-color:var(--red);background:var(--redbg)}
+.red h3,.red .g{color:var(--red)}
+.amber{border-color:var(--amb);background:var(--ambbg)}
+.amber h3,.amber .g{color:var(--amb)}
+.mod{border-color:var(--mod);background:var(--modbg)}
+.mod .g{color:var(--mod)}
+.banner{font-weight:700;font-size:1.15rem;letter-spacing:.02em}
+.g{font-weight:700;text-transform:uppercase}
+
+.quiet{color:var(--mut);font-size:.9rem}
+.runlabel{font-weight:700;margin:14px 0 2px;border-bottom:2px solid var(--fg)}
+.ok{color:var(--ok);font-weight:600}
+.blocked{background:var(--red);color:#fff;font-weight:800;font-size:1.6rem;text-align:center;padding:26px 10px;width:100%;position:sticky;top:0;z-index:20}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:30;padding:12px}
+.modal[hidden],[hidden]{display:none!important}
+.dialog{background:#fff;border:4px solid var(--amb);border-radius:10px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:16px}
+footer{position:fixed;left:0;right:0;bottom:0;background:#111;color:#fff;font-size:.85rem;padding:8px 14px}
+@media (max-width:600px){body{font-size:17px}.ex{max-width:none;width:100%}}
+.v2sw{border:2px solid var(--fg);border-radius:8px;padding:8px 12px;margin:12px 0}
+.v2lab{font-weight:600;display:flex;gap:8px;align-items:center}
+.v2lab input,.v2grid input[type=checkbox]{min-height:0;width:20px;height:20px}
+.v2grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:8px}
+.v2grid label{display:flex;flex-direction:column;gap:2px;font-size:.9rem}
+.v2grid label:has(input[type=checkbox]){flex-direction:row;align-items:center;gap:8px}
+.v2box{border:2px dashed #555;border-radius:8px;padding:8px 12px;margin:10px 0;background:#f4f4f4}
+.v2box h3{margin:.1rem 0 .4rem;font-size:1rem}
+.v2item{border-top:1px solid var(--line);padding:6px 0}
+.v2lvl{font-weight:700;text-transform:uppercase}
+.v2off{color:var(--mut)}
+.notice{background:#fff3cd;color:#5c4400;font-weight:600;padding:10px;text-align:center}
+.blocked .bsub{font-size:1rem;font-weight:600;margin-top:8px}
+
+.h2b{margin-top:14px}
+.row.fromex{border-left:6px solid var(--amb);padding-left:6px}
+.newrx{width:100%;max-width:420px;font-weight:700}
+.actions button{margin:2px 0}
+@media (max-width:600px){.actions button{min-width:46%}}

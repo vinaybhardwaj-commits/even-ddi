@@ -7,7 +7,7 @@ from pathlib import Path
 
 import resolver
 from resolver import normalise as N
-from tests.resolver_testlib import discover_table
+from tests.resolver_testlib import codes_of, confirmed_fix, discover_table
 
 TABLE = discover_table()
 if TABLE is None:
@@ -164,8 +164,19 @@ class RealTable(unittest.TestCase):
         if g["status"] == "resolved":
             self.assertIn("gink", g["ingredients"][0]["name"].lower())
         x = self.r.resolve("Pytomenadione")      # never upgraded by fuzzy; a label is could-not-check
-        self.assertEqual(x["ingredients"], [])
-        self.assertEqual(x["unresolved_reason"], "name_only_no_pairs")
+        fix = confirmed_fix(self.r, "pytomenadione")
+        if fix:                                  # ... unless the table holds a confirmed fix of that spelling
+            self.assertEqual([(i["mol_id"], i["name"], i["match"]) for i in x["ingredients"]],
+                             [(fix[0], "vitamin K1", "confirmed_fix")])
+            r = self.r                           # the label rule, on a label this table does hold
+            label = next(k for k in sorted(r._inn) if r.alias[k][0] and len(r.alias[k][0]) == 1 and k.isalpha()
+                         and r.status.get(r.alias[k][0][0]) == "name_only" and not r.has_pairs(r.alias[k][0][0])
+                         and k not in r.item_text and k not in r.brand_idx and k not in r.nondrug)
+            y = r.resolve(label)
+            self.assertEqual((y["ingredients"], y["unresolved_reason"]), ([], "name_only_no_pairs"), (label, y))
+        else:
+            self.assertEqual(x["ingredients"], [])
+            self.assertEqual(x["unresolved_reason"], "name_only_no_pairs")
 
     def test_nits(self):
         x = self.r.resolve("Miconazole oral gel")
@@ -238,8 +249,16 @@ class RealTable(unittest.TestCase):
             self.assertNotIn(x["route"], ("topical",), t)
         x = self.r.resolve("Premarin 0.625 mg tab")
         self.assertEqual((x["form"], x["route"]), ("tablet", "oral"))
-        x = self.r.resolve("PREDMET 8MG TAB")
+        codes = codes_of(self.r, "PREDMET 8MG TAB")
+        if not codes:                             # any tablet item whose whole text names one item only
+            codes = sorted(i.code for k, v in self.r.item_text.items() if len(v) == 1 for i in v
+                           if i.code and i.mols and (i.form, i.route) == ("tablet", "oral") and self.r._item_bad(i) is None)
+        self.assertTrue(codes)
+        text = self.r.item_code[codes[0].casefold()].text          # the item's whole text, however this table writes it
+        x = self.r.resolve(text)
         self.assertEqual((x["form"], x["route"], x["form_source"]), ("tablet", "oral", "formulary_exact"))
+        if text.lower() != "predmet 8mg tab":                      # a shorter text is no exact item text
+            self.assertNotEqual(self.r.resolve("PREDMET 8MG TAB")["form_source"], "formulary_exact")
 
     def test_h1_sweep_no_oral_or_injection_word_turns_local(self):
         import csv as _csv

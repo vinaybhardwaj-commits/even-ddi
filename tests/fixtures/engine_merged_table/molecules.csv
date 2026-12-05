@@ -1,0 +1,8 @@
+mol_id,preferred_name,status,atc_codes,class_tags,on_formulary,systemic_on_formulary
+1,thiopental,anchored_unii,N01AF03,,true,true
+2,thiopental sodium,anchored_unii,,,false,false
+3,metoprolol,anchored_rxnorm,C07AB02,,true,true
+4,doxepin,anchored_rxnorm,N06AA12,,true,true
+5,doxylamine,anchored_rxnorm,R06AA09,,true,true
+6,propranolol,anchored_rxnorm,C07AA05,,true,true
+7,aprepitant,anchored_rxnorm,A04AD12,,true,true

@@ -22,7 +22,7 @@ class R9(unittest.TestCase):
             self.assertEqual([a["grade"] for a in r["alerts"]], ["major"])
             self.assertEqual([i["name"] for i in r["resolved"][0]["ingredients"]], ["dapoxetine"])
             self.assertEqual(r["unresolved"], [{"line_id": "L0", "text": "Tadalfil", "reason": "name_only_no_pairs",
-                                                "part_of_line": True}])
+                                                "part_of_line": True, "did_you_mean": []}])
 
     def test_domperidone_rabeprazole_ketoconazole(self):
         for d in self.t:

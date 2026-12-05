@@ -59,8 +59,8 @@ class TestCheck(Base):
     def test_unresolved_explicit_and_excluded_from_engine(self):
         st, o = self.post({"items": [{"line_id": "a", "text": "warfarin"}, {"line_id": "b", "text": "zzzz"}, {"line_id": "c", "text": ""}, {"line_id": "d", "text": "aspirin"}]})
         self.assertEqual(st, 200)
-        self.assertEqual(o["unresolved"], [{"line_id": "b", "text": "zzzz", "reason": "no_match"},
-                                           {"line_id": "c", "text": "", "reason": "empty"}])
+        self.assertEqual(o["unresolved"], [{"line_id": "b", "text": "zzzz", "reason": "no_match", "did_you_mean": []},
+                                           {"line_id": "c", "text": "", "reason": "empty", "did_you_mean": []}])
         self.assertEqual([l["line_id"] for l in self.eng.last_lines], ["a", "d"])
         self.assertEqual(len(o["resolved"]), 4)
         self.assertEqual(o["resolved"][1]["status"], "unresolved")

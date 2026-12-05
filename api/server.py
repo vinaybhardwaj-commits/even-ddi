@@ -28,7 +28,7 @@ ROUTES = {
 }
 
 
-def make_handler(service, keys, limiter, reqlog, fail_limiter=None, read_timeout=10.0):
+def make_handler(service, keys, limiter, reqlog, fail_limiter=None, read_timeout=10.0, unrecognised=None):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
         timeout = read_timeout  # socket timeout: a stalled client cannot hold a thread
@@ -132,6 +132,11 @@ def make_handler(service, keys, limiter, reqlog, fail_limiter=None, read_timeout
             except Exception:
                 pass  # logging must never break an answer
 
+        def _count_unrecognised(self, info):
+            """The optional unrecognised-name log: strings and counts only, nothing else of the request."""
+            if unrecognised is not None:
+                unrecognised.add(info.get("unrecognised", ()))
+
         def _handle(self, method):
             try:
                 self._handle1(method)
@@ -187,6 +192,7 @@ def make_handler(service, keys, limiter, reqlog, fail_limiter=None, read_timeout
                 one = lambda k: (q.get(k) or [None])[0]
                 status, body, info = service.resolve(one("q"), one("code"), one("form"), one("route"))
                 self._log(t0, path, key_id, status, info)
+                self._count_unrecognised(info)
                 return self._send(status, body)
             # check
             if self.headers.get("Transfer-Encoding"):
@@ -216,6 +222,7 @@ def make_handler(service, keys, limiter, reqlog, fail_limiter=None, read_timeout
                 return self._send(400, service.error("body shorter than Content-Length"), close=True)
             status, obj, info = service.check(raw)
             self._log(t0, path, key_id, status, info)
+            self._count_unrecognised(info)
             self._send(status, obj)
 
         def do_GET(self):
@@ -335,7 +342,7 @@ class Server(ThreadingHTTPServer):
 
 
 def make_server(service, host="127.0.0.1", port=0, keys=None, limiter=None, reqlog=None, fail_limiter=None,
-                read_timeout=10.0):
+                read_timeout=10.0, unrecognised=None):
     if not host_allowed(host):
         raise ValueError("refusing to bind %r: loopback only (127.0.0.1/localhost); 0.0.0.0 needs DDI_IN_CONTAINER=1" % host)
     if keys is None:
@@ -347,4 +354,4 @@ def make_server(service, host="127.0.0.1", port=0, keys=None, limiter=None, reql
         from .ratelimit import RateLimiter as _RL
         fail_limiter = _RL(10, 20)  # failed auth per remote address: 10/s, burst 20
     return Server(("127.0.0.1" if host == "localhost" else host, port),
-                  make_handler(service, keys, limiter, reqlog, fail_limiter, read_timeout))
+                  make_handler(service, keys, limiter, reqlog, fail_limiter, read_timeout, unrecognised))

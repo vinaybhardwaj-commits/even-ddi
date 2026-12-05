@@ -1,0 +1,79 @@
+{
+ "examples": [
+  {
+   "id": "ex1-nodata-warfarin-salbutamol",
+   "title": "Salbutamol with warfarin: no table entry",
+   "items": [
+    "salbutamol",
+    "warfarin"
+   ],
+   "context": {},
+   "what_v2_should_add": "No data in the table for 1 pair: check before prescribing. No grade is shown. warfarin + salbutamol."
+  },
+  {
+   "id": "ex2-nodata-thyroxine-ferrous-ascorbate",
+   "title": "Thyroxine with iron: no table entry",
+   "items": [
+    "thyroxine",
+    "ferrous ascorbate 100 mg+folic acid 1.5 mg"
+   ],
+   "context": {},
+   "what_v2_should_add": "No data in the table for 2 pairs: check before prescribing. No grade is shown. folic acid + levothyroxine, levothyroxine + ferrous ascorbate."
+  },
+  {
+   "id": "ex3-context-qt-azithromycin-formoterol",
+   "title": "Azithromycin with formoterol: low potassium, long QT",
+   "items": [
+    "azithromycin",
+    "formoterol"
+   ],
+   "context": {
+    "age_years": 67,
+    "k_mmol_l": 3.2,
+    "mg_mmol_l": 0.6,
+    "qtc_ms": 480
+   },
+   "what_v2_should_add": "Raise to major: Two QT-prolonging drugs with low potassium, low magnesium or QTc of 500 ms or more: high risk of serious rhythm disturbance. Correct potassium and magnesium, check the ECG, and avoid the pair if possible."
+  },
+  {
+   "id": "ex4-context-nsaid-arb-egfr",
+   "title": "Etoricoxib with telmisartan: poor kidney function",
+   "items": [
+    "etoricoxib 60 mg",
+    "telmisartan"
+   ],
+   "context": {
+    "age_years": 74,
+    "egfr_ml_min": 25
+   },
+   "what_v2_should_add": "Raise to major: NSAID with an ACE inhibitor, ARB or diuretic when eGFR is below 30: high risk of acute kidney injury and high potassium. Avoid the NSAID; use paracetamol."
+  },
+  {
+   "id": "ex5-three-drug-sedation-tramadol-clonazepam-pregabalin",
+   "title": "Tramadol, clonazepam, pregabalin: sedation adds up",
+   "items": [
+    "tramadol",
+    "clonazepam",
+    "pregabalin"
+   ],
+   "context": {
+    "age_years": 69
+   },
+   "what_v2_should_add": "Combination note at major: 3 CNS-depressant drugs together (benzodiazepine, gabapentinoid and opioid): additive sedation and respiratory depression."
+  },
+  {
+   "id": "ex6-three-drug-bleeding-rivaroxaban-clopidogrel-diclofenac",
+   "title": "Rivaroxaban, clopidogrel, diclofenac: bleeding adds up",
+   "items": [
+    "rivaroxaban",
+    "clopidogrel",
+    "diclofenac"
+   ],
+   "context": {
+    "age_years": 72,
+    "egfr_ml_min": 44
+   },
+   "what_v2_should_add": "Combination note at major: 3 drugs that raise bleeding risk together (NSAID, anticoagulant and antiplatelet): additive bleeding risk. Check for bleeding and consider gastric protection."
+  }
+ ]
+}

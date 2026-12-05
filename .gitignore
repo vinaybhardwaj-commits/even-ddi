@@ -4,3 +4,13 @@ __pycache__/
 _to_delete/
 build/
 *.egg-info/
+ddi-venv/
+.venv/
+venv/
+# made by a reader who follows README / INSTALL inside the clone
+/keys/
+/tables/
+/logs/
+/keys.json
+/requests.log
+/unrecognised.tsv

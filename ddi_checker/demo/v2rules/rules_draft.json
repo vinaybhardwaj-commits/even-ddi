@@ -1,0 +1,1413 @@
+{
+ "format": "ddi-v2-rules/1",
+ "mol_tags": {
+  "1003": [
+   "ace_inhibitor"
+  ],
+  "1023": [
+   "ace_inhibitor"
+  ],
+  "1027": [
+   "nsaid"
+  ],
+  "1032": [
+   "cyp3a_inhibitor_strong_moderate"
+  ],
+  "1039": [
+   "qt_known"
+  ],
+  "1040": [
+   "nsaid"
+  ],
+  "1050": [
+   "ssri"
+  ],
+  "1051": [
+   "antiplatelet"
+  ],
+  "1058": [
+   "qt_special_risk"
+  ],
+  "108": [
+   "loop_diuretic"
+  ],
+  "1085": [
+   "benzodiazepine"
+  ],
+  "1086": [
+   "ace_inhibitor"
+  ],
+  "1087": [
+   "qt_known"
+  ],
+  "1088": [
+   "ace_inhibitor"
+  ],
+  "1100": [
+   "nsaid"
+  ],
+  "1103": [
+   "qt_special_risk"
+  ],
+  "111": [
+   "opioid"
+  ],
+  "1112": [
+   "ssri"
+  ],
+  "1113": [
+   "qt_known"
+  ],
+  "1148": [
+   "loop_diuretic"
+  ],
+  "1149": [
+   "ace_inhibitor"
+  ],
+  "115": [
+   "opioid"
+  ],
+  "1161": [
+   "snri"
+  ],
+  "1162": [
+   "qt_special_risk"
+  ],
+  "1175": [
+   "mtx_ppi"
+  ],
+  "1180": [
+   "qt_known"
+  ],
+  "1182": [
+   "nsaid"
+  ],
+  "1189": [
+   "ssri"
+  ],
+  "1227": [
+   "qt_known"
+  ],
+  "1230": [
+   "ace_inhibitor"
+  ],
+  "1239": [
+   "arb"
+  ],
+  "1253": [
+   "ace_inhibitor"
+  ],
+  "1267": [
+   "qt_known"
+  ],
+  "1286": [
+   "anticoagulant"
+  ],
+  "1291": [
+   "loop_diuretic"
+  ],
+  "1296": [
+   "anticoagulant"
+  ],
+  "1297": [
+   "anticoagulant"
+  ],
+  "131": [
+   "ace_inhibitor"
+  ],
+  "1318": [
+   "arb"
+  ],
+  "1334": [
+   "snri"
+  ],
+  "1341": [
+   "antiplatelet"
+  ],
+  "1343": [
+   "arb"
+  ],
+  "1350": [
+   "antiplatelet"
+  ],
+  "1360": [
+   "fluoroquinolone",
+   "qt_known"
+  ],
+  "1367": [
+   "arb"
+  ],
+  "1374": [
+   "cyp3a_inhibitor_strong_moderate"
+  ],
+  "1414": [
+   "anticoagulant"
+  ],
+  "1416": [
+   "mtx_ppi"
+  ],
+  "1425": [
+   "azole_antifungal",
+   "cyp3a_inhibitor_strong_moderate"
+  ],
+  "1432": [
+   "cyp3a_inhibitor_strong_moderate"
+  ],
+  "1438": [
+   "qt_known"
+  ],
+  "1444": [
+   "fluoroquinolone",
+   "qt_known"
+  ],
+  "1452": [
+   "nsaid"
+  ],
+  "1467": [
+   "gabapentinoid"
+  ],
+  "1487": [
+   "arb"
+  ],
+  "1509": [
+   "fluoroquinolone",
+   "qt_known"
+  ],
+  "1518": [
+   "cyp3a_inhibitor_strong_moderate",
+   "qt_known"
+  ],
+  "1554": [
+   "qt_special_risk"
+  ],
+  "1565": [
+   "nsaid"
+  ],
+  "1608": [
+   "cyp3a_inhibitor_strong_moderate"
+  ],
+  "1609": [
+   "azole_antifungal",
+   "cyp3a_inhibitor_strong_moderate"
+  ],
+  "161": [
+   "benzodiazepine"
+  ],
+  "1615": [
+   "mtx_ppi"
+  ],
+  "163": [
+   "benzodiazepine"
+  ],
+  "1635": [
+   "potassium_sparing_diuretic"
+  ],
+  "1640": [
+   "cyp3a_inhibitor_strong_moderate"
+  ],
+  "1642": [
+   "qt_special_risk"
+  ],
+  "1672": [
+   "arb"
+  ],
+  "1675": [
+   "qt_known",
+   "ssri"
+  ],
+  "168": [
+   "qt_known"
+  ],
+  "169": [
+   "thiazide"
+  ],
+  "1704": [
+   "qt_special_risk"
+  ],
+  "1710": [
+   "cyp3a_inhibitor_strong_moderate"
+  ],
+  "172": [
+   "qt_known"
+  ],
+  "1763": [
+   "snri"
+  ],
+  "1771": [
+   "qt_known"
+  ],
+  "1776": [
+   "antiplatelet"
+  ],
+  "1803": [
+   "qt_special_risk"
+  ],
+  "1812": [
+   "snri"
+  ],
+  "1824": [
+   "opioid"
+  ],
+  "183": [
+   "cyp3a_inhibitor_strong_moderate",
+   "fluoroquinolone",
+   "qt_known"
+  ],
+  "185": [
+   "qt_known",
+   "ssri"
+  ],
+  "1863": [
+   "mtx_ppi"
+  ],
+  "193": [
+   "benzodiazepine"
+  ],
+  "198": [
+   "qt_known"
+  ],
+  "2276": [
+   "anticoagulant"
+  ],
+  "2296": [
+   "qt_known"
+  ],
+  "2308": [
+   "anticoagulant"
+  ],
+  "2311": [
+   "antiplatelet"
+  ],
+  "2320": [
+   "cyp3a_inhibitor_strong_moderate"
+  ],
+  "240": [
+   "qt_special_risk"
+  ],
+  "242": [
+   "benzodiazepine"
+  ],
+  "246": [
+   "nsaid"
+  ],
+  "2468": [
+   "cyp3a_inhibitor_strong_moderate"
+  ],
+  "247": [
+   "mtx_penicillin"
+  ],
+  "251": [
+   "qt_special_risk"
+  ],
+  "256": [
+   "opioid"
+  ],
+  "259": [
+   "cyp3a_inhibitor_strong_moderate",
+   "nondhp_ccb"
+  ],
+  "268": [
+   "antiplatelet"
+  ],
+  "27": [
+   "qt_special_risk"
+  ],
+  "270": [
+   "qt_known"
+  ],
+  "272": [
+   "qt_special_risk"
+  ],
+  "273": [
+   "qt_special_risk"
+  ],
+  "279": [
+   "qt_known"
+  ],
+  "282": [
+   "ace_inhibitor"
+  ],
+  "284": [
+   "qt_special_risk"
+  ],
+  "285": [
+   "qt_special_risk"
+  ],
+  "290": [
+   "cyp3a_inhibitor_strong_moderate",
+   "macrolide",
+   "qt_known"
+  ],
+  "2903": [
+   "cyp2c9_inhibitor_strong_moderate"
+  ],
+  "293": [
+   "benzodiazepine"
+  ],
+  "320": [
+   "qt_special_risk"
+  ],
+  "321": [
+   "nsaid"
+  ],
+  "322": [
+   "opioid"
+  ],
+  "326": [
+   "qt_known"
+  ],
+  "327": [
+   "azole_antifungal",
+   "cyp2c9_inhibitor_strong_moderate",
+   "cyp3a_inhibitor_strong_moderate",
+   "qt_known"
+  ],
+  "335": [
+   "ssri"
+  ],
+  "338": [
+   "benzodiazepine"
+  ],
+  "339": [
+   "nsaid"
+  ],
+  "34": [
+   "benzodiazepine"
+  ],
+  "347": [
+   "loop_diuretic"
+  ],
+  "3505": [
+   "anticoagulant"
+  ],
+  "374": [
+   "qt_known"
+  ],
+  "377": [
+   "anticoagulant"
+  ],
+  "386": [
+   "thiazide"
+  ],
+  "393": [
+   "qt_known"
+  ],
+  "397": [
+   "nsaid"
+  ],
+  "4044": [
+   "snri"
+  ],
+  "407": [
+   "nsaid"
+  ],
+  "413": [
+   "iodinated_contrast"
+  ],
+  "414": [
+   "iodinated_contrast"
+  ],
+  "4157": [
+   "qt_special_risk"
+  ],
+  "4185": [
+   "cyp3a_inhibitor_strong_moderate"
+  ],
+  "420": [
+   "qt_special_risk"
+  ],
+  "4203": [
+   "antiplatelet"
+  ],
+  "4254": [
+   "cyp3a_inhibitor_strong_moderate"
+  ],
+  "4261": [
+   "qt_special_risk"
+  ],
+  "431": [
+   "azole_antifungal",
+   "cyp3a_inhibitor_strong_moderate"
+  ],
+  "432": [
+   "nsaid"
+  ],
+  "4370": [
+   "anticoagulant"
+  ],
+  "44": [
+   "potassium_sparing_diuretic"
+  ],
+  "4419": [
+   "qt_known"
+  ],
+  "4441": [
+   "antiplatelet"
+  ],
+  "4494": [
+   "azole_antifungal",
+   "cyp3a_inhibitor_strong_moderate"
+  ],
+  "4497": [
+   "qt_known"
+  ],
+  "455": [
+   "benzodiazepine"
+  ],
+  "47": [
+   "cyp2c9_inhibitor_strong_moderate",
+   "qt_known"
+  ],
+  "473": [
+   "nsaid"
+  ],
+  "4741": [
+   "fluoroquinolone"
+  ],
+  "482": [
+   "opioid"
+  ],
+  "488": [
+   "opioid",
+   "qt_known"
+  ],
+  "489": [
+   "qt_special_risk"
+  ],
+  "502": [
+   "qt_special_risk"
+  ],
+  "511": [
+   "azole_antifungal",
+   "cyp2c9_inhibitor_strong_moderate"
+  ],
+  "512": [
+   "benzodiazepine"
+  ],
+  "513": [
+   "qt_special_risk"
+  ],
+  "5143": [
+   "cyp3a_inhibitor_strong_moderate"
+  ],
+  "5190": [
+   "benzodiazepine"
+  ],
+  "52": [
+   "mtx_penicillin"
+  ],
+  "5211": [
+   "opioid"
+  ],
+  "522": [
+   "opioid"
+  ],
+  "526": [
+   "mtx_penicillin"
+  ],
+  "527": [
+   "opioid"
+  ],
+  "53": [
+   "qt_special_risk"
+  ],
+  "531": [
+   "nsaid"
+  ],
+  "5354": [
+   "qt_special_risk"
+  ],
+  "5355": [
+   "potassium_sparing_diuretic"
+  ],
+  "5380": [
+   "qt_known"
+  ],
+  "5444": [
+   "azole_antifungal"
+  ],
+  "548": [
+   "qt_special_risk"
+  ],
+  "5499": [
+   "cyp3a_inhibitor_strong_moderate"
+  ],
+  "55": [
+   "mtx_penicillin"
+  ],
+  "554": [
+   "fluoroquinolone"
+  ],
+  "556": [
+   "mtx_ppi"
+  ],
+  "557": [
+   "opioid"
+  ],
+  "558": [
+   "qt_special_risk"
+  ],
+  "5586": [
+   "qt_known"
+  ],
+  "560": [
+   "mtx_penicillin"
+  ],
+  "562": [
+   "benzodiazepine"
+  ],
+  "564": [
+   "opioid"
+  ],
+  "566": [
+   "qt_special_risk"
+  ],
+  "567": [
+   "opioid"
+  ],
+  "576": [
+   "qt_known"
+  ],
+  "580": [
+   "mtx_penicillin"
+  ],
+  "581": [
+   "mtx_penicillin"
+  ],
+  "5815": [
+   "nondhp_ccb"
+  ],
+  "582": [
+   "qt_known"
+  ],
+  "583": [
+   "opioid"
+  ],
+  "5890": [
+   "antiplatelet"
+  ],
+  "5891": [
+   "nsaid"
+  ],
+  "5892": [
+   "anticoagulant"
+  ],
+  "59": [
+   "anticoagulant"
+  ],
+  "5912": [
+   "qt_known"
+  ],
+  "5917": [
+   "mtx_penicillin"
+  ],
+  "5919": [
+   "thiazide"
+  ],
+  "5924": [
+   "qt_known"
+  ],
+  "5926": [
+   "anticoagulant"
+  ],
+  "5938": [
+   "mtx_penicillin"
+  ],
+  "5966": [
+   "mtx_penicillin"
+  ],
+  "5975": [
+   "anticoagulant"
+  ],
+  "598": [
+   "qt_special_risk"
+  ],
+  "5982": [
+   "mtx_ppi"
+  ],
+  "5984": [
+   "opioid"
+  ],
+  "5986": [
+   "opioid"
+  ],
+  "5990": [
+   "anticoagulant"
+  ],
+  "5997": [
+   "qt_known"
+  ],
+  "601": [
+   "nsaid"
+  ],
+  "6013": [
+   "fluoroquinolone"
+  ],
+  "6015": [
+   "arb"
+  ],
+  "602": [
+   "qt_special_risk"
+  ],
+  "6024": [
+   "nsaid"
+  ],
+  "6061": [
+   "fluoroquinolone"
+  ],
+  "6069": [
+   "fluoroquinolone",
+   "qt_known"
+  ],
+  "6074": [
+   "benzodiazepine"
+  ],
+  "6075": [
+   "qt_known"
+  ],
+  "6080": [
+   "thiazide"
+  ],
+  "6085": [
+   "qt_special_risk"
+  ],
+  "611": [
+   "qt_known"
+  ],
+  "6110": [
+   "anticoagulant"
+  ],
+  "6111": [
+   "qt_special_risk"
+  ],
+  "6117": [
+   "qt_known"
+  ],
+  "6118": [
+   "opioid",
+   "qt_known"
+  ],
+  "6119": [
+   "qt_known"
+  ],
+  "6121": [
+   "fluoroquinolone"
+  ],
+  "6124": [
+   "nsaid"
+  ],
+  "6138": [
+   "qt_known"
+  ],
+  "614": [
+   "mtx_penicillin"
+  ],
+  "6144": [
+   "mtx_penicillin"
+  ],
+  "6150": [
+   "mtx_penicillin"
+  ],
+  "6165": [
+   "benzodiazepine"
+  ],
+  "6167": [
+   "fluoroquinolone"
+  ],
+  "617": [
+   "nsaid"
+  ],
+  "6199": [
+   "qt_special_risk"
+  ],
+  "6211": [
+   "thiazide"
+  ],
+  "6213": [
+   "qt_known"
+  ],
+  "6217": [
+   "opioid"
+  ],
+  "6219": [
+   "fluoroquinolone"
+  ],
+  "6230": [
+   "qt_special_risk"
+  ],
+  "6231": [
+   "nsaid"
+  ],
+  "6239": [
+   "qt_special_risk"
+  ],
+  "6244": [
+   "fluoroquinolone",
+   "qt_known"
+  ],
+  "6252": [
+   "nsaid"
+  ],
+  "6262": [
+   "cyp3a_inhibitor_strong_moderate",
+   "macrolide"
+  ],
+  "6265": [
+   "qt_known"
+  ],
+  "6275": [
+   "mtx_penicillin"
+  ],
+  "6276": [
+   "antiplatelet"
+  ],
+  "6296": [
+   "macrolide"
+  ],
+  "6297": [
+   "fluoroquinolone"
+  ],
+  "6306": [
+   "nsaid"
+  ],
+  "642": [
+   "mtx_probenecid"
+  ],
+  "643": [
+   "qt_known"
+  ],
+  "654": [
+   "qt_known"
+  ],
+  "664": [
+   "qt_special_risk"
+  ],
+  "676": [
+   "qt_known"
+  ],
+  "69": [
+   "antiplatelet"
+  ],
+  "713": [
+   "qt_known"
+  ],
+  "715": [
+   "potassium_sparing_diuretic"
+  ],
+  "729": [
+   "mtx_trimethoprim"
+  ],
+  "733": [
+   "nsaid"
+  ],
+  "734": [
+   "qt_known"
+  ],
+  "739": [
+   "benzodiazepine"
+  ],
+  "740": [
+   "qt_special_risk"
+  ],
+  "752": [
+   "qt_known"
+  ],
+  "764": [
+   "nsaid"
+  ],
+  "766": [
+   "opioid"
+  ],
+  "773": [
+   "potassium_sparing_diuretic"
+  ],
+  "774": [
+   "benzodiazepine"
+  ],
+  "775": [
+   "thiazide"
+  ],
+  "782": [
+   "mtx_trimethoprim"
+  ],
+  "798": [
+   "cyp3a_inhibitor_strong_moderate",
+   "nondhp_ccb"
+  ],
+  "810": [
+   "anticoagulant"
+  ],
+  "832": [
+   "anticoagulant"
+  ],
+  "841": [
+   "mtx_ppi"
+  ],
+  "851": [
+   "qt_known"
+  ],
+  "858": [
+   "macrolide",
+   "qt_known"
+  ],
+  "860": [
+   "ace_inhibitor"
+  ],
+  "892": [
+   "qt_known"
+  ],
+  "90": [
+   "qt_special_risk"
+  ],
+  "901": [
+   "antiplatelet",
+   "qt_known"
+  ],
+  "904": [
+   "cyp3a_inhibitor_strong_moderate",
+   "macrolide",
+   "qt_known"
+  ],
+  "906": [
+   "benzodiazepine"
+  ],
+  "933": [
+   "opioid"
+  ],
+  "944": [
+   "nsaid"
+  ],
+  "965": [
+   "qt_special_risk"
+  ],
+  "967": [
+   "gabapentinoid"
+  ],
+  "974": [
+   "qt_known"
+  ],
+  "980": [
+   "mtx_leflunomide"
+  ],
+  "988": [
+   "iodinated_contrast"
+  ],
+  "989": [
+   "iodinated_contrast"
+  ],
+  "990": [
+   "iodinated_contrast"
+  ],
+  "994": [
+   "azole_antifungal",
+   "cyp3a_inhibitor_strong_moderate"
+  ]
+ },
+ "mol_tags_sha256": "ddc6cf425e323b2fcb2d207b4e5aac07a3c35a9bd705922c8a8380aa6a106746",
+ "name": "ddi-v2-rules-draft",
+ "rules": [
+  {
+   "effect": {
+    "grade": "major",
+    "type": "raise_to"
+   },
+   "kind": "multi_drug",
+   "rule_id": "R-TW-01",
+   "signed_by": "",
+   "signed_on": "",
+   "signed_sha256": "",
+   "source": "source needed",
+   "status": "DRAFT",
+   "text": "ACE inhibitor or ARB, a diuretic and an NSAID together: risk of acute kidney injury (triple whammy). Avoid the NSAID if possible. If it cannot be avoided, check creatinine and potassium in 3 to 5 days.",
+   "trigger": {
+    "drugs": [
+     {
+      "tags_any": [
+       "ace_inhibitor",
+       "arb"
+      ]
+     },
+     {
+      "tags_any": [
+       "loop_diuretic",
+       "thiazide",
+       "potassium_sparing_diuretic"
+      ]
+     },
+     {
+      "tags_any": [
+       "nsaid"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "effect": {
+    "grade": "major",
+    "type": "raise_to"
+   },
+   "kind": "context",
+   "rule_id": "R-TW-02",
+   "signed_by": "",
+   "signed_on": "",
+   "signed_sha256": "",
+   "source": "source needed for: egfr_ml_min lt 30",
+   "status": "DRAFT",
+   "text": "NSAID with an ACE inhibitor, ARB or diuretic when eGFR is below 30: high risk of acute kidney injury and high potassium. Avoid the NSAID. Check creatinine and potassium in 3 days if it cannot be avoided.",
+   "trigger": {
+    "context_all": [
+     {
+      "key": "egfr_ml_min",
+      "op": "lt",
+      "value": 30
+     }
+    ],
+    "drugs": [
+     {
+      "tags_any": [
+       "nsaid"
+      ]
+     },
+     {
+      "tags_any": [
+       "ace_inhibitor",
+       "arb",
+       "loop_diuretic",
+       "thiazide",
+       "potassium_sparing_diuretic"
+      ]
+     }
+    ],
+    "table_pair_min": [
+     [
+      0,
+      1,
+      "moderate"
+     ]
+    ]
+   }
+  },
+  {
+   "effect": {
+    "grade": "contraindicated",
+    "type": "raise_to"
+   },
+   "kind": "context",
+   "rule_id": "R-TW-03",
+   "signed_by": "",
+   "signed_on": "",
+   "signed_sha256": "",
+   "source": "source needed for: egfr_ml_min lt 30",
+   "status": "DRAFT",
+   "text": "Ketorolac with an ACE inhibitor or ARB when eGFR is below 30: do not combine.",
+   "trigger": {
+    "context_all": [
+     {
+      "key": "egfr_ml_min",
+      "op": "lt",
+      "value": 30
+     }
+    ],
+    "drugs": [
+     {
+      "mols_any": [
+       1100
+      ]
+     },
+     {
+      "tags_any": [
+       "ace_inhibitor",
+       "arb"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "effect": {
+    "grade": "major",
+    "type": "raise_to"
+   },
+   "kind": "context",
+   "rule_id": "R-QT-01",
+   "signed_by": "",
+   "signed_on": "",
+   "signed_sha256": "",
+   "source": "source needed for: k_mmol_l lt 3.5; mg_mmol_l lt 0.7; qtc_ms ge 500",
+   "status": "DRAFT",
+   "text": "Two QT-prolonging drugs with low potassium, low magnesium or QTc of 500 ms or more: high risk of serious rhythm disturbance. Correct potassium and magnesium, check the ECG, and avoid the pair if possible.",
+   "trigger": {
+    "context_any": [
+     {
+      "key": "k_mmol_l",
+      "op": "lt",
+      "value": 3.5
+     },
+     {
+      "key": "mg_mmol_l",
+      "op": "lt",
+      "value": 0.7
+     },
+     {
+      "key": "qtc_ms",
+      "op": "ge",
+      "value": 500
+     }
+    ],
+    "drugs": [
+     {
+      "tags_any": [
+       "qt_known",
+       "qt_special_risk"
+      ]
+     },
+     {
+      "tags_any": [
+       "qt_known",
+       "qt_special_risk"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "effect": {
+    "severity": "major",
+    "type": "advisory"
+   },
+   "kind": "context",
+   "rule_id": "R-WAR-01",
+   "signed_by": "",
+   "signed_on": "",
+   "signed_sha256": "",
+   "source": "source needed for: age_years ge 75",
+   "status": "DRAFT",
+   "text": "Warfarin with an interacting drug at age 75 or over: check INR within 3 to 5 days of starting or stopping the other drug, and again after a week.",
+   "trigger": {
+    "context_all": [
+     {
+      "key": "age_years",
+      "op": "ge",
+      "value": 75
+     }
+    ],
+    "drugs": [
+     {
+      "mols_any": [
+       810
+      ]
+     },
+     {
+      "tags_any": [
+       "cyp2c9_inhibitor_strong_moderate",
+       "cyp3a_inhibitor_strong_moderate",
+       "macrolide",
+       "fluoroquinolone",
+       "azole_antifungal",
+       "nsaid",
+       "antiplatelet",
+       "ssri",
+       "snri"
+      ]
+     }
+    ],
+    "table_pair_min": [
+     [
+      0,
+      1,
+      "moderate"
+     ]
+    ]
+   }
+  },
+  {
+   "effect": {
+    "grade": "major",
+    "type": "raise_to"
+   },
+   "kind": "multi_drug",
+   "rule_id": "R-CNS-01",
+   "signed_by": "",
+   "signed_on": "",
+   "signed_sha256": "",
+   "source": "source needed",
+   "status": "DRAFT",
+   "text": "Opioid, benzodiazepine and gabapentinoid together: risk of deep sedation and slowed breathing. Use the lowest doses for the shortest time and watch breathing.",
+   "trigger": {
+    "drugs": [
+     {
+      "tags_any": [
+       "opioid"
+      ]
+     },
+     {
+      "tags_any": [
+       "benzodiazepine"
+      ]
+     },
+     {
+      "tags_any": [
+       "gabapentinoid"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "effect": {
+    "grade": "major",
+    "type": "raise_to"
+   },
+   "kind": "multi_drug",
+   "rule_id": "R-BLD-01",
+   "signed_by": "",
+   "signed_on": "",
+   "signed_sha256": "",
+   "source": "source needed",
+   "status": "DRAFT",
+   "text": "Anticoagulant, antiplatelet and an SSRI, SNRI or NSAID together: risk of serious bleeding. Review each drug; if all are needed, watch for bleeding and consider stomach protection.",
+   "trigger": {
+    "drugs": [
+     {
+      "tags_any": [
+       "anticoagulant"
+      ]
+     },
+     {
+      "tags_any": [
+       "antiplatelet"
+      ]
+     },
+     {
+      "tags_any": [
+       "ssri",
+       "snri",
+       "nsaid"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "effect": {
+    "grade": "major",
+    "type": "raise_to"
+   },
+   "kind": "context",
+   "rule_id": "R-MTX-01",
+   "signed_by": "",
+   "signed_on": "",
+   "signed_sha256": "",
+   "source": "source needed for: dose freq_any ['weekly']; dose le 25",
+   "status": "DRAFT",
+   "text": "Low-dose weekly methotrexate with an NSAID: methotrexate levels can rise. Check blood count, creatinine and liver tests; avoid regular NSAID use.",
+   "trigger": {
+    "drugs": [
+     {
+      "dose": {
+       "freq_any": [
+        "weekly"
+       ],
+       "le": 25,
+       "unit": "mg"
+      },
+      "mols_any": [
+       496
+      ]
+     },
+     {
+      "tags_any": [
+       "nsaid"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "effect": {
+    "grade": "contraindicated",
+    "type": "raise_to"
+   },
+   "kind": "context",
+   "rule_id": "R-MTX-03",
+   "signed_by": "",
+   "signed_on": "",
+   "signed_sha256": "",
+   "source": "source needed (named drug list and daily-dose lower bound 2.5 mg)",
+   "status": "DRAFT",
+   "text": "Methotrexate given daily with an NSAID, trimethoprim or co-trimoxazole, a proton pump inhibitor, a penicillin, probenecid or leflunomide: methotrexate is normally dosed once a week, and a daily dose can be fatal. Check the dose and the intended frequency before anything else.",
+   "trigger": {
+    "drugs": [
+     {
+      "dose": {
+       "freq_any": [
+        "daily",
+        "bid",
+        "tid"
+       ],
+       "ge": 2.5,
+       "unit": "mg"
+      },
+      "mols_any": [
+       496
+      ]
+     },
+     {
+      "tags_any": [
+       "nsaid",
+       "mtx_ppi",
+       "mtx_penicillin",
+       "mtx_trimethoprim",
+       "mtx_probenecid",
+       "mtx_leflunomide"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "effect": {
+    "severity": "major",
+    "type": "advisory"
+   },
+   "kind": "context",
+   "rule_id": "R-DIG-01",
+   "signed_by": "",
+   "signed_on": "",
+   "signed_sha256": "",
+   "source": "source needed (label dose advice)",
+   "status": "DRAFT",
+   "text": "Digoxin with amiodarone: digoxin levels rise. The label advises reducing the digoxin dose when amiodarone is started. Check the digoxin level and heart rate.",
+   "trigger": {
+    "drugs": [
+     {
+      "mols_any": [
+       254
+      ]
+     },
+     {
+      "mols_any": [
+       47
+      ]
+     }
+    ],
+    "table_pair_min": [
+     [
+      0,
+      1,
+      "moderate"
+     ]
+    ]
+   }
+  },
+  {
+   "effect": {
+    "severity": "major",
+    "type": "advisory"
+   },
+   "kind": "multi_drug",
+   "rule_id": "R-DIG-02",
+   "signed_by": "",
+   "signed_on": "",
+   "signed_sha256": "",
+   "source": "source needed",
+   "status": "DRAFT",
+   "text": "Digoxin with amiodarone and verapamil or diltiazem: risk of slow heart rate, heart block and digoxin toxicity. Check the digoxin level, heart rate and ECG.",
+   "trigger": {
+    "drugs": [
+     {
+      "mols_any": [
+       254
+      ]
+     },
+     {
+      "mols_any": [
+       47
+      ]
+     },
+     {
+      "tags_any": [
+       "nondhp_ccb"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "effect": {
+    "grade": "contraindicated",
+    "type": "raise_to"
+   },
+   "kind": "context",
+   "rule_id": "R-STA-01",
+   "signed_by": "",
+   "signed_on": "",
+   "signed_sha256": "",
+   "source": "source needed for: dose freq_any ['daily']; dose gt 10",
+   "status": "DRAFT",
+   "text": "Simvastatin above 10 mg a day with diltiazem: do not combine at this dose. Lower the simvastatin dose or choose another statin.",
+   "trigger": {
+    "drugs": [
+     {
+      "dose": {
+       "freq_any": [
+        "daily"
+       ],
+       "gt": 10,
+       "unit": "mg"
+      },
+      "mols_any": [
+       1114
+      ]
+     },
+     {
+      "mols_any": [
+       259
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "effect": {
+    "severity": "major",
+    "type": "advisory"
+   },
+   "kind": "context",
+   "rule_id": "R-STA-02",
+   "signed_by": "",
+   "signed_on": "",
+   "signed_sha256": "",
+   "source": "source needed",
+   "status": "DRAFT",
+   "text": "Simvastatin, lovastatin or atorvastatin with a strong or moderate CYP3A4 inhibitor: risk of muscle damage. Check the label dose limit for this statin, and report muscle pain.",
+   "trigger": {
+    "drugs": [
+     {
+      "mols_any": [
+       456,
+       1114,
+       1365
+      ]
+     },
+     {
+      "tags_any": [
+       "cyp3a_inhibitor_strong_moderate"
+      ]
+     }
+    ],
+    "table_pair_min": [
+     [
+      0,
+      1,
+      "moderate"
+     ]
+    ]
+   }
+  }
+ ],
+ "table_id": "ddi-table-v1.0.3-f7886242",
+ "tag_source": "molecule tags of release ddi-table-v1.0.3-f7886242; gabapentinoid and iodinated_contrast and the mtx_* tags (R-MTX-03) added by hand (not in that release); cyp3a and cyp2c9 inhibitor_strong_moderate derived from the grade column; chondroitin, glucosamine, oxaceprol, diacerein, lofexidine, epoprostenol, iloprost, treprostinil, selexipag removed from nsaid, opioid, antiplatelet",
+ "version": "0.4.0-draft"
+}

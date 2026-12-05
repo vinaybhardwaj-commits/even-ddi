@@ -1,0 +1,8 @@
+alias_light,mol_id,kind,confirmed_by
+doxepin,4,preferred,
+doxepin,5,confirmed_fix,one written text names two products
+doxylamine,5,preferred,
+thiopental,1,preferred,
+thiopental,2,confirmed_fix,duplicate molecules
+thiopental sodium,1,confirmed_fix,physician
+thiopental sodium,2,preferred,

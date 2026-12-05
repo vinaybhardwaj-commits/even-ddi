@@ -14,6 +14,8 @@ import unittest
 from api import core
 from api import serve
 from api.serve import load_service
+from engine.emit import PROVENANCE_FIELDS
+from engine.public import publish
 from tests.test_api_r5 import ServeProcess, _free_port
 from tests.test_api_support import FIXTURE, ROOT, FakeEngine, FakeResolver, real_table
 
@@ -45,9 +47,26 @@ class ByteIdentical(unittest.TestCase):
             o.pop("timing_ms", None)
             o.pop("engine_version", None)  # the golden was made from an archive without .git
             gbody.pop("engine_version", None)
+            if st == 200:
+                self.assertIsInstance(o.pop("ungraded_pairs"), list)  # added field: the three-state output
+            for a in gbody.get("alerts", []) + gbody.get("information", []) + gbody.get("suppressed_pairs", []):
+                public = publish(a)                      # the golden holds the stored spelling of provenance
+                a.update({k: public[k] for k in a})
+            for u in o.get("unresolved", []):
+                self.assertIsInstance(u.pop("did_you_mean"), list)
             for r in o.get("resolved", []):
                 for k in ADDED_RESOLVED:
                     r.pop(k)
+                if r["status"] == "unresolved":         # v1.0.1: the one field added to an unresolved line
+                    self.assertIsInstance(r.pop("candidate_sets"), list)
+            for a in o.get("alerts", []) + o.get("information", []) + o.get("suppressed_pairs", []):
+                if "grade_basis" in a:
+                    a.pop("grade_basis_ref")         # added field: beside the public grade_basis
+                for k in PROVENANCE_FIELDS:             # added fields: on every interaction record, null when absent
+                    if k != "text_basis" or "alert_id" not in a:  # alerts had text_basis before
+                        a.pop(k)
+                self.assertIsInstance(a.pop("table_fields"), dict)
+                a.pop("merged_rows", None)
             for a in o.get("alerts", []) + o.get("information", []):
                 self.assertRegex(a.pop("alert_id"), r"^a2-[0-9a-f]{16}$")
                 n_alerts += 1

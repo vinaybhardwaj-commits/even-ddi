@@ -18,6 +18,16 @@ Design notes (decisions the interface left open):
   rules (local_form_exceptions.csv, else the principal default of five); suppressed_pairs lists the rest
   (also insufficient / form_condition_not_met, each with a reason; local_route entries carry local_kind).
   Duplicates run across local and systemic lines: systemic+systemic level 'warning', any local level 'info'.
+* v1.0.1 (r20) one alert per (line pair, molecule pair after merge). Two ids are MERGED TWINS only when the table
+  says so in both directions (each one's preferred_name is an alias of the other in aliases.csv) or both carry the
+  same preferred_name. A one-way alias (one written text naming two products, a salt, a combination name) never
+  merges. Among alerts of one key the engine keeps: the most severe grade; then signed before unsigned; then a
+  specific action text before an empty/generic one; then lowest (mol_a, mol_b, line_a, line_b). The kept alert is
+  unchanged (its id is its own pair row's id) plus "merged_ids": the sorted distinct ids of the group, present only
+  when there are two or more. suppressed_pairs, counts and duplications are not merged.
+* route_condition / dose_condition of a row are evaluated per line pair (engine.condition). Known not met: no graded
+  alert; the pair goes to ungraded_pairs with state 'flagged_ungraded' (the table holds no unconditional grade).
+  Cannot be evaluated: the alert stays, with condition_evaluated=false and condition_text.
 * timing_ms is the only non-deterministic field; check(..., timing=False) sets it to 0.0.
 """
 import csv
@@ -28,6 +38,9 @@ import re
 import time
 import unicodedata
 from collections import namedtuple
+
+from .condition import Subject, evaluate
+from .emit import carry
 
 RANK = {"contraindicated": 0, "major": 1, "moderate": 2, "minor": 3}
 ALERT_GRADES = frozenset(RANK)
@@ -514,6 +527,14 @@ STRUCTURED_LOCAL.update({
 _PLAIN_FORMS = frozenset({"gel", "solution", "suspension", "drops", "spray", "paste", "powder", "liquid", "foam", "emulsion", ""})
 FORM_SOURCES = frozenset({"formulary_code", "formulary_exact", "request", "line_word", "none"})
 APPLIES_NOTE = "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products."
+# r20c/r20d: a condition's own wording, naming the drug; used only when that drug's line is the unknown one (else
+# APPLIES_NOTE; '' / systemic_only: always APPLIES_NOTE)
+APPLIES_NOTE_BY_COND = {
+    "oral_only": "Applies if {drug} is taken by mouth. Ignore if it is an injection or a skin, eye or ear product.",
+    "solid_oral_only": "Applies if {drug} is taken by mouth as a tablet, capsule or lozenge. Ignore liquids and "
+                       "injections of it; powders and sachets are not decided and the alert stays.",
+    "iv_only": "Applies if {drug} is given intravenously.",
+}
 _STRENGTH = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:%|mg|mcg|g|ml)?(?=\s|$)")
 
 
@@ -560,6 +581,8 @@ def _fcm(cond, form, route, er):
     return form_condition_met(cond, form, route)
 
 GENERIC_MAJOR_TEXT = "Major interaction. Review before prescribing together."
+DUPLICATE_THERAPY = "flag:duplicate_therapy"          # evidence token of a pair row: two medicines of one therapy
+DUPLICATE_THERAPY_TEXT = "two medicines of the same therapy on one prescription (duplicate therapy)"
 
 
 class Engine:
@@ -581,7 +604,10 @@ class Engine:
         # _rec() turns a raw row into the final record and caches it. "grade" is valid in both forms.
         self._pairs = {}
         bad = []
-        for n, r in enumerate(_read(table_dir, "pairs.csv"), start=2):
+        pair_rows = _read(table_dir, "pairs.csv")
+        # the table's own header: every column reaches the answer (engine.emit), whether or not the engine reads it
+        self.pair_columns = tuple(c for c in (pair_rows[0] if pair_rows else ()) if c is not None)
+        for n, r in enumerate(pair_rows, start=2):
             a, b = int(r["mol_a"]), int(r["mol_b"])
             fcd = r.get("form_condition_drug")
             if (a > b or r["grade"] not in GRADE_VOCAB or r.get("form_condition", "") not in COND_VOCAB
@@ -597,6 +623,7 @@ class Engine:
                                               for r in rules if r.get("grade") not in GRADE_VOCAB])
         self.class_expanded = self._expand_class_rules(mols, rules)
         self.local_rules, self.local_rules_source = self._load_local_rules(table_dir, mols)
+        self.merged = self._load_merged_ids(table_dir)
         self.signed_set = [
             {"mol_a": int(r["mol_a"]), "mol_b": int(r["mol_b"]), "signed_grade": r["signed_grade"]}
             for r in _read(table_dir, "signed_set.csv", False)]
@@ -784,6 +811,68 @@ class Engine:
                 return r
         return None
 
+    def _load_merged_ids(self, table_dir):
+        """-> {mol_id: representative (lowest id of its group)} for merged twins only (see the module note)."""
+        pref = {m: " ".join((n or "").lower().split()) for m, n in self.mol_names.items()}
+        by_name = {}
+        for m, n in pref.items():
+            if n:
+                by_name.setdefault(n, []).append(m)
+        links = {(ms[0], m) for ms in by_name.values() for m in ms[1:]}
+        one_way = set()  # (a, b): a's preferred name is an alias of b
+        path = os.path.join(table_dir, "aliases.csv")
+        if os.path.exists(path):
+            with open(path, newline="", encoding="utf-8-sig") as f:
+                rd = csv.reader(f)
+                head = next(rd, [])
+                ia, im = head.index("alias_light"), head.index("mol_id")
+                for row in rd:
+                    for a in by_name.get(row[ia], ()):
+                        b = int(row[im])
+                        if a != b and b in pref:
+                            one_way.add((a, b))
+        links |= {(a, b) for a, b in one_way if (b, a) in one_way}
+        root = {}
+
+        def find(m):
+            while root.get(m, m) != m:
+                m = root[m]
+            return m
+        for a, b in sorted(links):
+            x, y = find(a), find(b)
+            if x != y:
+                root[max(x, y)] = min(x, y)
+            root.setdefault(min(x, y), min(x, y))
+        return {m: find(m) for m in root}
+
+    def _merge_alerts(self, alerts, line_info):
+        """At most one alert per (line pair, molecule pair after merge); `alerts` order is preserved for the kept ones."""
+        groups = {}
+        for a in alerts:
+            key = (tuple(sorted((a["line_a"], a["line_b"]))),
+                   tuple(sorted(self.merged.get(m, m) for m in (a["mol_a"], a["mol_b"]))))
+            groups.setdefault(key, []).append(a)
+        content = {d["line_id"]: (d["form_known"], d["local_kind"] or "") for d in line_info}
+
+        def pref(a):
+            text = (a["action_text"] or "").strip()
+            return (RANK[a["grade"]], a["signed"] is not True, text in ("", GENERIC_MAJOR_TEXT),
+                    a["mol_a"], a["mol_b"],
+                    # line CONTENT before the labels: default ids follow input order, and the API's alert_id hashes these
+                    content[a["line_a"]], content[a["line_b"]], a["line_a"], a["line_b"])
+        out = []
+        for g in groups.values():
+            best = min(g, key=pref)
+            ids = sorted({a["id"] for a in g}, key=lambda i: tuple(map(int, i.split("-"))))
+            if len(ids) > 1:
+                best["merged_ids"] = ids
+                # the rows folded into this alert keep their own grade, text and provenance: nothing is lost
+                best["merged_rows"] = sorted(
+                    ({k: v for k, v in a.items() if k not in ("merged_ids", "merged_rows")} for a in g if a is not best),
+                    key=lambda a: (a["mol_a"], a["mol_b"], a["line_a"], a["line_b"]))
+            out.append(best)
+        return out
+
     def _expand_class_rules(self, mols, rules):
         by_tag = {}
         for r in mols:
@@ -831,11 +920,72 @@ class Engine:
             "form_condition": r.get("form_condition", ""),
             "form_condition_drug": int(fcd) if fcd else None,
             "review_v": _b(r.get("review_v", "")),
+            "route_dependence": r.get("route_dependence") or "",
             "name_a": r.get("name_a") or self.mol_names.get(a, ""),
             "name_b": r.get("name_b") or self.mol_names.get(b, ""),
+            "row": r,  # the raw pairs.csv row, for emission
         }
         self._pairs[k] = rec
         return rec
+
+    def ungraded_only_mols(self):
+        """Molecules that have table rows, none of which carries a grade (every row is 'insufficient')."""
+        u = getattr(self, "_ungraded_only", None)
+        if u is None:
+            graded, ungraded = set(), set()
+            for k, r in self._pairs.items():
+                (ungraded if r["grade"] == "insufficient" else graded).update(k)
+            u = self._ungraded_only = frozenset(ungraded - graded)
+        return u
+
+    def _ungraded(self, k, la, lb, na, nb):
+        """The UNGRADED statement for a row that carries no grade. It has no 'grade' key: it is not an alert."""
+        p = self._rec(k)
+        na, nb = p["name_a"] or na, p["name_b"] or nb
+        mech, route = p["mechanism"] or None, p.get("route_dependence") or None
+        text = "UNGRADED: %s + %s. %s" % (
+            na, nb, "Recorded mechanism: %s." % mech if mech else "A table row exists but records no mechanism text.")
+        if route:  # a route-only row: a source may grade one route, so "no source" would be untrue
+            text += " No severity is held for this pair as a whole; it depends on the route: %s." % route
+        else:
+            text += " No source in this table grades the severity of this pair."
+        return self._carry(k, {
+            "mol_a": k[0], "mol_b": k[1], "line_a": la, "line_b": lb, "name_a": na, "name_b": nb,
+            "state": "ungraded", "severity": None, "source_grades_pair": None if route else False,
+            "mechanism": mech, "route_dependence": route,
+            "statement": text + " This is not a graded alert and does not mean the combination is safe."})
+
+    def _carry(self, k, record):
+        """record + the provenance fields and every other column of the pair's table row, scrubbed."""
+        return carry(record, self.pair_columns, self._rec(k).get("row"))
+
+    def _condition(self, k, norm, doses, i, j, ids_of):
+        """(met, condition_text) of the row's route/dose condition for lines i and j; (None, None) without one."""
+        p = self._rec(k)
+        row = p.get("row") or {}
+
+        def subject_of(drug):
+            for m in k:
+                if " ".join((self.mol_names.get(m) or p["name_a" if m == k[0] else "name_b"]).lower().split()) != drug:
+                    continue
+                ix = i if m in norm[i][1] else j
+                _, ings, form, route, kind, er = norm[ix]
+                local = bool(kind) or er in LOCAL_ROUTES or classify_form(form, route)["local"]
+                return Subject(form, route, local, doses[ix], len(ings) == 1, ids_of[m] == 1)
+            return None
+        return evaluate(row.get("route_condition"), row.get("dose_condition"), subject_of)
+
+    def _flagged(self, k, la, lb, na, nb, text):
+        """The statement for a pair whose row carries a condition that is known not met. No 'grade' key."""
+        p = self._rec(k)
+        na, nb = p["name_a"] or na, p["name_b"] or nb
+        return self._carry(k, {
+            "mol_a": k[0], "mol_b": k[1], "line_a": la, "line_b": lb, "name_a": na, "name_b": nb,
+            "state": "flagged_ungraded", "severity": None, "source_grades_pair": None,
+            "mechanism": p["mechanism"] or None, "route_dependence": p.get("route_dependence") or None,
+            "condition_evaluated": True, "condition_text": text,
+            "statement": "FLAGGED, NOT GRADED: %s + %s. The table's graded warning is conditional and the condition "
+                         "is not met by these lines. %s This does not mean the combination is safe." % (na, nb, text)})
 
     def lookup(self, a, b):
         """Pair record for the unordered pair, or None."""
@@ -851,6 +1001,7 @@ class Engine:
         t0 = time.perf_counter()
         sup = {"insufficient": 0, "form_condition_not_met": 0, "same_line": 0, "local_route": 0}
         sp = []  # suppressed_pairs
+        ungraded = []  # pairs whose row carries no grade
         ids = [str(ln["line_id"]) for ln in lines]
         if len(set(ids)) != len(ids):
             dup = sorted({i for i in ids if ids.count(i) > 1})
@@ -892,6 +1043,7 @@ class Engine:
         for ix, (lid, ings, _, _, kind, _) in enumerate(norm):
             for m in ings:
                 holders.setdefault(m, []).append((lid, kind is not None))
+        mol_lines = {m: len(hl) for m, hl in holders.items()}
         dups = []
         for m, hl in sorted(holders.items()):
             sysl = sorted(l for l, loc in hl if not loc)
@@ -922,6 +1074,19 @@ class Engine:
                     dups.append({"mol_id": ms_[0], "name": self._dup_name(ms_[0], norm), "line_ids": sorted([lid_s, lid_l]),
                                  "level": "info", "kind": "same_class_topical", "mol_ids": ms_,
                                  "message": SAME_CLASS_TOPICAL_TEXT})
+        # two different molecules whose table row is flagged as one therapy given twice (two proton-pump inhibitors):
+        # a duplicate-therapy finding beside whatever the interaction row says
+        for i, (lid_i, ings_i, _, _, kind_i, _) in enumerate(norm):
+            for lid_j, ings_j, _, _, kind_j, _ in norm[i + 1:]:
+                if kind_i is not None or kind_j is not None:
+                    continue
+                for x, y in sorted({(min(a_, b_), max(a_, b_)) for a_ in ings_i for b_ in ings_j if a_ != b_}):
+                    row = pairs.get((x, y))
+                    if row is None or DUPLICATE_THERAPY not in (row.get("evidence") or ()):
+                        continue
+                    dups.append({"mol_id": x, "name": "%s + %s" % (self._dup_name(x, norm), self._dup_name(y, norm)),
+                                 "line_ids": sorted([lid_i, lid_j]), "level": "warning", "kind": "duplicate_therapy",
+                                 "mol_ids": [x, y], "message": DUPLICATE_THERAPY_TEXT})
         for lid, ings, _, _, _, _ in norm:
             ms = sorted(ings)
             for i in range(len(ms)):
@@ -930,6 +1095,7 @@ class Engine:
                     if p is not None and p["grade"] != "none":
                         sup["same_line"] += 1
         n = len(norm)
+        doses = [ln.get("dose") for ln in lines]
         for i in range(n):
             lid_i, ings_i, form_i, route_i, kind_i, er_i = norm[i]
             for j in range(i + 1, n):
@@ -977,7 +1143,9 @@ class Engine:
                             if n_ex is None and not prec:
                                 sup["local_route"] += 1
                                 lk = "+".join(sorted({ki, kj} - {None}))
-                                sp.append(self._sp(k[0], k[1], la, lb, g, "local_route", lk))
+                                d = self._sp(k[0], k[1], la, lb, g, "local_route", lk)
+                                d.update(self._condition_fields(*self._condition(k, norm, doses, i, j, mol_lines)))
+                                sp.append(self._carry(k, d))
                                 continue
                             absorbed = (PRECEDENCE_NOTE if prec else
                                         "local %s form, alert kept by exception %d%s" % (
@@ -985,9 +1153,16 @@ class Engine:
                             nts.append((ki or kj, lid_i if ki else lid_j, absorbed))
                         if g not in ALERT_GRADES:
                             sup["insufficient"] += 1
-                            sp.append(self._sp(k[0], k[1], la, lb, g, "insufficient"))
+                            cf = self._condition_fields(*self._condition(k, norm, doses, i, j, mol_lines))
+                            sp.append(self._carry(k, dict(self._sp(k[0], k[1], la, lb, g, "insufficient"), **cf)))
+                            ungraded.append(dict(self._ungraded(k, la, lb, na, nb), **cf))
                             continue
                         p = self._rec(k)
+                        met, ctext = self._condition(k, norm, doses, i, j, mol_lines)
+                        if met is False:  # never the conditional grade, never a silent drop
+                            ungraded.append(self._flagged(k, la, lb, na, nb, ctext))
+                            continue
+                        cf = self._condition_fields(met, ctext)
                         note = None
                         cond = p["form_condition"]
                         if cond:
@@ -1005,7 +1180,7 @@ class Engine:
                                 res = None  # cannot judge a condition on a local line that is absorbed
                             if res is False:
                                 sup["form_condition_not_met"] += 1
-                                sp.append(self._sp(k[0], k[1], la, lb, g, "form_condition_not_met"))
+                                sp.append(self._carry(k, dict(self._sp(k[0], k[1], la, lb, g, "form_condition_not_met"), **cf)))
                                 continue
                             if res is None:
                                 note = FORM_NOTE
@@ -1015,7 +1190,22 @@ class Engine:
                             note = txt if note is None else note + "; " + txt
                         fk = line_info[i]["form_known"] and line_info[j]["form_known"]
                         if not fk:  # form not known -> the alert stays, with the soft note
-                            note = APPLIES_NOTE if note is None else note + "; " + APPLIES_NOTE
+                            soft = APPLIES_NOTE
+                            if cond in APPLIES_NOTE_BY_COND:
+                                # r20d: only a drug whose unknown line leaves the condition open may be named
+                                ka = line_info[i if x < y else j]["form_known"]
+                                kb = line_info[j if x < y else i]["form_known"]
+                                named = None
+                                if drug == k[0] and not ka:
+                                    named = p["name_a"] or na
+                                elif drug == k[1] and not kb:
+                                    named = p["name_b"] or nb
+                                elif drug is None and ka != kb:  # either drug: the known line must not meet it
+                                    if _fcm(cond, *((fa, ra, era) if ka else (fb, rb, erb))) is False:
+                                        named = (p["name_b"] or nb) if ka else (p["name_a"] or na)
+                                if named:
+                                    soft = APPLIES_NOTE_BY_COND[cond].format(drug=named)
+                            note = soft if note is None else note + "; " + soft
                         act, atext, basis = p["action"], p["action_text"], p["text_basis"] or "table"  # the table value wins
                         miss = act in ("", "none") and g in ("contraindicated", "major")
                         if miss and g == "major" and not (atext or "").strip():
@@ -1029,12 +1219,21 @@ class Engine:
                             "rule_ids": list(p["rule_ids"]), "policy_id": p["policy_id"],
                             "action": act, "action_missing": miss, "action_text": atext, "text_basis": basis,
                             "mechanism": p["mechanism"], "evidence": list(p["evidence"]),
-                            "form_condition": cond, "form_note": note, "form_known": fk, "review_v": p["review_v"]})
+                            "form_condition": cond, "form_note": note, "form_known": fk, "review_v": p["review_v"], **cf})
+        alerts = [self._carry((a["mol_a"], a["mol_b"]), a) for a in alerts]
+        alerts = self._merge_alerts(alerts, line_info)
+
+        def merged_key(d):
+            return (tuple(sorted((d["line_a"], d["line_b"]))),
+                    tuple(sorted(self.merged.get(m, m) for m in (d["mol_a"], d["mol_b"]))))
+        alerted = {merged_key(a) for a in alerts}  # a merged twin's graded alert covers the pair
+        ungraded = sorted((d for d in ungraded if merged_key(d) not in alerted),
+                          key=lambda d: (d["mol_a"], d["mol_b"], d["line_a"], d["line_b"]))
         alerts.sort(key=lambda a: (RANK[a["grade"]], a["mol_a"], a["mol_b"], a["line_a"], a["line_b"]))
         sp.sort(key=lambda d: (d["reason"], d["mol_a"], d["mol_b"], d["line_a"], d["line_b"]))
         return {"table_id": self.table_id, "alerts": alerts, "duplications": dups,
                 "lines": sorted(line_info, key=lambda d: d["line_id"]),
-                "suppressed": sup, "suppressed_pairs": sp, "pairs_checked": checked,
+                "suppressed": sup, "suppressed_pairs": sp, "ungraded_pairs": ungraded, "pairs_checked": checked,
                 "timing_ms": (time.perf_counter() - t0) * 1000.0 if timing else 0.0}
 
     NSAID_ATC = ("M01AA", "M01AB", "M01AC", "M01AE", "M01AG", "M01AH", "M02AA")
@@ -1046,6 +1245,11 @@ class Engine:
         if codes:
             return any(c.startswith(self.NSAID_ATC) for c in codes)
         return "nsaid" in getattr(self, "mol_tags", {}).get(mol, ())
+
+    @staticmethod
+    def _condition_fields(met, text):
+        """{} for a row without a condition (carry() then sets both to null)."""
+        return {} if text is None else {"condition_evaluated": met is not None, "condition_text": text}
 
     @staticmethod
     def _sp(a, b, la, lb, grade, reason, local_kind=None):

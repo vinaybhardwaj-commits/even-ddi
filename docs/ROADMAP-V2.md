@@ -34,8 +34,8 @@ See [API.md](API.md) for the fields.
 
 ## Planned additions to v1
 
-These are additions to v1. They do not change what v1 callers already send or receive. None of them is built in service version `ddi-api-1.0.0`. Items 2 and 3 are planned for service version `ddi-api-1.0.1`. Item 1 is **v1.x**: it has no release number yet.
+These are additions to v1. They do not change what v1 callers already send or receive. None of them is built in service version `ddi-api-1.0.0`. Items 2 and 3 are planned for a later version. Item 1 is **v1.x**: it has no release number yet.
 
 1. **(v1.x) A native Go client and library**, for teams with Go monorepos. It would read the same table file and give the same answers as the service. Until then, use the service, the container, the Python library or the `ddi-check` command. The file layout is in [TABLE.md](TABLE.md).
-2. **(`ddi-api-1.0.1`) `new_items` and `active_items` mode.** Send the new orders and the active orders separately. The answer holds only pairs that involve a new order. Lines that could not be matched are still listed for every line, because an unmatched active line, or one with no interaction data, means the new order was not checked against it. Until it ships, filter by `line_id` (see [examples/INPATIENT.md](examples/INPATIENT.md)).
-3. **(`ddi-api-1.0.1`) An item `group` label.** A short optional text on each line, such as `home` or `discharge`. It is passed through and does not change the check. It helps when two lists are merged, for example at discharge.
+2. **(planned for a later version) `new_items` and `active_items` mode.** Send the new orders and the active orders separately. The answer holds only pairs that involve a new order. Lines that could not be matched are still listed for every line, because an unmatched active line, or one with no interaction data, means the new order was not checked against it. Until it ships, filter by `line_id` (see [examples/INPATIENT.md](examples/INPATIENT.md)).
+3. **(planned for a later version) An item `group` label.** A short optional text on each line, such as `home` or `discharge`. It is passed through and does not change the check. It helps when two lists are merged, for example at discharge.

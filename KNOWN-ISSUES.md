@@ -1,69 +1,83 @@
-# Known issues in v1.0.0
+# Known issues in v1.0.1
 
-**v1.0.0 is for integration and testing. Do not switch it on for live prescribing until this file is empty (v1.0.1).**
+**v1.0.1 is for integration and testing. Do not switch it on for live prescribing until this file is empty.**
 
-This list is complete as of the release. It comes from attack testing of the shipped code with the shipped table. The rule for every item is the same:
+This list is for v1.0.1 with table v1.1.4b, and its examples were checked on that table. The released v1.0.0 used table v1.0.5, which has more faults than this list: with that table, read the v1.0.0 list as well. The list is not proof that nothing else is wrong. The rule for every item is the same:
 
-- **What to do:** show the *could not check* notice (the line in `unresolved` or `no_interaction_data`) to the prescriber or pharmacist. Where an item says the checker is *silent* or gives a *lower grade*, a pharmacist must check that pair by hand. **Do not rely on silence.**
+- **What to do:** show the *could not check* or *not fully checked* notice (the line in `unresolved` or `no_interaction_data`) to the prescriber or pharmacist. Where an item says the checker is *silent* or gives the *wrong grade*, a pharmacist must check that pair by hand. **Do not rely on silence.**
 
-Section A is safe: the checker says it could not read the line. Sections B and C are not: the table data is wrong or incomplete, so the checker may show nothing, or a lower grade, for a real interaction. They are fixed by a table update (v1.0.1), not by new code.
+Section A is shown to the user: the checker says what it could not read. Sections B, D and F are not: the table or the reading is wrong or incomplete, and nothing may say so. Section G is flagged: the checker covers a wrong table row by checking both readings. Most are fixed table by table, not by new code.
 
-## A. Lines that answer "could not check" (safe)
+## A. Lines that are not checked, or checked only in part (shown)
 
-**What you see:** the line is listed as not checked and is compared with nothing.
+**What you see:** the line, or part of it, is listed as not checked. What is listed there is compared with nothing.
 
-1. **Shortened brand names.** A brand written without its variant or form answers *could not check* when the brand has several products with different ingredients. This is deliberate: guessing would sometimes name the wrong drug. Example: `Ecosprin 75`. Other examples: TENGLYN, Cap Fole, Coldex, Zepodox, Bactoking, Rhinosh, Arispod, Zocin, Raycin, TUSQ X 100ML SYP. A variant written out in full (for example Zerodol MR, Pan D, Rabekind DSR, Amlozaar TAB, Dolo 650, Pan 40) is read correctly, and so is `Tab Aspirin 75mg`.
-2. **About 20 exact brands and formulary texts also answer "could not check"**, even when written exactly as listed. Named: REMARCH, CROCIN 60 ML SYP, MUCINAC, CIPLADINE, BEVAC, HUMINSULIN, ZYTEE, the brand keys LPG1 and GMP2, ACTH INJECTION (a policy question), and BONE C CAP (the table lists no ingredients for it).
-3. **Ward abbreviations** such as `KCL`, `Inj KCl 20 mEq in 500 ml NS`, `Potchlor`, `RL`, `NS 500 ml`, `D5`, and `RL EUROPORT` and `ASHLYTE P` (two table rows disagree on their ingredients).
-4. **Names awaiting a pharmacist's confirmation.** Some brand names are held back until a pharmacist confirms which product they mean (for example Tendonet Forte and Nervirun Plus, and brands no reader could establish). They answer *could not check*.
+1. **Some brand or formulary item names stand for several products.** When every product shares a medicine, that medicine is checked and the line is marked partly checked (`partly_checked`). The other medicines are listed as not checked (`not_in_every_product`): pairs with them are not looked for. Examples: `Pantocid`, `Ondem 4`, `Azithral 500`, `Zyrtec`. `Ondem` is one of these: it is read as ondansetron, because some products sold as Ondem also hold paracetamol. The paracetamol (shown as `acetaminophen`) is listed as not checked, so pairs with it are not looked for. A shared reading treats an isomer as a different medicine (for example cetirizine and levocetirizine), so a brand that mixes them is read partly.
+2. **Other shortened names** answer *could not check* when the products they could mean differ. This is deliberate: guessing would sometimes name the wrong drug. Examples: Cap Fole, Syp Coldex, Zepodox, Bactoking, Rhinosh, Arispod, Zocin, Raycin, Okacet, Doxepin, Procaine, Cyclopam, and the misspellings ioprost and amloride. `Tab Nise 100mg` answers the same (`Nise 100` is read). `Myo MR`, `Myo MR 150` and `Myo MR OD 450`, typed without the hyphen, also answer *could not check*: they are a tolperisone brand that this table also names under an alias for inositol (`Myo-MR 150mg Tablet`, written in full, is read). A variant written out in full (for example Zerodol MR, Pan D, Rabekind DSR, Amlozaar TAB, Dolo 650, Pan 40) is read, and so is `Tab Aspirin 75mg`.
+3. **Some brands stay unchecked even though their products share a medicine,** because the table holds one substance under two names (for example Appcyp Syrup, Burnheal Cream, Clavora Cream).
+4. **Some exact names also answer "could not check"**, even when written exactly as listed: the brand keys LPG1 and GMP2, and ACTH INJECTION (a policy question).
+5. **Ward abbreviations** such as `Inj KCl 20 mEq in 500 ml NS`, `Potchlor`, `RL` and `D5`.
+6. **Names awaiting a pharmacist's confirmation.** Some brand names are held back until a pharmacist confirms which product they mean (for example Tendonet Forte and Nervirun Plus, and brands no reader could establish). They answer *could not check*.
 
-**What to do:** show the notice. Never treat the line as having no interaction.
+**What to do:** show the notice. Never treat the line, or the part not checked, as having no interaction.
 
-## B. Silent: the medicine is read as something else, so a real interaction is not shown
+## B. Silent: a medicine or a pair is missing, so a real interaction is not shown
 
-Each line below is read as another drug, or part of the product is missing. The missed interaction shown is one example of each.
-
-| Line as written | Read as | Should be | Example of a missed interaction |
+| Line as written | What happens | What is missing | Example of a missed interaction |
 |---|---|---|---|
-| Doxepin | doxepin | doxylamine + vitamin B6 (a brand called Doxepin) | doxylamine + dextromethorphan (moderate) |
-| Procaine | procaine | procaine benzylpenicillin (penicillin G) | penicillin G + amikacin (major) |
-| Candid Mouth (paint) | clotrimazole | clotrimazole + lidocaine + choline | lidocaine + acetazolamide (major) |
-| Potentox 125 mg/500 mg and 250 mg/1000 mg | amikacin only | amikacin + cefepime | cefepime + chloramphenicol (moderate) |
-| Ringer Lactate, Ringer's lactate 1 L, Inj Ringer lactate 500 ml | one molecule with no potassium | calcium chloride + potassium chloride + sodium chloride + lactate | potassium + spironolactone or amiloride (major) |
-| Sodium Chloride (a product of glucose + sodium chloride) | sodium chloride | glucose + sodium chloride | one moderate row |
-| S AMLODIPINE (four ward forms) | amlodipine | levamlodipine | levamlodipine rows |
-| DAILY IRON TAB | iron | ferrous ascorbate + levomefolate | iron-salt rows |
-| HAEMACCEL 500ML INF | contains potassium iodide | potassium chloride (the table lists potassium iodide: wrong data) | potassium chloride + spironolactone (major) |
-| MOVICOL 13.81GM POWDER | sodium chloride + macrogol | also potassium chloride and sodium bicarbonate (the table row lacks them; the other Movicol entry is right) | potassium + spironolactone, or + ramipril (major) |
-| Double-salt texts (37 lines), for example `magnesium sulfate hydrochloride`, `potassium acetate maleate`, `zinc sulphate maleate`, `calcium gluconate HCl`, `thiopental sodium`, `sodium citrate maleate`, `silver nitrate maleate`, `cyproterone acetate sodium`, `estrone sulfate sodium` | the parent ion or the other salt | the salt that was written | the written salt's own rows (major with dolutegravir, captopril, penicillamine, amikacin) |
-| ioprost (a misspelling) | latanoprost | iloprost | iloprost + omacetaxine (major) |
+| Sodium chloride (any strength, including `NS 500 ml`) | read as sodium chloride; no alert and no notice with the medicines on the right | the table holds no row for these pairs | with fluoxetine, sertraline, escitalopram, duloxetine, venlafaxine or vasopressin |
+| Sodium Chloride (a product of glucose + sodium chloride) | read as sodium chloride | glucose | glucose + fluoxetine (moderate) |
+| ASHLYTE P (written alone) | read as glucose only | the electrolytes, among them potassium chloride (the formulary item's full text lists them) | potassium + spironolactone |
+| Candid Mouth Paint | read as clotrimazole | lidocaine + choline | lidocaine + acetazolamide (moderate) |
+| Crocin, Crocin 500 tab | read as paracetamol only | caffeine, which some Crocin products also hold (for example Crocin Pain Relief Tablet) | pairs with caffeine are not looked for |
+| A few whole-text salt names, such as `sodium chloride maleate`, `sodium chloride sulfate` and `sodium chloride hydrochloride maleate` | read as sodium chloride, from correction rows in the table itself | whatever the other salt word stood for | pairs of that medicine are not looked for |
 
-Behind several of these the table holds the same drug twice, under two ids, with the interaction rows on only one: thiopental and thiopental sodium; iron sucrose and iron; Ringer lactate and its salts; levamlodipine and amlodipine.
+**Nimesulide with an anticoagulant.** Nimesulide with warfarin or with rivaroxaban gives no alert and no notice with this table: both medicines are known, but the table holds no row for these pairs. A later table adds these rows. Other NSAIDs with warfarin do alert (ibuprofen and diclofenac with warfarin both show `major`). A pharmacist must check nimesulide with any anticoagulant by hand.
 
-**What to do:** show the notice where there is one. For these drugs a pharmacist must review the prescription by hand. Do not read silence as "no interaction".
+**Fewer ingredients than the product holds.** A few brand products in this table list fewer ingredients than the product holds (for example a metformin + glimepiride tablet read as metformin only). Pairs with the missing ingredient are not found. Fixed table by table.
+
+**Wrong or missing medicine on a brand row.** A few brand rows carry the wrong medicine, or only a label instead of the medicines in the product (for example `Electrolytes` for AROLYTE P INFUSION, which shows as not checked). Fixed table by table.
+
+A brand name that is also an ordinary word ('Match') still reads as its veterinary ingredient when written alone, with a release-variant word such as XR, or inside a combination line; that ingredient has no interaction rows, so no warning is lost, but the line counts as checked.
+
+**What to do:** show the notice where there is one. For these products a pharmacist must review the prescription by hand. Do not read silence as "no interaction".
 
 ## C. Shown at a lower grade than the table holds
 
-| Line | Read as | Should be | Effect |
-|---|---|---|---|
-| Cyclopam | dicyclomine + simethicone | acetaminophen + dicyclomine | ethanol + acetaminophen is shown lower than major |
-| amloride (a misspelling) | atenolol + amlodipine | amiloride | amiloride + spironolactone (contraindicated) is shown lower |
-
-**What to do:** have a pharmacist check these by hand. Do not rely on the grade shown.
+The two lines listed here for v1.0.0 (Cyclopam and the misspelling amloride) now answer *could not check* (section A).
 
 ## D. Read as written, but not what was meant
 
-These are not wrong drugs: the checker reads the words it was given. The result can still miss part of the product.
+These are not wrong drugs: the checker reads the words it was given. The result can still miss part of what was meant.
 
-1. **`Ispaghula+Lactulose(Lactitol)`** (three ward forms). The text names lactitol, so it is read as ispaghula + lactitol. The product meant is ispaghula + lactulose.
-2. **A bare brand stem never adds a variant that was not written.** `syp dapaglyn (500mg)` is read as dapagliflozin only. `dapaglyn` is not `dapaglyn M` (with metformin): write the variant out.
+1. **A bare brand stem never adds a variant that was not written.** `syp dapaglyn (500mg)` is read as dapagliflozin only. `dapaglyn` is not `dapaglyn M` (with metformin): write the variant out.
+2. **The word `oral` inside a line is not read as the route.** `Betamethasone cream oral` or `Warfarin oral` gives no route from that word. Send the route in its own field, `route`.
+3. **A line's words can contradict its form.** If a line's own words contradict its form (for example an injection word on a tablet brand), the checker follows the words. This can take out a by-mouth-only pair: it raises no alert and is listed in `suppressed_pairs`. Send the form and route in their own fields, `form` and `route`.
 
-**What to do:** write the full product name, and have a pharmacist review a line that gives only the stem of a brand with variants.
+**What to do:** write the full product name, send the form and route in their own fields, and have a pharmacist review a line that gives only the stem of a brand with variants.
 
-## E. Table v1.0.5 reports `refuted: false`
+## E. The table's `refuted` flag
 
-Table v1.0.5 reports `refuted: false`. Its independent review passed, but the result is not yet written into the table file; v1.0.1 ships a table that reports true. Under the rule in docs/API.md this is one more reason v1.0.0 is for integration and testing, not live prescribing.
+Table v1.1.4b reports `refuted: false`. The field is written when the table is built; its review was done separately, after the build, and passed. Check the flag of the table you run (`/v1/version`). Under the rule in docs/API.md a table that reports `false` is for integration and testing, not live prescribing.
+
+## F. Shown at a higher grade than signed
+
+**Domperidone pairs shown as a hard stop.** In this table, domperidone with each of these 21 medicines shows as `contraindicated`, although our clinical lead signed these pairs as a pop-up (`major`): amiodarone, azithromycin, chloroquine, cilostazol, ciprofloxacin, clarithromycin, erythromycin, escitalopram, fluconazole, haloperidol, hydroxychloroquine, ivabradine, levofloxacin, levosulpiride, moxifloxacin, ondansetron, oxaliplatin, propofol, sevoflurane, sotalol, terlipressin. A pair such as `Tab Domstal 10mg` with `Tab Ondem 4mg` (domperidone with ondansetron) shows a `contraindicated` alert, a hard stop, where the agreed grade is lower, a pop-up warning. A later table lowers it.
+
+**What to do:** treat the stop as the cautious reading. Ask a pharmacist before overriding your system's rule for a hard stop.
+
+## G. Wrong table rows that the checker covers (flagged)
+
+**What you see:** both medicines are checked and the line carries `sources_disagree`.
+
+| Line | What the table row holds | What the checker does |
+|---|---|---|
+| The hospital formulary items for NovoRapid (FlexPen and PenFill) | regular insulin only | also checks insulin aspart and flags the line |
+| The hospital formulary items for Human Mixtard 30/70 and Insugen 30/70 injection | regular insulin only | also checks isophane insulin and flags the line |
+| Doxepin Tablet | a brand row of that name holds doxylamine + vitamin B6 | also checks doxepin and flags the line; the line is read as three ingredients (doxepin, doxylamine, vitamin B6) and carries `sources_disagree` |
+
+**What to do:** show the flag. A pharmacist confirms which medicine was meant.
 
 ## When this file is empty
 
-Table fixes for sections B to D, and the confirmed names in section A, are planned for v1.0.1. When that release has passed testing, this file is emptied and live prescribing can be considered.
+Table fixes for sections B and F, and the confirmed names in section A, are planned for later tables. When a release with such a table has passed testing, this file is emptied and live prescribing can be considered.

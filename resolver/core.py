@@ -17,15 +17,43 @@ TIERS = ("formulary_code", "exact_alias", "brand", "confirmed_fix", "interaction
          "combination", "token_longest", "fuzzy")
 _SEP = re.compile(r"\s*(?:\+|&|,|(?<!\d)/|/(?!\d)|;|\s+and\s+)\s*")   # "30/70" is not a split
 _PAREN = re.compile(r"\([^()]*\)")
+_PLUS = re.compile(r"\s+plus\s+")
 SALT_WORDS = frozenset({
     "sodium", "potassium", "calcium", "magnesium", "hydrochloride", "dihydrochloride", "hcl", "hydrobromide",
     "mesylate", "mesilate", "sulfate", "sulphate", "phosphate", "maleate", "tartrate", "bitartrate", "citrate",
     "acetate", "succinate", "besylate", "besilate", "tosylate", "oxalate", "fumarate", "nitrate", "lactate",
     "gluconate", "diethylamine", "dihydrate", "trihydrate", "monohydrate", "anhydrous"})
+# r15h (R1): words that turn one substance into another table id of it: salt / ion words, then hydrate / physical-form words
+_SUB_SALT = SALT_WORDS | frozenset("""hydroxide oxide carbonate bicarbonate chloride bromide iodide silicate trisilicate
+    aluminometasilicate disodium dipotassium monosodium dibasic monobasic acefyllinate silver ammonium choline lysine
+    arginine meglumine tromethamine olamine epolamine ethanolamine diolamine propionate dipropionate furoate valerate
+    butyrate benzoate stearate palmitate estolate ethylsuccinate pamoate embonate malate ascorbate salicylate glycinate
+    aspartate orotate pidolate""".split())
+_SUB_HYDRATE = frozenset("""hydrate hydrated hemihydrate sesquihydrate monohydrate dihydrate trihydrate tetrahydrate
+    pentahydrate heptahydrate anhydrous dried micronised micronized colloidal light heavy liposomal dispersible""".split())
+_SPELL = {"aluminium": "aluminum", "sulphate": "sulfate", "ferrous": "iron", "ferric": "iron", "tricholine": "choline"}
+_IRON_NAME = re.compile(r"(?:iron(?! oxide)|ferrous (?!oxide|cation)|ferric (?!oxide|ammonium ferrocyanide|chloride|sulfate|subsulfate|cation))")
+_FOLATE_NAMES = frozenset({"folic acid", "levomefolate", "5-methyltetrahydrofolic acid"})
+_ION_BASE = {"calcium", "magnesium"}   # two salts of one of these are the ion twice ("calcium carbonate" / "calcium citrate")
 ANTACID_TERMS = ("aluminium hydroxide", "aluminum hydroxide", "magnesium hydroxide", "magaldrate", "oxetacaine",
                  "oxethazaine", "simethicone", "sucralfate")
 LOCAL_ROUTES = {"topical", "ophthalmic", "otic", "nasal", "vaginal"}
 LOCAL_FORMS = {"topical", "ophthalmic", "otic", "nasal", "vaginal", "cream", "ointment", "lotion", "paste", "liniment"}
+
+
+def _osa(a, b, limit):
+    """True when the edit distance (insert, delete, replace, swap of neighbours) of a and b is <= limit."""
+    if abs(len(a) - len(b)) > limit:
+        return False
+    two, prev = None, list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+        cur = [i] + [0] * len(b)
+        for j in range(1, len(b) + 1):
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] != b[j - 1]))
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                cur[j] = min(cur[j], two[j - 2] + 1)
+        two, prev = prev, cur
+    return prev[-1] <= limit
 
 
 def _is_local(form, route):
@@ -35,6 +63,19 @@ def _is_local(form, route):
 
 
 _AMBIG = "ambiguous"
+_HELD = "line_held"                     # alias kinds that rule on a whole line only
+_DOSED = "line_ruling_dosed"           # a whole-line ruling that holds only for a dosed line, never a % / anaesthetic one
+_RULED = ("line_ruling", _HELD, _DOSED)
+_PERCENT = re.compile(r"%|(?<![a-z])percent(?![a-z])")
+_ANAESTHETIC = frozenset(("anaesthetic", "anesthetic", "anaesthesia", "anesthesia", "local"))
+
+
+def _solution_written(folded):
+    """The line carries a percentage concentration or says it is a (local) anaesthetic."""
+    return bool(_PERCENT.search(folded) or _ANAESTHETIC.intersection(N.light(folded).split()))
+_EARLIER = "earlier_item_text"        # alias kind: the text an item carried before it was corrected
+_NOT_ALL = "not_in_every_product"   # r15h (R2): an ingredient left out of a shared read
+_DISAGREE = "sources_disagree"   # r15d: code and text name different drugs
 _PREFIX_CAP = 2000
 _FUZZY_MAX_KEY = 48
 _BRAND_ROW = re.compile(
@@ -103,6 +144,12 @@ def _mols(cell):
     return tuple(sorted({int(x) for x in cell.replace(",", ";").split(";") if x.strip()}))
 
 
+def _note(st, sets):
+    """Candidate sets from a source v1.0.0 had: kept for `candidate_sets` and, apart, for the v1.0.0 `candidates`."""
+    st.setdefault("candidates", []).extend(sets)
+    st.setdefault("v1", []).extend(sets)
+
+
 class _Item:
     __slots__ = ("code", "text", "form", "route", "mols", "reason", "generic", "pc")
 
@@ -124,6 +171,7 @@ class Resolver:
         self.release = {}
         self.names = {}
         self.alias = {}       # key -> (mols tuple | None if ambiguous, tier)
+        self._ruled = {}      # key -> (alias kind, mols): a ruling on the line that is exactly this name
         self.link = {}        # key -> mols tuple | None
         self._word_order = None
         self.item_code = {}   # casefolded code -> _Item
@@ -213,12 +261,22 @@ class Resolver:
             keys = [N.light(k) for k in keys]
         single, multi = {}, {}
         self._inn = set()
+        self._inn_mols = {}
+        self.alias_amb = {}
+        ruled = {}
+        self._earlier = set()
         for key, r in zip(keys, rows):
+            if r[ik].strip() in _RULED:
+                ruled.setdefault((key, r[ik].strip()), set()).add(int(r[im]))
+                continue                  # a whole-line ruling is no alias: it never answers for a word inside a line
             if not key or N.form_only(key):
                 continue                  # res11c D1: a form word (cream, gel, tablet ...) is never an alias on its own
             if r[ik].strip() in ("preferred", "rxnorm"):
                 self._inn.add(key)        # res11d (142.1): the molecule's own INN / RxNorm name, not an abbreviation / synonym
-            e = (int(r[im]), r[ik].strip() == "confirmed_fix")
+                self._inn_mols.setdefault(key, set()).add(int(r[im]))
+            if r[ik].strip() == _EARLIER:
+                self._earlier.add(key)
+            e = (int(r[im]), r[ik].strip() in ("confirmed_fix", _EARLIER))
             first = single.get(key)
             if first is None:
                 single[key] = e
@@ -228,6 +286,7 @@ class Resolver:
                     multi[key] = [first, e]
                 else:
                     lst.append(e)
+        self._ruled = {k: (kind, tuple(sorted(m))) for (k, kind), m in ruled.items()}
         self.alias = {k: ((m,), "confirmed_fix" if fix else "exact_alias") for k, (m, fix) in single.items()}
         for key, lst in multi.items():
             allm = {m for m, _ in lst}
@@ -238,6 +297,7 @@ class Resolver:
                 self.alias[key] = ((next(iter(allm)),), "exact_alias")
             else:
                 self.alias[key] = (None, "exact_alias")
+                self.alias_amb[key] = tuple(sorted(allm))
 
     def _build_items(self):
         for r in self._dicts_of("formulary_items"):
@@ -446,6 +506,59 @@ class Resolver:
             return None                   # res11c D1: nothing but salt + form words remain: never a molecule
         return parent if len(parent) >= 4 else None
 
+    def _written_salt(self, v, parent, pmols):
+        """The longest part of v around `parent` that is itself a molecule with pair rows other than the parent's."""
+        toks, p = v.split(), parent.split()
+        at = next((i for i in range(len(toks) - len(p) + 1) if toks[i:i + len(p)] == p), None)
+        if at is None:
+            return None
+        for n in range(len(toks) - 1, len(p), -1):
+            for i in range(max(0, at + len(p) - n), min(at, len(toks) - n) + 1):
+                a = self.alias.get(" ".join(toks[i:i + n]))
+                if a and a[0] is not None and a[0] != pmols and any(self.has_pairs(m) for m in a[0]):
+                    return tuple(a[0])
+        return None
+
+    def _first_written_salt(self, v):
+        """v is no name of the table, but a leading part of it that ENDS in a salt / ion word is a molecule with pair rows,
+        and exactly one more salt name follows (hydrate words aside):
+        two salt names run together at entry -> that molecule (the salt written first).
+        A real salt ("thiopental sodium") is a name of the table as a whole, so it never gets here."""
+        if v in self.alias or v in self.link or v in self.brand_idx or v in self.item_text:
+            return None
+        toks = v.split()
+        n0, found = 0, None
+        for n in range(2, len(toks)):
+            if toks[n - 1] in _SUB_SALT or toks[n - 1] == "hcl":
+                head = " ".join(toks[:n])
+                a = self.alias.get(head) or self.alias.get(head.replace("sulphate", "sulfate"))
+                # a longer head that reads as the same molecule ("zinc sulfate sodium") is itself a run-together
+                if a and a[0] is not None and any(self.has_pairs(m) for m in a[0]) and (not found or a[0] != found[0]):
+                    n0, found = n, a
+        if not found or any(t not in SALT_WORDS for t in toks[n0:]) \
+                or sum(t not in _SUB_HYDRATE for t in toks[n0:]) != 1:
+            return None       # not exactly one more salt name: left to the stray-salt-word rule
+        return found
+
+    def _ruled_name(self, folded):
+        """-> (alias kind, mols) when the line is exactly a ruled name, strength and form words aside; else None.  A
+        longer brand name or formulary text written in full keeps its own reading, and two or more bare numbers
+        ("30/70") name a preparation: no ruling."""
+        v2 = N.stripped(folded)
+        words = v2.split()
+        keys = [v2]
+        if sum(w.isdigit() for w in words) == 1:
+            keys.append(" ".join(w for w in words if not w.isdigit()))
+        for k in keys:
+            if k in self._ruled:
+                if self._ruled[k][0] == _DOSED and _solution_written(folded):
+                    return None
+                line = N.light(folded)
+                if line != k and (line in self.item_text or self._brand_sets(line)):
+                    return None
+                return self._ruled[k]
+        return None
+
     def _salt_ok(self, full, parent):
         """Strip to the parent only when the full name is no alias, or its molecule(s) have no pairs while the parent has."""
         if full is None:
@@ -506,7 +619,7 @@ class Resolver:
                                                 for m in h.mols)):
                         dropped.append(part.strip())
                         continue
-                m, why, _ = self._part(part)
+                m, why, _ = self._part(part, own=True)
                 if why or not m or not set(m) <= set(it.mols):
                     partial = True
             it.pc = (partial, dropped)
@@ -551,24 +664,50 @@ class Resolver:
         if h is None or not h.mols:
             return h
         extra = self._item_vs_brand(it)
-        if not extra:
+        if extra is None:
             return h
         h.mols = tuple(sorted(set(h.mols) | set(extra)))       # union of item and brand sets, flagged
         h.extras = dict(h.extras, _disagree=True)
         return h
 
     def _item_vs_brand(self, it):
-        """Molecules the same table's brand rows for the item's name carry and the item lacks (None when they agree)."""
+        """Molecules the same table's brand rows for the item's name carry and the item lacks (None when they agree;
+        () when an insulin item only lists MORE than its brand rows: nothing to add, still a disagreement)."""
         key = N.light(it.text)
         if not key:
             return None
         sets = self._family_sets(key)
-        if not sets or it.mols in sets:
-            return None                     # no brand rows, or some brand row of that name agrees with the item
+        if not sets:
+            return self._insulin_brand_part(it)
+        if it.mols in sets:
+            return None                     # some brand row of that name agrees with the item
         extra = sorted({m for s_ in sets for m in s_ if m not in it.mols})
         if not extra:
             return None
         return tuple(extra)
+
+    def _insulin_brand_part(self, it):
+        """v101t: a "<generic>-<BRAND>" item text with no brand rows of its own: where the brand rows of the BRAND part
+        (or of its first word) hold another insulin than the insulin(s) the item lists ('insulin -NOVORAPID FLEXPEN': regular vs aspart),
+        those are the extra molecules; () when the item lists them all plus another the brand rows lack.  Insulins only: brand parts of other items are too loose a key."""
+        def insulins(ms):
+            return bool(ms) and all("insulin" in self.names.get(m, "").lower() for m in ms)
+        generic = N.light(it.generic)
+        if not generic or not insulins(it.mols):
+            return None
+        for i, c in enumerate(it.text):
+            if c == "-" and N.light(it.text[:i]) == generic:
+                brand = N.light(it.text[i + 1:])
+                if not brand:
+                    return None
+                # the brand part, else its first word ('NOVORAPID PENFIL': no brand row spells the device that way)
+                sets = self._family_sets(brand) or self._family_sets(brand.split()[0])
+                if not sets or it.mols in sets or not all(insulins(s_) for s_ in sets):
+                    return None
+                held = {m for s_ in sets for m in s_}
+                extra = tuple(sorted(held - set(it.mols)))
+                return extra if extra or set(it.mols) - held else None
+        return None
 
     def _line_multi(self, folded):
         return len([x for x in self._split_parts(N.strip_text(folded)) if N.light(x)]) >= 2
@@ -585,6 +724,7 @@ class Resolver:
                 unchecked.append({"text": part.strip(), "reason": why})
             elif m:
                 out.update(m)
+                unchecked.extend(ex.get("_unchecked", ()))
         return tuple(sorted(out)), unchecked
 
     def _exact(self, v, st):
@@ -611,12 +751,22 @@ class Resolver:
             elif st.get("item") is None:
                 st["item"] = items[0]
         a = self.alias.get(v)
+        if not st.get("multi"):
+            first = self._first_written_salt(v)
+            if first:
+                return _Hit(first[0], first[1], extras={m: {"salt_stripped": True} for m in first[0]})
         parent = self._salt_parent(v)
         if parent is not None and v not in self.link and not st.get("multi"):
             # the salt strip is for ONE component; a multi-part line is split first (_combination)
             # salt words stripped: the parent molecule is looked up FIRST
             pa = self.alias.get(parent)
             if pa and pa[0] is not None and self._salt_ok(a, pa):
+                written = self._written_salt(v, parent, pa[0])
+                if written:
+                    # r15b: stray salt words around a written salt: could-not-check, never the bare ion
+                    st["ambiguous"] = True
+                    st.setdefault("candidates", []).extend([written, tuple(pa[0])])
+                    return _Hit(None, "ambiguous")
                 h = _Hit(pa[0], pa[1], extras={m: {"salt_stripped": True} for m in pa[0]})
                 return self._upgrade(h, parent) if pa[1] == "exact_alias" else h
         if a:
@@ -664,9 +814,21 @@ class Resolver:
                 if N.form_only(key):
                     continue
                 a = self.alias.get(key)
-                if a and a[0] is not None and len(a[0]) == 1 and a[0][0] not in mols and self.has_pairs(a[0][0]):
-                    out.add(a[0][0])
+                if a and a[0] is not None:
+                    said = a[0] if len(a[0]) == 1 else ()
+                else:
+                    # v101t: an INN the table marks ambiguous ('doxepin') still names its own molecule(s) in a brand line
+                    said = self._inn_mols.get(key, set()) if a else set()
+                    said = () if said & set(mols) else said
+                out.update(m for m in said if m not in mols and self.has_pairs(m))
         return out
+
+    def _exact_line(self, line):
+        """res11d (i): the whole line is a formulary item's exact text or an exact brand name: it is never
+        second-guessed by the stripped-variant / short-abbreviation rules (those are for stripped, shortened or partial text).
+        v101: a brand name whose rows list NO ingredients has no set of its own that could win, so it gets no exemption:
+        a molecule that only shares one of its words ('Elm 0.5mg Tablet' -> elm extract) is judged like any stripped hit."""
+        return line in self.item_text or bool(self._brand_sets(line))
 
     def _exact_variants(self, vs, st):
         line = st.get("line")
@@ -676,21 +838,57 @@ class Resolver:
             h = self._exact(v, st)
             if h:
                 h.full = (v == line)          # the matched key IS the whole line: only then may it supply a form
-                if h.mols and h.tier in ("exact_alias", "interaction_link", "formulary_code", "brand") and (
+                if h.mols and not st.get("own") and not self._exact_line(whole) and h.tier in (
+                        "exact_alias", "interaction_link", "formulary_code", "brand") and (
                         v not in wholes or (h.tier == "exact_alias" and v not in self._inn)):
                     # res11d (A/B/C): a stripped variant must not silently become another molecule / product
                     cf = self._stripped_conflict(whole, v, h, st.get("strip"), v not in wholes)
                     if cf:
-                        st.setdefault("candidates", []).extend(cf)
+                        _note(st, cf)
                         return _Hit(None, "ambiguous")
+                if h.mols and h.tier == "confirmed_fix" and v not in wholes and not st.get("own") \
+                        and not self._exact_line(whole):
+                    cf = self._own_name_conflict(v, h, st.get("strip") or whole)
+                    if cf:
+                        _note(st, cf)
+                        return _Hit(None, "ambiguous")
+                if h.mols and h.tier == "exact_alias" and v != whole and v not in self._inn and (
+                        (whole in self.brand_idx and not self._brand_sets(whole))
+                        or self._written_bare_brand(st.get("strip") or whole)):
+                    # v101t: the line is a brand listed WITHOUT ingredients, and only a word of it is a synonym of a
+                    # molecule ('Match 150mg Injection', 'match' -> lufenuron): could-not-check, the reading listed.
+                    # v101f4: the same brand written with a strength and / or short form words ('Inj Match 150mg')
+                    _note(st, [tuple(h.mols)])
+                    return _Hit(None, "ambiguous")
                 if h.mols and st.get("ambiguous") and h.tier != "ambiguous":
                     # a longer variant of the line was ambiguous (brand rows / alias disagree) and a shorter
                     # variant now resolves: the sources disagree, so the line is ambiguous, never the shorter key's set
                     prior = [s_ for s_ in st.get("amb_sets", ()) if s_ != h.mols]
-                    st.setdefault("candidates", []).extend([tuple(h.mols)] + prior[:5])
+                    _note(st, [tuple(h.mols)] + prior[:5])
                     return _Hit(None, "ambiguous")
                 return h
         return None
+
+    def _written_bare_brand(self, strip):
+        """v101f4: the name words of the line (strength, numbers, form / route / frequency words out, variant words
+        kept) are exactly those of some brand, and NO brand with those words lists any ingredient."""
+        self.warm()
+        self._ensure_vindex()
+        rows = self._vidx.get(self._vtoks(strip.split()))
+        return bool(rows) and not any(self._brand_mols(j) for j in rows)
+
+    def _own_name_conflict(self, v, h, strip):
+        """v101t: a confirmed name fix answers for its own key `v`.  Where the line has MORE name words than the key
+        ('Myo MR 150', fix of 'myo') and brand rows carry exactly those words with sets lacking the fix's molecule(s),
+        -> the candidate sets, else None."""
+        self.warm()
+        self._ensure_vindex()
+        q = self._vtoks(strip.split())
+        if q == self._vtoks(v.split()):
+            return None
+        sets, _ = self._fam_sets(self._vidx.get(q, []))
+        bad = sorted(s_ for s_ in sets if not set(h.mols) <= set(s_))
+        return [tuple(sorted(h.mols))] + bad[:5] if bad else None
 
     # ------------------------------------------------------------------ brand families (C2)
     _NUMTOK = re.compile(r"^\d+(?:mg|mcg|g|ml|iu|u|l|kg|gm|gms|meq|mmol)?$|^(?:mg|mcg|g|ml|iu|u|l|kg|gm|gms|meq|mmol)$")
@@ -731,12 +929,9 @@ class Resolver:
 
     def _fam_sets(self, rows, pf=None, nums=None):
         """rows -> (list of distinct non-empty ingredient sets, rows used).  A form word in the line narrows the
-        rows when at least one row has that form; so do the line's numbers (res11d: 'Larinate 200 Kit' picks the
-        200 sibling) when at least one row's name carries all of them."""
-        if nums:
-            keep = [j for j in rows if nums <= set(self._NUM.findall(self._bkey[j]))]
-            if keep:
-                rows = keep
+        rows when at least one row has that form.  (`nums` is accepted and ignored: see below.)"""
+        # res11d (iii)/(iv): a number in the line NEVER narrows the family to one sibling (the strength can
+        # match more than one product, and a number pick dropped a sibling's ingredient: 'VOGLISTAR GM 1 TAB 1g').
         if pf:
             keep = [j for j in rows if N.canonical_form(self._bform[j].partition(",")[0]) == pf]
             if keep:
@@ -748,7 +943,23 @@ class Resolver:
                 sets.setdefault(m, j)
         return sets, rows
 
+    def _v1_family(self, rows, st, nums, guard):
+        """The v1.0.0 `candidates` of one family answer.  v1.0.0 listed them after narrowing by the line's numbers;
+        this list is output only and picks nothing."""
+        pf, full = st.get("pf_v1"), rows
+        if nums:
+            rows = [j for j in rows if nums <= set(self._NUM.findall(self._bkey[j]))] or rows
+        sets = self._fam_sets(rows, pf)[0]
+        if guard and len(sets) == 1:
+            sets = {m for m in (self._brand_mols(j) for j in full) if m} if len(
+                {self._brand_mols(j) for j in full}) > 1 else ()
+        elif len(sets) < 2:
+            sets = ()
+        if sets:
+            st.setdefault("v1", []).extend(sorted(sets)[:6])
+
     def _fam_hit(self, rows, st, pf=None, key=None, nums=None, guard=False):
+        self._v1_family(rows, st, nums, guard)
         rows0 = rows
         sets, rows = self._fam_sets(rows, pf, nums)
         if not sets:
@@ -803,6 +1014,40 @@ class Resolver:
             lo += 1
         return out, False
 
+    def _base_with_siblings(self, toks, key_toks, base, st, pfx, nums):
+        """_widened's answer.  The v1.0.0 `candidates` of this step are those of one family answer over the base rows
+        and their siblings together."""
+        before = list(st.get("v1", ()))
+        h = self._widened(toks, key_toks, base, st, pfx, nums)
+        st["v1"] = before
+        fpb = self._form_picks_base(toks, base, st.get("pf_v1"))
+        sib, over = ([], False) if fpb else self._siblings(key_toks, base)
+        if not over:
+            self._v1_family(base + sib, st, nums, not fpb)
+        return h
+
+    def _widened(self, toks, key_toks, base, st, pfx, nums):
+        """res11d (iii): the exact-stem rows decide exactly as in r11c; longer siblings ('Fole I', 'Coldex AM')
+        may only WIDEN that answer to ambiguous - a sibling is never the narrowed pick, and a stem whose own rows carry
+        no ingredient set never borrows a sibling's.  A line that IS a formulary item's text with the item's form on a
+        stem row (or an exact formulary text whose own family is one set) names that row, so siblings are no candidates."""
+        key = " ".join(key_toks)
+        h0 = self._fam_hit(base, st, pfx, key, nums,               # the r11c answer, under the guard's rule
+                           not self._form_picks_base(toks, base, pfx))
+        if h0 is None or h0.mols is None:
+            return h0
+        if self._form_picks_base(toks, base, pfx) or st.get("line") in self.item_text:
+            return h0
+        sib, over = self._siblings(key_toks, base)
+        if over:
+            return _Hit(None, "ambiguous")
+        core = tuple(sorted(h0.brand[0])) if h0.brand else tuple(sorted(h0.mols))
+        other = {m for m in (self._brand_mols(j) for j in sib) if m and tuple(sorted(m)) != core}
+        if other:
+            st.setdefault("candidates", []).extend([core] + sorted(other)[:5])
+            return _Hit(None, "ambiguous")
+        return h0
+
     def _line_nums(self, toks):
         return set(self._NUM.findall(" ".join(toks)))
 
@@ -824,6 +1069,10 @@ class Resolver:
         else:
             rows = self._vidx.get(q, []) + self._vidx_bare.get(q, [])
         alias_hit = h.tier in ("exact_alias", "interaction_link")
+        if alias_hit and v in self._inn:
+            # v101t: a brand whose name BEGINS with a word the stripping drops ('Daily Iron') is not in the family of a
+            # molecule's own name when the line lacks that word
+            rows = [j for j in rows if self._bkey[j].split()[0] not in self._CUT or self._bkey[j].split()[0] in toks]
         short_abbr = alias_hit and len(v.replace(" ", "")) <= 4 and v not in self._inn
         if short_abbr and stripped:
             # an abbreviation of <= 4 letters never resolves from a line that also carries a form word,
@@ -852,6 +1101,71 @@ class Resolver:
             return None
         return [tuple(sorted(H))] + sorted(bad)[:5]
 
+    # ------------------------------------------------------------------ r13: brand stem matching
+    def _pid_mols(self, pid):
+        if not self._ing_loaded:
+            self._load_ingredients()
+        return tuple(sorted(set(self._ing_mol[bisect_left(self._ing_pid, pid):bisect_right(self._ing_pid, pid)])))
+
+    def _ensure_stems(self):
+        """stem -> [(product_id, brand_name)], over every brand product name.  Built from the table rows
+        by product_id (never by position: the fast brand reader may reorder quoted rows)."""
+        if getattr(self, "_stems", None) is not None:
+            return
+        h, rows = self._table("brands")
+        d = {}
+        if rows and "brand_name" in h and "product_id" in h:
+            ip, ib = h.index("product_id"), h.index("brand_name")
+            for r in rows:
+                k = N.brand_stem(r[ib])
+                if k:
+                    d.setdefault(k, []).append((int(r[ip]), r[ib]))
+        self._stems = d
+
+    def _stem_match(self, folded):
+        """The input's stem EQUALS a product stem exactly.  -> None (no product has that stem), or
+        ('match', mols, products) when every product with that stem (that lists ingredients) has the same ingredient
+        set, or ('ambiguous', sets, products) when they differ.  No fuzzy, no substring, no edit distance."""
+        key = N.brand_stem(folded)
+        if not key:
+            return None
+        self._ensure_stems()
+        prods = self._stems.get(key)
+        if not prods:
+            return None
+        sets = {}
+        for pid, nm in prods:
+            m = self._pid_mols(pid)
+            if m:
+                sets.setdefault(m, nm)
+        if not sets:
+            return None
+        if len(sets) == 1:
+            return ("match", next(iter(sets)), prods)
+        return ("ambiguous", sorted(sets), prods)
+
+
+    def _stem_rules(self, folded):
+        """The earlier (non-stem) rules' answer for the bare stem of the line."""
+        return self._resolve(N.brand_stem(folded), _use_stem=False)
+
+    def _stem_allowed(self, folded, mols):
+        """v101: a stem may name its set only where the earlier rules, asked about the bare stem itself, do not know it
+        or read the same set.  'Opra x 5 days': 'opra' alone is could-not-check, so the stripped line is too."""
+        r = self._stem_rules(folded)
+        if r["status"] == "resolved":
+            return {i["mol_id"] for i in r["ingredients"]} == set(mols)
+        if r["unresolved_reason"] not in ("no_match", "empty"):
+            return False
+        # a stem of <= 4 characters ('o', 'MP', 'mlo', 'A2B') never names a set from stripped text
+        return len(N.brand_stem(folded).replace(" ", "")) > 4 or self._exact_line(N.light(folded))
+
+    def _stem_readings(self, folded):
+        r = self._stem_rules(folded)
+        if r["ingredients"]:
+            return [tuple(i["mol_id"] for i in r["ingredients"])]
+        return [tuple(c["mol_ids"]) for c in r.get("candidate_sets", ())]
+
     def _brand_prefix(self, vs, st=None, line_toks=None):
         st = st if st is not None else {}
         h = self._brand_prefix0(vs, st, line_toks)
@@ -877,25 +1191,22 @@ class Resolver:
         if not qb or len(" ".join(qb)) < 4 or " ".join(qb) in self.nondrug:
             return None
         nums = self._line_nums(toks)
+        st["pf_v1"] = pfx                           # the form word v1.0.0 narrowed with (its `candidates` list)
+        if st.get("line") not in self.item_text:
+            # res11d (iii): a bare form word ('Tab', 'Syr', 'Inj') is no full name: it never picks one product of a
+            # family whose rows disagree on the ingredient set.  Only a line that IS a formulary item's text may narrow.
+            pfx = None
         if q != qb:                                 # the line carries a release/variant word (MR, XR ...)
             rows = self._vidx.get(q)
             if rows:
                 return self._fam_hit(rows, st, pfx, " ".join(q), nums)      # rows with exactly that variant
             base = self._vidx.get(qb, []) + self._vidx_bare.get(qb, [])
             if base:                                    # the word is on no row: it was dropped, so the family must agree
-                fpb = self._form_picks_base(toks, base, pfx)
-                sib, over = ([], False) if fpb else self._siblings(qb, base)
-                if over:
-                    return _Hit(None, "ambiguous")
-                return self._fam_hit(base + sib, st, pfx, " ".join(qb), nums, not fpb)
+                return self._base_with_siblings(toks, qb, base, st, pfx, nums)
         else:
             base = self._vidx.get(q, []) + self._vidx_bare.get(q, [])
             if base:
-                fpb = self._form_picks_base(toks, base, pfx)
-                sib, over = ([], False) if fpb else self._siblings(q, base)   # res11d (C)
-                if over:
-                    return _Hit(None, "ambiguous")
-                return self._fam_hit(base + sib, st, pfx, " ".join(q), nums, not fpb)
+                return self._base_with_siblings(toks, q, base, st, pfx, nums)       # res11d (C)
         # whole-word prefix family: the line is the start of longer brand keys (all sets must agree)
         sb = self._sorted_brand
         key = " ".join(qb)
@@ -913,12 +1224,15 @@ class Resolver:
             return None
         return self._fam_hit(fam, st, pfx, key, nums, True)
 
-    def _part(self, folded_part):
+    def _part(self, folded_part, own=False):
         """Resolve one combination part -> (mols | None, reason, extras)."""
         vs = N.variants(folded_part)
+        ruled = self._ruled_name(folded_part)
+        if ruled and ruled[0] == _HELD:
+            return None, _AMBIG, {}
         if not vs:
             return (), None, {}       # nothing in this part (e.g. just "tab"): ignore it
-        pst = {"strip": N.light(N.strip_text(folded_part))}
+        pst = {"strip": N.light(N.strip_text(folded_part)), "own": own}
         h = self._exact_variants(vs, pst)
         if N.droppable(folded_part) and (not h or (h.mols and all(
                 self.status.get(m) == "name_only" and not self.has_pairs(m) for m in h.mols))):
@@ -939,7 +1253,8 @@ class Resolver:
             return bp.mols, None, bp.extras
         alt = self._alt_alias(folded_part, vs)
         if alt:
-            return alt, None, {}
+            lost = self._bracket_trailer(folded_part)
+            return alt, None, {"_unchecked": lost} if lost else {}
         if bp is not None or pst.get("shadow"):
             return None, (_AMBIG if (bp is not None or any(k == "partial" for k, _ in pst["shadow"]))
                           else "name_only_no_pairs"), {}
@@ -953,16 +1268,55 @@ class Resolver:
             return None, "no_match", {}
         return None, _AMBIG if pst.get("ambiguous") else "no_match", {}
 
-    @staticmethod
-    def _split_parts(nostr):
-        """Split on + & , / ; and, but never inside brackets and never at a digit/digit slash (30/70)."""
-        masked = nostr
+    def _split_parts(self, nostr):
+        """Split on + & , / ; and plus, but never inside brackets and never at a digit/digit slash (30/70)."""
+        masked = self._plus_as_sep(nostr)
         while True:
             m = _PAREN.sub(lambda x: re.sub(r"[+&,/;]", "\x00", x.group(0)), masked)
             if m == masked:
                 break
             masked = m
         return [p.replace("\x00", ",") for p in _SEP.split(masked)]
+
+    def _plus_as_sep(self, nostr):
+        """r15g (F3b): the word 'plus' joining two drugs is written as '+'.  It stays a word of the name when the whole
+        line is a table name ('Telma Plus ...'), when it stands inside brackets, or when nothing but form, strength,
+        sig or variant words follow it ('Spasmonil Plus Tab', 'Renerve Plus Forte')."""
+        if not _PLUS.search(nostr):
+            return nostr
+        for key in (N.light(nostr), N.stripped(nostr)):
+            if key in self.item_text or key in self.brand_idx or key in self.alias:
+                return nostr
+
+        def sep(m):
+            before = nostr[:m.start()]
+            if before.count("(") > before.count(")") or not N.light(before):
+                return m.group(0)
+            after = _SEP.split(_PLUS.split(nostr[m.end():])[0])[0]
+            return " + " if self._name_words(after) else m.group(0)
+        return _PLUS.sub(sep, nostr)
+
+    def _name_words(self, text):
+        """The words of `text` that could name something: not form / route / sig / release / variant words or numbers."""
+        return [t for t in N.light(N.strip_text(text)).split()
+                if len(t) > 2 and not any(c.isdigit() for c in t)
+                and t not in N.STRIP_TOKENS and t not in N.NOISE and t not in N.FDC_SUFFIXES
+                and t not in self._GENERIC_SUFFIX and t != "plus"]
+
+    def _bracket_trailer(self, folded):
+        """r15g (F3b): bracketed INNs were read; any name word written after the first bracket group and outside brackets
+        was not.  -> unchecked entries ([] when there is none)."""
+        t = N.strip_text(folded)
+        if not _PAREN.search(t):
+            return []
+        masked = t
+        while _PAREN.search(masked):
+            masked = _PAREN.sub("\x00", masked)
+        out = []
+        for seg in masked.split("\x00")[1:]:
+            if self._name_words(seg):
+                out.append({"text": seg.strip(" -+,;/&"), "reason": "combination_component_unresolved"})
+        return out
 
     def _combination(self, folded):
         nostr = N.strip_text(folded)
@@ -1126,21 +1480,251 @@ class Resolver:
             self._voc = v
         return self._voc
 
+    def _name_tokens(self):
+        """Word tokens of the brand names and formulary texts ('lpg1', 'gmp2'): a glued number that is part of such a
+        token is the name's own digit, never a strength (res11d (ii))."""
+        if getattr(self, "_ntok", None) is None:
+            v = set()
+            for k in self.brand_idx:
+                v.update(k.split())
+            for k in self.item_text:
+                v.update(k.split())
+            self._ntok = v
+        return self._ntok
+
     def _unglue(self, folded):
         """res11d (H1): a number glued to a name ('Sodium Bicarbonate500mg', 'Zinc Sulphate650') is split off BEFORE any
         salt handling, when the part before it is a word of some molecule name and the whole token is not a name itself."""
         if not re.search(r"[a-z]\d", folded):
             return folded
         voc = self._vocab()
+        names = self._name_tokens()
 
         def fix(m):
             w, n = m.group(1), m.group(2)
-            if (w + n) in voc or (w + n) in self.alias or w not in voc:
+            if (w + n) in voc or (w + n) in self.alias or w not in voc or (w + n) in names:
                 return m.group(0)
             return w + " " + n
         return self._GLUED.sub(fix, folded)
 
     def resolve(self, text, code=None, form=None, route=None):
+        """One line.  The answer of the tiers (_resolve), then, r15g, the shared-ingredient read of an ambiguous brand."""
+        r = self._resolve(text, code=code, form=form, route=route)
+        if self._code_item(code) is None:                       # a code-matched item keeps its own rules
+            r = self._shared_read(text, r)
+        return self._iron_folate_read(text, self._solution_read(text, r))
+
+    def _iron_folate_items(self):
+        """Formulary items that hold BOTH iron and a folate, by each way their own text writes the name: the whole item
+        text, and the brand after "<generic>-" with and without its form and strength words.  A key two such items read
+        differently is dropped."""
+        if getattr(self, "_ironfol", None) is None:
+            found = {}
+            for it in self.item_code.values():
+                names = [self.names.get(m, "").lower() for m in it.mols]
+                if not (any(_IRON_NAME.match(n) for n in names) and any(n in _FOLATE_NAMES for n in names)):
+                    continue
+                keys = {N.light(it.text)}
+                generic = N.light(it.generic)
+                for i, c in enumerate(it.text):
+                    if c == "-" and generic and N.light(it.text[:i]) == generic:
+                        brand = N.fold(it.text[i + 1:])
+                        keys.update((N.light(brand), N.light(N.strip_text(brand))))
+                for k in keys - {""}:
+                    found.setdefault(k, []).append(it)
+            self._ironfol = {k: v[0] for k, v in found.items() if len({i.mols for i in v}) == 1}
+        return self._ironfol
+
+    def _iron_folate_read(self, text, r):
+        """A line the tiers could not read that is the name of an iron and folic acid formulary item: read as that item,
+        so both are checked.  A line that already resolved, and a bare "folic acid", are never touched."""
+        if r["status"] == "resolved":
+            return r
+        folded = self._unglue(N.fold(text if isinstance(text, str) else ("" if text is None else str(text))))
+        it = self._iron_folate_items().get(N.light(folded))
+        if it is None:
+            return r
+        new = self._resolve(it.generic, code=it.code)     # the item's own composition, as the item reads it
+        if new["status"] != "resolved":
+            return r
+        new = dict(new, input=r["input"], form=r["form"], route=r["route"], form_source=r["form_source"],
+                   ingredients=[dict(i, match="brand") for i in new["ingredients"]])
+        if r.get("code_unknown"):
+            new["code_unknown"] = True
+        return new
+
+    def _solution_read(self, text, r):
+        """A name ruled for dosed lines only (procaine), written with a percentage or as an anaesthetic: never the ruled
+        molecule unless the line names it in other words.  The words left are another molecule's table name -> that
+        molecule; else could-not-check.  Never a guess between the two."""
+        folded = self._unglue(N.fold(text if isinstance(text, str) else ("" if text is None else str(text))))
+        if not _solution_written(folded):
+            return r
+        words = N.light(folded).split()
+        for key, (kind, ruled) in self._ruled.items():
+            if kind != _DOSED or key not in words:
+                continue
+            own = {w for m in ruled for w in N.light(N.fold(self.names.get(m, ""))).split() if len(w) > 3} - {key}
+            if any(o[:8] in w for w in words for o in own):      # "... penicillin ..." names it outright
+                continue
+            rest = " ".join(w for w in N.stripped(folded).split() if w not in _ANAESTHETIC and w != "percent"
+                            and not w.isdigit())
+            a = self.alias.get(rest)
+            if rest != key and a and a[0] and not set(a[0]) & set(ruled):
+                new = self._resolve(rest)
+            elif rest == key or any(i["mol_id"] in ruled for i in r["ingredients"]):
+                new = self._resolve(key + " 0 %")                           # the bare name read as a solution
+                assert new["status"] != "resolved", new
+            else:
+                continue
+            return dict(new, input=r["input"], form=r["form"], route=r["route"], form_source=r["form_source"])
+        return r
+
+    def _code_item(self, code):
+        return self.item_code.get(str(code).strip().casefold()) if code is not None and str(code).strip() else None
+
+    def _non_drug_name(self, q):
+        """True when a non-drug formulary item's name (whole text, or its brand part after the last '-') starts with the
+        words q."""
+        if getattr(self, "_ndnames", None) is None:
+            self._ndnames = sorted({self._vtoks(N.light(N.strip_text(N.fold(x))).split())
+                                    for it in self.item_code.values() if it.reason == "non_drug"
+                                    for x in (it.text, it.text.rpartition("-")[2])} - {()})
+        lo = bisect_left(self._ndnames, q)
+        return lo < len(self._ndnames) and self._ndnames[lo][:len(q)] == q
+
+    def _vkey_family(self, q):
+        """Rows of every brand whose number-free name starts with the words q: also the longer names a number stands inside
+        ('C-10 Cold & Total' for 'c cold'), which the written-key sibling search does not reach."""
+        if getattr(self, "_vkeys", None) is None:
+            self._vkeys = sorted(set(self._vidx) | set(self._vidx_bare))
+        keys, n, out = self._vkeys, len(q), []
+        lo = bisect_left(keys, q)
+        while lo < len(keys) and keys[lo][:n] == q:
+            out.extend(self._vidx.get(keys[lo], ()))
+            out.extend(self._vidx_bare.get(keys[lo], ()))
+            lo += 1
+        return out
+
+    # ---- r15h (R1): one substance under two molecule ids
+    @staticmethod
+    def _substance_name(name):
+        """A molecule name as words for the same-substance test: one spelling, "-ic acid" as "-ate", hydrate / form words out."""
+        t = [_SPELL.get(w, w) for w in N.light(N.fold(name)).split()]
+        i = 1
+        while i < len(t):
+            if t[i] == "acid" and t[i - 1].endswith("ic"):
+                t[i - 1:i + 1] = [t[i - 1][:-2] + "ate"]
+            else:
+                i += 1
+        return tuple(w for w in t if w not in _SUB_HYDRATE and w not in N.FORM_WORDS) or tuple(t)
+
+    def _substance_names(self, m):
+        """The word forms of molecule m: its name, and the name of the molecule the table's aliases give its salt-free words."""
+        if getattr(self, "_subn", None) is None:
+            self._subn = {}
+        if m not in self._subn:
+            x = self._substance_name(self.names.get(m, "mol:%d" % m))
+            out = {x}
+            a = self.alias.get(" ".join(w for w in x if w not in _SUB_SALT))
+            if a and a[0] is not None and len(a[0]) == 1:
+                out.add(self._substance_name(self.names.get(a[0][0], "mol:%d" % a[0][0])))
+            self._subn[m] = frozenset(out)
+        return self._subn[m]
+
+    @staticmethod
+    def _same_words(x, y):
+        """x and y name one base substance: equal, or equal once salt words are removed; a name made of salt / ion words
+        only ("magnesium") matches a longer one that starts with it and adds only such words ("magnesium hydroxide"),
+        and any two such names led by calcium or magnesium match."""
+        if x == y:
+            return True
+        cx, cy = [w for w in x if w not in _SUB_SALT], [w for w in y if w not in _SUB_SALT]
+        if cx or cy:
+            return cx == cy
+        if x[0] == y[0] and x[0] in _ION_BASE:
+            return True
+        short, long_ = sorted((x, y), key=len)
+        return short[0] == long_[0] and set(short) <= set(long_)
+
+    def _split_substance(self, rest, held):
+        """True when a molecule of `rest` is the same substance as another id in `held`."""
+        return any(m != n and any(self._same_words(x, y) for x in self._substance_names(m) for y in self._substance_names(n))
+                   for m in rest for n in held)
+
+    # ---- r15g: an ambiguous brand whose candidates all share ingredients
+    def _shared_read(self, text, r):
+        """r is could-not-check `ambiguous` with 2+ candidates and the line is ONE brand name (all its words, strength and
+        form words aside, start brand product names).  The molecules present in EVERY reading the table holds for it
+        (all products of that name and its longer siblings, the listed candidates, stem, item and alias readings) are
+        checked; every other candidate molecule is listed in unchecked_parts (reason not_in_every_product) and the line says
+        partly_checked.  Nothing shared, or r15h: a left-out molecule is a shared or other held one under a second id
+        (salt / hydrate / form word): r unchanged."""
+        if r["status"] == "resolved" or r["unresolved_reason"] != _AMBIG or r.get("sources_disagree") \
+                or len(r.get("candidate_sets", ())) < 2:
+            return r
+        folded = self._unglue(N.fold(text if isinstance(text, str) else str(text)))
+        if self._line_multi(folded) or self._ruled_name(folded):
+            return r
+        vs = N.variants(folded)
+        q = self._vtoks(N.light(N.strip_text(folded)).split())
+        key = " ".join(q)
+        if len(key) < 4 or key in self.nondrug or any(v in self.nondrug for v in vs):
+            return r
+        if any(v in self.brand_idx and not self._brand_sets(v) for v in vs):
+            return r                                    # the line is a brand name that lists no ingredients
+        if self._non_drug_name(q):
+            return r                # a formulary product of this name holds no drug ('Prega News', a kit): nothing shared
+        self.warm()
+        self._ensure_vindex()
+        rows = list(self._vidx.get(q, [])) + list(self._vidx_bare.get(q, []))
+        if not rows:
+            return r
+        sib, over = self._siblings(q, rows)
+        if over:
+            return r
+        family = {self._brand_mols(j) for j in rows + sib + self._vkey_family(q)} - {()}
+        if len(family) < 2:
+            return r
+        sets = set(family)
+        sets.update(tuple(c["mol_ids"]) for c in r["candidate_sets"])
+        sm = self._stem_match(folded)
+        if sm is not None:
+            sets.update([sm[1]] if sm[0] == "match" else sm[1])
+        for v in vs + [key]:
+            sets.update(self._brand_sets(v))
+            sets.update(i.mols for i in self.item_text.get(v, ()) if i.mols and self._item_bad(i) is None)
+            sets.update(self._item_good().get(v, ()))
+            a = self.alias.get(v)
+            if a:
+                sets.update([a[0]] if a[0] is not None else [(m,) for m in self.alias_amb.get(v, ())])
+        sets = [set(x) for x in sets if x]
+        shared = tuple(sorted(self._checkable(set.intersection(*sets))))
+        if not shared:
+            return r
+        line = N.light(folded)
+        if self._dropped_name(line, shared) or self._contradicted_by_generic(line, shared):
+            return r
+        held = set().union(*sets)
+        rest = sorted(held - set(shared), key=lambda m: (self.names.get(m, "mol:%d" % m), m))
+        if self._split_substance(rest, held):
+            return r            # r15h (R1): "aluminum" / "aluminum hydroxide": what is shared cannot be told by id
+        form, route = r["form"], r["route"]
+        if form == "gel" and r["form_source"] == "line_word" and self._antacid_mols() & set().union(*sets):
+            form = "oral gel"                       # antacid gels are swallowed (the rule of any resolved line)
+            route = route or N.parse_route(N.light(folded).split(), form)
+        res = {"input": r["input"], "status": "resolved",
+               "ingredients": [{"mol_id": m, "name": self.names.get(m, "mol:%d" % m), "match": "brand",
+                                "has_pairs": self.has_pairs(m), "mol_status": self.status.get(m, "")} for m in shared],
+               "form": form, "route": route, "form_source": r["form_source"], "unresolved_reason": None,
+               "unchecked_parts": [{"text": self.names.get(m, "mol:%d" % m), "reason": _NOT_ALL} for m in rest]}
+        if rest:
+            res["partly_checked"] = True
+        if r.get("code_unknown"):
+            res["code_unknown"] = True
+        return res
+
+    def _resolve(self, text, code=None, form=None, route=None, _use_stem=True, _verify=True):
         s = text if isinstance(text, str) else ("" if text is None else str(text))
         folded = self._unglue(N.fold(s))
         ftoks = N.light(folded).split()
@@ -1156,17 +1740,53 @@ class Resolver:
             mols, tier = item.mols, "formulary_code"
             full = True
             conflict = self._item_vs_brand(item)          # union with the brand rows' molecules
-            if conflict:
+            if conflict is not None:
                 mols = tuple(sorted(set(mols) | set(conflict)))
                 extras = {"_disagree": True}
+        elif cbad == "partial" and (text or "").strip() and item.mols:
+            # r13: code + text, the code's item is a partial combination.  Its own checkable
+            # molecules are checked, every generic-text part that does not resolve to them is listed unchecked; the
+            # text's extra ingredients are NOT added here (a text naming others is judged below as sources_disagree)
+            mols, tier, full = item.mols, "formulary_code", True
+            own = None
+            if item in self.item_text.get(N.light(folded), ()):
+                own = self._resolve(text)
+                if own["status"] == "resolved":
+                    # v101: the item's OWN text is no disagreeing text: where it reads on its own (AMLONG H TAB -> both
+                    # drugs of its brand rows) that set is checked; the code's partial set never cuts it down
+                    mols = tuple(sorted(i["mol_id"] for i in own["ingredients"]))
+            if own is None and self._own_text(item, text):
+                # r15e: the item's own GENERIC text sent with its code: what it reads alone, with the code's set
+                own = self._resolve(text)
+                if own["status"] == "resolved":
+                    mols = tuple(sorted(set(mols) | {i["mol_id"] for i in own["ingredients"]}))
+            un = []
+            for part in self._split_parts(N.strip_text(N.fold(item.generic))):
+                if not N.light(part):
+                    continue
+                m, why, _ = self._part(part)
+                if why or not m or not set(m) <= set(item.mols):
+                    un.append({"text": part.strip(), "reason": "combination_component_unresolved"})
+            if own is not None and own["status"] == "resolved":
+                un += [u for u in own.get("unchecked_parts", ()) if not any(x["text"] == u["text"] for x in un)]
+            extras = {"_unchecked": un} if un else {}
+            if own is not None and own.get("sources_disagree"):
+                extras["_disagree"] = True
         elif cbad is not None and not (text or "").strip():
             # a code whose molecule set is a typo label (C3) or a partial combination (C2) is not a resolution
             reason = _AMBIG if cbad == "partial" else "name_only_no_pairs"
             if cbad == "partial":
-                st["candidates"] = [item.mols]
+                st["candidates"], st["v1"] = [item.mols], [item.mols]
         else:
             vs = N.variants(folded)
-            if not vs:
+            st["variants"] = vs
+            ruled = self._ruled_name(folded)
+            if ruled and ruled[0] == _HELD:         # a name held back: could-not-check, never one of its readings
+                reason = _AMBIG
+                st["candidates"] = [ruled[1]]
+            elif ruled:
+                mols, tier = ruled[1], "confirmed_fix"
+            elif not vs:
                 reason = "empty"
             elif not N.stripped(folded):          # only form / packaging / strength words ("Cream", "Amp", "Tab")
                 reason = "non_drug" if any(v in self.nondrug for v in vs) else "empty"
@@ -1200,14 +1820,88 @@ class Resolver:
                             mols, tier = alt, "token_longest"
                 else:
                     item = item or st.get("item")
+                    sm = None if not _use_stem or any(v in self.nondrug for v in vs) else self._stem_match(folded)
                     got = (_AMBIG if st.get("ambiguous") else "brand_without_ingredients" if st.get("brand_no_ing")
                            else self._deep(folded, vs, st)) \
                         if N.stripped(folded) else ("non_drug" if any(v in self.nondrug for v in vs) else "empty")
-                    if isinstance(got, tuple):
+                    # v101: brand-stem matching (r13) only adds to a line the earlier rules resolve or do not know at all.
+                    # Where they answer could-not-check on purpose (ambiguous family / sibling, brand without ingredients,
+                    # label-only item), that answer wins: the stem never picks a set there.
+                    stem_ok = sm is not None and (got == "no_match" or (
+                        isinstance(got, tuple) and not (sm[0] == "ambiguous" and self._exact_line(st["line"]))))
+                    if stem_ok and sm[0] == "match" and not self._stem_allowed(folded, sm[1]):
+                        stem_ok, sm = False, None
+                        if got == "no_match":
+                            got = _AMBIG
+                            st.setdefault("candidates", []).extend(self._stem_readings(folded))
+                    if stem_ok and sm[0] == "match":
+                        mols, tier, brand, extras = sm[1], "brand", (sm[1], None, None), {}
+                        # r11 rules unchanged: the formulary item(s) / shadow labels that disagree with the brand rows
+                        # make the check the UNION of both sources, flagged sources_disagree
+                        isets = set(self._item_good().get(N.stripped(folded), ()))
+                        isets.update(self._item_good().get(N.brand_stem(folded), ()))
+                        un = set(mols).union(*isets)
+                        sh = self._shadow_union(st, mols)
+                        if sh:
+                            un |= set(sh)
+                        if un != set(mols):
+                            mols, extras = tuple(sorted(un)), {"_disagree": True}
+                    elif stem_ok:
+                        reason = _AMBIG
+                        st["candidates"] = list(sm[1])
+                        st["candidate_products"] = [nm for _, nm in sm[2][:6]]
+                    elif isinstance(got, tuple):
                         mols, brand, extras = got[0]
                         tier = got[1]
                     else:
                         reason = got
+                        if sm is not None and sm[0] == "ambiguous" and got == _AMBIG:
+                            st.setdefault("candidates", []).extend(sm[1])
+                            st["candidate_products"] = [nm for _, nm in sm[2][:6]]
+        if mols and not self._by_code(code, item):
+            # r15c: an exact formulary item text whose own set is unusable loses a name-based read its generic text
+            # contradicts ('PREGA', generic 'Upt Kit', is not pregabalin)
+            if _verify and self._contradicted_by_generic(st["line"], mols):
+                st.setdefault("candidates", []).insert(0, tuple(self._checkable(mols)))
+                for it in self.item_text.get(st["line"], ()):            # r15d (N1): the generic's own reading too
+                    g = self._resolve(it.generic, _verify=False)
+                    st["candidates"].insert(1, tuple(sorted(i["mol_id"] for i in g["ingredients"])))
+                mols, tier, brand, extras, reason, full = (), None, None, {}, _AMBIG, False
+        if mols and not self._by_code(code, item):
+            # r15b (2): a name whose own word the stripping dropped ('S amlodipine', 'Daily Iron') is not the bare rest
+            lost = self._dropped_name(st["line"], mols)
+            if lost:
+                st["candidates"] = lost + [mols]
+                mols, tier, brand, extras, reason, full = (), None, None, {}, _AMBIG, False
+        # r15d (the r11 rule): a request with a code that matched an item AND text, where the text reads anything
+        # outside that item's checkable molecules (a label-only / empty item has none), is could-not-check
+        code_text_disagree = False
+        citem = self.item_code.get(str(code).strip().casefold()) if code is not None and str(code).strip() else None
+        if citem is not None and (text or "").strip():
+            own = self._checkable(citem.mols)
+            beyond, unread = [], []
+            tm = {i["mol_id"] for i in self._resolve(text)["ingredients"]}       # the text on its own, no code
+            if self._own_text(citem, text):
+                # r15e: the item's own name or generic is no disagreeing text: it answers as it would
+                # alone (with the code's set where the paths above add it); a difference is only flagged
+                if citem.mols and tm and tm != set(mols or citem.mols):
+                    code_text_disagree = True
+                    if mols:
+                        extras = dict(extras or {}, _disagree=True)
+                tm = set()
+            else:
+                if not own:
+                    tm |= set(self._checkable(mols))
+                beyond, unread = self._text_parts(citem, text)      # r15f (F2): a part is never silently dropped
+            if (tm and not tm <= set(own)) or beyond:
+                code_text_disagree = True
+                st["candidates"] = ([tuple(sorted(tm))] if tm and not tm <= set(own) else []) + beyond \
+                    + ([tuple(own)] if own else [])
+                mols, tier, brand, extras, reason, full, item = (), None, None, {}, _DISAGREE, False, citem
+            elif unread and mols:
+                have = list((extras or {}).get("_unchecked", ()))
+                extras = dict(extras or {}, _unchecked=have + [u for u in unread
+                                                               if not any(x["text"] == u["text"] for x in have)])
         if not mols and item is not None and item.reason == "non_drug" and reason in (None, "no_match", "empty"):
             reason = "non_drug"
         # form/route come ONLY from (i) a formulary item matched by code or by its exact full
@@ -1296,17 +1990,403 @@ class Resolver:
         out = {"input": text, "status": "unresolved", "ingredients": [],
                "form": out_form, "route": out_route, "form_source": form_source,
                "unresolved_reason": reason or "no_match"}
-        if st.get("candidates") and out["unresolved_reason"] == _AMBIG:
+        if st.get("v1") and out["unresolved_reason"] == _AMBIG:        # as v1.0.0: lists of names, only here
             seen = []
-            for c in st["candidates"]:
+            for c in st["v1"]:
                 if c not in seen:
                     seen.append(c)
             out["candidates"] = [[self.names.get(m, "mol:%d" % m) for m in c] for c in seen[:6]]
+        out["candidate_sets"] = self._candidate_list(
+            [] if out["unresolved_reason"] in ("non_drug", "empty") else
+            list(st.get("candidates", ())) + self._known_readings(st))
+        if code_text_disagree:
+            out["sources_disagree"] = True
+        if out["unresolved_reason"] == "no_match" and out["candidate_sets"] and _use_stem and _verify:
+            out["unresolved_reason"] = _AMBIG                   # r15d (N3)
+        if st.get("candidate_products") and out["unresolved_reason"] == _AMBIG:
+            out["candidate_products"] = st["candidate_products"]
         if out["unresolved_reason"] == "no_match":
             vs = N.variants(folded)
             sug = self._suggest(vs) if vs and N.stripped(folded) else []
             if sug:
                 out["suggestions"] = sug          # display only: NEVER used to check interactions
+        return out
+
+    # ---- r14: a line with generic_name, brand_name, code, route as separate fields
+    _BRACKETS = re.compile(r"\([^)]*\)|\[[^\]]*\]|\{[^}]*\}")
+
+    @staticmethod
+    def _field(v):
+        """A name field as text, or ''.  The text after the first ' | ' is marketing copy and is dropped."""
+        if v is None:
+            return ""
+        t = v if isinstance(v, str) else str(v)
+        return t.split(" | ", 1)[0].strip()
+
+    def _brand_field(self, b, shell):
+        """The brand_name field -> (mols, candidate sets, could-not-check reason | None, sources_disagree, unchecked).
+        v101: exact brand name / formulary text wins (the plain resolve answer).  Otherwise brand_name must equal a product
+        stem (r13); a stem the text rules answer as could-not-check stays could-not-check."""
+        folded = self._unglue(N.fold(b))
+        sm = self._stem_match(folded)
+        got = tuple(sorted(i["mol_id"] for i in shell["ingredients"]))
+        cand = [tuple(c["mol_ids"]) for c in shell.get("candidate_sets", ())]
+        if got:
+            return got, [], None, bool(shell.get("sources_disagree")), list(shell.get("unchecked_parts", ()))
+        if sm is not None and sm[0] == "ambiguous":
+            cand = cand + list(sm[1])
+        return (), cand, shell["unresolved_reason"], False, []
+
+    def _generic_field(self, g, share=True):
+        """generic_name -> (mols, unchecked, reasons).  v101: where the '+' reading leaves a part unread, the plain text
+        reading of the whole field ('/' , '&' 'and' lists, bracketed INNs) is added: the field never reads less than the
+        same string sent as text."""
+        mols, unch, reasons = self._generic_parts(g)
+        lost = self._dropped_name(N.light(N.fold(g)), mols) if mols else []
+        if lost:
+            return (), [{"text": g, "reason": _AMBIG}], [_AMBIG]
+        read = {m for m in mols if self.status.get(m) != "name_only" or self.has_pairs(m)}    # labels are no reading
+        if not unch and mols and len(read) == len(mols):
+            return mols, unch, reasons
+        whole = self.resolve(g) if share else self._resolve(g)
+        got = {i["mol_id"] for i in whole["ingredients"]}
+        if not got:
+            return mols, unch, reasons
+        if read <= got:
+            return tuple(sorted(got)), list(whole.get("unchecked_parts", ())), []
+        return tuple(sorted(got | set(mols))), unch, reasons
+
+    def _generic_parts(self, g):
+        """(mols, unchecked, reasons): generic_name read as a '+' list; brackets and doses stripped; each part resolved
+        with the same part resolver the combination text uses.  A part that does not resolve is listed, never dropped."""
+        mols, unch, reasons = [], [], []
+        flat = g
+        while True:
+            n = self._BRACKETS.sub(" ", flat)
+            if n == flat:
+                break
+            flat = n
+        for raw in flat.split("+"):
+            part = N.strip_text(N.fold(raw))
+            if not N.light(part):
+                continue
+            m, why, ex = self._part(part)
+            if why:
+                unch.append({"text": raw.strip(), "reason": why})
+                reasons.append(why)
+                continue
+            for d in ex.get("_dropped", ()):
+                unch.append({"text": d, "reason": "not_checkable_component"})
+            for u in ex.get("_unchecked", ()):
+                unch.append(u)
+            mols.extend(x for x in (m or ()) if x not in mols)
+        return tuple(sorted(mols)), unch, reasons
+
+    def resolve_fields(self, text=None, code=None, form=None, route=None, generic_name=None, brand_name=None):
+        """Per-line resolution for a request that carries generic_name / brand_name:
+        (a) a known item code (a name field that names a drug outside the item is could-not-check, sources_disagree); (b) generic_name as a '+' list of ingredients; (c) brand_name
+        equal to a product name after the brand-stem normalisation.  (b) and (c) both resolving to different sets = the
+        UNION, sources_disagree.  `text` is not read when a name field is given.  An unknown code (AH + digits, DRG-nnn,
+        other_kx_medicine ...) is ignored and the answer says code_unknown.  With neither name field this is exactly
+        resolve()."""
+        g, b = self._field(generic_name), self._field(brand_name)
+        if not g and not b:
+            return self.resolve(text, code=code, form=form, route=route)
+        has_code = code is not None and bool(str(code).strip())
+        known = has_code and str(code).strip().casefold() in self.item_code
+        unknown = has_code and not known
+        if known:
+            citem = self.item_code[str(code).strip().casefold()]
+            own = set(self._checkable(citem.mols))
+            reads = []                          # r15d (F1): what each name field reads on its own
+            if g and not self._own_text(citem, g):
+                reads.append(set(self._checkable(self._generic_field(g, share=False)[0])))
+            missed = []
+            if b and not self._own_text(citem, b):
+                reads.append({i["mol_id"] for i in self._resolve(b)["ingredients"]})
+                if g:                                   # without g, resolve(b, code) below does this itself
+                    beyond, missed = self._text_parts(citem, b)
+                    reads.extend(set(x) for x in beyond)
+            out = [x for x in reads if x and not x <= own]
+            r = self.resolve(g or b, code=code, form=form, route=route)
+            if out and r.get("unresolved_reason") != _DISAGREE:
+                r = {"input": g or b, "status": "unresolved", "ingredients": [], "form": r.get("form"),
+                     "route": r.get("route"), "form_source": r.get("form_source"), "unresolved_reason": _DISAGREE,
+                     "sources_disagree": True}
+            if r.get("unresolved_reason") == _DISAGREE:
+                r.pop("candidates", None)                  # the name fields are new: only candidate_sets
+                r["candidate_sets"] = self._candidate_list([tuple(sorted(x)) for x in out]
+                                                       + [tuple(c["mol_ids"]) for c in r.get("candidate_sets", ())]
+                                                       + ([tuple(sorted(own))] if own else []))
+                return r
+            if r.get("status") == "resolved":
+                if g and b and self._own_text(citem, b):
+                    # r15e: both fields sent with the code: the own name never reads less beside the generic
+                    o = self.resolve(b, code=code, form=form, route=route)
+                    have = {i["mol_id"] for i in r["ingredients"]}
+                    r["ingredients"] = r["ingredients"] + [i for i in o["ingredients"] if i["mol_id"] not in have]
+                if missed:
+                    have = r.get("unchecked_parts", [])
+                    r["unchecked_parts"] = have + [u for u in missed if not any(x["text"] == u["text"] for x in have)]
+                if self._by_code(code, citem):
+                    r["resolved_by"] = "code"
+                return r
+        gm, gun, gwhy = self._generic_field(g, share=not known) if g else ((), [], [])
+        # the form / route / form_source of the line: the request's own fields, else words of the product name
+        read = self._resolve if known else self.resolve           # a code-matched item keeps its own rules
+        shell = read(b or g, form=form, route=route)
+        bm, bcand, bwhy, bflag, bun = self._brand_field(b, shell) if b else ((), [], None, False, [])
+        by = [n for n, m in (("generic_name", gm), ("brand_name", bm)) if m]
+        mols = tuple(sorted(set(gm) | set(bm)))
+        # r15g: a brand name read only through its shared ingredients is partial: inside the generic's set it is no
+        # disagreement, and a molecule that is checked is never also listed as unchecked
+        partial = bool(b and bm) and not known and not self._resolve(b, form=form, route=route)["ingredients"]
+        disagree = bool(gm and bm and set(gm) != set(bm) and not (partial and set(bm) <= set(gm))) or bflag
+        unchecked = list(gun) + [u for u in bun if u not in gun]
+        if bwhy and gm:
+            unchecked.append({"text": b, "reason": bwhy})       # v101: a brand name that was not read is never silent
+        if mols:
+            lab = [m for m in mols if self.status.get(m) == "name_only" and not self.has_pairs(m)]
+            if lab and len(lab) == len(mols):
+                mols = ()
+            elif lab:
+                unchecked.extend({"text": self.names.get(m, "mol:%d" % m), "reason": "name_only_no_pairs"} for m in lab)
+                mols = tuple(m for m in mols if m not in lab)
+        if partial:
+            checked = {self.names.get(m, "mol:%d" % m) for m in mols}
+            unchecked = [u for u in unchecked if not (u["reason"] in (_AMBIG, _NOT_ALL) and u["text"] in checked)]
+        out_form, out_route, fsrc = shell.get("form"), shell.get("route"), shell.get("form_source")
+        if mols and fsrc in ("formulary_exact", "formulary_code") and {i["mol_id"] for i in shell["ingredients"]} != set(mols):
+            # a formulary form belongs to the product the formulary item names, not to a different resolution of the line
+            cf = N.canonical_form(form) if form is not None else None
+            cr = N.canonical_route(route) if route is not None else None
+            out_form, out_route, fsrc = cf, cr, ("request" if (cf or cr) else "none")
+        if mols:
+            ings = [{"mol_id": m, "name": self.names.get(m, "mol:%d" % m),
+                     "match": "generic_name" if m in gm else "brand_name", "has_pairs": self.has_pairs(m),
+                     "mol_status": self.status.get(m, "")} for m in mols]
+            res = {"input": g or b, "status": "resolved", "ingredients": ings, "form": out_form, "route": out_route,
+                   "form_source": fsrc, "unresolved_reason": None, "resolved_by": "+".join(by) if by else "generic_name"}
+            if unchecked:
+                res["unchecked_parts"] = unchecked
+                if any(u["reason"] == _NOT_ALL for u in unchecked):
+                    res["partly_checked"] = True
+            if disagree:
+                res["sources_disagree"] = True
+        else:
+            reasons = list(gwhy)
+            if bwhy:
+                reasons.append(bwhy)
+            fold_all = [N.fold(x) for x in (g, b) if x]
+            if _AMBIG in reasons:
+                reason = _AMBIG
+            elif any(v in self.nondrug for f in fold_all for v in N.variants(f)) or "non_drug" in reasons:
+                reason = "non_drug"
+            else:
+                reason = next((x for x in ("brand_without_ingredients", "name_only_no_pairs") if x in reasons), "no_match")
+            if gm or bm:
+                reason = "name_only_no_pairs"        # every molecule found is a label with no pair rows
+            res = {"input": g or b, "status": "unresolved", "ingredients": [], "form": out_form, "route": out_route,
+                   "form_source": fsrc, "unresolved_reason": reason}
+            gcand = []
+            if g:
+                gr = self._resolve(g)
+                gcand = [c["mol_ids"] for c in gr.get("candidate_sets", ())]
+            res["candidate_sets"] = self._candidate_list([] if reason == "non_drug" else bcand + gcand)
+            if reason == "no_match" and res["candidate_sets"]:
+                res["unresolved_reason"] = _AMBIG
+        if unknown:
+            res["code_unknown"] = True
+        return res
+
+    # ---- r15b: what a formulary item's generic text names
+    def _mol_keys(self):
+        if getattr(self, "_mkeys", None) is None:
+            d = {}
+            for k, (ms, _) in self.alias.items():
+                for m in ms or ():
+                    d.setdefault(m, set()).add(k)
+            for m, n in self.names.items():
+                d.setdefault(m, set()).add(N.light(n))
+            self._mkeys = d
+        return self._mkeys
+
+    def _generic_names(self, g, mols):
+        """The molecules of `mols` that the generic text g names: it reads to them, or writes one of their names, also
+        misspelt (names of 6+ characters, 1 edit, 2 from 8 characters; a word that is another drug's name never counts).
+        The spelling tolerance only confirms a molecule already read; it never finds one."""
+        if not g.strip():
+            return set()
+        read = set(self._generic_parts(g)[0]) | {i["mol_id"] for i in self._resolve(g, _verify=False)["ingredients"]}
+        out = {m for m in mols if m in read}
+        words = N.light(g).split()
+        text = " %s " % " ".join(words)
+        for m in set(mols) - out:
+            keys = self._mol_keys().get(m, ())
+            for k in list(keys) + [k[:-5] for k in keys if k.endswith(" acid")]:      # 'Salicylic', 'Ascorbic'
+                if not k:
+                    continue
+                n = k.count(" ") + 1
+                if " %s " % k in text or (n == 1 and len(k) >= 8 and any(w.startswith(k) for w in words)):
+                    out.add(m)
+                    break
+                if len(k) >= 6:
+                    wins = (" ".join(words[i:i + n]) for i in range(len(words) - n + 1))
+                    if any(not self._checkable_name(w) and _osa(w, k, 1 if len(k) < 8 else 2) for w in wins):
+                        out.add(m)
+                        break
+        return out
+
+    def _checkable(self, mols):
+        """The molecules of `mols` that are more than a label: an anchor or pair rows."""
+        return [m for m in mols if self.status.get(m) != "name_only" or self.has_pairs(m)]
+
+    def _text_parts(self, item, text):
+        """A text sent with an item's code that is not the item's own, part by part ('+', '&', ',', '/', ';', 'and')
+        -> (readings outside the item's checkable molecules, unchecked entries for the parts that read nothing)."""
+        own = set(self._checkable(item.mols))
+        beyond, unread = [], []
+        # parts keep their own strength / sig words, so each reads as the same words sent alone would
+        for part in self._split_parts(self._unglue(N.fold(str(text)))):
+            if not N.light(part) or not N.stripped(N.strip_text(part)):
+                continue                                            # only form / strength words
+            alone = self._resolve(part)
+            got = {i["mol_id"] for i in alone["ingredients"]}
+            unread.extend(alone.get("unchecked_parts", ()))         # what the part itself could not check stays listed
+            fallback = not got
+            if fallback:
+                got = set(self._checkable(self._part(part)[0] or ()))
+            if not got <= own:
+                beyond.append(tuple(sorted(got)))
+            elif fallback:
+                # r15g (F3a): a read by the part fallback alone may have ignored words of the part: never covered
+                unread.append({"text": part.strip(), "reason": "combination_component_unresolved"})
+        return beyond, unread
+
+    def _own_text(self, item, text):
+        """True when text, normalised as an exact name, is the item's formulary name or its generic text (the accepted
+        client mapping sends the generic name with the code), now or before the item's text was corrected."""
+        line = N.light(self._unglue(N.fold(str(text))))
+        if line in self._earlier and set(self.alias[line][0] or ()) == set(item.mols):
+            return True
+        return bool(line) and line in {N.light(self._unglue(N.fold(x))) for x in (item.text, item.generic) if x}
+
+    def _by_code(self, code, item):
+        """True when the request's own code matched an item whose molecule set the code itself answers with (usable or
+        partial): not an item whose set is only a label ('Upt Kit'), where the text path answers."""
+        return code is not None and bool(str(code).strip()) and item is not None and bool(item.mols) \
+            and item.code.casefold() == str(code).strip().casefold() and self._item_bad(item) in (None, "partial")
+
+    def _checkable_name(self, w):
+        """w is the correctly written name of a molecule with pair rows or a standard anchor (a typo label is not)."""
+        a = self.alias.get(w)
+        return bool(a and a[0] and any(self.status.get(m) != "name_only" or self.has_pairs(m) for m in a[0]))
+
+    _NON_DRUG_TERM = re.compile(r"\b(kits?|water|devices?|diluents?)\b")
+
+    def _reads_fully(self, g):
+        """True when the generic text reads, with no part left over, to molecules at least one of which is checkable
+        (an anchor or pair rows): not empty, not a mere label, not partly unreadable."""
+        x = self._resolve(g, _verify=False)
+        return not x.get("unchecked_parts") and any(
+            i["mol_status"] != "name_only" or i["has_pairs"] for i in x["ingredients"])
+
+    def _contradicted_by_generic(self, line, mols):
+        """r15c: True when `line` is exactly a formulary item's text, no item of that text has a usable set of its own,
+        and every such item's generic text positively contradicts the name-based read `mols`: some molecule is named by
+        none of them, and the generic is a non-drug term (kit, water, device, diluent) or reads in full to other
+        molecules.  An empty, label or unreadable generic keeps the read."""
+        items = self.item_text.get(line)
+        if not items or any(i.mols and self._item_bad(i) is None for i in items):
+            return False
+        left = {m for m in mols if self.status.get(m) != "name_only" or self.has_pairs(m)}    # labels are no reading
+        for it in items:
+            left -= {m for m in it.mols if self.status.get(m) != "name_only" or self.has_pairs(m)}
+        for it in items:
+            if left:
+                left -= self._generic_names(it.generic, left)
+        return bool(left) and all(
+            self._NON_DRUG_TERM.search(N.light(it.generic)) or (it.generic.strip() and self._reads_fully(it.generic))
+            for it in items)
+
+    # ---- r15b: names the noise stripping would cut apart
+    _CUT = frozenset(N.FREQ_TOKENS) | {"s"}
+
+    def _name_sets(self, key):
+        """Ingredient sets the table holds under exactly this name: alias, or brand / formulary text that is the name
+        followed only by strength, number and form words."""
+        out = set()
+        a = self.alias.get(key)
+        if a:
+            out.update([a[0]] if a[0] is not None else [(m,) for m in self.alias_amb.get(key, ())])
+        self.warm()
+        if getattr(self, "_sorted_items", None) is None:
+            self._sorted_items = sorted(self.item_text)
+        for keys, sets in ((self._sorted_brand, lambda k: self._brand_sets(k)),
+                           (self._sorted_items, lambda k: [i.mols for i in self.item_text[k]
+                                                           if i.mols and self._item_bad(i) is None])):
+            lo = bisect_left(keys, key)
+            while lo < len(keys) and keys[lo].startswith(key):
+                k = keys[lo]
+                rest = k[len(key):]
+                if (not rest or rest[0] == " ") and all(
+                        t in self._DROP or t.isdigit() or self._NUMTOK.match(t) for t in rest.split()):
+                    out.update(sets(k))
+                lo += 1
+        return {tuple(s) for s in out if s and any(self.has_pairs(m) for m in s)}
+
+    def _dropped_name(self, line, mols):
+        """-> readings (list of molecule tuples) of a multi-word table name inside the line that holds a word the noise
+        stripping removes (stray 's', frequency words) and carries a molecule `mols` lacks; [] when there is none.
+        A line that is itself an exact brand name / formulary text is never second-guessed."""
+        if self._exact_line(line):
+            return []
+        toks = line.split()
+        out = []
+        for i, t in enumerate(toks):
+            if t not in self._CUT:
+                continue
+            for a, b in ((i, i + 2), (i - 1, i + 1), (i, i + 3), (i - 2, i + 1), (i - 1, i + 2)):
+                if a < 0 or b > len(toks):
+                    continue
+                span = toks[a:b]
+                others = [w for w in span if w not in self._CUT]
+                if not others or any(w in N.FORM_TOKENS or w in N.ROUTE_TOKENS or not w.isalpha() or len(w) < 3
+                                     for w in others):
+                    continue
+                for s_ in sorted(self._name_sets(" ".join(span))):
+                    if not set(m for m in s_ if self.has_pairs(m)) <= set(mols) and s_ not in out:
+                        out.append(s_)
+        return out
+
+    # ---- v101: did_you_mean support.  Readings the table itself holds for a line that was not checked; never fuzzy.
+    def _candidate_list(self, sets):
+        """molecule tuples -> at most 5 distinct readings [{"mol_ids": [...], "names": [...]}], order kept."""
+        seen = []
+        for c in sets:
+            c = tuple(sorted(c))
+            if c and c not in seen:
+                seen.append(c)
+        return [{"mol_ids": list(c), "names": [self.names.get(m, "mol:%d" % m) for m in c]} for c in seen[:5]]
+
+    def _known_readings(self, st):
+        """Disagreeing sets met on the way by exact lookups of the line's own variants (brand rows, formulary items)."""
+        out = list(st.get("amb_sets", ()))
+        for v in st.get("variants", ()):
+            items = {i.mols for i in self.item_text.get(v, ()) if i.mols}
+            if len(items) > 1:
+                out.extend(sorted(items))
+            if v in self.alias and self.alias[v][0] is None:
+                out.extend((m,) for m in sorted(self.alias_amb.get(v, ())))
+            if v and len(v) <= 4 and " " not in v:
+                # a short key ('RL'): every product the table holds under it, brand family and item texts
+                a = self.alias.get(v)
+                if a and a[0] is not None:
+                    out.append(a[0])
+                out.extend(sorted(self._item_stripped().get(v, ())))
+                self.warm()
+                self._ensure_vindex()
+                out.extend(sorted({self._brand_mols(j) for j in self._vidx.get((v,), [])} - {()}))
         return out
 
     def _alt_alias(self, folded, vs):
@@ -1361,7 +2441,8 @@ class Resolver:
         if comb is None:                        # a failed combination is never rescued by one part's bracket
             alt = self._alt_alias(folded, vs)
             if alt:
-                return ((alt, None, {}), "token_longest")
+                lost = self._bracket_trailer(folded)
+                return ((alt, None, {"_unchecked": lost} if lost else {}), "token_longest")
         if fam_amb or st.get("ambiguous"):
             return _AMBIG
         fz = self._fuzzy(vs)                    # a fuzzy neighbour is a suggestion, never a molecule

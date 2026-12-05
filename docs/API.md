@@ -1,516 +1,863 @@
 # API guide
 
-The service speaks JSON over HTTP. This page lists every endpoint, every field and every error.
-The request and answer examples and the health and version samples were run against table `ddi-table-v1.0.5-be889b9e`. That table reports `refuted: false` (see [KNOWN-ISSUES.md](../KNOWN-ISSUES.md)).
+**Who this is for:** the programmer who connects a prescribing system to the checker.
+**What you will have:** a working request on your own computer, and the meaning of every part of the answer.
 
-Contents: [Basics](#basics) · [Items](#items-what-you-send) · [POST /v1/check](#post-v1check) · [Reading the answer](#reading-the-answer) · [Grades](#grades-and-what-the-emr-should-do) · [Actions](#actions) · [Local products](#local-products-eye-drops-creams-gels) · [Other endpoints](#other-endpoints) · [Errors](#errors) · [Limits](#limits) · [Versioning](#versioning) · [Examples](#full-examples)
+Version 1.0.0 is for integration and testing, not for live prescribing. Read [KNOWN-ISSUES.md](../KNOWN-ISSUES.md) first.
+
+Commands were run on Linux. On macOS: **not yet tested** (macOS ships the older shell bash 3.2). On Windows: **not yet tested**.
+
+Contents: [Words](#words-used-here) · [Start a test service](#start-a-test-service) · [Basics](#basics) · [Items](#items-what-you-send) · [POST /v1/check](#post-v1check) · [Your medicine line](#from-your-medicine-line-to-an-item) · [The answer](#reading-the-answer) · [Grades](#grades-and-what-your-system-should-do) · [Actions](#actions) · [Duplicates](#duplicates) · [Unchecked lines](#unchecked-lines-what-your-system-must-show) · [Local products](#local-products-eye-drops-creams-gels) · [Next version (v1.0.1)](#in-the-next-version-v101) · [Other requests](#other-endpoints) · [Without a server](#the-same-request-without-a-server) · [Errors](#errors) · [Troubleshooting](#troubleshooting) · [Limits](#limits) · [Versions](#versioning)
+
+## Words used here
+
+| Word | Meaning |
+|---|---|
+| API | The set of requests one program can send to another. |
+| Service | The checker running as a program that waits for requests. |
+| Endpoint | One address of the service, for one kind of request. |
+| JSON | A text format for structured data. |
+| EMR | The electronic medical record system where prescriptions are written. |
+| Table | The one file that holds all the interaction knowledge. See [TABLE.md](TABLE.md). |
+| Pin | The table's fingerprint, given to the service so that it refuses any other table. |
+| Key | A secret string that your program sends with each request. |
+| Header | A named line sent along with a web request, ahead of the data. |
+| UTF-8 | The usual standard way to store text as bytes. |
+| Variable | A name in your terminal that holds a value, such as `DDI_KEY`. |
+| Grade | How serious an interaction is. |
+| Ingredient (molecule) | One active drug substance. |
+| Formulary | A hospital's own list of medicines and their item codes. |
+| Systemic | Reaches the blood, as a tablet or an injection does. |
+| Local | Acts where it is put, as an eye drop or a skin cream does. |
+
+## Start a test service
+
+You need `git`, `curl` and Python 3.10 or newer, and a clone (your own copy) of the checker repository. [INSTALL.md](INSTALL.md), steps A1 and A2, gets you there. Run every command on this page from the top folder of the clone, in one terminal window.
+
+**1. Download the table** (56 MiB, 59.1 MB). The `PIN` value is the table's fingerprint.
+
+```bash
+mkdir -p "$HOME/ddi-guide/tables"
+B=https://github.com/vinaybhardwaj-commits/even-ddi/releases/download/table-ddi-table-v1.1.4b-2933a696
+for f in ddi-table-v1.1.4b-2933a696.ddipack ddi-table-v1.1.4b-2933a696.ddipack.sha256 RELEASE.json; do
+  curl -fsSL -o "$HOME/ddi-guide/tables/$f" "$B/$f"
+done
+export T="$HOME/ddi-guide/tables/ddi-table-v1.1.4b-2933a696.ddipack"
+export PIN=d6157984611bce6f9282ef1eb98db83549e3bcc8a52991fcf383b0c57fe299fb
+ls "$HOME/ddi-guide/tables"
+```
+
+You should see:
+
+```text
+RELEASE.json
+ddi-table-v1.1.4b-2933a696.ddipack
+ddi-table-v1.1.4b-2933a696.ddipack.sha256
+```
+
+**2. Make a key.** The key is shown only once, so this command puts it straight into the variable `DDI_KEY`.
+
+```bash
+export DDI_KEY="$(python3 -m api.keys add --client api-guide --keys "$HOME/ddi-guide/keys.json" | sed -n 's/^key (shown once, store it safely): //p')"
+echo "key length: ${#DDI_KEY}"
+```
+
+```text
+key length: 43
+```
+
+**3. Start the service.** This guide uses port 18247, so it does not disturb a service you already run (normally on 18100). A port is a numbered door on your computer. `127.0.0.1` means "this computer only".
+
+```bash
+export DDI_URL=http://127.0.0.1:18247
+python3 -m api.serve --table "$T" --expect-content-sha256 "$PIN" \
+  --keys "$HOME/ddi-guide/keys.json" --log "$HOME/ddi-guide/requests.log" \
+  --host 127.0.0.1 --port 18247 > "$HOME/ddi-guide/service.out" 2>&1 &
+DDI_PID=$!
+for i in $(seq 60); do curl -sf "$DDI_URL/v1/health" > /dev/null && break; sleep 1; done
+cat "$HOME/ddi-guide/service.out"
+```
+
+After about 10 seconds you should see one line:
+
+```text
+ddi-api listening on 127.0.0.1:18247 table=ddi-table-v1.1.4b-2933a696 refuted=False content_sha256=d6157984611bce6f9282ef1eb98db83549e3bcc8a52991fcf383b0c57fe299fb
+```
+
+`refuted=False` means the table file does not record a passed independent review. It is one reason this release is for testing only. [TABLE.md](TABLE.md#what-refuted-means) explains it.
+
+When you have finished with this page, stop the service with `kill "$DDI_PID"`.
 
 ## Basics
 
-- Base path: `/v1`. Example: `http://127.0.0.1:18100/v1/check`.
-- JSON, UTF-8. Send `Content-Type: application/json` (every curl example here does) and a `Content-Length`. Chunked bodies are refused.
-- Every endpoint except `/v1/health` and `/v1/version` needs an API key:
+- Every path starts with `/v1`. Example: `/v1/check`.
+- Send JSON in UTF-8, with a `Content-Length` header (`curl` and the examples below add it). A body sent in pieces ("chunked") is refused.
+- Every endpoint except `/v1/health` and `/v1/version` needs your key, in this header:
 
-  ```
+  ```text
   Authorization: Bearer <your-key>
   ```
 
-  The header `X-API-Key: <your-key>` also works. Use one key per client system. See [HOSTING.md](HOSTING.md) to create keys.
-- Every answer, including every error, is JSON. You never get an HTML error page.
+  The header `X-API-Key: <your-key>` also works. Use one key for each client system. [HOSTING.md](HOSTING.md) shows how an operator makes keys.
+- Every answer is JSON, errors included.
 - Every answer carries these four fields:
 
   | Field | Meaning |
   |---|---|
-  | `api_version` | Always `"v1"`. |
-  | `table_version` | The table that produced the answer, for example `ddi-table-v1.0.4-00ec364c`. |
-  | `table_id` | Same value as `table_version`. |
-  | `engine_version` | The checker release that produced the answer, for example `1.0.0`. |
+  | `api_version` | `"v1"`. |
+  | `table_version` | The table that produced the answer. |
+  | `table_id` | The same value as `table_version`. |
+  | `engine_version` | The checker release that produced the answer: `"1.0.0"` (in the next version, v1.0.1: `"1.0.1"`). |
 
-  **Store `table_version` and `engine_version` with any decision you log.** Together they say exactly what produced an answer.
-- The old paths `POST /check` and `GET /health` still work as aliases. New code should use `/v1/...`.
+  **Store `table_version` and `engine_version` with every decision you log.**
+- The old paths `/check` and `/health` still work. Use `/v1/...` in new code.
+- Call the service from your server, never from a web browser. The key must stay secret.
 
 ## Items: what you send
 
-A request holds a list of `items`. One item is one prescribed drug line. There are three ways to describe an item. Use the most precise one you have.
-
-> **Free text alone works, and is the safe choice when you are unsure.** When the service cannot be sure what form a product has, it keeps the alert and adds a note.
-> Send a `code`, on every line, only if your formulary is the one loaded into the table; otherwise send no `code`. Send `form` and `route` only when they are structured values the prescriber confirmed for this line. Do not send free text or a default (for example a catalogue default such as `topical`): a wrong local `form` or `route` can move a real alert into `suppressed_pairs`, where the prescriber never sees it. If you are not sure, do not send it: the text and the code decide. See [Local products](#local-products-eye-drops-creams-gels).
-
-### 1. Free text line
-
-```json
-{"text": "Tab Warfarin 5mg OD"}
-```
-
-Brand names, generic names, strengths and form words are understood. Examples that resolve: `Tab Aspirin 75mg`, `Tab Paracetamol 500`, `Inj Paracetamol 1g`, `Eye drops Timolol 0.5%`.
-
-### 2. Formulary code
-
-```json
-{"code": "EX-0001"}
-```
-
-`code` is an item code from the formulary that was loaded into the table (today one hospital's formulary; see [TABLE.md](TABLE.md); `EX-0001` is a made-up example). If your hospital's formulary has not been loaded, do **not** send `code`: send `text` (and `form` and `route` only under the rule below). A code that matches a different item in the loaded formulary is read as that item. If you send both `code` and `text`, the code wins when the table knows it. A code the table does not know, with no text, comes back unresolved (`no_match`).
-
-### 3. Structured
-
-```json
-{"line_id": "rx1", "text": "Warfarin", "form": "tablet", "route": "oral", "dose": "5 mg"}
-```
+A request holds a list called `items`. One item is one prescribed medicine line.
 
 | Field | Type | Rules |
 |---|---|---|
-| `text` | string | The drug line. Optional only if `code` is given. An empty string is allowed and comes back unresolved (`empty`). |
-| `code` | string | Optional. An item code from the formulary loaded into the table. Do not send your own hospital's codes unless that formulary is the loaded one. |
-| `line_id` | string | Optional, 1 to 128 characters (400 otherwise), unique in the request. Default: `L0`, `L1`, ... by position. Alerts refer to lines by this id. **Put your own order-row id in `line_id`. Never a medical record number, a hospital patient number or other patient identifier.** |
-| `form` | string or null | Optional. For example `tablet`, `injection`, `eye drops`. A value you send wins over what the service reads from the text, even a wrong one. Send `form` and `route` only when they are structured values the prescriber confirmed for this line. Do not send free text or a default (for example a catalogue default such as `topical`): a wrong local `form` or `route` can move a real alert into `suppressed_pairs`, where the prescriber never sees it. If you are not sure, do not send it: the text and the code decide. |
-| `route` | string or null | Optional. For example `oral`, `iv`, `topical`. Same rule as `form`: send it only when the prescriber confirmed it. A wrong `topical` silences real alerts. |
-| `dose` | string or null | Optional. Accepted and passed through. v1 does not use it to change grades. |
-| `status` | string or null | Optional: `active`, `prn`, `stopped`, `planned` or `held`. Echoed unchanged in `resolved[]`, under the name `item_status`. **Reserved for v2: it has no effect on the check.** A stopped line is still checked. |
-| `start`, `stop` | string or null | Optional ISO 8601 dates (`2026-12-02`) or date-times (`2026-12-02T10:30`, with an optional seconds part and an optional `Z` or `+05:30` offset). A value that is not a real calendar date is refused with 400. Echoed unchanged in `resolved[]`. Reserved for v2, no effect on the check. |
+| `text` | string | The medicine line, for example `Tab Warfarin 5mg OD`. Needed unless you send `code` (in the next version, v1.0.1: or `generic_name` or `brand_name`). |
+| `code` | string | Optional. An item code from the formulary loaded into the table (today one hospital's). **If your formulary is not the loaded one, never send `code`.** |
+| `line_id` | string | Optional. 1 to 128 characters, different on each line. Default: `L0`, `L1`, and so on. Alerts point to lines by this id. Never put a patient identifier in it. |
+| `form` | string or null | Optional, for example `tablet` or `eye drops`. See the rule below. |
+| `route` | string or null | Optional, for example `oral`, `iv` or `topical` (on the skin). See the rule below. |
+| `generic_name`, `brand_name` | string or null | Optional, in the next version (v1.0.1) only. See [Separate name fields](#separate-name-fields-generic_name-and-brand_name). |
+| `dose` | string or null | Optional. Accepted, but it changes no grade. |
+| `status` | string or null | Optional: `active`, `prn` (as needed), `stopped`, `planned` or `held`. Sent back as `item_status`. **It has no effect: a stopped line is still checked.** |
+| `start`, `stop` | string or null | Optional dates such as `2026-12-02` or `2026-12-02T10:30+05:30`. Sent back unchanged. No effect on the check. |
 
-An item `group` label is not accepted yet: it is planned for service version `ddi-api-1.0.1` (the `service_version` in `/v1/version`; table numbers such as v1.0.4 are separate and do not tell you which request fields the service accepts. See [ROADMAP-V2.md](ROADMAP-V2.md)). Until then a line that carries `group` is refused with 400.
+**The rule for `form` and `route`.** Send them only when the prescriber confirmed them for this line. Do not send a catalogue default. The service believes what you send. A wrong `topical` can hide a real alert. When unsure, send neither.
 
-Any other key on an item is refused with 400, so a typo cannot silently do nothing.
+Any other field is refused with error 400. A field named `group` is also refused, in the next version (v1.0.1) too. It is planned for a later version ([ROADMAP-V2.md](ROADMAP-V2.md)).
+
+A line can be sent three ways:
+
+```json
+{"text": "Tab Warfarin 5mg OD"}
+{"code": "EX-0001"}
+{"line_id": "rx1", "text": "Warfarin", "form": "tablet", "route": "oral", "dose": "5 mg"}
+```
+
+`EX-0001` is a made-up code. In v1.0.0, if the table knows a code, the code decides the ingredients. In the next version (v1.0.1), a known code sent with a name that points to another drug is not checked ([sources_disagree](#a-code-and-a-name-that-disagree-sources_disagree)). If the table does not know the code, it reads `text`. With a code it does not know and no text, the line comes back unchecked.
 
 ## POST /v1/check
 
-### Request
+`POST` is the kind of web request that sends data. This one checks a list of lines against each other.
 
-```json
-{
-  "items": [
-    {"line_id": "rx1", "text": "Tab Warfarin 5mg OD"},
-    {"line_id": "rx2", "text": "Tab Aspirin 75mg"}
-  ],
-  "options": {"include_minor": false},
-  "client_ref": "c7f3a9e1",
-  "context": {"age": 71}
-}
-```
-
-| Field | Rules |
+| Request field | Rules |
 |---|---|
-| `items` | Required list. May be empty. At most 200 items. |
-| `options.min_grade` | Optional: `contraindicated`, `major`, `moderate` or `minor`. Keeps alerts at that grade or worse. Applies to `alerts` only. **It hides alerts. Do not set it at order entry or at signing.** Use it only for background rechecks (see [INPATIENT.md](examples/INPATIENT.md)). |
-| `options.include_minor` | Optional boolean, default `false`. See [minor](#minor). |
-| `client_ref` | Optional. 1 to 64 characters from `A-Z a-z 0-9 . _ : -`. It is echoed back and written to the service's request log. **Never put a patient identifier in it.** Use an opaque id. |
-| `context` | Optional object. **Reserved.** v1 checks that it is an object and ignores its content. See [reserved fields](#reserved-fields-context-and-advisories). |
+| `items` | Required list, at most 200 items. An empty list is allowed. |
+| `options.include_minor` | Optional, `true` or `false` (default). See [Minor](#minor). |
+| `options.min_grade` | Optional: `contraindicated`, `major`, `moderate` or `minor`. Keeps only alerts at that grade or worse. **It hides alerts. Do not set it when a prescriber is ordering or signing.** |
+| `client_ref` | Optional. Your own reference, 1 to 64 characters from `A-Z a-z 0-9 . _ : -`. Sent back and written to the service's log. **Never a patient identifier.** |
+| `context` | Optional object. Accepted and ignored. Reserved for a later version. |
 
-Unknown top-level keys, unknown option keys and unknown item keys are refused with 400.
-
-### curl
+### A first request
 
 ```bash
 curl -s -H "Authorization: Bearer $DDI_KEY" -H "Content-Type: application/json" \
-  -d '{"items":[{"line_id":"rx1","text":"Tab Warfarin 5mg OD"},{"line_id":"rx2","text":"Tab Aspirin 75mg"}]}' \
-  http://127.0.0.1:18100/v1/check
+  -d '{"items":[{"line_id":"rx1","text":"Tab Warfarin 5mg OD"},{"line_id":"rx2","text":"Tab Aspirin 75mg"}],"client_ref":"c7f3a9e1"}' \
+  "$DDI_URL/v1/check" > "$HOME/ddi-guide/answer.json"
+python3 -c '
+import json, sys
+a = json.load(open(sys.argv[1]))
+for x in a["alerts"]:
+    del x["evidence"], x["text_basis"]      # audit fields, left out of this printout
+    from engine.emit import PROVENANCE_FIELDS
+    for k in PROVENANCE_FIELDS + ("table_fields",):     # provenance fields, left out too
+        x.pop(k, None)
+del a["resolved"], a["timing_ms"]           # shown separately below; time varies
+print(json.dumps(a, indent=1, sort_keys=True))
+' "$HOME/ddi-guide/answer.json"
 ```
 
-### Python (standard library only)
+You should see:
 
-```python
+```text
+{
+ "advisories": [],
+ "alerts": [
+  {
+   "action": "avoid",
+   "action_missing": false,
+   "action_text": "Avoid aspirin with warfarin unless specifically indicated; then low dose, gastroprotection and close INR monitoring.",
+   "alert_id": "a2-6ff6b35cb68ce487",
+   "form_condition": "",
+   "form_known": true,
+   "form_note": null,
+   "grade": "major",
+   "grade_basis": "source_stated",
+   "id": "69-810",
+   "line_a": "rx2",
+   "line_b": "rx1",
+   "mechanism": "",
+   "mol_a": 69,
+   "mol_b": 810,
+   "name_a": "aspirin",
+   "name_b": "warfarin",
+   "policy_id": null,
+   "review_v": false,
+   "rule_ids": [],
+   "signed": false
+  }
+ ],
+ "api_version": "v1",
+ "client_ref": "c7f3a9e1",
+ "duplications": [],
+ "engine_version": "1.0.1",
+ "information": [],
+ "minor_withheld": 0,
+ "no_interaction_data": [],
+ "pairs_checked": 1,
+ "refuted": false,
+ "suppressed": {
+  "form_condition_not_met": 0,
+  "insufficient": 0,
+  "local_route": 0,
+  "same_line": 0
+ },
+ "suppressed_pairs": [],
+ "table_id": "ddi-table-v1.1.4b-2933a696",
+ "table_version": "ddi-table-v1.1.4b-2933a696",
+ "unresolved": []
+}
+```
+
+### Python (no extra packages)
+
+```bash
+cat > "$HOME/ddi-guide/check.py" <<'PY'
 import json, os, urllib.request
 
-def check(items, base="http://127.0.0.1:18100", key=None, **extra):
+def check(items, **extra):
     body = json.dumps({"items": items, **extra}).encode()
     req = urllib.request.Request(
-        base + "/v1/check", data=body,
+        os.environ["DDI_URL"] + "/v1/check", data=body,
         headers={"Content-Type": "application/json",
-                 "Authorization": "Bearer " + (key or os.environ["DDI_KEY"])})
+                 "Authorization": "Bearer " + os.environ["DDI_KEY"]})
     with urllib.request.urlopen(req, timeout=2) as r:
         return json.load(r)
 
 ans = check([{"line_id": "rx1", "text": "Tab Warfarin 5mg OD"},
-             {"line_id": "rx2", "text": "Tab Aspirin 75mg"}])
+             {"line_id": "rx2", "text": "Tab Aspirin 75mg"},
+             {"line_id": "rx3", "text": "Tab Paracetamol 500mg"},
+             {"line_id": "rx4", "text": "Inj Paracetamol 1 g"},
+             {"line_id": "rx5", "text": "xyzzy"}])
 for a in ans["alerts"]:
-    print(a["grade"], a["name_a"], "+", a["name_b"], "->", a["action_text"])
+    print(a["grade"], a["line_a"], a["name_a"], "+", a["line_b"], a["name_b"], "->", a["action_text"])
+for d in ans["duplications"]:
+    print("DUPLICATE", d["level"], d["name"], d["line_ids"])
 for u in ans["unresolved"]:
-    print("NOT CHECKED (name not recognised):", u["text"])
+    print("NOT CHECKED (name not recognised):", u["line_id"], u["text"])
 for n in ans["no_interaction_data"]:
     print("NOT CHECKED (no interaction data):", n["name"])
-for s in ans["suppressed_pairs"]:      # for a pharmacist: seen, not alerted. Never "no interaction".
+for s in ans["suppressed_pairs"]:
     print("FOR THE PHARMACIST (set aside):", s["line_a"], s["line_b"], s["grade"], s["reason"])
-# An empty `alerts` list is only reassuring when `unresolved` and `no_interaction_data`
-# are both empty, and a pharmacist has read `suppressed_pairs`.
+print("pairs checked:", ans["pairs_checked"])
 print(ans["table_version"], ans["engine_version"])
+PY
+python3 "$HOME/ddi-guide/check.py"
 ```
 
-An HTTP error raises `urllib.error.HTTPError`. Its body is still JSON: `json.load(err)`.
-
-### JavaScript (Node 18 or newer)
-
-```javascript
-async function check(items, extra = {}) {
-  const res = await fetch("http://127.0.0.1:18100/v1/check", {
-    method: "POST",
-    headers: {"Content-Type": "application/json",
-              "Authorization": "Bearer " + process.env.DDI_KEY},
-    body: JSON.stringify({items, ...extra}),
-  });
-  const body = await res.json();          // errors are JSON too
-  if (!res.ok) throw Object.assign(new Error(body.error), {status: res.status, body});
-  return body;
-}
-
-check([{line_id: "rx1", text: "Tab Warfarin 5mg OD"}, {line_id: "rx2", text: "Tab Aspirin 75mg"}])
-  .then(a => {
-    a.alerts.forEach(x => console.log(x.grade, x.name_a, "+", x.name_b, "->", x.action_text));
-    a.unresolved.forEach(u => console.log("NOT CHECKED (name not recognised):", u.text));
-    a.no_interaction_data.forEach(n => console.log("NOT CHECKED (no interaction data):", n.name));
-    // suppressed_pairs: for a pharmacist, seen but not alerted. Never "no interaction".
-    a.suppressed_pairs.forEach(s => console.log("FOR THE PHARMACIST (set aside):", s.line_a, s.line_b, s.grade, s.reason));
-    // An empty `alerts` list is only reassuring when unresolved and no_interaction_data are both empty.
-  });
+```text
+major rx2 aspirin + rx1 warfarin -> Avoid aspirin with warfarin unless specifically indicated; then low dose, gastroprotection and close INR monitoring.
+moderate rx3 acetaminophen + rx1 warfarin -> Check INR if paracetamol is taken regularly at 2 g/day or more.
+moderate rx4 acetaminophen + rx1 warfarin -> Check INR if paracetamol is taken regularly at 2 g/day or more.
+DUPLICATE warning acetaminophen ['rx3', 'rx4']
+NOT CHECKED (name not recognised): rx5 xyzzy
+pairs checked: 5
+ddi-table-v1.1.4b-2933a696 1.0.1
 ```
 
-Call the service from your server, not from a browser. The key must stay secret.
+An empty `alerts` list is reassuring only when `unresolved` and `no_interaction_data` are empty too, and a pharmacist has read `suppressed_pairs`. When the service answers with an error, Python raises `urllib.error.HTTPError`. Its body is still JSON.
+
+### JavaScript (Node 18 or newer; run here with Node 22)
+
+Node is a program that runs JavaScript outside a browser. Skip this if you do not use it.
+
+```bash
+cat > "$HOME/ddi-guide/check.mjs" <<'JS'
+const res = await fetch(process.env.DDI_URL + "/v1/check", {
+  method: "POST",
+  headers: {"Content-Type": "application/json",
+            "Authorization": "Bearer " + process.env.DDI_KEY},
+  body: JSON.stringify({items: [{line_id: "rx1", text: "Tab Warfarin 5mg OD"},
+                                {line_id: "rx2", text: "Tab Aspirin 75mg"}]}),
+  signal: AbortSignal.timeout(2000),
+});
+const a = await res.json();                 // errors are JSON too
+if (!res.ok) throw new Error(res.status + " " + a.error);
+for (const x of a.alerts) console.log(x.grade, x.name_a, "+", x.name_b);
+console.log("not checked:", a.unresolved.length + a.no_interaction_data.length);
+console.log("set aside for the pharmacist:", a.suppressed_pairs.length);
+JS
+node "$HOME/ddi-guide/check.mjs"
+```
+
+```text
+major aspirin + warfarin
+not checked: 0
+set aside for the pharmacist: 0
+```
+
+## From your medicine line to an item
+
+This is the accepted way to fill an item. [INTEGRATION.md](INTEGRATION.md#worked-example-an-outpatient-prescription-screen) has the full worked example.
+
+| What your system holds | What you send |
+|---|---|
+| Generic (ingredient) name | `text`. Send it first. **One name only.** Never join brand and generic names. |
+| Brand name | `text`, only when there is no generic name. If a line sent by generic name comes back unchecked, you may send it again by brand name. Accept that answer only if it names every ingredient in the generic name. Send all the other lines again with it. |
+| Item code | `code`, only if it is a code in the loaded formulary, together with `text`. Otherwise leave it out. |
+| Dose | `dose`, if you like. |
+| A default route from your catalogue | Nothing. Send `route` only when the prescriber confirmed it. |
+| Frequency, duration, instructions | Nothing. |
+
+From version 1.0.1 an item may also carry `generic_name` and `brand_name` ([separate name fields](#separate-name-fields-generic_name-and-brand_name)). Version 1.0.0 refuses them with error 400.
 
 ## Reading the answer
-
-A real answer (shortened: one of the three alerts, and `resolved` left out) for the request `rx1` "Tab Warfarin 5mg OD", `rx2` "Tab Aspirin 75mg", `rx3` "Tab Paracetamol 500mg", `rx4` "Inj Paracetamol 1 g", `rx5` "xyzzy". The two paracetamol lines also give a `moderate` alert with warfarin each (not shown); the `duplications` entry is for them:
-
-```json
-{
-  "api_version": "v1",
-  "table_version": "ddi-table-v1.0.5-be889b9e",
-  "table_id": "ddi-table-v1.0.5-be889b9e",
-  "engine_version": "1.0.0",
-  "refuted": false,
-  "client_ref": "c7f3a9e1",
-  "resolved": [ ... one entry per request line, in request order ... ],
-  "alerts": [
-    {"id": "69-810", "line_a": "rx2", "line_b": "rx1", "mol_a": 69, "mol_b": 810,
-     "name_a": "aspirin", "name_b": "warfarin", "alert_id": "a2-6ff6b35cb68ce487",
-     "grade": "major", "grade_basis": "source_stated", "signed": false,
-     "action": "avoid",
-     "action_text": "Avoid aspirin with warfarin unless specifically indicated; then low dose, gastroprotection and close INR monitoring.",
-     "action_missing": false, "text_basis": "<audit code>",
-     "mechanism": "", "evidence": ["label:3fe286fdcda46888", "ddinter:major", "..."],
-     "form_condition": "", "form_known": true,
-     "form_note": null,
-     "rule_ids": [], "policy_id": null, "review_v": false}
-  ],
-  "information": [],
-  "minor_withheld": 0,
-  "duplications": [
-    {"mol_id": 11, "name": "acetaminophen", "line_ids": ["rx3", "rx4"], "level": "warning",
-     "message": "same ingredient on more than one systemic line"}
-  ],
-  "unresolved": [{"line_id": "rx5", "text": "xyzzy", "reason": "no_match"}],
-  "no_interaction_data": [],
-  "advisories": [],
-  "suppressed": {"insufficient": 0, "form_condition_not_met": 0, "same_line": 0, "local_route": 0},
-  "suppressed_pairs": [],
-  "pairs_checked": 5,
-  "timing_ms": 1.3
-}
-```
-
-Keys are sorted. The same input, table and engine give the same JSON, except `timing_ms`.
 
 ### Top-level fields
 
 | Field | Meaning |
 |---|---|
-| `refuted` | `true` for a released table. `true` means an independent reviewer tried to refute the table (find errors) and it passed: it is the good value. `false` means the table has not passed review. Do not run it in production; a host should alert if `/v1/health` shows `refuted: false`. |
-| `client_ref` | Your `client_ref`, echoed. The key is present only if you sent one. |
-| `resolved` | One entry per request line, in request order. See [resolved](#resolved). |
-| `alerts` | Interactions at `contraindicated`, `major` or `moderate`. Sorted: worst grade first, then by molecule ids and line ids. |
-| `information` | Minor pairs. Empty unless `include_minor` is `true`. |
-| `minor_withheld` | How many minor pairs were left out. `0` when `include_minor` is `true`. |
-| `duplications` | The same ingredient on two lines. See [duplicates](#duplicates). |
-| `unresolved` | Lines the service could not turn into a drug. See [unresolved](#unresolved-names-what-the-emr-must-show). |
-| `no_interaction_data` | Drugs that are known but have no rows in the table. |
-| `advisories` | Reserved. Always `[]` in v1. |
-| `suppressed`, `suppressed_pairs` | Pairs the engine saw but did not alert, with the reason. **For a pharmacist. Never show them as "no interaction".** `same_line` counts pairs of ingredients inside one combination product: they are one line, so the engine does not alert them. |
-| `pairs_checked` | How many drug pairs the engine looked at. |
-| `timing_ms` | Server time for this request. |
+| `alerts` | Interactions graded `contraindicated`, `major` or `moderate`. Worst grade first. |
+| `information` | `minor` pairs. Empty unless you set `include_minor`. |
+| `minor_withheld` | How many `minor` pairs were left out. |
+| `duplications` | The same ingredient on two lines, and one other case. See [Duplicates](#duplicates). |
+| `unresolved` | Lines, or parts of lines, that were **not checked**. |
+| `no_interaction_data` | Drugs the service knows but has no interaction rows for. **Not checked.** |
+| `suppressed_pairs` | Pairs seen but not alerted, each with a reason. **For a pharmacist. Never show them as "no interaction".** |
+| `suppressed` | Counts of the pairs not alerted. `same_line` counts pairs inside one combination product; these are only counted. |
+| `pairs_checked` | How many drug pairs were looked at. |
+| `resolved` | What the service made of each line, in your order. |
+| `refuted` | The table's review flag. `false` means the table file records no passed review: do not use it for live prescribing. See [TABLE.md](TABLE.md#what-refuted-means). |
+| `advisories` | Reserved. Always `[]`. |
+| `client_ref` | Yours, sent back. Present only if you sent it. |
+| `timing_ms` | Time the service took, in thousandths of a second. |
+
+New fields may appear in later versions. **Ignore fields you do not know.**
+
+**A pair with no row shows nothing.** When two drugs both have table rows, but the table has no row for the two together (for example salbutamol and warfarin), the answer holds no alert and no information for that pair. This is not a statement that the pair is safe: it means the table holds nothing about it, so do not read the silence as "no interaction".
 
 ### Alert fields
 
-**What to show the doctor:** the grade, the `action` and the `action_text`. The `grade_basis`, `text_basis` and `evidence` fields are audit codes for pharmacists and support staff; their values are opaque audit codes from the table build. Keep them in your log and show them only to someone who asks why an alert has its grade; do not put them on the prescriber's screen.
+**Show the prescriber the grade, the drug names, the `action` and the `action_text`.**
 
 | Field | Meaning |
 |---|---|
-| `id` | `"<mol_a>-<mol_b>"` with `mol_a` smaller than `mol_b`. The same drug pair always has the same id, on every pair of lines. It does **not** tell two lines with the same two drugs apart. |
-| `alert_id` | A stable id of the alert's own content, not of the table release. It is `a2-` followed by the first 16 hex digits of the SHA-256 of this JSON list, written compactly (no spaces, UTF-8, no escaping of non-ASCII): `[2, mol_a, mol_b, grade, action, action_text, form_condition, form_known_a, local_kind_a, form_known_b, local_kind_b]`. `2` is the recipe number. `action` is `null` when it is null. `form_known_a` and `local_kind_a` are the `form_known` and `local_kind` of the line `line_a` (as in `resolved[]`), and `form_known_b` and `local_kind_b` the same for `line_b`; each is `true`, `false` or `null` (`form_known`) and a string or `null` (`local_kind`) exactly as in `resolved[]`. Treat it as an opaque key: store it and compare it, do not parse it. It changes when the pair, the grade, the action, the action text or the form condition changes, and when what is known about the form of either line changes (a topical-looking line whose form is not known gives a different id from the same drug known to be a tablet). So a changed alert gets a new `alert_id`. A new table release that leaves the advice unchanged, for the same lines, keeps it. It is also on every entry of `information`. To remember an acknowledgement, key on `alert_id` together with `line_a` and `line_b`. See [INPATIENT.md](examples/INPATIENT.md). |
-| `line_a`, `line_b` | The request lines that hold the two drugs. |
-| `mol_a`, `mol_b`, `name_a`, `name_b` | The two ingredients (numeric id and name). |
-| `grade` | `contraindicated`, `major` or `moderate`. (`minor` appears only in `information`.) |
-| `grade_basis` | Where the grade came from. An audit code for pharmacists and support, not for display. See [TABLE.md](TABLE.md). |
-| `signed` | `true` when a physician reviewed and signed this pair. `signed: false` does not make an alert weaker: show it at its grade. |
-| `action` | `avoid`, `change_dose`, `cap_dose`, `separate_timing`, `monitor`, `review`, an empty string, or `null`. See [Actions](#actions). |
-| `action_text` | The sentence for the prescriber. May be empty. |
-| `action_missing` | `true` when the table has no action for a contraindicated pair. Then `action` is `null`. (No pair of table v1.0.4 does this, but a table may, so handle it.) A major pair with no action does not set it: it gets `action: "review"` and the standard sentence (see `text_basis`). |
-| `text_basis` | Where the text came from: the table's own label for it (in table v1.0.4 `source`, `v_signed`, `generic`, `none`, or the label of a reviewed draft), or `table` when the table has no label. `generic` means the service-wide standard sentence for a major pair that had no action. Treat every value as a real alert. An audit code for pharmacists and support, not for display. See [TABLE.md](TABLE.md). |
-| `mechanism` | A short mechanism, when the table has one. Often empty. |
-| `evidence` | Pointers to the sources behind the row, for example `ddinter:major` (DDInter, a public interaction database) or `label:...` (a drug label). **An audit code for pharmacists and support, not for display to the prescriber.** |
-| `form_condition` | Empty means the pair applies to any form. Otherwise `solid_oral_only`, `oral_only`, `systemic_only` or `iv_only`. |
-| `form_note` | A note about form handling, or `null`. For example `form unknown: alerted fail-safe`. Show it to the pharmacist. |
-| `form_known` | `true` when the service knew the form of both lines. When `false`, `form_note` ends with the standard note: "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products." The same flag is on each line in `resolved[]` (below). |
-| `rule_ids`, `policy_id` | Audit fields. Ignore them in the UI. |
-| `review_v` | `true` when reviewers were unsure between two grades and chose the more serious one. Display only. |
+| `grade` | `contraindicated`, `major` or `moderate` (`minor` only inside `information`). |
+| `name_a`, `name_b`, `mol_a`, `mol_b` | The two ingredients: names and number ids. |
+| `line_a`, `line_b` | Your two lines. |
+| `action` | The kind of action. See [Actions](#actions). |
+| `action_text` | The sentence for the prescriber. May be empty. Show it as written. |
+| `action_missing` | `true` when a contraindicated pair has no action. No pair in table v1.1.4b does this, but handle it. |
+| `id` | `"<mol_a>-<mol_b>"`, smaller number first. Same drugs, same id, whatever the lines. |
+| `alert_id` | An id of what the alert says. Store it and compare it; do not take it apart. See below. |
+| `signed` | `true` when a physician signed this pair. `false` does not make the alert weaker. |
+| `form_known` | `false` when the service could not tell the form of both lines. |
+| `form_note` | A note about the form, or `null`. Show it to the pharmacist. |
+| `form_condition` | Empty, or a limit on which forms the pair applies to. See [TABLE.md](TABLE.md#local-forms-rule). |
+| `review_v` | `true` when a doubt between two grades was settled by taking the more serious one. |
+| `mechanism` | A short explanation. Often empty. |
+| `grade_basis`, `text_basis`, `evidence`, `rule_ids`, `policy_id` | Audit codes for pharmacists and support staff. Log them. Do not put them on the prescriber's screen. |
 
-Clients should **ignore unknown fields**. New fields are added without changing `/v1`.
+### Provenance fields
+
+Every entry of `alerts`, `information`, `ungraded_pairs` and `suppressed_pairs` carries these. A value the table does not hold is `null`; the field is never left out.
+
+| Field | Meaning |
+|---|---|
+| `text_basis` | Where the action text came from. `model_drafted`: written by an AI model, not copied from a source. `source`: from a source. `clinician_signed`: signed. `generic`: the standard sentence. `none`: no text. `table`: on an alert, the table does not say. |
+| `severity_basis`, `evidence_strength` | How the severity was reached and how strong the evidence is. |
+| `source`, `source_edition`, `source_maintained` | The source of the row, its edition, and whether it is still maintained. `null` means the table does not say. |
+| `evidence_verified` | `true`, `false` or `null`. |
+| `condition_evaluated`, `condition_text` | `null` unless the table row has a route or dose condition. `false`: the condition could not be checked, so the warning is conditional; show `condition_text`. An entry of `ungraded_pairs` with `state` `flagged_ungraded` is a pair whose condition is not met: no grade, not a statement of safety. The dose is read only from `dose`, as one amount per intake in `mg` or `g`. |
+| `route_dependence` | Text on grades that differ by route. |
+| `source_product_id` | The source product of the row. |
+| `qt_category_a`, `qt_category_b` | QT risk category of `mol_a` and of `mol_b`. |
+| `conflicting_assessment` | Another source's assessment, beside ours: `external_source`, `external_edition`, `external_tier` (the source's own words), `external_grade`, `source_maintained`, and any other keys the table holds. **`grade` is ours and is never replaced by it.** |
+| `table_fields` | Every other column of the table row, as text (`null` when blank). A column added to a later table appears here. These are audit values: `prior_action` and `prior_action_text` are superseded, and `inherited_grade`, `signed_grade` and `source_level` are not the grade of this entry. |
+| `merged_rows` | Only beside `merged_ids`: the other rows folded into this alert, each with its own grade and provenance. |
+
+No AI model name is sent: in a stored value it is replaced by `model`. See [Provenance vocabulary](#provenance-vocabulary).
+
+### Provenance vocabulary
+
+No answer carries a file path or one of our internal identifiers. In interaction records (and in their `table_fields` and `merged_rows`) they are replaced by the words below. `ref-` followed by 10 hex characters is an opaque id: the same internal identifier always gives the same ref, so you can group and compare by it. Do not take it apart. Quote a ref to us and we can look it up. The words say where a value came from; `signed` still says whether a physician signed the pair.
+
+| `grade_basis` | Meaning | Stored as (kind) |
+|---|---|---|
+| `source_stated` | A source states the grade. | source stated |
+| `regulator_source` | A regulator's source states it. | regulator, national register |
+| `label_statement` | A product label states it. | label |
+| `inherited_label_statement` | Carried over from a label statement. | inherited label |
+| `inherited_ungraded` | Carried over, no grade. | inherited |
+| `class_rule` | A rule on drug classes. | class rule |
+| `clinician_signed_rule` | A class rule a clinician signed. | signed rule |
+| `class_peer` | Taken from other members of the class. | class peers |
+| `class_imputation` | Imputed from the class. | imputed |
+| `derived_rule` | Derived by rule from another list. | derived |
+| `clinician_ruling` | A clinician decided it. | signature, ruling |
+| `clinician_policy` | A clinician-signed policy. | signed policy |
+| `model_assessment` | Assessed by an AI model, not accepted by a clinician. | model grade |
+| `second_review` | Changed on second review. | review pass |
+| `copied_record` | Copied from another record. | name move |
+| `other_basis` | Anything else. | |
+
+`grade_basis_ref` is a ref for the exact stored spelling, or `null` when the word says it all. `text_basis` uses `clinician_signed` for text a clinician signed.
+
+| Field | Public form |
+|---|---|
+| `rule_ids`, `table_fields.source_rule` | `class_rule:ref-…`; a national register entry is `regulator_source:` and its wording. |
+| `policy_id` | `clinician_policy:ref-…` |
+| `table_fields.source_layer` | `base_table`, `base_table_pending_review`, `class_rule`, `label_statement`, `label_statement_and_class_rule`, `reference_list`, `regulator_source`, or `other_provenance:ref-…`. |
+| `table_fields.evidence_quote_source` | A source label, never a location: `regulator_source:ANSM Thesaurus p.N` or `label_statement:ref-…`. Several are joined by ` \|\| `, in the order of the quotes. |
+| `route_dependence`, `statement` | Text; an internal ruling number reads `clinician_ruling`. |
+
+| `evidence` entry | Meaning |
+|---|---|
+| `label:<hex>`, `ddinter:<grade>`, `onemg:<grade>`, `drugbank:<n>rows`, `crediblemeds:<category>`, `fest:<section>` | Public sources, as stored. |
+| `ansm:<grade> (<tier>)`, `ansm:p.…` | ANSM thesaurus, its own wording; a `/` is written ` \| ` or `per`. |
+| `regulator_source:…` | Another regulator's grade or page. |
+| `label_statement:ref-…` | A product label or its address. |
+| `flag:…`, `scope:…`, `section:…`, `sections:…`, `class:…` | Descriptive tags, as stored. |
+| `class_peers:<n> of <m>`, `copied_record:…`, `same_substance:<a> and <b>` | Class agreement; where a record was copied from. |
+| `class_rule:ref-…`, `inherited_statement:ref-…`, `grade_floor:ref-…` | A rule that applied. |
+| `clinician_ruling:ref-…` | A clinician ruling or signature. |
+| `model_assessment:ref-…` | An AI model pass. |
+| `editorial_record:ref-…` | An internal change record. It is not a clinician ruling. |
+| `source_set:ref-…`, `second_review:ref-…`, `other_provenance:ref-…` | A set of sources; a review pass; anything else. |
+
+Two ANSM quotes that have not been verified are sent empty (`table_fields.evidence_quote` is `null`, `evidence_verified` is `false`): calcium with strontium, and sorbitol with calcium polystyrene sulfonate. `evidence_verified: true` with an empty quote is possible: the source names both drugs, and there is no quotable English sentence.
+
+**How `alert_id` is made.** It is `a2-` plus the first 16 characters of the SHA-256 (a standard fingerprint) of this JSON list: `[2, mol_a, mol_b, grade, action, action_text, form_condition, form_known_a, local_kind_a, form_known_b, local_kind_b]`; where `condition_evaluated` is not `null`, its value (`true` or `false`) is added as a last entry, so the checked and the unchecked warning have different ids. The list is written with no spaces, in UTF-8. The four `form_known` and `local_kind` values come from the `resolved` entries of `line_a` and `line_b`. The id changes when the advice changes, or when what is known about either line's form changes. A new table that leaves the advice unchanged keeps it. To remember that a prescriber acknowledged an alert, store `alert_id` with `line_a` and `line_b`.
 
 ### resolved
 
-Each entry shows what the service made of one line.
+Print what the service made of the second line of the first request:
 
-```json
-{"line_id": "rx2", "input": "Tab Aspirin 75mg", "status": "resolved",
- "ingredients": [{"mol_id": 69, "name": "aspirin", "match": "exact_alias", "has_pairs": true, "mol_status": "anchored_rxnorm"}],
- "form": "tablet", "route": "oral", "form_source": "line_word", "form_known": true, "local_kind": null,
- "item_status": null, "start": null, "stop": null, "unresolved_reason": null}
+```bash
+python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["resolved"][1], sort_keys=True))' "$HOME/ddi-guide/answer.json"
 ```
 
-- `status`: `resolved` or `unresolved`. This is the service's own flag for the line. It is **not** your item's `status`.
-- `ingredients`: one entry per active ingredient. A combination product has several.
-- `match`: how the ingredient was found: `formulary_code`, `exact_alias`, `brand`, `confirmed_fix`, `interaction_link`, `combination`, `token_longest` or `fuzzy`. When any ingredient has `match: "fuzzy"`, show the prescriber what the service read (for example "Read as: haloperidol") so they can correct it, and do not count that line as checked until it is confirmed: a misspelling can turn into a different drug.
-- `has_pairs`: `false` means the table has no rows for this ingredient.
-- `form`, `route`, `form_source`: the form and route the service used, and where it got them: `formulary_code` (your code matched a formulary item), `formulary_exact` (the whole text matched a formulary item exactly), `request` (you sent `form` or `route`), `line_word` (a form word in the text, such as "tab" or "eye drops"), or `none` (no form known). A brand-name or partial match never supplies a form.
-- `form_known`, `local_kind`: for this line, whether the service knew the form (`form_known`) and, for a local product, its kind (`skin`, `eye`, `ear`, `nose`, `mouth_throat`, `vaginal`, `wound`; otherwise `null`). They are the engine's values for the line, passed through by `line_id`. On an unresolved line `form_known` and `local_kind` are `null`.
-- `item_status`, `start`, `stop`: what you sent as the item's `status`, `start` and `stop`, echoed untouched (`null` when you sent none). Always present. They have no effect on the check. (Your `status` is echoed as `item_status` because `status` above is the service's flag.)
-- `suggestions`: on an unresolved line only: possible intended names, such as `["ecosprin 75 tablet"]`. **Display only.** They are never used to check interactions.
+```text
+{"form": "tablet", "form_known": true, "form_source": "line_word", "ingredients": [{"has_pairs": true, "match": "exact_alias", "mol_id": 69, "mol_status": "anchored_rxnorm", "name": "aspirin"}], "input": "Tab Aspirin 75mg", "item_status": null, "line_id": "rx2", "local_kind": null, "route": "oral", "start": null, "status": "resolved", "stop": null, "unresolved_reason": null}
+```
 
-## Grades and what the EMR should do
+| Field | Meaning |
+|---|---|
+| `status` | `resolved` or `unresolved`. This is the service's flag, not your `status`. |
+| `ingredients` | One entry for each active ingredient found. |
+| `ingredients[].match` | How it was found: `formulary_code`, `exact_alias` (a known name), `brand`, `confirmed_fix`, `interaction_link`, `combination`, `token_longest` (the longest known name inside the text) or `fuzzy` (a corrected spelling). On `fuzzy`, show what was read and ask the prescriber to confirm. Until then, treat the line as unchecked. |
+| `ingredients[].has_pairs` | `false` means the table has no rows for this ingredient. |
+| `ingredients[].mol_status` | An audit label for the name. |
+| `form`, `route` | What the service used. |
+| `form_source` | Where the form came from: `formulary_code`, `formulary_exact` (the whole text is a formulary item), `request` (you sent it), `line_word` (a word such as "Tab") or `none`. |
+| `form_known`, `local_kind` | Whether the form is known, and for a local product its kind: `skin`, `eye`, `ear`, `nose`, `mouth_throat`, `vaginal` or `wound`. |
+| `item_status`, `start`, `stop` | What you sent, unchanged. |
+| `unresolved_reason` | Why a line was not read. |
+| `candidates` | On some `ambiguous` lines: the possible readings, each a list of ingredient names. **For display only.** |
+| `candidate_sets`, `sources_disagree`, `resolved_by`, `code_unknown` | In the next version (v1.0.1). See [Next version](#in-the-next-version-v101). `candidate_sets` is on every unresolved line; the others only when they apply. |
+| `suggestions` | On some unchecked lines: names you might have meant. **For display only.** |
 
-| Grade | Meaning | What the EMR should do |
+## Grades and what your system should do
+
+| Grade | Meaning | What your system should do |
 |---|---|---|
-| `contraindicated` | The pair should not be given together. | **Hard stop.** The doctor must stop and type a reason to continue. Store the reason with the prescription. |
-| `major` | A serious interaction. Needs action or close monitoring. | **Pop-up.** The doctor must acknowledge it before signing. |
-| `moderate` | A real interaction that is usually manageable. | **Notice on screen that does not interrupt.** Show it in the order screen or the pharmacist's view. Do not block. |
-| `minor` | Low clinical importance. | **Hidden** unless the client asks for it. Not in `alerts`. Returned in `information` only when `include_minor` is `true`. |
+| `contraindicated` | Should not be given together. | **Hard stop.** The doctor types a reason to continue. Store it with the prescription. |
+| `major` | Serious. Needs action or close watching. | **Pop-up** the doctor must acknowledge before signing. |
+| `moderate` | Real, but usually manageable. | **Notice that does not interrupt.** Do not block. |
+| `minor` | Low importance. | **Hidden** unless asked for. |
 
-These four levels are the clinical decision of the first deploying hospital's clinical lead (3 Dec 2026), not a suggestion.
-
-Notes:
-
-- Most `major` pairs in the current table have no specific action text. The service then returns `action: "review"`, `action_text: "Major interaction. Review before prescribing together."` and `text_basis: "generic"`. Show it as it is. The pair is still a real major interaction.
-- Every `contraindicated` pair in table v1.0.4 has the action `avoid` and a text. A later table may hold a contraindicated pair with no action. The service then returns `action: null` and `action_missing: true`. **Never show "no action needed" for a contraindicated or major alert.** Show the grade, the drug names and any mechanism. Tell the user the action needs pharmacist review.
-- `moderate` pairs often have an empty `action` and `action_text`. Show the two drug names and the grade.
+These four behaviours are the clinical decision of the first deploying hospital's clinical lead (3 Dec 2026).
 
 ### Minor
 
-`minor` is not an alert. `alerts` never holds it.
-
-- Default: `information` is `[]`. `minor_withheld` says how many minor pairs were left out.
-- With `"options": {"include_minor": true}`: the minor pairs appear in `information`, in the same shape as alerts, and `minor_withheld` is `0`.
-- `min_grade` does not touch `information`.
+`minor` pairs never appear in `alerts`. Ask for them with `include_minor`. This command prints the two parts of the answer without it, then with it:
 
 ```bash
-curl -s -H "Authorization: Bearer $DDI_KEY" -H "Content-Type: application/json" \
-  -d '{"items":[{"text":"Tab Mercaptopurine 50mg"},{"text":"Tab Ciprofloxacin 500mg"}],"options":{"include_minor":true}}' \
-  http://127.0.0.1:18100/v1/check
+for opt in false true; do
+  curl -s -H "Authorization: Bearer $DDI_KEY" -H "Content-Type: application/json" \
+    -d '{"items":[{"text":"Tab Mercaptopurine 50mg"},{"text":"Tab Ciprofloxacin 500mg"}],"options":{"include_minor":'$opt'}}' \
+    "$DDI_URL/v1/check" |
+  python3 -c 'import json,sys; a=json.load(sys.stdin); print("alerts", len(a["alerts"]), "information", [x["grade"] for x in a["information"]], "minor_withheld", a["minor_withheld"])'
+done
 ```
 
-Without `include_minor`, the same request gives `"alerts": []`, `"information": []`, `"minor_withheld": 1`.
+```text
+alerts 0 information [] minor_withheld 1
+alerts 0 information ['minor'] minor_withheld 0
+```
 
 ## Actions
 
-| `action` | Say to the prescriber |
+| `action` | Meaning for the prescriber |
 |---|---|
-| `avoid` | Do not give these together (or only if specifically indicated, as the text says). |
-| `change_dose` | Adjust the dose of one drug. |
-| `cap_dose` | Keep the dose of one drug below a stated maximum. |
-| `separate_timing` | Give the two drugs at different times. |
-| `monitor` | Allowed, with monitoring (for example INR, a blood-clotting test). |
-| `review` | The table has no specific action. Pharmacist review. The text is the standard sentence. |
-| `"none"` | The table records "no action". Grade moderate or minor, so treat it like `""`. (A contraindicated pair with this value is returned as `null`; a major pair as `review`.) |
-| `""` (empty) | No action in the table, grade moderate or minor. |
-| `null` | No action in the table, grade contraindicated, and `action_missing` is `true`. |
+| `avoid` | Do not give together, or only as the text allows. |
+| `change_dose` | Change the dose of one drug. |
+| `cap_dose` | Do not go above a stated dose of one drug. |
+| `separate_timing` | Give the drugs at different times. |
+| `monitor` | Give, and watch the patient or a blood test. |
+| `review` | No specific action is recorded. A pharmacist should review. |
+| `none` or empty | No action recorded (moderate and minor only). |
+| `null` | A contraindicated pair with no action. `action_missing` is `true`. Say that a pharmacist must review. **Never say "no action needed".** |
 
-`action_text` is the sentence to show. Show `action_text` as written. Do not rewrite it.
+Most `major` pairs in table v1.1.4b have `action: "review"` and the same sentence: "Major interaction. Review before prescribing together." They are still real major interactions.
+
+A strongest-grade example:
+
+```bash
+curl -s -H "Authorization: Bearer $DDI_KEY" -H "Content-Type: application/json" \
+  -d '{"items":[{"text":"Tab Domperidone 10mg"},{"text":"Tab Clarithromycin 500mg"}]}' \
+  "$DDI_URL/v1/check" |
+python3 -c 'import json,sys
+for x in json.load(sys.stdin)["alerts"]: print(x["grade"], x["name_a"], "+", x["name_b"], "|", x["action"], "|", x["action_text"], "| signed", x["signed"])'
+```
+
+```text
+contraindicated clarithromycin + domperidone | avoid | Avoid the combination; choose an alternative | signed True
+```
 
 ## Duplicates
 
-`duplications` lists one ingredient on two or more lines.
+Each entry in `duplications` names its lines in `line_ids`.
 
-- `level: "warning"`: both lines are systemic (taken by mouth or injected, so the drug reaches the blood; for example two paracetamol tablets). Show a duplicate-therapy warning.
-- `level: "info"`: one line is a local product (eye drop, gel) and the other is systemic, with the same ingredient, or the same ingredient is in more than one local product. Show a quiet note at most.
-- `kind: "same_class_topical"`, `level: "info"`: a systemic NSAID line and a skin line holding a different NSAID. `mol_ids` lists the molecules and `line_ids` the two lines. Show a quiet notice, not a block. The `message` is exactly: `Two NSAIDs prescribed together, one of them topical. Absorption from the skin product is low; consider whether both are needed.` (Other duplications have no `kind`.) The first deploying hospital's clinical lead decided this on 3 Dec 2026.
+| Entry | Meaning | What to show |
+|---|---|---|
+| `level: "warning"` | The same ingredient on two or more systemic lines. | A duplicate-therapy warning. |
+| `level: "info"`, no `kind` | The same ingredient, where at least one line is local. | A quiet note at most. |
+| `level: "warning"`, `kind: "duplicate_therapy"` | Two different medicines of one therapy (pantoprazole with esomeprazole). `mol_ids` lists both. Any interaction alert for the pair is a separate finding. | A duplicate-therapy warning. |
+| `level: "info"`, `kind: "same_class_topical"` | A systemic anti-inflammatory painkiller (NSAID) and a different NSAID on the skin. `mol_ids` lists both. | The `message`, as a quiet notice. |
 
-A duplication names its lines in `line_ids` (a list). It has no `line_a` or `line_b`.
+## Unchecked lines: what your system must show
 
-```json
-{"level": "info", "line_ids": ["L0", "L1"], "message": "same ingredient in a local and a systemic product", "mol_id": 246, "name": "diclofenac"}
+**An unchecked line was not compared with anything.** This command sends four such lines:
+
+```bash
+curl -s -H "Authorization: Bearer $DDI_KEY" -H "Content-Type: application/json" \
+  -d '{"items":[{"text":"Tab"},{"text":"Biphasic Isophane Insulin"},{"text":"Papain"},{"text":"Ecosprn 75"}]}' \
+  "$DDI_URL/v1/check" |
+python3 -c 'import json,sys
+a=json.load(sys.stdin)
+for u in a["unresolved"]: print("unresolved:", u["line_id"], repr(u["text"]), u["reason"])
+for n in a["no_interaction_data"]: print("no_interaction_data:", n["line_id"], n["name"], "-", n["reason"])
+for r in a["resolved"]:
+    if r.get("suggestions"): print("suggestions:", r["line_id"], r["suggestions"])
+print("alerts:", len(a["alerts"]), "pairs checked:", a["pairs_checked"])'
 ```
 
-## Unresolved names: what the EMR must show
-
-`unresolved` lists every line the service could not turn into a drug.
-
-```json
-{"line_id": "rx5", "text": "xyzzy", "reason": "no_match"}
+```text
+unresolved: L0 'Tab' empty
+unresolved: L1 'Biphasic Isophane Insulin' name_only_no_pairs
+unresolved: L3 'Ecosprn 75' no_match
+no_interaction_data: L2 papain - no table rows
+suggestions: L3 ['ecosprin 75 tablet']
+alerts: 0 pairs checked: 0
 ```
 
 | `reason` | Meaning |
 |---|---|
-| `no_match` | The name is not known. A near-miss may appear in `resolved[].suggestions`. |
-| `empty` | Nothing usable on the line (empty text, or only a form word such as "Tab"). |
-| `non_drug` | The line is a known non-drug item (a dressing, a vaccine, a consumable). |
+| `no_match` | The name is not known. In the next version (v1.0.1), spelling suggestions, if any, are in `did_you_mean`. |
+| `empty` | Nothing usable on the line. |
+| `non_drug` | A known item that is not a drug, such as a dressing. |
 | `ambiguous` | The name fits more than one drug. The service does not guess. |
-| `brand_without_ingredients` | A known brand whose ingredients the table does not list. |
-| `name_only_no_pairs` | The name is known, but only as a label: the table has no interaction rows for it (for example "Biphasic Isophane Insulin"). Not checked. |
-| `combination_component_unresolved` | A combination product whose components the table could not all resolve. Not checked. |
-| `not_checkable_component` | One part of a combination line could not be checked. See `part_of_line` below. |
+| `brand_without_ingredients` | A known brand with no listed ingredients. |
+| `name_only_no_pairs` | A known name with no interaction rows. |
+| `combination_component_unresolved` | A combination product whose parts could not all be read. |
+| `not_checkable_component` | One part of a combination could not be checked. |
+| `sources_disagree` | In the next version (v1.0.1): the code and a name sent with it point to different drugs. Neither is checked. |
+| `not_in_every_product` | In the next version (v1.0.1): an ingredient that only some of the products this name could mean contain; pairs with it were not checked. Always `part_of_line`. |
 
-A line that is checked only in part is listed twice: once in `resolved` for the parts that were checked, and once in `unresolved` for each part that was not, with `"part_of_line": true` and the text of that part. A `part_of_line` entry is a line that was **partly** checked: show it as "Not fully checked".
+A partly checked line appears in `resolved` for the parts read, and in `unresolved` with `"part_of_line": true` for each part not read. Show it as "Not fully checked".
 
-**An unresolved line is not checked.** An empty `alerts` list is not a clearance for it. The EMR must show these lines, for example as "Not checked for interactions: xyzzy".
+In the next version (v1.0.1), when the products a brand or formulary item name could mean share only some ingredients, only the shared ones are checked: each other ingredient is listed in `unresolved` with `"reason": "not_in_every_product"` and `"part_of_line": true`, and the line in `resolved` carries `"partly_checked": true` (absent otherwise).
 
-**What the client does with such a line.** Show a notice that does not interrupt, naming the line and its candidate names where given (`suggestions`). The prescription can be submitted. Store with the prescription that this line was unchecked. This is different from a checker that does not answer at all (HTTP error or timeout): then the prescription is held (fail closed). Count them in your own reports and send the names back (see [INTEGRATION.md](INTEGRATION.md#what-to-send-back)).
-
-Brand spelling correction ("fuzzy") is off for brands. A misspelt brand comes back unresolved, with a suggestion. The EMR can offer the suggestion, but the prescriber must confirm it and the order is sent again.
-
-### no_interaction_data
-
-```json
-{"line_id": "L4", "text": "Amylase", "mol_id": 57, "name": "amylase", "reason": "no table rows"}
-```
-
-The drug was recognised, but the table has no rows for it at all. This is not "no interactions". It is "no data". Show it as **"No interaction data"**, and treat it exactly like an unresolved line: **that drug was not checked against anything.** An empty `alerts` list is not a clearance while `unresolved` or `no_interaction_data` holds a line.
+Show every unchecked line with a notice that does not interrupt, for example "Not checked for interactions: Ecosprn 75". The prescription can be submitted. Store that the line was unchecked. This differs from a service that does not answer at all: see [Errors](#errors).
 
 ## Local products: eye drops, creams, gels
 
-A product used on the skin, eye, ear, nose, mouth, vagina or a wound mostly does not reach the blood. The service therefore does not raise an alert for a local line, **but only when both of these are true**:
+The service sets a pair aside for a local line **only when both are true**:
 
-1. The service **knows** the product is local. It knows when the form comes from a formulary code or an exact formulary match, from a structured `form`/`route` you sent, or from a fixed list of clear words such as "eye drops", "cream" or "ointment". "gel" is not on the list, with or without "topical": `Diclofenac gel` and `Diclofenac topical gel` are treated as possibly systemic and the alert stays. A `form` or `route` you send is trusted, even a wrong one: a default such as `topical` can move a real alert into `suppressed_pairs`.
+1. It **knows** the product is local: from a formulary code or exact formulary item, from a `form` or `route` you sent, or from a clear word such as "eye drops", "cream" or "ointment".
 2. **Every ingredient** of the product acts locally.
 
-If either is not true, the alert is kept. Some pairs are kept on purpose even for a local line (for example timolol eye drops with verapamil), and then `form_note` says so.
+Otherwise the alert stays. The word "gel" is not enough. Some local products keep their alert on purpose, such as timolol eye drops with verapamil.
 
-When the service does skip a pair, it tells you in `suppressed_pairs`:
+This command shows the three cases:
 
-```json
-{"mol_a": 69, "mol_b": 246, "line_a": "L1", "line_b": "L0", "grade": "major", "reason": "local_route", "local_kind": "skin"}
+```bash
+for second in "Diclofenac ointment" "Diclofenac gel"; do
+  curl -s -H "Authorization: Bearer $DDI_KEY" -H "Content-Type: application/json" \
+    -d '{"items":[{"text":"Tab Aspirin 75"},{"text":"'"$second"'"}]}' "$DDI_URL/v1/check" |
+  python3 -c 'import json,sys
+a=json.load(sys.stdin); print(sys.argv[1], "| alerts:", [(x["grade"], x["form_known"]) for x in a["alerts"]], "| set aside:", a["suppressed_pairs"])' "$second"
+done
+curl -s -H "Authorization: Bearer $DDI_KEY" -H "Content-Type: application/json" \
+  -d '{"items":[{"text":"Eye drops Timolol 0.5%"},{"text":"Tab Verapamil 40mg"}]}' "$DDI_URL/v1/check" |
+python3 -c 'import json,sys
+for x in json.load(sys.stdin)["alerts"]: print("Timolol eye drops | alerts:", x["grade"], "|", x["form_note"])'
 ```
 
-Each entry has exactly these keys: `mol_a`, `mol_b`, `line_a`, `line_b`, `grade`, `reason` and `local_kind`. It has no pair `id` and no drug names: take the names from your own lines (`line_a`, `line_b`) or from `resolved[]` (by `mol_id`). `reason` is `local_route`, `form_condition_not_met` or `insufficient`. Pairs of ingredients inside one combination product (`same_line`) are only counted in `suppressed.same_line`; they are never listed in `suppressed_pairs`. `grade` is the grade the table holds. Show these to a pharmacist. **Never treat them as "no interaction".**
+```text
+Diclofenac ointment | alerts: [] | set aside: [{'grade': 'major', 'line_a': 'L0', 'line_b': 'L1', 'local_kind': 'skin', 'mol_a': 69, 'mol_b': 246, 'reason': 'local_route'}]
+Diclofenac gel | alerts: [('major', False)] | set aside: []
+Timolol eye drops | alerts: major | local eye form, alert kept by exception 1
+```
 
-**What this means for you:** Send `form` and `route` only when they are structured values the prescriber confirmed for this line. Do not send free text or a default (for example a catalogue default such as `topical`): a wrong local `form` or `route` can move a real alert into `suppressed_pairs`, where the prescriber never sees it. If you are not sure, do not send it: the text and the code decide. With free text only, a line the service cannot place is treated as possibly systemic. The alert stays, `form_known` is `false` and `form_note` carries "Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products." That is the safe side. Extra noise is better than a silenced alert.
+An entry in `suppressed_pairs` has `mol_a`, `mol_b`, `line_a`, `line_b`, `grade`, `reason` and `local_kind`, and no drug names: take names from your own lines. `reason` is `local_route`, `form_condition_not_met` or `insufficient` (the sources support no grade).
 
-## Reserved fields: context and advisories
+**A wrong `route` hides a real alert.** Here the second line is sent with a false `topical`:
 
-- `context` (request): send it if you have it. v1 ignores the content. The request log records only whether it was present. Sending it now means no change when v2 arrives. See [ROADMAP-V2.md](ROADMAP-V2.md).
-- `advisories` (answer): always `[]` in v1. A later version may add entries shaped `{source, reviewed, ...}`. Ignore unknown entries.
+```bash
+curl -s -H "Authorization: Bearer $DDI_KEY" -H "Content-Type: application/json" \
+  -d '{"items":[{"text":"Tab Aspirin 75"},{"text":"Diclofenac 50mg","route":"topical"}]}' "$DDI_URL/v1/check" |
+python3 -c 'import json,sys
+a=json.load(sys.stdin); print("alerts:", len(a["alerts"]), "| set aside:", [(s["grade"], s["reason"]) for s in a["suppressed_pairs"]])'
+```
 
-## The same request without a server
+```text
+alerts: 0 | set aside: [('major', 'local_route')]
+```
 
-The request and the answer on this page are the same in the other ways to run the checker (the container, the Python library and the command `ddi-check`). The library is `from ddi_checker import open_checker`, then `open_checker(table, expect_content_sha256=...)` (or `expect_file_sha256=...`), `Checker.check(request_dict)` for the answer and `Checker.check_status(request_dict)` for `(http_status, answer)`. The command is `ddi-check --table <table> --expect-content-sha256 <sha> [request.json | -]`; it exits 0 on 200, 2 on a request error (400), 3 when the table is refused and 1 on any other failure. They need no server, no network and no key. They load the same table file, refuse the same wrong checksum, refuse to start without a pin, and put the same `table_version` in every answer. `engine_version` is `1.0.0` for the library, `ddi-check` and the service, from an installed package or from a clone; the container shows the value it was built with. See [INSTALL.md](INSTALL.md).
+## In the next version (v1.0.1)
+
+Everything in this section is **in the next version (v1.0.1)**. The released v1.0.0 does not do it.
+
+### Separate name fields: generic_name and brand_name
+
+| Field | Type | Rules |
+|---|---|---|
+| `generic_name` | string or null | Optional, in the next version (v1.0.1). The ingredient name or names as your system stores them, several joined with `+`. |
+| `brand_name` | string or null | Optional, in the next version (v1.0.1). The product name as your system stores it. Text after the first ` \| ` is ignored. |
+
+An item needs at least one of `text`, `code`, `generic_name` and `brand_name`. A request without the two name fields, or with them `null` or blank, sends nothing new. Release 1.0.0 refuses the two fields with 400.
+
+```json
+{"line_id": "rx1", "generic_name": "aceclofenac+paracetamol", "brand_name": "<product name>", "route": "oral"}
+```
+
+When either name field holds a value:
+
+1. `text` is not read.
+2. A `code` the loaded formulary knows is used with the names. A name that points to a drug outside that item is **not checked** (`sources_disagree`, below). The item's own name or generic text is not a disagreement.
+3. `generic_name` is read as a `+` list of ingredients. A part that does not resolve is listed in `unresolved` with `"part_of_line": true`.
+4. `brand_name` is read as a product name. There is no spelling correction. A brand name that cannot be read beside a generic name that can is listed in `unresolved`.
+5. If both names resolve and they differ, **both** sets of ingredients are checked and the line carries `sources_disagree: true`.
+6. A `code` the formulary does not know is ignored, and the line's `resolved[]` entry carries `code_unknown: true`.
+
+`resolved_by` in `resolved[]` says what gave the ingredients, for example `code` or `generic_name+brand_name`. `ingredients[].match` can then be `generic_name` or `brand_name`.
+
+### A code and a name that disagree: sources_disagree
+
+In the next version (v1.0.1) a code does not overrule a name. When a line sends a known `code` with a `text`, `generic_name` or `brand_name` that names a drug outside that item, the line is **not checked**: `status: "unresolved"`, `unresolved_reason: "sources_disagree"`, `sources_disagree: true`. Both readings are in `candidate_sets` and `did_you_mean`. Neither is checked. Show the line as not checked and have the prescriber or pharmacist correct the code or the name.
+
+`sources_disagree: true` on a line that **is** resolved means two sources for it list different ingredients (for example `generic_name` and `brand_name`). Show it to the pharmacist.
+
+### did_you_mean and candidate_sets
+
+Every entry of `unresolved` carries `did_you_mean`: at most 5 names the line might have meant, `[]` when there are none. They are the readings the table holds for the line or, when it holds none, spelling suggestions. A combination is one name with its ingredients joined by ` + `. A suggestion may be a product name.
+
+An unresolved entry of `resolved[]` carries `candidate_sets`: at most 5 readings, each `{"mol_ids": [...], "names": [...]}`, `[]` when there are none.
+
+`candidates` is unchanged from v1.0.0: lists of ingredient names, only on some `ambiguous` lines. A client written for v1.0.0 needs no change. Lines sent by `generic_name` or `brand_name` carry only `candidate_sets`. Lines sent as plain `text` may also carry `suggestions` and `candidate_products`.
+
+**Nothing in `did_you_mean`, `candidate_sets`, `candidates` or `suggestions` is ever checked for interactions.** The service does not choose one. If one is right, the prescriber corrects the line and the order is sent again.
+
+```json
+{"did_you_mean": ["clopidogrel"], "line_id": "L0", "reason": "no_match", "text": "Tab Clopidogril 75mg"}
+```
+
+A name that could be several drugs, which was `no_match` in some cases before, is `ambiguous` when the service holds candidate sets for it.
+
+### One alert for one pair: merged_ids
+
+Some tables hold one drug under two ids. In the next version (v1.0.1), when the table marks two ids as the same drug (the same preferred name, or each name listed as an alias of the other), the same two lines get **one** alert for that pair: the most serious grade, then a signed one, then one with specific action text. The alert keeps its own `id` and gains `merged_ids`, the sorted list of the ids folded into it. The field is present only when two or more were folded. Table v1.1.4b marks no two ids this way, so you will not see it with that table.
+
+### form_note wording
+
+When the form of a line is unknown, the alert stays and `form_note` says when it applies. In the next version (v1.0.1), for a pair limited to oral, solid oral or intravenous use, the note names the drug whose form is unknown, where the service can tell which one it is:
+
+| `form_condition` | The sentence in `form_note` |
+|---|---|
+| `oral_only` | `Applies if <drug> is taken by mouth. Ignore if it is an injection or a skin, eye or ear product.` |
+| `solid_oral_only` | `Applies if <drug> is taken by mouth as a tablet, capsule or lozenge. Ignore liquids and injections of it; powders and sachets are not decided and the alert stays.` |
+| `iv_only` | `Applies if <drug> is given intravenously.` |
+| any other case | `Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.` |
+
+`form_note` may hold other notes before this sentence, separated by `; `. Show it as written; do not match on its wording.
+
+### The unrecognised-name log (operator how-to)
+
+In the next version (v1.0.1) the operator of the service can have it count the drug names it could not read, so that missing names can be added to a later table. It is **off** unless the environment variable `DDI_UNRECOGNISED_LOG` names a file when the service starts. The library and `ddi-check` never write it.
+
+**Plain service:**
+
+```bash
+DDI_UNRECOGNISED_LOG="$(pwd)/unrecognised.tsv" scripts/run.sh --table "$T" --keys keys.json --log requests.log --port 18100
+```
+
+After a request with an unknown name, allow 5 seconds, then:
+
+```bash
+sort -rn unrecognised.tsv | head
+```
+
+The file holds a header line, then one row per distinct string, `count<TAB>string`, sorted by string:
+
+```text
+# ddi unrecognised names v1: count<TAB>string
+3	xyzzy
+```
+
+**systemd:** the unit may write only in its state folder. Add this under `[Service]`, then reload and restart (not run while writing this page):
+
+```text
+Environment=DDI_UNRECOGNISED_LOG=/var/lib/ddi-checker/unrecognised.tsv
+```
+
+**Docker** (not run while writing this page): create a folder `logs` that your user can write, and add to `docker run`:
+
+```text
+-e DDI_UNRECOGNISED_LOG=/tmp/ddi-state/unrecognised.tsv -v "$(pwd)/logs":/tmp/ddi-state
+```
+
+- **Counted:** for each unresolved line of an answered `/v1/check`, the name that was not read (`text`; or, on a line that sent a name field, `generic_name` and `brand_name`); for a partly checked line, each part not checked; and the `q` of an unresolved `/v1/resolve`. A `code` is never written. Refused requests are not counted.
+- **Not in it:** no time, key id, `client_ref`, `line_id`, dose, form, route, `context` or resolved line.
+- **Each string is what the client sent as the drug name.** If someone types a patient detail into a drug field, it lands in this file. Treat it as sensitive and do not publish it. It is created with mode 0600.
+- A string is cut at 200 characters. At most 50,000 distinct strings are kept; after that only strings already listed are counted.
+- The file is rewritten at most every 5 seconds and when the service stops.
+- One file per running service. The service refuses to start if it cannot write the file, or if the file exists and is not one of these logs.
+- To start the counts again, stop the service, move the file away and start it.
 
 ## Other endpoints
 
+`GET` is the kind of web request that only reads.
+
 ### GET /v1/health (no key)
 
+Use it to watch that the service is up. `loaded_at` will differ for you.
+
 ```bash
-curl -s http://127.0.0.1:18100/v1/health
+curl -s "$DDI_URL/v1/health"; echo
 ```
 
-```json
-{"api_version": "v1", "engine_version": "1.0.0", "loaded_at": "2026-12-03T01:49:21Z", "pairs": 187660, "refuted": false, "service_version": "ddi-api-1.0.0", "signed": 411, "status": "ok", "table_id": "ddi-table-v1.0.5-be889b9e", "table_version": "ddi-table-v1.0.5-be889b9e"}
+```text
+{"api_version": "v1", "engine_version": "1.0.1", "loaded_at": "2026-12-03T09:34:44Z", "pairs": 191776, "refuted": false, "service_version": "ddi-api-1.0.1", "signed": 411, "status": "ok", "table_id": "ddi-table-v1.1.4b-2933a696", "table_version": "ddi-table-v1.1.4b-2933a696"}
 ```
-
-Use it for monitoring. `status` is `ok` when the service is serving.
 
 ### GET /v1/version (no key)
 
 ```bash
-curl -s http://127.0.0.1:18100/v1/version
+curl -s "$DDI_URL/v1/version"; echo
 ```
 
-```json
-{"api_version": "v1", "content_sha256": "4388c6087cf14b846afa8950bd08e5a68d86121b3995a8a92f49136ae5d03ac2", "engine_version": "1.0.0", "pack_format": "ddipack-1", "pinned": true, "resolver_version": "1.0.0", "service_version": "ddi-api-1.0.0", "table_id": "ddi-table-v1.0.5-be889b9e", "table_sha256": "d97542bf3e70013e2ed8c8917c24aa86bdf56e88c5443604ab591e912d8b8091", "table_version": "ddi-table-v1.0.5-be889b9e"}
+```text
+{"api_version": "v1", "content_sha256": "d6157984611bce6f9282ef1eb98db83549e3bcc8a52991fcf383b0c57fe299fb", "engine_version": "1.0.1", "pack_format": "ddipack-1", "pinned": true, "resolver_version": "1.0.1", "service_version": "ddi-api-1.0.1", "table_id": "ddi-table-v1.1.4b-2933a696", "table_sha256": "5dccd0fd903adbbe141d3f8be134ecd991b2c1b74abcb7a66465bcc8234ea435", "table_version": "ddi-table-v1.1.4b-2933a696"}
 ```
 
-`content_sha256` is the table's identity. It must equal the value published with the table release: compare it yourself. `pinned: true` only says that the table matched *some* checksum. Without `--expect-content-sha256` that checksum is the sidecar's own value, which does not protect against a table and sidecar that were both replaced. `pinned: false` means the service was started without a checksum pin. That is for testing only.
+Compare `content_sha256` with the pin published for the table. `pinned: false` means the service was started without a pin: testing only. `pinned: true` says only that the table matched *a* pin, so compare the value yourself.
 
 ### GET /v1/resolve (key)
 
-Shows how one name is read, without checking interactions.
+Shows how one name is read, without checking interactions. Send `q` (the text) or `code`; `form` and `route` are optional. In a web address, a space is written `%20`.
 
 ```bash
-curl -s -H "Authorization: Bearer $DDI_KEY" "http://127.0.0.1:18100/v1/resolve?q=Tab%20Aspirin%2075mg"
+curl -s -H "Authorization: Bearer $DDI_KEY" "$DDI_URL/v1/resolve?q=Tab%20Aspirin%2075mg"; echo
 ```
 
-Query parameters: `q` (text), `code`, `form`, `route`. At least `q` or `code` is required, or the answer is 400. The answer has a `resolved` object like the entries in `/v1/check`.
+```text
+{"api_version": "v1", "engine_version": "1.0.1", "resolved": {"form": "tablet", "form_source": "line_word", "ingredients": [{"has_pairs": true, "match": "exact_alias", "mol_id": 69, "mol_status": "anchored_rxnorm", "name": "aspirin"}], "input": "Tab Aspirin 75mg", "route": "oral", "status": "resolved", "unresolved_reason": null}, "table_id": "ddi-table-v1.1.4b-2933a696", "table_version": "ddi-table-v1.1.4b-2933a696"}
+```
+
+## The same request without a server
+
+The command line reads the same request and prints the same answer. It needs no key and no running service.
+
+```bash
+echo '{"items":[{"text":"Tab Warfarin 5mg"},{"text":"Tab Aspirin 75mg"}]}' |
+python3 -m ddi_checker --table "$T" --expect-content-sha256 "$PIN" |
+python3 -c 'import json,sys; a=json.load(sys.stdin); print(a["table_version"], [x["grade"] for x in a["alerts"]])'
+```
+
+```text
+ddi-table-v1.1.4b-2933a696 ['major']
+```
+
+Its exit code (the number a command returns) is 0 on success, 2 for a refused request, 3 for a refused table and 1 for any other failure. From Python, without a server:
+
+```bash
+python3 -c 'import os
+from ddi_checker import open_checker
+with open_checker(os.environ["T"], expect_content_sha256=os.environ["PIN"]) as c:
+    status, a = c.check_status({"items": [{"text": "Tab Warfarin 5mg"}, {"text": "Tab Aspirin 75mg"}]})
+    print(status, a["table_version"], [x["grade"] for x in a["alerts"]])'
+```
+
+```text
+200 ddi-table-v1.1.4b-2933a696 ['major']
+```
+
+[INSTALL.md](INSTALL.md) covers installing these as the command `ddi-check`, and running the service in a container.
 
 ## Errors
 
-The body is always JSON: `{"error": "<message>", ...the four common fields}`. The message names the field at fault. It never repeats your input.
+An error answer holds `error`, a message, and the four common fields. The message does not repeat your input.
 
 | Status | When |
 |---|---|
-| 400 | Body is not valid JSON or UTF-8; JSON nested more than 32 levels; body is not an object; `items` missing, not a list, or more than 200; an item is not an object, or has neither `text` nor `code`; bad or duplicate `line_id`; wrong type for `code`, `form`, `route`, `dose`; bad `client_ref`; `context` not an object; bad `options`, `min_grade` or `include_minor`; any unknown field; missing `q` on `/v1/resolve`. |
-| 401 | Missing or wrong key. No detail is given. `WWW-Authenticate: Bearer` is set. |
+| 400 | The request is wrong: not JSON, no `items` list, more than 200 items, an item without `text` or `code` (in the next version, v1.0.1: without any of `text`, `code`, `generic_name`, `brand_name`), a repeated or too long `line_id`, an unknown field, a bad value, JSON nested more than 32 levels, or a chunked body. |
+| 401 | Missing or wrong key. |
 | 404 | Unknown path. |
-| 405 | Wrong method for a known path (`Allow` header says which one). |
-| 408 | The request body was not received in time. |
-| 411 | `POST` without `Content-Length`. |
-| 413 | Body over 256 KB. |
-| 414, 431, 501, 505 | URI too long, headers too large, unknown method, bad HTTP version. |
-| 429 | Rate limit (see below). Has a `Retry-After` header. |
-| 500 | Internal failure. No result is returned. |
+| 405 | Wrong kind of request for the path. |
+| 408 | The body did not arrive in time. |
+| 411 | No `Content-Length`. |
+| 413 | Body over 256 KB (262,144 bytes). |
+| 414, 431, 501, 505 | Address too long, headers too large, unknown kind of request, unknown web protocol version. |
+| 429 | Too many requests. The `Retry-After` header says how many seconds to wait. |
+| 500 | Failure inside the service. No result. |
 
-A failure never returns a shortened answer. If you get a 4xx or 5xx, **the order has not been checked**. The first deploying hospital's clinical lead decided to fail closed: the prescription is not submitted until a check has run (on a timeout, a connection error, 429 or 5xx, retry once on a second instance or the local library first; a 400 or 401 is not retried). Show "Interaction check unavailable", never "no interactions". See [INTEGRATION.md](INTEGRATION.md#if-the-checker-is-down-or-too-slow).
+**On any error or timeout, the prescription has not been checked.** The first deploying hospital's clinical lead decided to fail closed: it is not submitted until a check has run. On a timeout, a failed connection, 429 or 5xx (500 and above), retry once, on a second service or the local library. Do not retry 400 or 401. Show "Interaction check unavailable", never "no interactions". See [INTEGRATION.md](INTEGRATION.md#if-the-checker-is-down-or-too-slow).
 
-Examples (real):
+## Troubleshooting
 
-```
-401  {"api_version": "v1", "engine_version": "...", "error": "unauthorized", "table_id": "...", "table_version": "..."}
-400  {"api_version": "v1", ..., "error": "items[0]: 1 unknown field(s)", ...}
-400  {"api_version": "v1", ..., "error": "items is required and must be a list", ...}
-400  {"api_version": "v1", ..., "error": "too many items (max 200)", ...}
-429  {"api_version": "v1", ..., "error": "rate limit exceeded", "retry_after": 1, ...}
-```
+| What you see | Likely cause | What to do |
+|---|---|---|
+| `curl: (7) Failed to connect to 127.0.0.1 port 18247 ...: Connection refused` (newer `curl`: `Could not connect to server`) | No service is listening there. | Start it (step 3). Read `service.out`. |
+| `port 18247 is in use` | Another program, or an earlier copy of the service, has the port. | Stop it, or use another port in step 3 and in `DDI_URL`. |
+| `refusing to start: NoPin: no pin: ...` | `PIN` is empty in this terminal. | Run the `export` lines in step 1. |
+| `refusing to start: VerifyError: content_sha256 ... is not the expected ...` | The pin and the table do not match. | Check which table you downloaded and which pin you copied. |
+| `refusing to start: PackError: no such table folder or pack: ...` | `T` points to no file. | Run step 1 again. |
+| `refusing to start: FileNotFoundError: ... keys.json'` | No keys file. | Run step 2. |
+| `refusing to start: ValueError: keys file ... must be mode 0600 ...` | Other users may read the keys file. | `chmod 600 "$HOME/ddi-guide/keys.json"` |
+| `"error": "unauthorized"` (401) | `DDI_KEY` is empty or wrong, perhaps because you opened a new terminal. | Run step 2 again. |
+| `"error": "items[0]: 1 unknown field(s)"` (400) | A field name is misspelt or not in version 1.0.0. | Compare with [Items](#items-what-you-send). |
+| `"error": "body is not valid JSON"` (400) | A quoting or comma mistake. | Check the JSON text. |
+| `"error": "items is required and must be a list"` (400) | `items` is missing. | Send `{"items": [...]}`. |
+| `"error": "items[1].line_id duplicates an earlier line_id"` (400) | Two lines share an id. | Give each line its own id. |
+| `"error": "use POST for /v1/check"` (405) | You sent a `GET`. | Send a `POST` with a body. |
+| `"error": "rate limit exceeded"` (429) | Too many requests, or too many wrong keys. | Wait the `Retry-After` seconds. Fix the key if it is wrong. |
+| `KeyError: 'DDI_KEY'` or `KeyError: 'DDI_URL'` from Python | The variable is not set in this terminal. | Run steps 2 and 3 again. |
 
 ## Limits
 
 | Limit | Value |
 |---|---|
-| Body size | 256 KB |
-| Items per request | 200 |
+| Body size | 256 KB (262,144 bytes) |
+| Items in one request | 200 |
 | JSON nesting | 32 levels |
-| Rate limit per key | 50 requests per second, burst 100 (the operator can change it). Over the limit: `429` with `Retry-After`. |
-| Failed-key limit per address | 10 per second, burst 20. When it is empty you get `429` instead of `401`. A valid key is never counted against it. |
-| `/v1/health`, `/v1/version` | Not limited. |
+| Requests for each key | 50 each second, with bursts up to 100. The operator can change this. |
+| Wrong keys from one address | 10 each second, with bursts up to 20; then 429 instead of 401. |
+| `/v1/health`, `/v1/version` | No limit. |
 
-Typical speed: a check takes about 1.5 ms (median) and 10 ms (99th percentile) on one core. See [HOSTING.md](HOSTING.md).
+Speed and sizing: see [HOSTING.md](HOSTING.md).
 
 ## Versioning
 
-- `/v1` stays compatible. `api_version` changes only for a breaking change, and that would be `/v2`.
-- New response fields are added without notice. **Ignore fields you do not know.**
-- The table changes more often than the API. `table_version` in each answer says which table answered. A new table can change a grade. See [TABLE.md](TABLE.md).
-- `engine_version` is the checker release (`1.0.0` today). It changes with a new release.
-
-## Full examples
-
-All of these ran against the current table.
-
-**Contraindicated pair (domperidone with clarithromycin)**
-
-```bash
-curl -s -H "Authorization: Bearer $DDI_KEY" -H "Content-Type: application/json" \
-  -d '{"items":[{"text":"Tab Domperidone 10mg"},{"text":"Tab Clarithromycin 500mg"}]}' \
-  http://127.0.0.1:18100/v1/check
-```
-
-Returns one alert: `grade: "contraindicated"`, `grade_basis: "source_stated_regulator"`, `signed: true`, `action: "avoid"`, `action_text: "Avoid the combination; choose an alternative"`.
-
-**Contraindicated (amiodarone with sotalol)**
-
-`{"items":[{"text":"Tab Amiodarone 200mg"},{"text":"Tab Sotalol 40mg"}]}` returns one alert with `grade: "contraindicated"` and `action: "avoid"`. If a table ever holds a contraindicated pair with no action, the alert has `action: null` and `action_missing: true`: show the grade and "action needs pharmacist review".
-
-**Local product, skipped (diclofenac ointment with aspirin)**
-
-`{"items":[{"line_id":"L0","text":"Tab Aspirin 75"},{"line_id":"L1","text":"Diclofenac ointment"}]}` gives `alerts: []`, and `suppressed_pairs` holds `{"grade":"major","line_a":"L0","line_b":"L1","local_kind":"skin","mol_a":69,"mol_b":246,"reason":"local_route"}`. With `Diclofenac gel` or `Diclofenac topical gel` the alert is kept (one `major` alert, `form_known: false`), because "gel" does not prove the product is local.
-
-**Local product, kept on purpose (timolol eye drops with verapamil)**
-
-One `major` alert with `form_note: "local eye form, alert kept by exception 1"`.
-
-**Unresolved and suggestion**
-
-`{"items":[{"text":"Ecosprn 75"}]}` gives `unresolved: [{"line_id":"L0","reason":"no_match","text":"Ecosprn 75"}]` and `resolved[0].suggestions: ["ecosprin 75 tablet"]`.
+- `/v1` stays compatible. A breaking change would be `/v2`.
+- New answer fields may be added. Ignore those you do not know.
+- The table changes more often than the service. A new table can change a grade. `table_version` says which table answered.
+- `engine_version` changes with a new checker release.

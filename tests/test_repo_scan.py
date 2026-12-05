@@ -42,13 +42,22 @@ RULES = [
     ("hospital name or item code", re.compile(_J(["\\bEv", "en (?:EMR|item|hospital|Hospital|Health|formulary|Drug|master)|\\bEv", "en\\b(?= (?:EMR|team|item))|M-[A-Z]-P", "H-[0-9]{4}|(?i:\\bpu", "lse\\b)"]))),
 ]
 SKIP_DIRS = {".git", "__pycache__"}
+# folders a reader makes by following the install steps (all in .gitignore); skipped at the top of the tree only
+SKIP_TOP_DIRS = {"ddi-venv", ".venv", "venv", "build", "dist", "_to_delete", "keys", "tables", "logs"}
+# files the README / INSTALL steps make at the top of a clone (all in .gitignore; test_reader_files_are_never_shipped)
+SKIP_TOP_FILES = {"keys.json", "requests.log", "unrecognised.tsv"}
+SKIP_TOP_SUFFIX = ".egg-info"
 BINARY_EXT = {".ddipack", ".png", ".jpg", ".gif", ".ico", ".pdf", ".gz", ".zip", ".db", ".sqlite", ".pyc"}
 
 
 def iter_files(root):
     for d, dirs, files in os.walk(root):
-        dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS)
+        top = d == root
+        dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS
+                         and not (top and (x in SKIP_TOP_DIRS or x.endswith(SKIP_TOP_SUFFIX))))
         for f in sorted(files):
+            if top and f in SKIP_TOP_FILES:
+                continue
             p = os.path.join(d, f)
             if os.path.islink(p) or os.path.splitext(f)[1].lower() in BINARY_EXT:
                 continue
@@ -168,6 +177,48 @@ class TestRepoScan(unittest.TestCase):
             hits = scan_tree(tree)
             for rel in plants:
                 self.assertTrue(any(h.startswith(rel + ":") for h in hits), "not caught: %s (hits: %s)" % (rel, hits))
+
+    def test_skips_what_a_reader_makes_when_installing(self):
+        """An installer's RECORD file is full of hashes that look like keys. The same line anywhere else is a hit."""
+        token = "Ab1" + "x" * 40
+        line = "pkg/module.py,sha256=%s,123\n" % token
+        made = ["ddi-venv/lib/site-packages/pkg-1.dist-info/RECORD", ".venv/RECORD", "venv/RECORD",
+                "build/lib/RECORD", "dist/RECORD", "ddi_checker.egg-info/RECORD"]
+        kept = ["RECORD", "docs/venv/RECORD", "api/build/RECORD"]
+        with tempfile.TemporaryDirectory() as t:
+            for rel in made + kept:
+                p = os.path.join(t, *rel.split("/"))
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                with open(p, "w") as fh:
+                    fh.write(line)
+            found = {h.split(":", 1)[0].replace(os.sep, "/") for h in scan_tree(t)}
+        self.assertEqual(found, set(kept))
+
+    def test_skips_what_a_reader_makes_by_following_the_guides(self):
+        """keys/ and tables/ (with the table's RELEASE.json) and the guides' own top-level files; elsewhere a hit."""
+        line = '[{"key_id": "k_' + '0123abcd", "client": "c"}] built on ' + "/ho" + "me/someone/x\n"
+        made = ["keys/keys.json", "tables/RELEASE.json", "tables/old/RELEASE.json", "logs/requests.log",
+                "keys.json", "requests.log", "unrecognised.tsv"]
+        kept = ["docs/keys/keys.json", "api/tables/RELEASE.json", "docs/keys.json", "RELEASE.json"]
+        with tempfile.TemporaryDirectory() as t:
+            for rel in made + kept:
+                p = os.path.join(t, *rel.split("/"))
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                with open(p, "w") as fh:
+                    fh.write(line)
+            found = {h.split(":", 1)[0].replace(os.sep, "/") for h in scan_tree(t)}
+        self.assertEqual(found, set(kept))
+
+    def test_reader_files_are_never_shipped(self):
+        """What the scan skips above is in .gitignore, and none of it is tracked in this checkout."""
+        with open(os.path.join(REPO, ".gitignore"), encoding="utf-8") as f:
+            ignored = set(f.read().split())
+        names = ["/%s/" % d for d in ("keys", "tables", "logs")] + ["/" + f for f in sorted(SKIP_TOP_FILES)]
+        self.assertEqual([n for n in names if n not in ignored], [])
+        if os.path.exists(os.path.join(REPO, ".git")) and shutil.which("git"):
+            r = subprocess.run(["git", "ls-files", "--"] + [n.strip("/") for n in names], cwd=REPO,
+                               capture_output=True, text=True, timeout=60)
+            self.assertEqual((r.returncode, r.stdout), (0, ""))
 
     def test_allows_placeholders(self):
         with tempfile.TemporaryDirectory() as t:

@@ -1,0 +1,9 @@
+mol_a,mol_b,name_a,name_b,grade,grade_basis,signed,rule_ids,policy_id,source_level,regulator_level,mechanism,action,action_text,form_condition,form_condition_drug,review_v,evidence
+1,3,thiopental,metoprolol,moderate,source_stated,false,,,,,,monitor,Monitor,,,false,
+2,3,thiopental sodium,metoprolol,major,source_stated,false,,,,,,monitor,Monitor pressure,,,false,
+1,6,thiopental,propranolol,major,source_stated,false,,,,,,monitor,Text one,,,false,
+2,6,thiopental sodium,propranolol,minor,source_stated,false,,,,,,monitor,Text two,,,false,
+1,7,thiopental,aprepitant,moderate,source_stated,false,,,,,,monitor,Same A,,,false,
+2,7,thiopental sodium,aprepitant,moderate,source_stated,false,,,,,,monitor,Same B,,,false,
+3,4,metoprolol,doxepin,moderate,source_stated,false,,,,,,monitor,Doxepin text,,,false,
+3,5,metoprolol,doxylamine,minor,source_stated,false,,,,,,monitor,Doxylamine text,,,false,

@@ -1,0 +1,1969 @@
+{
+ "acb": {
+  "available": false,
+  "note": "no ACB (anticholinergic burden) list on disk; anticholinergic load is skipped"
+ },
+ "classes": {
+  "ace_inhibitor": {
+   "mol_ids": {
+    "1003": [
+     "atc:C09AA03",
+     "tag:ace_inhibitor"
+    ],
+    "1023": [
+     "atc:C09AA13",
+     "tag:ace_inhibitor"
+    ],
+    "1086": [
+     "atc:C09AA06",
+     "tag:ace_inhibitor"
+    ],
+    "1088": [
+     "atc:C09AA05",
+     "tag:ace_inhibitor"
+    ],
+    "1149": [
+     "atc:C09AA10",
+     "tag:ace_inhibitor"
+    ],
+    "1230": [
+     "atc:C09AA09",
+     "tag:ace_inhibitor"
+    ],
+    "1253": [
+     "atc:C09AA04",
+     "tag:ace_inhibitor"
+    ],
+    "131": [
+     "atc:C09AA01",
+     "tag:ace_inhibitor"
+    ],
+    "282": [
+     "atc:C09AA02",
+     "tag:ace_inhibitor"
+    ],
+    "860": [
+     "atc:C09AA07",
+     "tag:ace_inhibitor"
+    ]
+   },
+   "source": "table tag ace_inhibitor; ATC C09A, C09B"
+  },
+  "arb": {
+   "mol_ids": {
+    "1239": [
+     "atc:C09CA01",
+     "tag:arb"
+    ],
+    "1318": [
+     "atc:C09CA03",
+     "tag:arb"
+    ],
+    "1343": [
+     "atc:C09CA07",
+     "tag:arb"
+    ],
+    "1367": [
+     "atc:C09CA04",
+     "tag:arb"
+    ],
+    "1487": [
+     "atc:C09CA06",
+     "tag:arb"
+    ],
+    "1672": [
+     "atc:C09CA08",
+     "tag:arb"
+    ],
+    "6015": [
+     "atc:C09CA02",
+     "tag:arb"
+    ]
+   },
+   "source": "table tag arb; ATC C09C, C09D"
+  },
+  "bleeding": {
+   "mol_ids": {
+    "1027": [
+     "atc:M01AX01",
+     "tag:nsaid"
+    ],
+    "1040": [
+     "atc:M01AE12",
+     "tag:nsaid"
+    ],
+    "1050": [
+     "atc:N06AB05",
+     "tag:ssri"
+    ],
+    "1051": [
+     "atc:B01AC04",
+     "tag:antiplatelet"
+    ],
+    "1100": [
+     "atc:M01AB15",
+     "tag:nsaid"
+    ],
+    "1112": [
+     "atc:N06AB06",
+     "tag:ssri"
+    ],
+    "1161": [
+     "atc:N06AX16",
+     "tag:snri"
+    ],
+    "1172": [
+     "atc:B01AC11",
+     "tag:antiplatelet"
+    ],
+    "1182": [
+     "atc:M01AC06",
+     "tag:nsaid"
+    ],
+    "1189": [
+     "atc:N06AB08",
+     "tag:ssri"
+    ],
+    "1286": [
+     "atc:B01AE06",
+     "tag:anticoagulant"
+    ],
+    "1296": [
+     "atc:B01AB05",
+     "tag:anticoagulant"
+    ],
+    "1297": [
+     "atc:B01AB04",
+     "tag:anticoagulant"
+    ],
+    "1334": [
+     "atc:N06AX21",
+     "tag:snri"
+    ],
+    "1341": [
+     "atc:B01AC17",
+     "tag:antiplatelet"
+    ],
+    "1350": [
+     "atc:B01AC16",
+     "tag:antiplatelet"
+    ],
+    "1352": [
+     "atc:B01AD07"
+    ],
+    "1414": [
+     "atc:B01AE01",
+     "tag:anticoagulant"
+    ],
+    "1452": [
+     "atc:M01AH01",
+     "tag:nsaid"
+    ],
+    "1565": [
+     "atc:M01AG01",
+     "tag:nsaid"
+    ],
+    "1573": [
+     "atc:B01AD11"
+    ],
+    "1673": [
+     "atc:B01AX05"
+    ],
+    "1675": [
+     "atc:N06AB10",
+     "tag:ssri"
+    ],
+    "1699": [
+     "atc:B01AC21",
+     "tag:antiplatelet"
+    ],
+    "1763": [
+     "tag:snri"
+    ],
+    "1776": [
+     "atc:B01AC22",
+     "tag:antiplatelet"
+    ],
+    "1812": [
+     "tag:snri"
+    ],
+    "185": [
+     "atc:N06AB04",
+     "tag:ssri"
+    ],
+    "2276": [
+     "atc:B01AE07",
+     "tag:anticoagulant"
+    ],
+    "2308": [
+     "atc:B01AF01",
+     "tag:anticoagulant"
+    ],
+    "2311": [
+     "atc:B01AC24",
+     "tag:antiplatelet"
+    ],
+    "246": [
+     "atc:M01AB05",
+     "tag:nsaid"
+    ],
+    "268": [
+     "atc:B01AC07",
+     "tag:antiplatelet"
+    ],
+    "2898": [
+     "atc:B01AX01"
+    ],
+    "321": [
+     "atc:M01AE04",
+     "tag:nsaid"
+    ],
+    "335": [
+     "atc:N06AB03",
+     "tag:ssri"
+    ],
+    "339": [
+     "atc:M01AE09",
+     "tag:nsaid"
+    ],
+    "3505": [
+     "atc:B01AF02",
+     "tag:anticoagulant"
+    ],
+    "377": [
+     "atc:B01AB01",
+     "tag:anticoagulant"
+    ],
+    "397": [
+     "atc:M01AE01",
+     "tag:nsaid"
+    ],
+    "4044": [
+     "tag:snri"
+    ],
+    "407": [
+     "atc:M01AB01",
+     "tag:nsaid"
+    ],
+    "4203": [
+     "atc:B01AC26",
+     "tag:antiplatelet"
+    ],
+    "432": [
+     "atc:M01AE03",
+     "tag:nsaid"
+    ],
+    "4370": [
+     "atc:B01AF03",
+     "tag:anticoagulant"
+    ],
+    "4441": [
+     "atc:B01AC25",
+     "tag:antiplatelet"
+    ],
+    "473": [
+     "atc:M01AG04",
+     "tag:nsaid"
+    ],
+    "4979": [
+     "atc:B01AX07"
+    ],
+    "531": [
+     "atc:M01AE02",
+     "tag:nsaid"
+    ],
+    "5890": [
+     "atc:B01AC13",
+     "tag:antiplatelet"
+    ],
+    "5891": [
+     "atc:M01AB16",
+     "tag:nsaid"
+    ],
+    "5892": [
+     "atc:B01AA07",
+     "tag:anticoagulant"
+    ],
+    "59": [
+     "atc:B01AB02",
+     "tag:anticoagulant"
+    ],
+    "5907": [
+     "atc:B01AD03"
+    ],
+    "5926": [
+     "atc:B01AF04",
+     "tag:anticoagulant"
+    ],
+    "5975": [
+     "atc:B01AB09",
+     "tag:anticoagulant"
+    ],
+    "5990": [
+     "atc:B01AA01",
+     "tag:anticoagulant"
+    ],
+    "6003": [
+     "atc:B01AD10"
+    ],
+    "601": [
+     "atc:M01AA01",
+     "tag:nsaid"
+    ],
+    "6024": [
+     "atc:M01AH05",
+     "tag:nsaid"
+    ],
+    "6110": [
+     "atc:B01AE02",
+     "tag:anticoagulant"
+    ],
+    "6124": [
+     "atc:M01AC05",
+     "tag:nsaid"
+    ],
+    "617": [
+     "atc:M01AC01",
+     "tag:nsaid"
+    ],
+    "618": [
+     "atc:B01AD02"
+    ],
+    "6231": [
+     "atc:M01AH02",
+     "tag:nsaid"
+    ],
+    "6247": [
+     "atc:B01AD01"
+    ],
+    "6252": [
+     "atc:M01AE07",
+     "tag:nsaid"
+    ],
+    "6276": [
+     "atc:B01AC05",
+     "tag:antiplatelet"
+    ],
+    "6305": [
+     "atc:B01AD04"
+    ],
+    "6306": [
+     "atc:M01AH03",
+     "tag:nsaid"
+    ],
+    "659": [
+     "atc:B01AC09",
+     "tag:antiplatelet"
+    ],
+    "662": [
+     "atc:B01AD12"
+    ],
+    "69": [
+     "atc:B01AC06",
+     "tag:antiplatelet"
+    ],
+    "733": [
+     "atc:M01AB02",
+     "tag:nsaid"
+    ],
+    "764": [
+     "atc:M01AB03",
+     "tag:nsaid"
+    ],
+    "810": [
+     "atc:B01AA03",
+     "tag:anticoagulant"
+    ],
+    "832": [
+     "atc:B01AE03",
+     "tag:anticoagulant"
+    ],
+    "901": [
+     "atc:B01AC23",
+     "tag:antiplatelet"
+    ],
+    "944": [
+     "atc:M01AB08",
+     "tag:nsaid"
+    ]
+   },
+   "source": "table tags anticoagulant/antiplatelet/nsaid/ssri/snri; ATC B01A antithrombotic, M01A NSAID, N06AB SSRI, N06AX16/21 SNRI",
+   "sub": {
+    "1027": "NSAID",
+    "1040": "NSAID",
+    "1050": "SSRI",
+    "1051": "antiplatelet",
+    "1100": "NSAID",
+    "1112": "SSRI",
+    "1161": "SNRI",
+    "1172": "antiplatelet",
+    "1182": "NSAID",
+    "1189": "SSRI",
+    "1286": "anticoagulant",
+    "1296": "anticoagulant",
+    "1297": "anticoagulant",
+    "1334": "SNRI",
+    "1341": "antiplatelet",
+    "1350": "antiplatelet",
+    "1352": "thrombolytic",
+    "1414": "anticoagulant",
+    "1452": "NSAID",
+    "1565": "NSAID",
+    "1573": "thrombolytic",
+    "1673": "anticoagulant",
+    "1675": "SSRI",
+    "1699": "antiplatelet",
+    "1763": "SNRI",
+    "1776": "antiplatelet",
+    "1812": "SNRI",
+    "185": "SSRI",
+    "2276": "anticoagulant",
+    "2308": "anticoagulant",
+    "2311": "antiplatelet",
+    "246": "NSAID",
+    "268": "antiplatelet",
+    "2898": "anticoagulant",
+    "321": "NSAID",
+    "335": "SSRI",
+    "339": "NSAID",
+    "3505": "anticoagulant",
+    "377": "anticoagulant",
+    "397": "NSAID",
+    "4044": "SNRI",
+    "407": "NSAID",
+    "4203": "antiplatelet",
+    "432": "NSAID",
+    "4370": "anticoagulant",
+    "4441": "antiplatelet",
+    "473": "NSAID",
+    "4979": "anticoagulant",
+    "531": "NSAID",
+    "5890": "antiplatelet",
+    "5891": "NSAID",
+    "5892": "anticoagulant",
+    "59": "anticoagulant",
+    "5907": "thrombolytic",
+    "5926": "anticoagulant",
+    "5975": "anticoagulant",
+    "5990": "anticoagulant",
+    "6003": "thrombolytic",
+    "601": "NSAID",
+    "6024": "NSAID",
+    "6110": "anticoagulant",
+    "6124": "NSAID",
+    "617": "NSAID",
+    "618": "thrombolytic",
+    "6231": "NSAID",
+    "6247": "thrombolytic",
+    "6252": "NSAID",
+    "6276": "antiplatelet",
+    "6305": "thrombolytic",
+    "6306": "NSAID",
+    "659": "antiplatelet",
+    "662": "thrombolytic",
+    "69": "antiplatelet",
+    "733": "NSAID",
+    "764": "NSAID",
+    "810": "anticoagulant",
+    "832": "anticoagulant",
+    "901": "antiplatelet",
+    "944": "NSAID"
+   }
+  },
+  "cns_depressant": {
+   "mol_ids": {
+    "10": [
+     "atc:N05AA04"
+    ],
+    "107": [
+     "atc:R06AB01"
+    ],
+    "1085": [
+     "atc:N05CD10",
+     "tag:benzodiazepine"
+    ],
+    "1096": [
+     "atc:N05AX08"
+    ],
+    "111": [
+     "atc:N02AE01",
+     "tag:opioid"
+    ],
+    "115": [
+     "atc:N02AF01",
+     "tag:opioid"
+    ],
+    "1153": [
+     "atc:R06AA10"
+    ],
+    "1168": [
+     "atc:N05CF02"
+    ],
+    "1210": [
+     "atc:N05AL05"
+    ],
+    "1233": [
+     "atc:N05AH04"
+    ],
+    "1288": [
+     "atc:N05AH03"
+    ],
+    "1342": [
+     "atc:N05AX14"
+    ],
+    "1348": [
+     "atc:N05CF03"
+    ],
+    "1379": [
+     "atc:N05AX12"
+    ],
+    "1419": [
+     "atc:N05AE04"
+    ],
+    "1467": [
+     "atc:N02BF02"
+    ],
+    "161": [
+     "atc:N05BA05",
+     "tag:benzodiazepine"
+    ],
+    "163": [
+     "atc:N05BA02",
+     "tag:benzodiazepine"
+    ],
+    "171": [
+     "atc:R06AB04"
+    ],
+    "172": [
+     "atc:N05AA01"
+    ],
+    "1728": [
+     "atc:N05CF04"
+    ],
+    "1800": [
+     "atc:N05AX13"
+    ],
+    "1823": [
+     "atc:N05AH05"
+    ],
+    "1824": [
+     "atc:N02AX06",
+     "tag:opioid"
+    ],
+    "187": [
+     "atc:R06AA04"
+    ],
+    "193": [
+     "atc:N03AE01",
+     "tag:benzodiazepine"
+    ],
+    "196": [
+     "atc:N05AH02"
+    ],
+    "219": [
+     "atc:R06AX02"
+    ],
+    "2280": [
+     "atc:N05AE05"
+    ],
+    "242": [
+     "atc:N05BA01",
+     "tag:benzodiazepine"
+    ],
+    "256": [
+     "atc:N02AA03",
+     "tag:opioid"
+    ],
+    "260": [
+     "atc:R06AA11"
+    ],
+    "266": [
+     "atc:R06AA02"
+    ],
+    "278": [
+     "atc:R06AA09"
+    ],
+    "279": [
+     "atc:N05AD08"
+    ],
+    "293": [
+     "atc:N05CD04",
+     "tag:benzodiazepine"
+    ],
+    "322": [
+     "atc:N02AB03",
+     "tag:opioid"
+    ],
+    "336": [
+     "atc:N05AB02"
+    ],
+    "338": [
+     "atc:N05CD01",
+     "tag:benzodiazepine"
+    ],
+    "34": [
+     "atc:N05BA12",
+     "tag:benzodiazepine"
+    ],
+    "374": [
+     "atc:N05AD01"
+    ],
+    "396": [
+     "atc:N05BB01"
+    ],
+    "4449": [
+     "atc:N05AX16"
+    ],
+    "4476": [
+     "atc:N05AX15"
+    ],
+    "455": [
+     "atc:N05BA06",
+     "tag:benzodiazepine"
+    ],
+    "457": [
+     "atc:N05AH01"
+    ],
+    "4593": [
+     "atc:N05AX17"
+    ],
+    "482": [
+     "atc:N02AB02",
+     "tag:opioid"
+    ],
+    "488": [
+     "tag:opioid"
+    ],
+    "50": [
+     "atc:N05CA02"
+    ],
+    "5095": [
+     "atc:N05AD10"
+    ],
+    "512": [
+     "atc:N05CD08",
+     "tag:benzodiazepine"
+    ],
+    "5199": [
+     "atc:N07XX04"
+    ],
+    "520": [
+     "atc:N05AE02"
+    ],
+    "5211": [
+     "atc:N02AX07",
+     "tag:opioid"
+    ],
+    "522": [
+     "atc:N02AA01",
+     "tag:opioid"
+    ],
+    "527": [
+     "atc:N02AF02",
+     "tag:opioid"
+    ],
+    "557": [
+     "atc:N02AA02",
+     "tag:opioid"
+    ],
+    "562": [
+     "atc:N05BA04",
+     "tag:benzodiazepine"
+    ],
+    "564": [
+     "atc:N02AA05",
+     "tag:opioid"
+    ],
+    "567": [
+     "atc:N02AA11",
+     "tag:opioid"
+    ],
+    "583": [
+     "atc:N02AD01",
+     "tag:opioid"
+    ],
+    "584": [
+     "atc:N05CA01"
+    ],
+    "589": [
+     "atc:N05AB03"
+    ],
+    "594": [
+     "atc:R06AB05"
+    ],
+    "595": [
+     "atc:N03AA02"
+    ],
+    "5984": [
+     "atc:N02AX03",
+     "tag:opioid"
+    ],
+    "5986": [
+     "tag:opioid"
+    ],
+    "6074": [
+     "atc:N05BA13",
+     "tag:benzodiazepine"
+    ],
+    "611": [
+     "atc:N05AG02"
+    ],
+    "6117": [
+     "atc:N05AA02"
+    ],
+    "6118": [
+     "tag:opioid"
+    ],
+    "6119": [
+     "atc:N05AL07"
+    ],
+    "6137": [
+     "atc:N03AA01"
+    ],
+    "6138": [
+     "atc:N05AC03"
+    ],
+    "6143": [
+     "atc:R06AD04"
+    ],
+    "6165": [
+     "atc:N05CD02",
+     "tag:benzodiazepine"
+    ],
+    "6215": [
+     "atc:N05AA03"
+    ],
+    "6217": [
+     "atc:N02AC04",
+     "tag:opioid"
+    ],
+    "6237": [
+     "atc:N05CA06"
+    ],
+    "6271": [
+     "atc:R06AD03"
+    ],
+    "6288": [
+     "atc:N05AA05"
+    ],
+    "6289": [
+     "atc:R06AD01"
+    ],
+    "6313": [
+     "atc:N05CF01"
+    ],
+    "641": [
+     "atc:N03AA03"
+    ],
+    "647": [
+     "atc:N05AB04"
+    ],
+    "651": [
+     "atc:R06AD02"
+    ],
+    "734": [
+     "atc:N05AL01"
+    ],
+    "739": [
+     "atc:N05CD07",
+     "tag:benzodiazepine"
+    ],
+    "752": [
+     "atc:N05AC02"
+    ],
+    "753": [
+     "atc:N05AF04"
+    ],
+    "766": [
+     "atc:N02AX02",
+     "tag:opioid"
+    ],
+    "774": [
+     "atc:N05CD05",
+     "tag:benzodiazepine"
+    ],
+    "778": [
+     "atc:N05AB06"
+    ],
+    "886": [
+     "atc:R06AA08"
+    ],
+    "906": [
+     "atc:N05BA09",
+     "tag:benzodiazepine"
+    ],
+    "925": [
+     "atc:R06AB06"
+    ],
+    "926": [
+     "atc:R06AB02"
+    ],
+    "933": [
+     "atc:N02AA08",
+     "tag:opioid"
+    ],
+    "967": [
+     "atc:N02BF01"
+    ]
+   },
+   "source": "table tags opioid/benzodiazepine; ATC N02A opioid, N05BA/N03AE/N05CD benzodiazepine, N05CF Z-drug, N03AX12/16/N02BF gabapentinoid, R06AA/R06AB/R06AD/R06AX02/N05BB01 sedating antihistamine, N05A antipsychotic, N05CA/N03AA barbiturate; anaesthetics (N01A, remimazolam) excluded",
+   "sub": {
+    "10": "antipsychotic",
+    "107": "sedating antihistamine",
+    "1085": "benzodiazepine",
+    "1096": "antipsychotic",
+    "111": "opioid",
+    "115": "opioid",
+    "1153": "sedating antihistamine",
+    "1168": "Z-drug",
+    "1210": "antipsychotic",
+    "1233": "antipsychotic",
+    "1288": "antipsychotic",
+    "1342": "antipsychotic",
+    "1348": "Z-drug",
+    "1379": "antipsychotic",
+    "1419": "antipsychotic",
+    "1467": "gabapentinoid",
+    "161": "benzodiazepine",
+    "163": "benzodiazepine",
+    "171": "sedating antihistamine",
+    "172": "antipsychotic",
+    "1728": "Z-drug",
+    "1800": "antipsychotic",
+    "1823": "antipsychotic",
+    "1824": "opioid",
+    "187": "sedating antihistamine",
+    "193": "benzodiazepine",
+    "196": "antipsychotic",
+    "219": "sedating antihistamine",
+    "2280": "antipsychotic",
+    "242": "benzodiazepine",
+    "256": "opioid",
+    "260": "sedating antihistamine",
+    "266": "sedating antihistamine",
+    "278": "sedating antihistamine",
+    "279": "antipsychotic",
+    "293": "benzodiazepine",
+    "322": "opioid",
+    "336": "antipsychotic",
+    "338": "benzodiazepine",
+    "34": "benzodiazepine",
+    "374": "antipsychotic",
+    "396": "sedating antihistamine",
+    "4449": "antipsychotic",
+    "4476": "antipsychotic",
+    "455": "benzodiazepine",
+    "457": "antipsychotic",
+    "4593": "antipsychotic",
+    "482": "opioid",
+    "488": "opioid",
+    "50": "barbiturate",
+    "5095": "antipsychotic",
+    "512": "benzodiazepine",
+    "5199": "oxybate",
+    "520": "antipsychotic",
+    "5211": "opioid",
+    "522": "opioid",
+    "527": "opioid",
+    "557": "opioid",
+    "562": "benzodiazepine",
+    "564": "opioid",
+    "567": "opioid",
+    "583": "opioid",
+    "584": "barbiturate",
+    "589": "antipsychotic",
+    "594": "sedating antihistamine",
+    "595": "barbiturate",
+    "5984": "opioid",
+    "5986": "opioid",
+    "6074": "benzodiazepine",
+    "611": "antipsychotic",
+    "6117": "antipsychotic",
+    "6118": "opioid",
+    "6119": "antipsychotic",
+    "6137": "barbiturate",
+    "6138": "antipsychotic",
+    "6143": "sedating antihistamine",
+    "6165": "benzodiazepine",
+    "6215": "antipsychotic",
+    "6217": "opioid",
+    "6237": "barbiturate",
+    "6271": "sedating antihistamine",
+    "6288": "antipsychotic",
+    "6289": "sedating antihistamine",
+    "6313": "Z-drug",
+    "641": "barbiturate",
+    "647": "antipsychotic",
+    "651": "sedating antihistamine",
+    "734": "antipsychotic",
+    "739": "benzodiazepine",
+    "752": "antipsychotic",
+    "753": "antipsychotic",
+    "766": "opioid",
+    "774": "benzodiazepine",
+    "778": "antipsychotic",
+    "886": "sedating antihistamine",
+    "906": "benzodiazepine",
+    "925": "sedating antihistamine",
+    "926": "sedating antihistamine",
+    "933": "opioid",
+    "967": "gabapentinoid"
+   }
+  },
+  "diuretic": {
+   "mol_ids": {
+    "108": [
+     "atc:C03CA02",
+     "tag:loop_diuretic"
+    ],
+    "1148": [
+     "atc:C03CA04",
+     "tag:loop_diuretic"
+    ],
+    "1291": [
+     "atc:C03CC01",
+     "tag:loop_diuretic"
+    ],
+    "1635": [
+     "atc:C03DA04",
+     "tag:potassium_sparing_diuretic"
+    ],
+    "169": [
+     "atc:C03AA04",
+     "tag:thiazide"
+    ],
+    "173": [
+     "atc:C03BA04"
+    ],
+    "347": [
+     "atc:C03CA01",
+     "tag:loop_diuretic"
+    ],
+    "386": [
+     "atc:C03AA03",
+     "tag:thiazide"
+    ],
+    "405": [
+     "atc:C03BA11"
+    ],
+    "44": [
+     "atc:C03DB01",
+     "tag:potassium_sparing_diuretic"
+    ],
+    "506": [
+     "atc:C03BA08"
+    ],
+    "5919": [
+     "atc:C03AA01",
+     "tag:thiazide"
+    ],
+    "6080": [
+     "atc:C03AA02",
+     "tag:thiazide"
+    ],
+    "6211": [
+     "atc:C03AA05",
+     "tag:thiazide"
+    ],
+    "715": [
+     "atc:C03DA01",
+     "tag:potassium_sparing_diuretic"
+    ],
+    "773": [
+     "atc:C03DB02",
+     "tag:potassium_sparing_diuretic"
+    ],
+    "775": [
+     "atc:C03AA06",
+     "tag:thiazide"
+    ]
+   },
+   "source": "table tags thiazide/loop_diuretic/potassium_sparing_diuretic; ATC C03"
+  },
+  "nsaid": {
+   "mol_ids": {
+    "1027": [
+     "atc:M01AX01",
+     "tag:nsaid"
+    ],
+    "1040": [
+     "atc:M01AE12",
+     "tag:nsaid"
+    ],
+    "1100": [
+     "atc:M01AB15",
+     "tag:nsaid"
+    ],
+    "1182": [
+     "atc:M01AC06",
+     "tag:nsaid"
+    ],
+    "1452": [
+     "atc:M01AH01",
+     "tag:nsaid"
+    ],
+    "1565": [
+     "atc:M01AG01",
+     "tag:nsaid"
+    ],
+    "246": [
+     "atc:M01AB05",
+     "tag:nsaid"
+    ],
+    "321": [
+     "atc:M01AE04",
+     "tag:nsaid"
+    ],
+    "339": [
+     "atc:M01AE09",
+     "tag:nsaid"
+    ],
+    "397": [
+     "atc:M01AE01",
+     "tag:nsaid"
+    ],
+    "407": [
+     "atc:M01AB01",
+     "tag:nsaid"
+    ],
+    "432": [
+     "atc:M01AE03",
+     "tag:nsaid"
+    ],
+    "473": [
+     "atc:M01AG04",
+     "tag:nsaid"
+    ],
+    "531": [
+     "atc:M01AE02",
+     "tag:nsaid"
+    ],
+    "5891": [
+     "atc:M01AB16",
+     "tag:nsaid"
+    ],
+    "601": [
+     "atc:M01AA01",
+     "tag:nsaid"
+    ],
+    "6024": [
+     "atc:M01AH05",
+     "tag:nsaid"
+    ],
+    "6124": [
+     "atc:M01AC05",
+     "tag:nsaid"
+    ],
+    "617": [
+     "atc:M01AC01",
+     "tag:nsaid"
+    ],
+    "6231": [
+     "atc:M01AH02",
+     "tag:nsaid"
+    ],
+    "6252": [
+     "atc:M01AE07",
+     "tag:nsaid"
+    ],
+    "6306": [
+     "atc:M01AH03",
+     "tag:nsaid"
+    ],
+    "733": [
+     "atc:M01AB02",
+     "tag:nsaid"
+    ],
+    "764": [
+     "atc:M01AB03",
+     "tag:nsaid"
+    ],
+    "944": [
+     "atc:M01AB08",
+     "tag:nsaid"
+    ]
+   },
+   "source": "table tag nsaid; ATC M01A"
+  },
+  "qt": {
+   "mol_ids": {
+    "1000": [
+     "tag:qt_possible"
+    ],
+    "1039": [
+     "tag:qt_known"
+    ],
+    "1050": [
+     "tag:qt_conditional"
+    ],
+    "1067": [
+     "tag:qt_possible"
+    ],
+    "1087": [
+     "tag:qt_known"
+    ],
+    "1096": [
+     "tag:qt_conditional"
+    ],
+    "1101": [
+     "tag:qt_conditional"
+    ],
+    "111": [
+     "tag:qt_possible"
+    ],
+    "1112": [
+     "tag:qt_conditional"
+    ],
+    "1145": [
+     "tag:qt_possible"
+    ],
+    "1147": [
+     "tag:qt_possible"
+    ],
+    "1148": [
+     "tag:qt_conditional"
+    ],
+    "1161": [
+     "tag:qt_possible"
+    ],
+    "1175": [
+     "tag:qt_conditional"
+    ],
+    "1180": [
+     "tag:qt_known"
+    ],
+    "1184": [
+     "tag:qt_possible"
+    ],
+    "1189": [
+     "tag:qt_conditional"
+    ],
+    "1191": [
+     "tag:qt_possible"
+    ],
+    "1210": [
+     "tag:qt_conditional"
+    ],
+    "1226": [
+     "tag:qt_possible"
+    ],
+    "1227": [
+     "tag:qt_known"
+    ],
+    "1233": [
+     "tag:qt_conditional"
+    ],
+    "1267": [
+     "tag:qt_known"
+    ],
+    "1268": [
+     "tag:qt_possible"
+    ],
+    "1288": [
+     "tag:qt_conditional"
+    ],
+    "1299": [
+     "tag:qt_possible"
+    ],
+    "1320": [
+     "tag:qt_possible"
+    ],
+    "1342": [
+     "tag:qt_possible"
+    ],
+    "1360": [
+     "tag:qt_known"
+    ],
+    "1363": [
+     "tag:qt_possible"
+    ],
+    "1379": [
+     "tag:qt_possible"
+    ],
+    "1419": [
+     "tag:qt_conditional"
+    ],
+    "1422": [
+     "tag:qt_possible"
+    ],
+    "1425": [
+     "tag:qt_conditional"
+    ],
+    "1432": [
+     "tag:qt_conditional"
+    ],
+    "1433": [
+     "tag:qt_possible"
+    ],
+    "1438": [
+     "tag:qt_known"
+    ],
+    "1444": [
+     "tag:qt_known"
+    ],
+    "1466": [
+     "tag:qt_possible"
+    ],
+    "1473": [
+     "tag:qt_possible"
+    ],
+    "1476": [
+     "tag:qt_possible"
+    ],
+    "1478": [
+     "tag:qt_possible"
+    ],
+    "1509": [
+     "tag:qt_known"
+    ],
+    "1518": [
+     "tag:qt_known"
+    ],
+    "1608": [
+     "tag:qt_possible"
+    ],
+    "1609": [
+     "tag:qt_conditional"
+    ],
+    "1615": [
+     "tag:qt_conditional"
+    ],
+    "1644": [
+     "tag:qt_possible"
+    ],
+    "1675": [
+     "tag:qt_known"
+    ],
+    "1676": [
+     "tag:qt_conditional"
+    ],
+    "168": [
+     "tag:qt_known"
+    ],
+    "1698": [
+     "tag:qt_conditional"
+    ],
+    "1709": [
+     "tag:qt_possible"
+    ],
+    "1712": [
+     "tag:qt_possible"
+    ],
+    "172": [
+     "tag:qt_known"
+    ],
+    "1726": [
+     "tag:qt_conditional"
+    ],
+    "1737": [
+     "tag:qt_possible"
+    ],
+    "1738": [
+     "tag:qt_possible"
+    ],
+    "1739": [
+     "tag:qt_possible"
+    ],
+    "1746": [
+     "tag:qt_possible"
+    ],
+    "1753": [
+     "tag:qt_possible"
+    ],
+    "1771": [
+     "tag:qt_known"
+    ],
+    "1798": [
+     "tag:qt_possible"
+    ],
+    "1800": [
+     "tag:qt_possible"
+    ],
+    "1807": [
+     "tag:qt_possible"
+    ],
+    "182": [
+     "tag:qt_conditional"
+    ],
+    "1823": [
+     "tag:qt_possible"
+    ],
+    "183": [
+     "tag:qt_known"
+    ],
+    "185": [
+     "tag:qt_known"
+    ],
+    "190": [
+     "tag:qt_conditional"
+    ],
+    "192": [
+     "tag:qt_conditional"
+    ],
+    "196": [
+     "tag:qt_possible"
+    ],
+    "198": [
+     "tag:qt_known"
+    ],
+    "2060": [
+     "tag:qt_possible"
+    ],
+    "2265": [
+     "tag:qt_possible"
+    ],
+    "2280": [
+     "tag:qt_possible"
+    ],
+    "2284": [
+     "tag:qt_possible"
+    ],
+    "2296": [
+     "tag:qt_known"
+    ],
+    "2300": [
+     "tag:qt_conditional"
+    ],
+    "2303": [
+     "tag:qt_possible"
+    ],
+    "2317": [
+     "tag:qt_possible"
+    ],
+    "2320": [
+     "tag:qt_possible"
+    ],
+    "233": [
+     "tag:qt_possible"
+    ],
+    "2355": [
+     "tag:qt_possible"
+    ],
+    "2543": [
+     "tag:qt_possible"
+    ],
+    "259": [
+     "tag:qt_conditional"
+    ],
+    "266": [
+     "tag:qt_conditional"
+    ],
+    "270": [
+     "tag:qt_known"
+    ],
+    "275": [
+     "tag:qt_conditional"
+    ],
+    "279": [
+     "tag:qt_known"
+    ],
+    "286": [
+     "tag:qt_possible"
+    ],
+    "290": [
+     "tag:qt_known"
+    ],
+    "316": [
+     "tag:qt_conditional"
+    ],
+    "326": [
+     "tag:qt_known"
+    ],
+    "327": [
+     "tag:qt_known"
+    ],
+    "334": [
+     "tag:qt_possible"
+    ],
+    "335": [
+     "tag:qt_conditional"
+    ],
+    "3410": [
+     "tag:qt_possible"
+    ],
+    "347": [
+     "tag:qt_conditional"
+    ],
+    "3482": [
+     "tag:qt_possible"
+    ],
+    "349": [
+     "tag:qt_conditional"
+    ],
+    "3509": [
+     "tag:qt_possible"
+    ],
+    "374": [
+     "tag:qt_known"
+    ],
+    "38": [
+     "tag:qt_conditional"
+    ],
+    "3838": [
+     "tag:qt_possible"
+    ],
+    "386": [
+     "tag:qt_conditional"
+    ],
+    "387": [
+     "tag:qt_possible"
+    ],
+    "393": [
+     "tag:qt_known"
+    ],
+    "396": [
+     "tag:qt_conditional"
+    ],
+    "404": [
+     "tag:qt_possible"
+    ],
+    "405": [
+     "tag:qt_conditional"
+    ],
+    "4185": [
+     "tag:qt_possible"
+    ],
+    "4303": [
+     "tag:qt_possible"
+    ],
+    "431": [
+     "tag:qt_conditional"
+    ],
+    "4383": [
+     "tag:qt_possible"
+    ],
+    "4384": [
+     "tag:qt_possible"
+    ],
+    "4419": [
+     "tag:qt_known"
+    ],
+    "4497": [
+     "tag:qt_known"
+    ],
+    "4505": [
+     "tag:qt_possible"
+    ],
+    "451": [
+     "tag:qt_possible"
+    ],
+    "4518": [
+     "tag:qt_possible"
+    ],
+    "454": [
+     "tag:qt_conditional"
+    ],
+    "4593": [
+     "tag:qt_possible"
+    ],
+    "4679": [
+     "tag:qt_possible"
+    ],
+    "4681": [
+     "tag:qt_possible"
+    ],
+    "47": [
+     "tag:qt_known"
+    ],
+    "4704": [
+     "tag:qt_possible"
+    ],
+    "4713": [
+     "tag:qt_possible"
+    ],
+    "4718": [
+     "tag:qt_possible"
+    ],
+    "4764": [
+     "tag:qt_possible"
+    ],
+    "48": [
+     "tag:qt_conditional"
+    ],
+    "4833": [
+     "tag:qt_possible"
+    ],
+    "4834": [
+     "tag:qt_possible"
+    ],
+    "488": [
+     "tag:qt_known"
+    ],
+    "4891": [
+     "tag:qt_possible"
+    ],
+    "4895": [
+     "tag:qt_possible"
+    ],
+    "4963": [
+     "tag:qt_possible"
+    ],
+    "4964": [
+     "tag:qt_possible"
+    ],
+    "4980": [
+     "tag:qt_possible"
+    ],
+    "4992": [
+     "tag:qt_possible"
+    ],
+    "5037": [
+     "tag:qt_possible"
+    ],
+    "5038": [
+     "tag:qt_possible"
+    ],
+    "5039": [
+     "tag:qt_possible"
+    ],
+    "5040": [
+     "tag:qt_possible"
+    ],
+    "505": [
+     "tag:qt_conditional"
+    ],
+    "506": [
+     "tag:qt_conditional"
+    ],
+    "508": [
+     "tag:qt_conditional"
+    ],
+    "5089": [
+     "tag:qt_possible"
+    ],
+    "5095": [
+     "tag:qt_possible"
+    ],
+    "5108": [
+     "tag:qt_possible"
+    ],
+    "5110": [
+     "tag:qt_possible"
+    ],
+    "5117": [
+     "tag:qt_possible"
+    ],
+    "514": [
+     "tag:qt_possible"
+    ],
+    "5151": [
+     "tag:qt_possible"
+    ],
+    "5211": [
+     "tag:qt_possible"
+    ],
+    "5214": [
+     "tag:qt_possible"
+    ],
+    "5271": [
+     "tag:qt_possible"
+    ],
+    "5279": [
+     "tag:qt_possible"
+    ],
+    "5299": [
+     "tag:qt_possible"
+    ],
+    "536": [
+     "tag:qt_possible"
+    ],
+    "5360": [
+     "tag:qt_possible"
+    ],
+    "5380": [
+     "tag:qt_known"
+    ],
+    "54": [
+     "tag:qt_conditional"
+    ],
+    "5418": [
+     "tag:qt_possible"
+    ],
+    "5429": [
+     "tag:qt_possible"
+    ],
+    "5499": [
+     "tag:qt_possible"
+    ],
+    "551": [
+     "tag:qt_possible"
+    ],
+    "554": [
+     "tag:qt_possible"
+    ],
+    "556": [
+     "tag:qt_conditional"
+    ],
+    "5586": [
+     "tag:qt_known"
+    ],
+    "5601": [
+     "tag:qt_possible"
+    ],
+    "5641": [
+     "tag:qt_possible"
+    ],
+    "5663": [
+     "tag:qt_possible"
+    ],
+    "568": [
+     "tag:qt_possible"
+    ],
+    "5680": [
+     "tag:qt_possible"
+    ],
+    "5740": [
+     "tag:qt_possible"
+    ],
+    "576": [
+     "tag:qt_known"
+    ],
+    "5764": [
+     "tag:qt_possible"
+    ],
+    "5791": [
+     "tag:qt_possible"
+    ],
+    "5808": [
+     "tag:qt_possible"
+    ],
+    "582": [
+     "tag:qt_known"
+    ],
+    "5835": [
+     "tag:qt_possible"
+    ],
+    "5841": [
+     "tag:qt_possible"
+    ],
+    "5856": [
+     "tag:qt_possible"
+    ],
+    "5889": [
+     "tag:qt_possible"
+    ],
+    "589": [
+     "tag:qt_possible"
+    ],
+    "5912": [
+     "tag:qt_known"
+    ],
+    "5919": [
+     "tag:qt_conditional"
+    ],
+    "5924": [
+     "tag:qt_known"
+    ],
+    "5926": [
+     "tag:qt_possible"
+    ],
+    "5929": [
+     "tag:qt_possible"
+    ],
+    "5939": [
+     "tag:qt_possible"
+    ],
+    "5955": [
+     "tag:qt_conditional"
+    ],
+    "5997": [
+     "tag:qt_known"
+    ],
+    "6025": [
+     "tag:qt_possible"
+    ],
+    "6061": [
+     "tag:qt_possible"
+    ],
+    "6069": [
+     "tag:qt_known"
+    ],
+    "6075": [
+     "tag:qt_known"
+    ],
+    "61": [
+     "tag:qt_possible"
+    ],
+    "611": [
+     "tag:qt_known"
+    ],
+    "6116": [
+     "tag:qt_possible"
+    ],
+    "6117": [
+     "tag:qt_known"
+    ],
+    "6118": [
+     "tag:qt_known"
+    ],
+    "6119": [
+     "tag:qt_known"
+    ],
+    "6125": [
+     "tag:qt_possible"
+    ],
+    "6138": [
+     "tag:qt_known"
+    ],
+    "6167": [
+     "tag:qt_possible"
+    ],
+    "6213": [
+     "tag:qt_known"
+    ],
+    "6235": [
+     "tag:qt_possible"
+    ],
+    "6244": [
+     "tag:qt_known"
+    ],
+    "6260": [
+     "tag:qt_conditional"
+    ],
+    "6262": [
+     "tag:qt_possible"
+    ],
+    "6265": [
+     "tag:qt_known"
+    ],
+    "6289": [
+     "tag:qt_possible"
+    ],
+    "640": [
+     "tag:qt_possible"
+    ],
+    "643": [
+     "tag:qt_known"
+    ],
+    "651": [
+     "tag:qt_possible"
+    ],
+    "652": [
+     "tag:qt_conditional"
+    ],
+    "676": [
+     "tag:qt_known"
+    ],
+    "677": [
+     "tag:qt_conditional"
+    ],
+    "713": [
+     "tag:qt_known"
+    ],
+    "734": [
+     "tag:qt_known"
+    ],
+    "736": [
+     "tag:qt_possible"
+    ],
+    "742": [
+     "tag:qt_possible"
+    ],
+    "752": [
+     "tag:qt_known"
+    ],
+    "766": [
+     "tag:qt_possible"
+    ],
+    "769": [
+     "tag:qt_conditional"
+    ],
+    "783": [
+     "tag:qt_possible"
+    ],
+    "835": [
+     "tag:qt_possible"
+    ],
+    "841": [
+     "tag:qt_conditional"
+    ],
+    "842": [
+     "tag:qt_possible"
+    ],
+    "851": [
+     "tag:qt_known"
+    ],
+    "858": [
+     "tag:qt_known"
+    ],
+    "863": [
+     "tag:qt_conditional"
+    ],
+    "892": [
+     "tag:qt_known"
+    ],
+    "901": [
+     "tag:qt_known"
+    ],
+    "904": [
+     "tag:qt_known"
+    ],
+    "947": [
+     "tag:qt_possible"
+    ],
+    "974": [
+     "tag:qt_known"
+    ],
+    "975": [
+     "tag:qt_possible"
+    ],
+    "994": [
+     "tag:qt_conditional"
+    ]
+   },
+   "source": "QT tags carried in the table"
+  },
+  "serotonergic": {
+   "mol_ids": {
+    "1050": [
+     "atc:N06AB05",
+     "tag:ssri"
+    ],
+    "1112": [
+     "atc:N06AB06",
+     "tag:ssri"
+    ],
+    "1131": [
+     "atc:N02CC01",
+     "tag:triptan"
+    ],
+    "1161": [
+     "atc:N06AX16",
+     "tag:snri"
+    ],
+    "1189": [
+     "atc:N06AB08",
+     "tag:ssri"
+    ],
+    "1334": [
+     "atc:N06AX21",
+     "tag:snri"
+    ],
+    "1377": [
+     "atc:N02CC04",
+     "tag:triptan"
+    ],
+    "1436": [
+     "atc:N04BD02",
+     "tag:maoi_b"
+    ],
+    "1439": [
+     "atc:N02CC03",
+     "tag:triptan"
+    ],
+    "1453": [
+     "atc:N02CC02",
+     "tag:triptan"
+    ],
+    "1468": [
+     "atc:J01XX08",
+     "tag:maoi_nonselective"
+    ],
+    "1511": [
+     "atc:N02CC07",
+     "tag:triptan"
+    ],
+    "1513": [
+     "atc:N02CC06",
+     "tag:triptan"
+    ],
+    "1606": [
+     "atc:N02CC05",
+     "tag:triptan"
+    ],
+    "1675": [
+     "atc:N06AB10",
+     "tag:ssri"
+    ],
+    "1763": [
+     "atc:N06AX17",
+     "tag:snri"
+    ],
+    "1812": [
+     "tag:snri"
+    ],
+    "185": [
+     "atc:N06AB04",
+     "tag:ssri"
+    ],
+    "2287": [
+     "atc:N06AX24"
+    ],
+    "335": [
+     "atc:N06AB03",
+     "tag:ssri"
+    ],
+    "4044": [
+     "tag:snri"
+    ],
+    "4106": [
+     "atc:N06AX26"
+    ],
+    "416": [
+     "atc:N06AF01",
+     "tag:maoi_nonselective"
+    ],
+    "4726": [
+     "atc:N04BD03",
+     "tag:maoi_b"
+    ],
+    "500": [
+     "tag:maoi_nonselective"
+    ],
+    "592": [
+     "atc:N06AF03",
+     "tag:maoi_nonselective"
+    ],
+    "645": [
+     "tag:maoi_nonselective"
+    ],
+    "694": [
+     "atc:N04BD01",
+     "tag:maoi_b"
+    ],
+    "766": [
+     "atc:N02AX02"
+    ],
+    "768": [
+     "atc:N06AF04",
+     "tag:maoi_nonselective"
+    ]
+   },
+   "source": "table tags ssri/snri/maoi_nonselective/maoi_b/triptan; ATC N06AB SSRI, N06AF/N06AG MAOI, N06AX16/17/21/24/26 SNRI-type, N02CC triptan, N02AX02 tramadol, J01XX08 linezolid, N04BD MAO-B",
+   "sub": {
+    "1050": "SSRI",
+    "1112": "SSRI",
+    "1131": "triptan",
+    "1161": "SNRI",
+    "1189": "SSRI",
+    "1334": "SNRI",
+    "1377": "triptan",
+    "1436": "MAOI",
+    "1439": "triptan",
+    "1453": "triptan",
+    "1468": "MAOI",
+    "1511": "triptan",
+    "1513": "triptan",
+    "1606": "triptan",
+    "1675": "SSRI",
+    "1763": "SNRI",
+    "1812": "SNRI",
+    "185": "SSRI",
+    "2287": "SNRI",
+    "335": "SSRI",
+    "4044": "SNRI",
+    "4106": "SNRI",
+    "416": "MAOI",
+    "4726": "MAOI",
+    "500": "MAOI",
+    "592": "MAOI",
+    "645": "MAOI",
+    "694": "MAOI",
+    "766": "tramadol",
+    "768": "MAOI"
+   }
+  }
+ },
+ "format": "ddi-v2-load-tags/1",
+ "table_dir": "ddi-table-v1.0.4-00ec364c"
+}

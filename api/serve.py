@@ -1,5 +1,6 @@
 """python3 -m api.serve --table DIR|FILE.ddipack --keys FILE --log FILE --rate R[:BURST]
-       [--expect-content-sha256 HEX] --host 127.0.0.1 --port N"""
+       [--expect-content-sha256 HEX] --host 127.0.0.1 --port N
+Environment: DDI_UNRECOGNISED_LOG=FILE turns on the unrecognised-name log (off when unset or empty)."""
 import argparse
 import atexit
 import csv
@@ -20,6 +21,7 @@ from .keys import DEFAULT_KEYS, KeyStore
 from .ratelimit import RateLimiter, parse_rate
 from .reqlog import DEFAULT_LOG, RequestLog
 from .server import host_allowed, make_server
+from .unrecognised import ENV_LOG, UnrecognisedLog
 from .versions import module_version
 
 
@@ -214,7 +216,7 @@ def main(argv=None):
     if threading.current_thread() is threading.main_thread():
         for sig in (signal.SIGTERM, signal.SIGINT):
             old[sig] = signal.signal(sig, _on_signal)
-    srv = None
+    srv = unrecognised = None
     try:
         reap_stale_temp_dirs()
         try:
@@ -227,8 +229,17 @@ def main(argv=None):
         except Exception as e:  # refuse to start; message names the problem, never a key
             print("refusing to start: %s: %s" % (type(e).__name__, e), file=sys.stderr)
             return 2
+        path = os.environ.get(ENV_LOG)
+        if path:
+            try:
+                if os.path.realpath(path) in (os.path.realpath(a.log), os.path.realpath(a.keys)):
+                    raise ValueError("the file is also the request log or the keys file")
+                unrecognised = UnrecognisedLog(path)
+            except (OSError, ValueError) as e:  # the operator asked for the log: refuse rather than run without it
+                print("refusing to start: %s: %s: %s" % (ENV_LOG, type(e).__name__, e), file=sys.stderr)
+                return 2
         try:
-            srv = make_server(svc, a.host, a.port, keys, RateLimiter(rate, burst), RequestLog(a.log), RateLimiter(frate, fburst), a.read_timeout)
+            srv = make_server(svc, a.host, a.port, keys, RateLimiter(rate, burst), RequestLog(a.log), RateLimiter(frate, fburst), a.read_timeout, unrecognised=unrecognised)
         except OSError as e:
             if e.errno == errno.EADDRINUSE:
                 print("port %d is in use" % a.port, file=sys.stderr)
@@ -258,6 +269,8 @@ def main(argv=None):
             if _SERVER and _SERVER[0] is srv:
                 _SERVER.clear()
             srv.server_close()
+        if unrecognised is not None:
+            unrecognised.close()
         _cleanup()
         for sig, h in old.items():
             signal.signal(sig, h)

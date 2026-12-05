@@ -11,15 +11,19 @@ import re
 import time
 from datetime import datetime, timezone
 
+from engine.public import publish
+
 from . import API_VERSION, SERVICE_VERSION
+from .unrecognised import STRING_MAX, did_you_mean
 
 MAX_ITEMS = 200
+SPELLING_LOOKUPS_MAX = 200  # extra resolver reads per request, made only to fill did_you_mean
 GRADE_RANK = {"contraindicated": 0, "major": 1, "moderate": 2, "minor": 3}
 _BODY_KEYS = {"items", "options", "client_ref", "context"}
 _CLIENT_REF = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
 LOG_NAME_MAX = 80
 LOG_PAIRS_MAX = 200
-_ITEM_KEYS = {"line_id", "text", "code", "form", "route", "dose", "status", "start", "stop"}
+_ITEM_KEYS = {"line_id", "text", "code", "form", "route", "dose", "status", "start", "stop", "generic_name", "brand_name"}
 ITEM_STATUSES = ("active", "prn", "stopped", "planned", "held")
 LINE_ID_MAX = 128
 _ISO_DATE = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})", re.ASCII)
@@ -27,7 +31,9 @@ _ISO_DATETIME = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})T([01][0-9]|2[0-3])
 ALERT_ID_RECIPE = 2
 _OPTION_KEYS = {"min_grade", "include_minor"}
 ALERT_GRADES = ("contraindicated", "major", "moderate")  # minor is information, not an alert
+RECORD_LISTS = ("alerts", "information", "ungraded_pairs", "suppressed_pairs")  # the lists of interaction records
 _OPTIONAL_STR = ("code", "form", "route", "dose")
+_NAME_FIELDS = ("generic_name", "brand_name")  # the two name fields of an EMR line: optional, additive
 
 
 MAX_DEPTH = 32
@@ -93,13 +99,17 @@ def alert_id(a, lines=None):
     """Stable id of an alert's own content (recipe 2): the pair, what the prescriber is told, and the form_known /
     local_kind of both lines (so a fail-safe topical alert and a known systemic one of the same pair differ).
     `lines` maps line_id -> the engine's per-line dict.
-    Not the table id, line ids or provenance fields, so a table release that leaves the advice unchanged keeps it."""
-    payload = json.dumps([ALERT_ID_RECIPE, a.get("mol_a"), a.get("mol_b"), a.get("grade"), a.get("action"),
-                          a.get("action_text"), a.get("form_condition")]
-                         + [v for lid in (a.get("line_a"), a.get("line_b"))
-                            for v in ((lines or {}).get(lid, {}).get("form_known"),
-                                      (lines or {}).get(lid, {}).get("local_kind"))],
-                         ensure_ascii=False, separators=(",", ":"))
+    Not the table id, line ids or provenance fields, so a table release that leaves the advice unchanged keeps it.
+    An alert of a row with a route or dose condition also hashes condition_evaluated (true / false), so acknowledging
+    the unchecked warning never covers the checked one; other alerts hash the same list as before."""
+    fields = ([ALERT_ID_RECIPE, a.get("mol_a"), a.get("mol_b"), a.get("grade"), a.get("action"),
+               a.get("action_text"), a.get("form_condition")]
+              + [v for lid in (a.get("line_a"), a.get("line_b"))
+                 for v in ((lines or {}).get(lid, {}).get("form_known"),
+                           (lines or {}).get(lid, {}).get("local_kind"))])
+    if a.get("condition_evaluated") is not None:
+        fields.append(a["condition_evaluated"])
+    payload = json.dumps(fields, ensure_ascii=False, separators=(",", ":"))
     return "a%d-%s" % (ALERT_ID_RECIPE, hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16])
 
 
@@ -205,7 +215,8 @@ class Service:
         d = self.base()
         d["resolved"] = r
         info = {"n_items": 1, "n_resolved": 0 if un else 1, "n_unresolved": 1 if un else 0,
-                "unresolved": [(q or code or "")[:LOG_NAME_MAX]] if un else []}
+                "unresolved": [(q or code or "")[:LOG_NAME_MAX]] if un else [],
+                "unrecognised": [q] if un and q else []}
         return 200, d, info
 
     # ---- /check
@@ -263,8 +274,12 @@ class Service:
             code = it.get("code")
             if text is not None and not isinstance(text, str):
                 raise BadRequest("items[%d].text must be a string" % i)
-            if text is None and not (isinstance(code, str) and code.strip()):
-                raise BadRequest("items[%d] needs text or code" % i)
+            for k in _NAME_FIELDS:
+                if it.get(k) is not None and not isinstance(it.get(k), str):
+                    raise BadRequest("items[%d].%s must be a string or null" % (i, k))
+            has_name = any((it.get(k) or "").strip() for k in _NAME_FIELDS)
+            if text is None and not (isinstance(code, str) and code.strip()) and not has_name:
+                raise BadRequest("items[%d] needs text, code, generic_name or brand_name" % i)
             lid = it.get("line_id", "L%d" % i)
             if not isinstance(lid, str):
                 raise BadRequest("items[%d].line_id must be a non-empty string" % i)
@@ -274,6 +289,9 @@ class Service:
                 raise BadRequest("items[%d].line_id duplicates an earlier line_id" % i)
             seen.add(lid)
             rec = {"line_id": lid, "text": text if text is not None else ""}
+            for k in _NAME_FIELDS:
+                if it.get(k) is not None:
+                    rec[k] = it[k]          # only when sent: a request without them is handled exactly as before
             for k in _OPTIONAL_STR:
                 v = it.get(k)
                 if v is not None and not isinstance(v, str):
@@ -361,9 +379,27 @@ class Service:
                 fs = "request"
         return form, route, fs
 
+    def _did_you_mean(self, r, reason, names, lookups):
+        """The did_you_mean names of one unchecked line or part: the resolver's candidates; when there are none, its
+        spelling suggestions. A line sent by name fields, and a part of a line, carry no suggestions of their own, so
+        each of `names` that was not recognised is read alone for them. Display only: none of this is ever checked.
+        `lookups` is the request's remaining number of such extra reads, held in a one-item list."""
+        out = (did_you_mean(r.get("candidate_sets")) or did_you_mean(r.get("candidates"))
+               or did_you_mean(r.get("suggestions")))
+        if out or reason not in ("no_match", "combination_component_unresolved"):
+            return out
+        found = []
+        for name in names:
+            name = (name or "").strip()
+            if name and len(name) <= STRING_MAX and lookups[0] > 0:
+                lookups[0] -= 1
+                found.extend(self.resolver.resolve(name, code=None, form=None, route=None).get("suggestions") or [])
+        return did_you_mean(found)
+
     def check(self, raw):
         """bytes -> (status, dict, info). Never a partial answer. info feeds the request log
-        (counts + unresolved/no-data names only; never other item text)."""
+        (counts + unresolved/no-data names only; never other item text) and the service's unrecognised-name log
+        (info["unrecognised"]: the name strings that were not resolved)."""
         t0 = time.perf_counter()
         info = {}
         try:
@@ -375,41 +411,67 @@ class Service:
         items, min_grade = req["items"], req["min_grade"]
         info.update(client_ref=req["client_ref"], context_present=req["context_present"], n_items=len(items))
         try:
-            resolved, unresolved, lines, nodata = [], [], [], []
+            resolved, unresolved, lines, nodata, unrecognised = [], [], [], [], []
+            lookups = [SPELLING_LOOKUPS_MAX]
+            ungraded_only = getattr(self.engine, "ungraded_only_mols", set)()
             for it in items:
-                r = dict(self.resolver.resolve(it["text"], code=it["code"],
-                                               form=it["form"], route=it["route"]))
+                named = any((it.get(k) or "").strip() for k in _NAME_FIELDS)
+                if named:  # a resolver without resolve_fields fails the request: a name field is never silently dropped
+                    r = dict(self.resolver.resolve_fields(it["text"], code=it["code"], form=it["form"], route=it["route"],
+                                                          generic_name=it.get("generic_name"),
+                                                          brand_name=it.get("brand_name")))
+                else:
+                    r = dict(self.resolver.resolve(it["text"], code=it["code"],
+                                                   form=it["form"], route=it["route"]))
                 r["line_id"] = it["line_id"]
                 # echoed untouched, no effect on the check (reserved for v2). `status` is the resolver's own key
                 # (resolved/unresolved), so the item's status is echoed as `item_status`.
                 r["item_status"], r["start"], r["stop"] = it["status"], it["start"], it["stop"]
                 r.setdefault("form_known", None)
                 r.setdefault("local_kind", None)  # replaced by the engine's per-line answer below
-                if (not it["text"]) and (it["code"] or "").strip() and r.get("unresolved_reason") == "empty":
+                shown = it["text"] or (it.get("generic_name") or "").strip() or (it.get("brand_name") or "").strip()
+                if (not shown) and (it["code"] or "").strip() and r.get("unresolved_reason") == "empty":
                     r["unresolved_reason"] = "no_match"  # a code-only line with an unknown code: not "empty"
                 resolved.append(r)
                 if r.get("status") == "resolved":
                     ings = r.get("ingredients") or []
                     f_form, f_route, f_src = self.line_form_fields(r, it)
                     lines.append({"line_id": it["line_id"], "ingredients": ings,
-                                  "form": f_form, "route": f_route, "dose": it["dose"], "form_source": f_src})
+                                  "form": f_form, "route": f_route, "form_source": f_src,
+                                  # a line with a part left unchecked may be a combination: its dose is nobody's
+                                  "dose": None if r.get("unchecked_parts") else it["dose"]})
                     for ing in ings:
                         hp = ing.get("has_pairs")
                         if hp is None:
                             rows = self._has_rows()
                             hp = True if rows is False else (int(ing["mol_id"]) in rows)
-                        if hp is False:
+                        # keyed on GRADED rows: ungraded rows alone never silence the notice
+                        reason = ("no table rows" if hp is False
+                                  else "no graded table rows" if int(ing["mol_id"]) in ungraded_only else None)
+                        if reason:
                             nodata.append({"line_id": it["line_id"], "text": r.get("input", it["text"]),
                                            "mol_id": ing["mol_id"], "name": ing.get("name"),
-                                           "reason": "no table rows"})
+                                           "reason": reason})
                     for part in r.get("unchecked_parts") or []:
                         # a partly checked line lists each part it could not check, so it cannot be missed
                         unresolved.append({"line_id": it["line_id"], "text": part.get("text"),
                                            "reason": part.get("reason") or "not_checkable_component",
-                                           "part_of_line": True})
+                                           "part_of_line": True,
+                                           "did_you_mean": self._did_you_mean(
+                                               part, part.get("reason"), [part.get("text")], lookups)})
+                        unrecognised.append(part.get("text"))
                 else:
-                    unresolved.append({"line_id": it["line_id"], "text": it["text"] or (it["code"] or ""),
-                                       "reason": r.get("unresolved_reason") or "no_match"})
+                    reason = r.get("unresolved_reason") or "no_match"
+                    names = [(it.get(k) or "").split(" | ", 1)[0] for k in _NAME_FIELDS] if named else []
+                    unresolved.append({"line_id": it["line_id"], "text": shown or (it["code"] or ""),
+                                       "reason": reason,
+                                       "did_you_mean": self._did_you_mean(r, reason, names, lookups)})
+                    # the log takes the name strings the resolver read, never a code: with a name field sent, those are
+                    # the name fields (text is not read then)
+                    if named:
+                        unrecognised.extend((it.get(k) or "").split(" | ", 1)[0] for k in _NAME_FIELDS)
+                    else:
+                        unrecognised.append(it["text"])
             res = self.engine.check(lines)
             info_by_line = {d.get("line_id"): d for d in (res.get("lines") or [])}
             for r in resolved:
@@ -435,6 +497,7 @@ class Service:
                         "advisories": [],
                         "suppressed": res.get("suppressed") or {},
                         "suppressed_pairs": res.get("suppressed_pairs") or [],
+                        "ungraded_pairs": res.get("ungraded_pairs") or [],
                         "pairs_checked": res.get("pairs_checked", 0)})
             if req["client_ref"] is not None:
                 out["client_ref"] = req["client_ref"]
@@ -452,6 +515,12 @@ class Service:
                     unresolved=[u["text"][:LOG_NAME_MAX] for u in unresolved],
                     no_data=sorted({(n["name"] or "")[:LOG_NAME_MAX] for n in nodata}),
                     no_row_pairs=[list(p) for p in nrp[:LOG_PAIRS_MAX]],
-                    no_row_pairs_total=len(nrp))
+                    no_row_pairs_total=len(nrp),
+                    unrecognised=[s for s in unrecognised if isinstance(s, str) and s.strip()])
+        try:  # last step: internal identifiers and paths never leave. A failure here sends nothing
+            for k in RECORD_LISTS:
+                out[k] = [publish(r) for r in out[k]]
+        except Exception:
+            return 500, self.error("internal error while checking; no result produced"), info
         out["timing_ms"] = round((time.perf_counter() - t0) * 1000.0, 3)
         return 200, out, info

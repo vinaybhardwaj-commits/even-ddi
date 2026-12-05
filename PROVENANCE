@@ -1,5 +1,10 @@
-source release-v1 8eca9ef
-engine tree 834283abbbd00bf70d859ba528c950ed4010559e
-resolver tree bd54ab042cec8d155d24cc6b30c473428ad706fb
-api tree 6e96fe7bd8605931bb86ae5d31da268d3817ac18
-built 2026-12-03T07:19:40+05:30
+source release-v1 962fc99
+v1.0.1 integration on the staged next version: engine r20d, api r12, resolver r15h with candidate_sets and the v1.0.1 table fixes (merge of f1541ba, then 4b32c04)
+engine tree d9f89a3390ec737620b91a13571f265398880e11
+resolver tree 9ef71f3f73737072fed6caa61386021a46a1dffb
+api tree f4ee301de4e653b4c24cbd7e59e1493fb714ac91
+built 2026-12-03T16:14:00+05:30
+table ddi-table-v1.1.4b-2933a696
+table content_sha256 d6157984611bce6f9282ef1eb98db83549e3bcc8a52991fcf383b0c57fe299fb
+table file_sha256 5dccd0fd903adbbe141d3f8be134ecd991b2c1b74abcb7a66465bcc8234ea435
+table build_hash 2933a696128704ebedb99a49170d1dca45e14a3f6d0e2a1e189864fb67f0b208

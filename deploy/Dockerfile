@@ -22,5 +22,6 @@ COPY scripts/run.sh /app/scripts/run.sh
 RUN echo "${DDI_VERSION}" > /app/VERSION && chmod 755 /app/scripts/run.sh
 USER 10001:10001
 EXPOSE 18100
+STOPSIGNAL SIGTERM
 ENTRYPOINT ["/app/scripts/run.sh"]
 CMD ["--table", "/srv/ddi/table.ddipack", "--keys", "/srv/ddi/keys.json", "--host", "0.0.0.0", "--port", "18100"]

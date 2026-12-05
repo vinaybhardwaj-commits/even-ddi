@@ -1,6 +1,10 @@
-# Hosting the DDI checker
+# Hosting the DDI checker (the run book)
 
-This page is for the team that runs the service. You host it. You monitor it. You update its table.
+**Who this is for:** the team that runs the service on a Linux server.
+**What you will have at the end:** a service you can start, watch, update, roll back and repair.
+
+All commands on this page are for Linux. macOS: not yet tested (it ships an old shell, bash 3.2, and has `shasum -a 256` where Linux has `sha256sum`). Windows: not yet tested.
+A run book is a page of steps for the people who keep a system running.
 
 The checker is a small web service. It looks up drug pairs in a table file. It uses no model, no GPU and no internet at run time.
 
@@ -18,7 +22,19 @@ Notes on the examples:
 - Commands run from the root of a fresh clone of this repo, unless the text says otherwise.
 - `<placeholders>` in angle brackets are for you to fill in.
 - Output marked **(measured)** was captured by running the command. Output marked **(expected)** was not run here. It is what you should see.
-- The measured numbers are for table `ddi-table-v1.0.3-f7886242`. The current table is `ddi-table-v1.0.4-00ec364c`; its sizes, checksums and counts differ, so use the values in its own `.sha256` file and `RELEASE.json`. The method does not change.
+- Table ids, checksums, sizes and counts are those of table `ddi-table-v1.1.4b-2933a696`. Speed, memory, load and Docker figures were measured earlier on Linux (Ubuntu 22.04, 8 cores) with table v1.0.5 and were not re-measured. Other tables give other sizes, checksums and counts. Use your table's own `.sha256` file and `RELEASE.json`.
+- The download tag of that table is `table-ddi-table-v1.1.4b-2933a696`. There is no table tag named `v1.0.0`.
+- Table v1.1.4b shows `refuted` as `false`: its review passed, but the result is not yet written into the file ([KNOWN-ISSUES.md](../KNOWN-ISSUES.md), section E). That is one reason this release is for integration and testing, not live prescribing.
+
+Words used on this page:
+
+- **Table**: the file that holds all the interaction knowledge.
+- **Sidecar**: the small `.sha256` file beside the table.
+- **Pin**: a table fingerprint you give the service, so it refuses any other table.
+- **TLS reverse proxy**: a program in front of the service that encrypts the traffic and passes it on.
+- **systemd**: Linux's manager for programs that must keep running.
+- **p50, p99**: the time within which 50 or 99 of every 100 requests finished.
+- **EMR**: the electronic medical record system where prescriptions are written.
 
 ## 1. What you need
 
@@ -29,12 +45,12 @@ One process needs this. All numbers are measured.
 | Resource | Needed | Measured |
 |---|---|---|
 | CPU | 1 core per process. 2 cores are comfortable. | One process uses one core. |
-| RAM | 1 GB free per process. Plan 2 GB for the machine. | 650 MiB resident (667 MB) after start and after 150 requests (8-core machine, load average about 0.5). A second machine measured 653 MiB, still 653 MiB after 3,000 requests. |
-| Disk | 150 MB free, plus the log. | Table file 50 MiB (52,576,256 bytes). The service also unpacks the table into a private temp folder: 46 MB. |
+| RAM | 1 GB free per process. Plan 2 GB for the machine. | 740 MiB (about 775 MB) held by the process after start (table v1.0.5). |
+| Disk | 150 MB free, plus the log. | Table file 56 MiB (59,109,376 bytes). The service also unpacks the table into a private temp folder: 50 MB. |
 | Network | A port on localhost. Outbound: nothing. | The service never calls out. |
 | GPU | None. | |
 
-Each extra process loads its own copy of the table. Four processes need about 2.7 GB of RAM.
+Each extra process loads its own copy of the table. Four processes need about 3 GB of RAM.
 
 ### Software
 
@@ -47,14 +63,13 @@ Each extra process loads its own copy of the table. Four processes need about 2.
 
 The service does a full check of the table before it listens. It rebuilds the content fingerprint from every row, then warms its indexes.
 
-Measured start, from running `scripts/run.sh` until `/v1/health` answers:
+Measured start with table v1.0.5, from running `scripts/run.sh` until `/v1/health` answers:
 
 | Machine | Load average during the run | Start time |
 |---|---|---|
-| 8 cores | about 0.5 (quiet) | 7.0 s, 7.1 s, 7.4 s (three runs) |
-| 12 cores | about 19 (very busy) | 20 to 22 s |
+| 8 cores | about 2 | 8.3 s, 8.2 s, 8.2 s (three runs) |
 
-A busy machine is about three times slower. Wait up to 60 s before you call the service "down". A load balancer must wait that long before it sends traffic. Elsewhere on this page "about 10 s" means a quiet machine.
+A busy machine is slower. Wait up to 60 s before you call the service "down". A load balancer must wait that long before it sends traffic. Elsewhere on this page "about 10 s" means a quiet machine.
 
 ## 2. The three files the service needs
 
@@ -72,15 +87,18 @@ The table is never in git. Do not look for it in the clone.
 
 ### 3.1 Plain path (no Docker)
 
-Get the two table files from the release (use your browser or `gh`). Put them in a folder, for example `tables/`:
+Get the two table files from the release with `curl`, as below (your browser or `gh` also work). Put them in a folder, for example `tables/`.
+
+Replace `<table-id>` everywhere it appears, here and in the blocks that follow:
 
 ```bash
 mkdir -p tables
-# download <table-id>.ddipack and <table-id>.ddipack.sha256 from the release into tables/
+curl -fL -o tables/<table-id>.ddipack https://github.com/vinaybhardwaj-commits/even-ddi/releases/download/table-<table-id>/<table-id>.ddipack
+curl -fL -o tables/<table-id>.ddipack.sha256 https://github.com/vinaybhardwaj-commits/even-ddi/releases/download/table-<table-id>/<table-id>.ddipack.sha256
 ls -l tables
 ```
 
-Expected: the two files, the `.ddipack` about 52 MB.
+You should see the two files. For v1.1.4b the `.ddipack` is 59,109,376 bytes and the `.sha256` file 157 bytes.
 
 Check the file against its sidecar yourself:
 
@@ -89,9 +107,15 @@ sha256sum tables/<table-id>.ddipack
 cat tables/<table-id>.ddipack.sha256
 ```
 
-The hash on the first line of the `sha256sum` output must equal `file_sha256`.
+The first command prints a long number and the file name. The number must equal `file_sha256`. For v1.1.4b:
 
-Create a first key:
+```text
+5dccd0fd903adbbe141d3f8be134ecd991b2c1b74abcb7a66465bcc8234ea435  tables/ddi-table-v1.1.4b-2933a696.ddipack
+file_sha256 5dccd0fd903adbbe141d3f8be134ecd991b2c1b74abcb7a66465bcc8234ea435
+content_sha256 d6157984611bce6f9282ef1eb98db83549e3bcc8a52991fcf383b0c57fe299fb
+```
+
+Create a first key. (For this test only, the keys file is in the code folder. For real use keep it outside, see section 4.)
 
 ```bash
 python3 -m api.keys add --client first-test --keys keys.json
@@ -100,7 +124,7 @@ python3 -m api.keys add --client first-test --keys keys.json
 **(measured)**
 
 ```
-key_id: k_02bfc660
+key_id: k_e8307c05
 client: first-test
 key (shown once, store it safely): <the key>
 ```
@@ -113,10 +137,10 @@ Start the service:
 scripts/run.sh --table tables/<table-id>.ddipack --keys keys.json --port 18100
 ```
 
-**(measured)** about 7 s later:
+**(measured)** about 8 s later:
 
 ```
-ddi-api listening on 127.0.0.1:18100 table=ddi-table-v1.0.3-f7886242 refuted=True content_sha256=d9d124e22d5a0ddb09743ef5c5d9360d842c6fd886daf699418c662f0e03ab11
+ddi-api listening on 127.0.0.1:18100 table=ddi-table-v1.1.4b-2933a696 refuted=False content_sha256=d6157984611bce6f9282ef1eb98db83549e3bcc8a52991fcf383b0c57fe299fb
 ```
 
 The command stays in the foreground. In production you run it under systemd (section 12).
@@ -142,6 +166,8 @@ Build the image from the repo root. This pulls the Python base image, so it need
 docker build -f deploy/Dockerfile --build-arg DDI_VERSION=$(git rev-parse --short HEAD) -t ddi-checker:local .
 ```
 
+The last lines name the image `ddi-checker:local`. Depending on your Docker, you see `naming to docker.io/library/ddi-checker:local` or `Successfully tagged ddi-checker:local`.
+
 Run it. The table and the keys are mounted. They are never inside the image:
 
 ```bash
@@ -152,17 +178,18 @@ docker run --rm -p 127.0.0.1:18100:18100 --user "$(id -u):$(id -g)" \
   ddi-checker:local
 ```
 
-Expected (not run here, because the base image is not available on the machine used to write this page):
+You should see this line (the Docker run was measured with table v1.0.5; the table id and checksum shown here are v1.1.4b's). It was measured with a local Ubuntu base image (`--build-arg BASE=<image>`), because `python:3.12-slim` was not on the test machine:
 
 ```
-ddi-api listening on 0.0.0.0:18100 table=ddi-table-v1.0.3-f7886242 refuted=True content_sha256=d9d124e2...
+ddi-api listening on 0.0.0.0:18100 table=ddi-table-v1.1.4b-2933a696 refuted=False content_sha256=d6157984611bce6f9282ef1eb98db83549e3bcc8a52991fcf383b0c57fe299fb
 ```
 
 Notes:
 
 - The service listens on `0.0.0.0` only inside the container. `-p 127.0.0.1:18100:18100` keeps it on localhost of the host. Never publish it as `-p 18100:18100`.
 - `keys.json` must be mode `0600` and readable by the user the container runs as. `--user "$(id -u):$(id -g)"` makes that your own user. Without `--user` the container runs as uid 10001, so run `sudo chown 10001 keys.json` first.
-- The container needs a writable `/tmp` (about 46 MB for the unpacked table).
+- The container needs a writable `/tmp` (about 50 MB for the unpacked table).
+- To stop it: `docker stop -t 15 <container-name>`. It took under 1 second on the test machine.
 - To change the table, start the container with other mounts.
 - The full step-by-step is in [INSTALL.md](INSTALL.md).
 
@@ -175,7 +202,7 @@ curl -s http://127.0.0.1:18100/v1/health
 **(measured)**
 
 ```json
-{"api_version": "v1", "engine_version": "1.0.0", "loaded_at": "2026-12-02T17:00:52Z", "pairs": 187548, "refuted": true, "service_version": "ddi-api-1.0.0", "signed": 376, "status": "ok", "table_id": "ddi-table-v1.0.3-f7886242", "table_version": "ddi-table-v1.0.3-f7886242"}
+{"api_version": "v1", "engine_version": "1.0.1", "loaded_at": "2026-12-03T09:34:44Z", "pairs": 191776, "refuted": false, "service_version": "ddi-api-1.0.1", "signed": 411, "status": "ok", "table_id": "ddi-table-v1.1.4b-2933a696", "table_version": "ddi-table-v1.1.4b-2933a696"}
 ```
 
 Then a real call (`<key>` is the key from section 3.1):
@@ -217,8 +244,8 @@ python3 -m api.keys list --keys <path>/keys.json
 **(measured)**
 
 ```
-k_02bfc660	first-test	2026-12-02T17:00:47Z
-k_b83b7f0b	lab-test	2026-12-02T17:00:47Z
+k_e8307c05	first-test	2026-12-03T05:13:38Z
+k_6be7ecb1	lab-test	2026-12-03T05:13:38Z
 ```
 
 The columns are `key_id`, client name and creation time (UTC). The `key_id` is what you see in the request log.
@@ -327,8 +354,8 @@ Both endpoints need no key.
 |---|---|
 | `status` | `ok` when the service is serving. |
 | `table_id` / `table_version` | The loaded table. Alert if it is not the one you meant to run. |
-| `pairs`, `signed` | Pair count and physician-signed pair count in the table. v1.0.3: 187,548 and 376. |
-| `refuted` | `true` when the table passed its independent review. Production must show `true`. |
+| `pairs`, `signed` | Pair count and physician-signed pair count in the table. v1.1.4b: 191,776 and 411. |
+| `refuted` | `true` when the table file records that it passed its independent review. Production must show `true`. Table v1.1.4b shows `false` (see the top of this page). |
 | `loaded_at` | When the process finished loading (UTC). |
 | `engine_version`, `service_version`, `api_version` | Code identity. |
 
@@ -337,7 +364,7 @@ Both endpoints need no key.
 **(measured)**
 
 ```json
-{"api_version": "v1", "content_sha256": "d9d124e22d5a0ddb09743ef5c5d9360d842c6fd886daf699418c662f0e03ab11", "engine_version": "1.0.0", "pack_format": "ddipack-1", "pinned": true, "resolver_version": "1.0.0", "service_version": "ddi-api-1.0.0", "table_id": "ddi-table-v1.0.3-f7886242", "table_sha256": "88412e17fdae92c04503f500993f2870e1a123e07d72279bb22d8cf9c8b778ab", "table_version": "ddi-table-v1.0.3-f7886242"}
+{"api_version": "v1", "content_sha256": "d6157984611bce6f9282ef1eb98db83549e3bcc8a52991fcf383b0c57fe299fb", "engine_version": "1.0.1", "pack_format": "ddipack-1", "pinned": true, "resolver_version": "1.0.1", "service_version": "ddi-api-1.0.1", "table_id": "ddi-table-v1.1.4b-2933a696", "table_sha256": "5dccd0fd903adbbe141d3f8be134ecd991b2c1b74abcb7a66465bcc8234ea435", "table_version": "ddi-table-v1.1.4b-2933a696"}
 ```
 
 
@@ -345,7 +372,7 @@ What to monitor:
 
 1. **Up:** `GET /v1/health` returns `200` and `"status": "ok"`. Check every 30 s. Every answer, including errors, is JSON.
 2. **Right table:** `table_version` equals the one you deployed, and `content_sha256` from `/v1/version` equals the fingerprint in the release notes.
-3. **Refuted:** `refuted` is `true`.
+3. **Refuted:** `refuted` is `true` for any table you use for live prescribing.
 4. **Errors:** count `5xx` in the request log (section 7). Any `500` is worth a look.
 5. **Latency:** watch `latency_ms` in the log. Alert if p99 goes over 25 ms for several minutes.
 6. **Rate limited:** many `429` for one `key_id` means that client needs a higher limit or is looping.
@@ -359,7 +386,7 @@ One line of JSON per request. The file is `requests.log` in the state folder (or
 A line looks like this **(measured)**:
 
 ```json
-{"alerts_by_grade": {"major": 1}, "client_ref": "enc-123", "context_present": false, "key_id": "k_xxxxxxxx", "latency_ms": 0.592, "n_items": 3, "n_resolved": 2, "n_unresolved": 1, "no_data": [], "no_row_pairs": [], "path": "/v1/check", "status": 200, "ts": "2026-12-02T17:01:05.804674Z", "unresolved": ["zzqxv"]}
+{"alerts_by_grade": {"major": 1}, "client_ref": "enc-123", "context_present": false, "key_id": "k_xxxxxxxx", "latency_ms": 0.31, "n_items": 3, "n_resolved": 2, "n_unresolved": 1, "no_data": [], "no_row_pairs": [], "path": "/v1/check", "status": 200, "ts": "2026-12-03T05:14:04.528295Z", "unresolved": ["zzqxv"]}
 ```
 
 | Field | Meaning |
@@ -391,7 +418,7 @@ Your part of the promise:
 
 ### Rotation (logrotate)
 
-The service keeps the log file open. So use `copytruncate`. The service then keeps writing to the same file. **(measured)** After a copy and truncate, the next request wrote to the emptied file, and the mode stayed `0600`.
+The service keeps the log file open. So use `copytruncate`. The service then keeps writing to the same file. **(measured)** After a forced rotation with `copytruncate`, run as an ordinary user on a test log, the next request wrote to the emptied file, and the mode stayed `0600`.
 
 Example `/etc/logrotate.d/ddi-checker` for the systemd setup in section 12:
 
@@ -428,15 +455,15 @@ Two limits. Both are token buckets. Both answer `429` with a `Retry-After` heade
 | Requests | 50 per second, burst 100 | Each key | `--rate <per-second>[:<burst>]` |
 | Failed keys | 10 per second, burst 20 | Each remote address | Fixed. It cannot be set through `scripts/run.sh`. |
 
-**(measured)** 150 back-to-back requests on one key: 123 answered `200`, 27 answered `429`. Forty requests with a wrong key: 20 answered `401`, then 20 answered `429`.
+**(measured)** 150 back-to-back requests on one key: 104 answered `200`, 46 answered `429`. The split depends on how fast the requests arrive. Forty requests with a wrong key: 20 answered `401`, then 20 answered `429`.
 
-The `429` body is JSON, for example `{"error": "rate limit exceeded", "retry_after": 1, ...}`.
+The `429` body is JSON, for example `{"error": "rate limit exceeded", "retry_after": 1, ...}`, and the answer has a `Retry-After: 1` header.
 
 To raise the per-key limit under systemd, add `--rate 100:200` to the end of `ExecStart`. The limits are per process. A client spread over several processes gets the limit on each.
 
 Other hard limits:
 
-- Request body: 256 KB (`413` above that).
+- Request body: 256 KB (262,144 bytes). Above that the answer is `413`. A client that is still sending may see a broken connection instead of the answer.
 - Items per request: 200.
 - Unknown fields in the request are rejected (`400`).
 
@@ -450,15 +477,16 @@ Keep every table you have ever run. Use a symlink for the one that is live:
 
 ```
 /srv/ddi/
-  ddi-table-v1.0.3-f7886242.ddipack
-  ddi-table-v1.0.3-f7886242.ddipack.sha256
+  ddi-table-v1.1.4b-2933a696.ddipack
+  ddi-table-v1.1.4b-2933a696.ddipack.sha256
   <new-id>.ddipack
   <new-id>.ddipack.sha256
-  table.ddipack          -> ddi-table-v1.0.3-f7886242.ddipack
-  table.ddipack.sha256   -> ddi-table-v1.0.3-f7886242.ddipack.sha256
+  table.ddipack          -> ddi-table-v1.1.4b-2933a696.ddipack
+  table.ddipack.sha256   -> ddi-table-v1.1.4b-2933a696.ddipack.sha256
 ```
 
-**(measured)** The service starts and passes verification through such symlinks.
+**(measured)** The service starts and passes verification through such links, and switching the links and restarting works.
+A symlink is a file name that points to another file.
 
 ### Update
 
@@ -525,9 +553,34 @@ To restore a host: install the repo and the unit, restore `keys.json`, put a tab
 
 Stop with `systemctl stop ddi-checker` or by sending `SIGTERM` to the process.
 
-**The service drains before it exits.** On `SIGTERM` the service stops accepting new connections (a new call is refused; the refusal starts within about a tenth of a second), answers every connection it had already accepted, lets the requests in flight finish (at most 10 seconds), then removes its temp folder and exits with code 0. What was measured: 8 concurrent requests sent a few milliseconds before `SIGTERM`, 20 runs, all answered `200`; a slow request (body still arriving when the signal came) answered `200`; a new connection after the signal refused; exit code 0 and no line on standard error. Answers sent during the drain carry `Connection: close`, and a kept-alive connection that is only waiting for its next request is closed at once, so a client that pools connections does not hold the stop (measured: under 1 second). A new call sent on a kept-alive connection in the same instant as the signal may get a connection error instead of an answer; the EMR's retry (section 16) covers it. If a request is still running after 10 seconds it is cut, and one line says so on standard error (the line counts requests being served, never idle connections). Behind a load balancer, take the instance out of rotation first (health check failing or the balancer's drain), then stop it. Set the systemd or Docker stop timeout above 10 seconds (the defaults, 90 s and 10 s, are fine for systemd; for `docker stop` use `-t 15`).
+**The service finishes its work before it exits.** This is called draining.
 
-At start the service unpacks the table into a private folder `/tmp/ddi-pack-<random>` (46 MB). It removes the folder when it exits normally and when it receives `SIGTERM` (what `systemctl stop` and `docker stop` send). Each folder holds a file that names its owner process. At the next start, the service removes the folders of its own user whose owner process is no longer running (for example after `kill -9` or a crash). A folder with no owner file (for example one left by an older version) is not an owner's folder: do not count on it being removed. Clean those up by hand, only when the service is stopped:
+When the service gets the stop signal (`SIGTERM`):
+
+1. It stops accepting new connections, within about a tenth of a second.
+2. It answers every connection it had already accepted.
+3. It waits at most 10 seconds for requests still running.
+4. It cuts any request still running after that, and writes one line saying so.
+5. It removes its temporary folder and exits with code 0.
+
+What was measured:
+
+- 8 requests sent a few milliseconds before the signal, 3 runs: all 24 answered `200`, and the service exited with code 0.
+- A new connection after the service stopped: refused.
+
+Good to know:
+
+- Answers sent while draining carry `Connection: close`.
+- An idle kept-open connection is closed at once. It does not delay the stop.
+- A call sent on a kept-open connection at the same instant as the signal may get a connection error. The caller's retry covers it (section 16).
+- Behind a load balancer (a program that shares calls between services), take the service out of the balancer first.
+- Allow more than 10 seconds before a forced stop. The `systemd` default (90 s) is fine. For `docker stop`, add `-t 15`.
+
+At start the service unpacks the table into a private folder `/tmp/ddi-pack-<random>` (50 MB).
+It removes the folder on a normal exit and on `SIGTERM`.
+After a crash or `kill -9`, the next start removes the old folders of the same user.
+A folder from an older version may stay behind.
+Remove such folders by hand, only when every copy of the service is stopped:
 
 ```bash
 rm -rf /tmp/ddi-pack-*
@@ -543,7 +596,7 @@ One-time setup (layout: code in `/opt/ddi-checker`, tables in `/srv/ddi`, keys i
 
 ```bash
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin ddi-checker
-sudo git clone <repo-url> /opt/ddi-checker
+sudo git clone https://github.com/vinaybhardwaj-commits/even-ddi.git /opt/ddi-checker
 sudo mkdir -p /srv/ddi /etc/ddi-checker
 # copy the table pair into /srv/ddi/ and make the table.ddipack links (section 9)
 sudo python3 -I -c 'import sys; sys.path.insert(0, "/opt/ddi-checker"); import api.keys as k; sys.exit(k.main(["add", "--client", "<system-name>", "--keys", "/etc/ddi-checker/keys.json"]))'
@@ -605,14 +658,14 @@ Things to know:
 
 - The service writes only to `/var/lib/ddi-checker` (the request log) and its private `/tmp`.
 - `Restart=on-failure` restarts it after a crash. It does **not** restart a refusal loop forever fast: a refused start exits with code `2` and systemd retries every 5 s. Read the journal (section 13).
-- The unit was checked with `systemd-analyze verify` on the machine used for this page: it parses. The paths it names did not exist there, so the only complaint was the missing `/opt/ddi-checker/scripts/run.sh`. A full start under systemd was not run here.
+- The unit was checked with `systemd-analyze verify deploy/ddi-checker.service`. About this unit it printed one line: `ddi-checker.service: Command /opt/ddi-checker/scripts/run.sh is not executable: No such file or directory`, because the code was not installed there. It also printed lines about other services on that machine. A full start under systemd was not run.
 - Logs of the process itself (start-up lines and refusals) go to the journal: `journalctl -u ddi-checker -n 50`.
 
 ## 13. When it will not start
 
 The service refuses to start rather than run something it cannot trust. A refusal exits with code `2` (a port that is already in use exits with `3`). The reason is one line on the error output, or in the journal.
 
-Every line below was produced by running the command (measured). `<dir>` stands for the folder on the test machine.
+The lines below were produced by running the command (measured), except the two about Python (`python >= 3.10 required` was not produced) and the general `VerifyError: ...` row. `<dir>` stands for the folder on the test machine.
 
 | What you see | Cause | Fix |
 |---|---|---|
@@ -625,18 +678,21 @@ Every line below was produced by running the command (measured). `<dir>` stands 
 | `refusing to start: no keys file: <dir>/nokeys.json (create: python3 -m api.keys add --client NAME --keys FILE)` | The `--keys` file is not there. | Create it (section 4) or fix the path. |
 | `refusing to start: ValueError: keys file <dir>/loose.json must be mode 0600 (no group/other access)` | Others can read the keys file. | `chmod 600 <keys file>`. In Docker, make it readable by the container's user (section 3.2). |
 | `refusing to start: ValueError: keys file entry needs key_id and sha256` | The keys file is hand-edited and broken. | Restore it from backup. |
+| `refusing to start: VerifyError: sidecar content_sha256 <a> != pack_meta <b>` | The sidecar belongs to another table. | Use the sidecar from the same release as the table. |
+| `bad --port`, or a line starting `usage: scripts/run.sh` | An option is wrong or missing. | Give `--table` and `--keys`, and a number for `--port`. |
+| `refusing to start: ValueError: could not convert string to float: ...` | `--rate` is not a number. | Use `--rate 50` or `--rate 50:100`. |
 | `refusing host '0.0.0.0': loopback only (127.0.0.1/localhost); 0.0.0.0 only with DDI_IN_CONTAINER=1` | You asked for a public bind. The service will not do that on a normal host. | Use `--host 127.0.0.1` and a reverse proxy (section 5). |
 | `refusing to start: python3 not found` | Python is not installed, or `DDI_PYTHON` points to a missing program. | Install Python 3.10 or newer. |
 | `refusing to start: python >= 3.10 required` | The Python is too old. | Install a newer Python and set `DDI_PYTHON=python3.12` (or similar). |
 | `refusing to start: NoPin: no pin: give --expect-content-sha256 ...` | You ran `api.serve` directly without a pin. `run.sh` always supplies one. | Start with `scripts/run.sh`. |
 | `port <port> is in use` (one line, exit 3) | Another process has the port. Often an old copy of the service. | `ss -ltnp \| grep <port>` to find it. Stop it or use another `--port`. |
-| `refusing to start: cannot create <dir>` | The state folder cannot be created (no `HOME`, or read-only). | Set `DDI_STATE_DIR` to a folder the service user can write. |
+| `refusing to start: cannot create <dir>` | The state folder (`$DDI_STATE_DIR`, else `$HOME/.ddi-checker`) is not writable. | Set `DDI_STATE_DIR` to a folder the service user can write. |
 
 The service starts, but something is wrong:
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| Every call gets `401` | Wrong key; revoked key; or the keys file was edited after its mode was loosened from `0600`. | Check the mode. `python3 -m api.keys list --keys <file>` shows whether the file loads. |
+| Every call gets `401` | Wrong key; revoked key; or the keys file was edited after its mode was loosened from `0600`. | Check the mode. `python3 -m api.keys list --keys <file>` shows whether the file loads. With a loose mode it ends in a long error whose last line says `must be mode 0600`. |
 | Calls get `429` | The key's rate limit, or repeated wrong keys from one address. | Section 8. |
 | `/v1/health` fails for 10 s after a start | The start is still verifying the table. | Wait. This is normal (section 1). |
 | `table_version` is not the one you wanted | The links or the pin point to another table. | Section 9. |
@@ -646,30 +702,31 @@ The service starts, but something is wrong:
 
 ## 14. Capacity
 
-From the load test of the service, with the real table, API keys on and request log on:
+From a load test of the service with table v1.0.5, API keys on and request log on:
 
-- 200 different realistic prescriptions, 4.7 lines each on average (1 to 14).
-- Measured open loop: each request has a scheduled send time, and the clock starts then, so a slow answer that delays the next one is counted. That is how a real EMR behaves.
-- One process, on a shared 8-core Linux box. The box was in use by other jobs, so treat the numbers as indicative.
+- 200 made-up prescriptions, 4.7 lines each on average (1 to 14).
+- Open loop: each request has a scheduled send time, and the clock starts then, so a slow answer that delays the next one is counted.
+- One process, on a shared 8-core Linux machine. Treat the numbers as indicative.
+- The load-test script in this copy of the code (`scripts/ddi_api_perf.py`) lacks one helper file, so you cannot repeat the run from a download yet.
 
 | Requests per second | p50 | p95 | p99 | max | p99 under 25 ms? |
 |---|---|---|---|---|---|
-| 50 | 2.7 ms | 8.7 ms | 14.9 ms | 19.4 ms | yes |
-| 100 | 2.8 ms | 10.3 ms | 16.7 ms | 30.5 ms | yes |
-| 150 | 3.9 ms | 16.6 ms | 21.8 ms | 31.4 ms | yes |
-| 200 | 4.1 ms | 16.3 ms | 28.9 ms | 38.4 ms | no |
-| 250 | 4.3 ms | 22.1 ms | 34.3 ms | 56.0 ms | no |
-| 300 | 5.1 ms | 40.2 ms | 59.0 ms | 120.4 ms | no |
+| 50 | 1.9 ms | 4.7 ms | 6.6 ms | 7.8 ms | yes |
+| 100 | 1.7 ms | 5.0 ms | 7.3 ms | 9.0 ms | yes |
+| 150 | 1.2 ms | 4.8 ms | 8.3 ms | 32.3 ms | yes |
+| 200 | 1.6 ms | 5.4 ms | 10.4 ms | 31.3 ms | yes |
+| 250 | 1.5 ms | 6.6 ms | 10.3 ms | 21.7 ms | yes |
+| 300 | 2.0 ms | 6.7 ms | 13.5 ms | 37.5 ms | yes |
 
-A single request, one client at a time: p50 1.55 ms, p99 10.2 ms.
+A single request, one client at a time: p50 0.9 ms, p99 4.4 ms.
 
-So: **one process keeps p99 under 25 ms up to 150 requests per second.** Above that, run more processes.
+So: **in this run one process kept p99 under 25 ms up to 300 requests per second, the highest rate tried.** A busier or slower machine does less. Plan on 150 per process to keep a margin.
 
 Why one process is one core: Python runs one request at a time per process for this kind of work. A second process uses a second core.
 
 To scale:
 
-1. Start more processes on other ports (`--port 18101`, `18102`, ...). Under systemd, copy the unit as `ddi-checker@.service` or write one unit per port. Each process loads its own copy of the table (about 650 MiB each).
+1. Start more processes on other ports (`--port 18101`, `18102`, ...). Under systemd, copy the unit as `ddi-checker@.service` or write one unit per port. Each process loads its own copy of the table (about 740 MiB each).
 2. List them in the proxy as one `upstream` group:
    ```nginx
    upstream ddi_checker {
@@ -679,7 +736,7 @@ To scale:
    ```
    Then use `proxy_pass http://ddi_checker;` in the `location /v1/` block.
 3. Remember the limits are per process (section 8). Two processes give a client twice the allowed rate.
-4. Plan about 1 core and 1 GB of RAM per process, 150 requests per second each.
+4. Plan about 1 core and 1 GB of RAM per process, and 150 requests per second each.
 
 Two processes also let you restart one at a time with no gap in service. Most hospitals call it once per prescription, which is a few requests per second. One process is enough for that.
 
@@ -701,10 +758,20 @@ Two processes also let you restart one at a time with no gap in service. Most ho
 
 The first deploying hospital's clinical lead decided that the EMR **fails closed**: a prescription with medicines is not submitted without an interaction check (see [INTEGRATION.md](INTEGRATION.md#if-the-checker-is-down-or-too-slow)). So when the service cannot be reached, doctors cannot submit. Plan for that:
 
-1. **Run at least two instances** of the service on two machines (or two containers on two hosts), each with the same table file and the same pin, behind a **health-checked load balancer**. Use `GET /v1/health` as the check; take an instance out when it fails. Two instances also let you update or restart one at a time (section 9, section 11).
-2. **Client timeout and one retry.** The EMR calls with a 2 second timeout. On a connection error, a timeout, `429` or `5xx`, it retries once on the second instance (if the balancer does not already do that). A `400` or `401` is not retried: the prescription is blocked and the person on call is alarmed (the request or the key is wrong).
-3. **Keep the library (or `ddi-check`) inside the EMR server as the local fallback**, loaded with the **same table file and the same pin** (INSTALL.md, Part C). If the service cannot be reached, the EMR runs the check locally, so the check still happens. It gives the same answer as the service for the same request. Open the library once at start-up and keep it open; each `ddi-check` run loads the table again (seconds), so use it for a fallback batch, not for each order. Be plain about the limit: one `ddi-check` run took 21 seconds and about 670 MiB of memory on a busy machine, and an open library costs about 650 MiB in the EMR server. An EMR that is not written in Python cannot keep the library open, so for it the second instance is the only per-order fallback. Update the table in the service instances and in the EMR's copy together: a table version that differs between them is visible in `table_version`.
-4. **Only if both the service and the local check fail** is the prescription blocked.
+1. **Run at least two copies** of the service, on two machines.
+   - Give both the same table file and the same pin.
+   - Put them behind a load balancer (a program that shares calls between them).
+   - Let it check `GET /v1/health` and take out a copy that fails.
+2. **Set a 2 second timeout in the EMR, and retry once.**
+   - Retry on a connection error, a timeout, `429` or `5xx`.
+   - Do not retry a `400` or `401`. Block the prescription and alert the person on call.
+3. **Keep a local fallback inside the EMR server.** Use the library or `ddi-check` ([INSTALL.md](INSTALL.md), Part C).
+   - Use the same table file and the same pin. It then gives the same answers.
+   - Open the library once at start-up and keep it open. It used about 680 MiB of memory on the test machine.
+   - Each `ddi-check` run loads the table again. That took about 8 seconds on the test machine, and longer on a busy one.
+   - So an EMR not written in Python should rely on the second copy for each order.
+   - Update the table in all places together. `table_version` in each answer shows a difference.
+4. **Block the prescription only if the service and the fallback both fail.**
 
 **What the doctor sees when blocked.** A plain message at the place where the prescription would be submitted, for example:
 
@@ -713,3 +780,16 @@ The first deploying hospital's clinical lead decided that the EMR **fails closed
 It never says "no interactions", and it does not offer a way round it. At the same time the EMR logs the failure and raises an alarm to whoever is on call.
 
 **Rehearse it before go-live.** The EMR team stops the service instances and the local fallback in a test environment, and checks: the prescription is blocked, the message reads as above, the alarm reaches the person on call, and submitting works again when the service is back. Repeat the rehearsal after any change to how the EMR calls the checker.
+
+## 17. What was not run
+
+These lines were not run while writing this page:
+
+- The table download lines. A local copy of the v1.1.4b files was used.
+- Everything with `sudo`: user creation, `chown`, `systemctl`, `journalctl`, the `/etc/logrotate.d` commands and the nginx commands.
+- The nginx example itself. nginx was not on the test machine.
+- The container build with its default base image `python:3.12-slim`.
+- `rm -rf /tmp/ddi-pack-*`.
+- `git clone` from GitHub.
+- Every line on macOS or Windows. Neither is tested.
+- The "fails closed" rehearsal (section 16). It needs your EMR.

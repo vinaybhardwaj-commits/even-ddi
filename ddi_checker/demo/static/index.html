@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interaction check demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="notice" class="notice" hidden></div>
+<div id="blocked" class="blocked" hidden>BLOCKED: interaction check unavailable<div class="bsub">The checker did not answer, so the prescription is held (unlike a line it could not check, which goes through with a notice).</div></div>
+<header>
+  <h1>Drug interaction check <span class="tag">demo</span></h1>
+  <nav>
+    <button id="tab-rx" class="tab on" data-tab="rx">Prescription</button>
+    <button id="tab-ip" class="tab" data-tab="ip">Inpatient</button>
+  </nav>
+</header>
+
+<main>
+<section id="examples">
+  <h2>One-click examples</h2>
+  <div id="exlist" class="exlist"></div>
+  <h2 class="h2b">Version 2 examples</h2>
+  <div id="v2exlist" class="exlist"></div>
+  <p id="exnote" class="small"></p>
+</section>
+
+<section id="pane-rx" class="pane">
+  <h2>Prescription</h2>
+  <div class="actions"><button id="rxnew" class="primary newrx">Start a new prescription</button></div>
+  <label class="lbl" for="fsearch">Search the formulary</label>
+  <input id="fsearch" type="search" autocomplete="off" placeholder="type part of a medicine name">
+  <ul id="fresults" class="fresults" hidden></ul>
+  <div class="lbl">Medicines (one per line; Enter adds a line)</div>
+  <div id="rxrows"></div>
+  <div class="actions"><button id="rxcheck" class="primary">Check</button> <button id="rxclear" class="ghost">Clear</button> <button id="rxadd" class="ghost">+ Add line</button></div>
+</section>
+
+<section id="pane-ip" class="pane" hidden>
+  <h2>Inpatient: new order</h2>
+  <div class="lbl">New order</div>
+  <div id="iprow-new"></div>
+  <div class="lbl">Active orders (one per line)</div>
+  <div id="iprows"></div>
+  <div class="actions"><button id="ipadd" class="ghost">+ Add active order</button> <button id="ipcheck" class="primary">Check new order</button> <button id="ipclear" class="ghost">Clear</button></div>
+</section>
+
+<section id="v2panel" class="v2sw">
+  <label class="v2lab"><input type="checkbox" id="v2on"> show v2 advice (preview)</label>
+  <details id="v2ctx"><summary>Patient context (optional, used only for the v2 preview)</summary>
+    <div class="v2grid">
+      <label>Age (years) <input id="p-age" type="number" min="0" max="130" step="1"></label>
+      <label>eGFR (mL/min) <input id="p-egfr" type="number" min="0" max="200" step="any"></label>
+      <label>Potassium (mmol/L) <input id="p-k" type="number" min="0" max="12" step="any"></label>
+      <label>QTc (ms) <input id="p-qtc" type="number" min="200" max="800" step="1"></label>
+      <label><input id="p-preg" type="checkbox"> Pregnant</label>
+      <label><input id="p-bleed" type="checkbox"> Bleeding risk</label>
+    </div>
+    <p class="small">Never sent to the interaction check. Only to the v2 preview, and only while the switch is on. Nothing is stored.</p>
+  </details>
+</section>
+<section id="results" aria-live="polite"></section>
+</main>
+
+<div id="modal" class="modal" hidden>
+  <div class="dialog amber" role="alertdialog" aria-labelledby="mtitle">
+    <h2 id="mtitle">MAJOR interaction: read before continuing</h2>
+    <div id="mbody"></div>
+    <button id="mack" class="primary">I have read this</button>
+  </div>
+</div>
+
+<footer id="foot">Table: <span id="f-table">-</span> · Engine: <span id="f-engine">-</span> · Service: <span id="f-service">-</span> · Time taken: <span id="f-ms">-</span></footer>
+<script src="app.js"></script>
+</body>
+</html>

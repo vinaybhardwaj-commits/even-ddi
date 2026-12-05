@@ -3,7 +3,7 @@ source disagreement = union + flag.  Every input x a partner with a row, both or
 import unittest
 
 import resolver
-from tests.resolver_testlib import discover_table
+from tests.resolver_testlib import discover_table, listed_sets
 
 TABLE = discover_table()
 try:
@@ -14,8 +14,9 @@ except Exception:
 CASES = [   # (input, molecule that must not be missed, partner with a row)
     ("sodium sulfate cream", "sodium sulfate", "amiodarone"), ("cream sodium sulfate", "sodium sulfate", "amiodarone"),
     ("Sodium Sulfate Cream", "sodium sulfate", "amiodarone"), ("sodium acetate cream", "sodium acetate", "amphetamine"),
-    ("Doxepin Tablet", "doxepin", "amiodarone"), ("doxepin tablet", "doxepin", "amiodarone"),
-    ("DOXEPIN TABLET", "doxepin", "amiodarone"), ("cellulose gel", "microcrystalline cellulose", "fluorodeoxyglucose F18"), ("zinc paste", "zinc oxide", "leflunomide"),
+    # S-5: the product branded Doxepin is doxylamine + vitamin B6, not the tricyclic
+    ("Doxepin Tablet", "doxylamine", "dextromethorphan"), ("doxepin tablet", "doxylamine", "dextromethorphan"),
+    ("DOXEPIN TABLET", "doxylamine", "dextromethorphan"), ("cellulose gel", "microcrystalline cellulose", "fluorodeoxyglucose F18"), ("zinc paste", "zinc oxide", "leflunomide"),
     ("potassium sulfate + sodium sulfate cream", "sodium sulfate", "amiodarone"),
 ]
 
@@ -55,17 +56,17 @@ class FormWords(unittest.TestCase):
             self.assertNotIn("milk fat, cow", {i["name"] for i in x["ingredients"]}, t)
 
     def test_d2_brand_vs_named_molecule_is_union_and_flag(self):
+        # S-5: the brand is settled as doxylamine + vitamin B6: no union with the tricyclic, no disagreement left
         for t in ("Doxepin Tablet", "doxepin tablet"):
             x = self.R.resolve(t)
-            self.assertTrue(x.get("sources_disagree"), t)
-            self.assertIn("doxepin", {i["name"] for i in x["ingredients"]}, t)
-            self.assertTrue({"doxylamine", "vitamin B6"} <= {i["name"] for i in x["ingredients"]}, t)
+            self.assertFalse(x.get("sources_disagree"), t)
+            self.assertEqual({i["name"] for i in x["ingredients"]}, {"doxylamine", "vitamin B6"}, t)
         # res11d (A): 'doxepin tab' / 'doxepin 10mg tablet' are stripped variants of the brand 'Doxepin Tablet' (doxylamine + B6)
         # AND of the molecule name: never the alias alone -> ambiguous, the molecule set listed as a candidate
         for t in ("doxepin tab", "doxepin 10mg tablet"):
             x = self.R.resolve(t)
             self.assertEqual((x["status"], x["unresolved_reason"]), ("unresolved", "ambiguous"), t)
-            self.assertIn(["doxepin"], x["candidates"], t)
+            self.assertIn(["doxepin"], listed_sets(x), t)       # `candidates` is not on every ambiguous path
 
     def test_d3_cellulose_gel(self):
         x = self.R.resolve("cellulose gel")

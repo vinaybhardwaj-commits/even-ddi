@@ -70,7 +70,7 @@ class TestFixtureE2E(E2EBase, unittest.TestCase):
 
     def test_fixture_values(self):
         _, o = self.post({"items": [{"text": "warfarin"}, {"text": "aspirin"}]})
-        self.assertEqual([(a["grade"], a["grade_basis"], a["signed"]) for a in o["alerts"]], [("major", "signed_v", True)])
+        self.assertEqual([(a["grade"], a["grade_basis"], a["signed"]) for a in o["alerts"]], [("major", "other_basis", True)])  # a stored word with no public mapping
 
 
 _REAL, _WHY = real_table()
@@ -84,9 +84,32 @@ class TestRealTableE2E(E2EBase, unittest.TestCase):
         """ADD-071 item 15: a misspelt drug resolves by fuzzy and alerts; a molecule with no table rows is listed."""
         import csv, os
         # resolver r10: a misspelling that fuzzy-matches only a name-only label is unresolved (listed), never silent
+        with open(os.path.join(self.table, "aliases.csv"), encoding="utf-8", newline="") as f:
+            fixed = any(r["alias_light"] == "rivaroxiban" and r["kind"] == "confirmed_fix" for r in csv.DictReader(f))
         st, o = self.post({"items": [{"text": "Rivaroxiban"}, {"text": "aspirin"}]})
         self.assertEqual(st, 200)
-        self.assertEqual(o["unresolved"][0]["reason"], "name_only_no_pairs")
+        if fixed:                     # a confirmed fix of the misspelling: it must alert, not just resolve
+            self.assertTrue(any({a["name_a"], a["name_b"]} == {"aspirin", "rivaroxaban"} for a in o["alerts"]), o)
+        else:                         # the misspelling is itself a name-only label of this table
+            self.assertEqual(o["unresolved"][0]["reason"], "name_only_no_pairs")
+        # on every table: a label of this table with no pair rows, and a real misspelling of that same label
+        with open(os.path.join(self.table, "pairs.csv"), encoding="utf-8", newline="") as f:
+            paired = {r[k] for r in csv.DictReader(f) for k in ("mol_a", "mol_b")}
+        with open(os.path.join(self.table, "molecules.csv"), encoding="utf-8", newline="") as f:
+            mol, label = next((int(r["mol_id"]), r["preferred_name"].lower()) for r in csv.DictReader(f)
+                              if r["status"] == "name_only" and r["mol_id"] not in paired
+                              and r["preferred_name"].isalpha() and len(r["preferred_name"]) > 9)
+        st, o = self.post({"items": [{"text": label}, {"text": "aspirin"}]})
+        self.assertEqual((st, [u["reason"] for u in o["unresolved"]], o["alerts"]),
+                         (200, ["name_only_no_pairs"], []), (label, o))
+        typo = label[:-2] + "q" + label[-2:]
+        self.assertNotIn(typo, self.svc.resolver.alias)
+        self.assertEqual(self.svc.resolver._fuzzy([typo]), ((mol,), None), typo)       # fuzzy reaches that label
+        st, o = self.post({"items": [{"text": typo}, {"text": "aspirin"}]})
+        self.assertEqual((st, len(o["unresolved"]), o["alerts"]), (200, 1, []), (typo, o))
+        # fuzzy never supplies a molecule or its reason: the typo is no_match, with the label offered
+        self.assertEqual(o["unresolved"][0]["reason"], "no_match", o)
+        self.assertIn(label, [n.lower() for n in o["unresolved"][0]["did_you_mean"]], o)
         st, o = self.post({"items": [{"text": "Rivaroxaban"}, {"text": "aspirin"}]})
         self.assertEqual(st, 200)
         self.assertTrue(any({a["name_a"], a["name_b"]} == {"aspirin", "rivaroxaban"} for a in o["alerts"]), o["alerts"])

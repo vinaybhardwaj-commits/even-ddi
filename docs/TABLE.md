@@ -1,338 +1,418 @@
 # The interaction table
 
-The checker is a lookup service. The **interaction table** is the data it looks up.
-This page explains what is in the table, how grades are set, how a new table is released, and how to report a wrong grade.
+**Who this is for:** a pharmacist who must know what the checker knows, and whoever downloads or updates the table.
+**What you will have:** table v1.1.4b downloaded and checked, the meaning of its contents, and a way to report a wrong grade.
 
-> **Numbers on this page** are from table `ddi-table-v1.0.3-f7886242`. Table v1.0.4 (`ddi-table-v1.0.4-00ec364c`, 411 signed pairs) is now the current table and its counts differ; the counts below have not yet been re-measured for it. Read `by_basis` in your own `RELEASE.json` for the truth about the table you run.
->
-> Anything on this page that can still change before the final release is marked.
+Version 1.0.0 is for integration and testing, not for live prescribing. Read [KNOWN-ISSUES.md](../KNOWN-ISSUES.md) first.
 
-## What the table is
+Commands were run on Linux. On macOS: **not yet tested** (use `shasum -a 256` where a command says `sha256sum`; macOS ships the older shell bash 3.2). On Windows: **not yet tested**.
 
-- One row for each pair of medicines (an "unordered pair": A+B is the same row as B+A).
-- Each row has a **grade**, a short **mechanism**, an **action** and an **action text** (the words shown to the prescriber).
-- Grades are final in the table. The service never raises or lowers a grade at run time.
-- Pairs with no row mean "no data", not "safe".
-- The same medicine on two lines is a **duplicate**. That is not a table row. The service reports it separately.
+Contents: [Words](#words-used-here) · [refuted](#what-refuted-means) · [Get and check](#get-the-table-and-check-it) · [Contents of the table](#what-the-table-holds) · [Grades](#the-grades) · [Where grades come from](#where-a-grade-comes-from-grade-basis) · [Signed pairs](#signed-pairs-are-protected) · [Actions](#action-kinds-and-action-text) · [Forms](#local-forms-rule) · [New tables](#how-a-new-table-is-released) · [Wrong grade](#report-a-wrong-grade) · [Troubleshooting](#troubleshooting) · [File layout](#the-file-layout-ddipack-1)
 
-Table v1.0.3 holds 187,548 pairs, 6,494 molecules, 253,973 brands and 2,174 formulary items.
+## Words used here
 
-## Files in a release
+| Word | Meaning |
+|---|---|
+| Table | The data the checker looks things up in. One release is one fixed set of data. |
+| Pair | Two ingredients and what the table says about them together. |
+| Molecule | One active drug ingredient. |
+| Grade | How serious the interaction is. |
+| Checksum (SHA-256) | A 64-character fingerprint of a file or of its contents. If anything changes, it changes. |
+| Pin | The checksum you give the service, so that it refuses any other table. |
+| Sidecar | The small `.sha256` file beside the table. It holds the checksums. |
+| Release | The files published together on GitHub under one tag (a name for that version). |
+| `RELEASE.json` | The table's description file: counts, checksums and the review flag. JSON is a text format for structured data. |
+| EMR | The electronic medical record system where prescriptions are written. |
+| Clinical lead | The physician who decides and signs the clinical rules. |
 
-A table is **not stored in git**. Each release is a set of files attached to a GitHub Release on the tag `table-<table-id>`. For example, the tag `table-ddi-table-v1.0.3-f7886242` holds:
+## What `refuted` means
+
+`RELEASE.json` holds one flag called `refuted`. **The name reads backwards, so read this carefully.**
+
+| Value | Meaning |
+|---|---|
+| `true` | Someone who did not build the table tried to prove it wrong, did not succeed, **and that result is written into the table file.** This is the good value. |
+| `false` | The table file records no passed review. It does **not** mean that the table was proven wrong. It also does not show that it was checked. |
+
+**Table v1.1.4b, the table of v1.0.1, reports `refuted: false`.** The field is written when the table is built. Its review was done separately, after the build, and passed. You cannot confirm that from the file itself: the `refutation` line inside it still says the review is pending.
+
+What this means for you:
+
+- Use table v1.1.4b for integration and testing only.
+- A table meant for live prescribing must show `refuted: true`.
+- **The software does not enforce this.** The service starts and answers with a `false` table. It shows the value in its first line of output, in `/v1/health` and in every check answer. Your monitoring must look at it.
+- `refuted: true` would not mean that every grade is right. [KNOWN-ISSUES.md](../KNOWN-ISSUES.md) lists known errors.
+
+## Get the table and check it
+
+A table is not stored in git (the tool that holds the code). Each table is published as files on a GitHub Release. The tag is `table-<table-id>`. For the current table it is `table-ddi-table-v1.1.4b-2933a696`.
 
 | File | What it is |
 |---|---|
-| `<table-id>.ddipack` | The table as one file (a SQLite database). This is what the service loads. About 52 MB for v1.0.3. |
-| `<table-id>.ddipack.sha256` | Sidecar with two checksums (see below). |
-| `RELEASE.json` | A description of the release: counts, grade bases, checksums, review result. |
-| `training_export.jsonl` | Separate asset on the same tag. Only needed for model training. The service does not need it. |
+| `ddi-table-v1.1.4b-2933a696.ddipack` | The whole table in one file, 56 MiB (59.1 MB). The service loads this. |
+| `ddi-table-v1.1.4b-2933a696.ddipack.sha256` | The sidecar. |
+| `RELEASE.json` | The description of the release. |
 
-### The sidecar
+You need `curl`, Python 3.10 or newer, and a clone (your own copy) of the checker repository: [INSTALL.md](INSTALL.md), steps A1 and A2. Run every command from the top folder of the clone, in one terminal window.
 
-The sidecar has two lines:
-
-```
-file_sha256 <64 hex characters>
-content_sha256 <64 hex characters>
-```
-
-- `file_sha256` is the checksum of the `.ddipack` file bytes. It catches a broken download.
-- `content_sha256` is the checksum of the table's rows. It says *which table this is*, whatever tool built the file. Pin this one in your service.
-
-Check the download. Run this in the folder that holds the files:
+**1. Download.**
 
 ```bash
-sha256sum <table-id>.ddipack
-cat <table-id>.ddipack.sha256
+mkdir -p "$HOME/ddi-guide/tables"
+B=https://github.com/vinaybhardwaj-commits/even-ddi/releases/download/table-ddi-table-v1.1.4b-2933a696
+for f in ddi-table-v1.1.4b-2933a696.ddipack ddi-table-v1.1.4b-2933a696.ddipack.sha256 RELEASE.json; do
+  curl -fsSL -o "$HOME/ddi-guide/tables/$f" "$B/$f"
+done
+export T="$HOME/ddi-guide/tables/ddi-table-v1.1.4b-2933a696.ddipack"
+export PIN=d6157984611bce6f9282ef1eb98db83549e3bcc8a52991fcf383b0c57fe299fb
+ls "$HOME/ddi-guide/tables"
 ```
 
-Example output (one build of v1.0.3):
+You should see:
 
+```text
+RELEASE.json
+ddi-table-v1.1.4b-2933a696.ddipack
+ddi-table-v1.1.4b-2933a696.ddipack.sha256
 ```
-e97ff54a08c7e6b5dc1f68f1518f3f0b8ebcea3238ea914e1649127e4668a248  ddi-table-v1.0.3-f7886242.ddipack
-file_sha256 e97ff54a08c7e6b5dc1f68f1518f3f0b8ebcea3238ea914e1649127e4668a248
-content_sha256 d9d124e22d5a0ddb09743ef5c5d9360d842c6fd886daf699418c662f0e03ab11
-```
 
-The first hex string in line 1 must equal `file_sha256`. If not, download the file again. The `file_sha256` value above is the one measured for the pack used in these guides. A rebuilt file of the same table can have another `file_sha256`; `content_sha256` is the same for every build of the same table.
-
-Check the contents too. Run this from the root of a clone of the checker repo:
+**2. Check the download.**
 
 ```bash
-python3 -c "
-import ddipack
-p = ddipack.open('<path-to>/<table-id>.ddipack')
-print(p.table_id, p.release['refuted'], p.verify())
-"
+sha256sum "$T" | cut -d' ' -f1
+cat "$T.sha256"
 ```
 
-Expected output (takes about 8 to 10 seconds):
-
-```
-ddi-table-v1.0.3-f7886242 True True
-```
-
-`True True` means: the table was reviewed and passed, and the stored rows match the checksum. A damaged file raises an error instead.
-
-### The file layout (`ddipack-1`)
-
-This section is for a team that wants to read a `.ddipack` file from another language. You need a SQLite 3 library and a SHA-256 function. You do not need our code.
-
-#### The container
-
-- The file is a **SQLite 3 database**. It starts with the 16 bytes `SQLite format 3` followed by a zero byte.
-- Text encoding is UTF-8. Page size is 4096. There is no journal or WAL file. Open it read-only and immutable.
-- The container version is the text `ddipack-1`. If you see another value, stop. The layout may differ.
-
-#### The tables inside
-
-| Table | What it holds |
-|---|---|
-| One table per data file, named like the file without `.csv` | The table data. For v1.0.4: `aliases`, `brand_ingredients`, `brands`, `class_rules`, `formulary_items`, `interaction_links`, `local_form_exceptions`, `molecules`, `non_drug_terms`, `pairs`, `signed_set`. |
-| `release` | Columns `key`, `value`. One row: key `RELEASE.json`, value the full text of `RELEASE.json`, byte for byte. |
-| `pack_meta` | Columns `key`, `value`. Rows: `pack_format` (`ddipack-1`), `table_id`, `content_sha256`, `built_ist` (the `created_ist` value from `RELEASE.json`), `builder_commit` (a build note; ignore it). |
-| `source_files` | Columns `file`, `sha256`, `rows`, `content_sha256`. One row per data file, with the name including `.csv`. `sha256` is the checksum of the original CSV file. `rows` is the row count. `content_sha256` is the per-table digest described below. |
-
-The names `release`, `pack_meta` and `source_files` are reserved. Any other table is a data table. (A reader that lists all tables should skip names that start with `sqlite_`; there are none today.)
-
-#### A data table
-
-- The first column is always `ord`, an integer row number (1, 2, 3, ...). It is not data. **Leave it out** of what you read, and **read rows in `ord` order**. That order is the table's stated sort order and it matters for the checksum.
-- The remaining columns are the original columns, in the original order.
-- Every cell is text, with no NULL. An empty cell is the empty string.
-- Exception: columns named `mol_id`, `mol_a`, `mol_b`, `product_id` or `to_mol_id` are stored as integers when every value in the column is a plain integer. An empty table has no values, so there its column may also be declared INTEGER (for example `to_mol_id` in `interaction_links` when that table has no rows). Do not use the declared type to decide whether a column ever held values. When you read one, write it back as its decimal text (no plus sign, no leading zeros). Then it matches the original text.
-- A table can have zero rows (in v1.0.4 `class_rules` and `interaction_links` are empty). It still exists and still has its columns.
-
-#### How `content_sha256` is computed
-
-`content_sha256` says which table this is. It is computed from the cell text, not from the SQLite bytes, so two builds of the same table give the same value.
-
-**Step 1: one digest for each data table.** Use SHA-256 over this byte stream:
-
-1. One line: a JSON array of two items: the table name (no `.csv`) and the list of column names (without `ord`), then a newline byte (`\n`).
-2. Then, for each row in `ord` order, one line: a JSON array of the row's cells as strings, then `\n`.
-
-The JSON must be exactly: no spaces at all (separators `,` and `:` only), and **every character from 127 (DEL) upward written as a `\uXXXX` escape** in lower-case hex (a character above U+FFFF becomes two escapes, a surrogate pair). The result is pure ASCII. Quote, backslash and control characters use the usual JSON escapes (`\"`, `\\`, `\n`, `\r`, `\t`, `\b`, `\f`, others as `\u00XX`). A forward slash is not escaped. Characters 32 to 126 other than quote and backslash are written as they are. Character 127 (DEL) is not: it is written as `\u007f`, like every character above it.
-
-**Step 2: the digest for `RELEASE.json`.** SHA-256 of the UTF-8 bytes of the `RELEASE.json` text from the `release` table.
-
-**Step 3: the overall digest.** Make a list of names: every data table name (no `.csv`) plus the name `RELEASE.json`. Sort the names by plain character code (so `RELEASE.json` comes first, because capital letters sort before lower-case letters). Then SHA-256 over these bytes, in UTF-8:
-
-1. The text `ddipack-content-1`, a newline, the `table_id` from `pack_meta`, a newline.
-2. For each name in sorted order: the name, a tab, the digest in lower-case hex, a newline.
-
-The result, in lower-case hex, is `content_sha256`. It must equal the value in `pack_meta` and in the sidecar. The per-table digests must equal the `content_sha256` column in `source_files`.
-
-#### How `file_sha256` is computed
-
-`file_sha256` is the plain SHA-256 of the whole `.ddipack` file, read as bytes. It is not stable between builds of the same table (the file records a build note and depends on the SQLite version that wrote it). Use it only to catch a broken download.
-
-#### The sidecar
-
-The sidecar is the file `<table-id>.ddipack.sha256`, next to the pack. It is UTF-8 text with two lines, each ending in a newline:
-
-```
-file_sha256 <64 lower-case hex characters>
-content_sha256 <64 lower-case hex characters>
+```text
+5dccd0fd903adbbe141d3f8be134ecd991b2c1b74abcb7a66465bcc8234ea435
+file_sha256 5dccd0fd903adbbe141d3f8be134ecd991b2c1b74abcb7a66465bcc8234ea435
+content_sha256 d6157984611bce6f9282ef1eb98db83549e3bcc8a52991fcf383b0c57fe299fb
 ```
 
-Each line is a name, one space, and a value. Read it by splitting each line on white space. A reader should refuse the pack when the file is missing, when either line is missing, or when `file_sha256` or `content_sha256` does not match what you computed.
+On macOS, use this for the first line (**not yet tested**): `shasum -a 256 "$T" | cut -d' ' -f1`.
 
-#### What to check, in order
+The first line must equal the `file_sha256` value. If not, download again. `content_sha256` is the checksum of the table's rows. It says *which table this is*. It must equal your `PIN`. Take the pin from the release page or this guide, not only from the sidecar: someone who replaces the table can replace the sidecar too.
 
-1. The first 16 bytes are the SQLite header, and `pack_meta.pack_format` is `ddipack-1`.
-2. `table_id` in `pack_meta` equals `table_id` inside the `RELEASE.json` text.
-3. `file_sha256` of the file equals the sidecar.
-4. The `content_sha256` you compute equals the sidecar and `pack_meta`.
-5. The per-table digests equal `source_files`.
-6. `content_sha256` equals the value you have pinned for the table you mean to run. The pack and its sidecar can both be rewritten together, so the pinned value must come from somewhere else (for example, the release page).
+**3. Check the contents** (reads every row; allow about 10 seconds).
 
-Step 4 takes several seconds on a 56 MB table, because it reads every row. Steps 1 to 3 are fast.
-
-#### Checked against a real pack
-
-This page was checked by building a pack from table `ddi-table-v1.0.4-00ec364c` and then reading it with a 27-line program that used only SQLite, JSON and SHA-256 and followed this description. The program reproduced the sidecar's `file_sha256` and `content_sha256`, the `pack_meta` value, and all eleven per-table digests. For that table the `content_sha256` is:
-
-```
-99ac56452b03557d75a9c0a712ffd038860ee54f2ef456dc1a05be4ef34831fb
+```bash
+python3 -c '
+import os, ddipack
+p = ddipack.open(os.environ["T"])
+print(p.table_id)
+print("refuted:", p.release["refuted"])
+print("rows match checksums:", p.verify(full=True, expected_content_sha256=os.environ["PIN"]))'
 ```
 
-The `file_sha256` of that build was `3a17970fc8018c25b0b1a7156f090c7c8e994f1235d886b08af78b07e2a97e1e`. A pack of the same table built elsewhere may have another `file_sha256`. The `content_sha256` stays the same.
+```text
+ddi-table-v1.1.4b-2933a696
+refuted: False
+rows match checksums: True
+```
 
-### RELEASE.json fields
+## What the table holds
 
-| Field | Meaning |
-|---|---|
-| `table_id` | The name of the release, such as `ddi-table-v1.0.3-f7886242`. It is in every API answer as `table_id`. |
-| `schema` | The table layout. Currently `DDI-TABLE-SCHEMA-v1`. |
-| `created_ist` | When the table was built (India time). |
-| `build_hash` | A fingerprint of the source data. The last 8 characters are in the `table_id`. |
-| `kb_version`, `merge_commit`, `merge_build_hash`, `merge_dir` | Which source data and build produced it. For our audit; you can ignore them. |
-| `refuted` | `true` when an independent reviewer tried to break the table and it passed. Run only `true` tables in production. |
-| `refutation` | A one-line summary of that review. |
-| `counts` | `pairs`, `molecules`, `brands`, `formulary_items`, `signed`, `by_grade`, `by_basis`. |
-| `alerting_grades` | The grades that can alert. |
-| `insufficient` | Pairs with grade `insufficient` never alert. They are only counted. |
-| `basis_vocab` | One plain sentence for each grade basis code. |
-| `form_condition_vocab` | What each form condition means (see "Forms" below). |
-| `signed_raised_by_regulator` | Signed pairs whose exported grade is higher than the signed grade, because a regulator states a higher one. |
-| `sha256` | The checksum of every source file. |
-| `training_export` | File name and checksum of the training asset. |
+```bash
+python3 -c '
+import json, os
+r = json.load(open(os.path.expanduser("~/ddi-guide/tables/RELEASE.json")))
+print(r["table_id"], r["created_ist"], "refuted:", r["refuted"])
+c = r["counts"]
+for k in ("pairs", "molecules", "brands", "formulary_items", "signed"):
+    print(k, c[k])
+for g in ("contraindicated", "major", "moderate", "minor", "insufficient"):
+    print(" ", g, c["by_grade"][g])'
+```
+
+```text
+ddi-table-v1.1.4b-2933a696 2026-12-03T14:15:00+05:30 refuted: False
+pairs 191776
+molecules 6510
+brands 255481
+formulary_items 2615
+signed 411
+  contraindicated 474
+  major 40160
+  moderate 138444
+  minor 12692
+  insufficient 6
+```
+
+- One row for each pair. A with B is the same row as B with A.
+- Each row has a grade, an action kind, and often an **action text**: the words shown to the prescriber. Some rows have a short explanation of the mechanism.
+- Grades are fixed in the table. The service never raises or lowers one while it runs.
+- **A pair with no row means "no data", not "safe".**
+- The same ingredient on two lines is a duplicate. It is not a row. The service reports it separately.
+- The formulary items (a formulary is a hospital's list of medicines with item codes) come from one hospital's formulary. Send item codes only if yours is the loaded one.
 
 ## The grades
 
-Three grades alert: `contraindicated`, `major` and `moderate`. `minor` never alerts. Here is what each grade means and what the EMR should do.
+| Grade | Meaning | What your system should do | Pairs in v1.1.4b |
+|---|---|---|---|
+| `contraindicated` | Do not give together. | Hard stop. The doctor types a reason to continue; store it. | 474 |
+| `major` | Serious. Needs a clinician's decision. | Pop-up the doctor must acknowledge. | 40,160 |
+| `moderate` | Often managed with monitoring. | Notice that does not interrupt. | 138,444 |
+| `minor` | Small effect. | Hidden unless asked for. Never in `alerts`. | 12,692 |
+| `insufficient` | The sources support no grade. | Never alerts. Listed in `suppressed_pairs`. | 6 |
 
-| Grade | Meaning | EMR should |
-|---|---|---|
-| `contraindicated` | Do not give together. | Hard stop. The doctor types a reason to continue; store it. |
-| `major` | Serious risk. Needs a clinician's decision. | Pop-up the doctor must acknowledge. |
-| `moderate` | Worth knowing. Often managed with monitoring. | Notice on screen that does not interrupt. |
-| `minor` | Small effect. | Hidden unless the request sets `include_minor` to `true`. Then it comes back in `information`. |
-
-A fifth value, `insufficient`, means the sources do not support a grade. It never alerts. It is only counted.
-
-Counts in v1.0.3:
-
-| Grade | Pairs |
-|---|---|
-| contraindicated | 508 |
-| major | 39,723 |
-| moderate | 136,848 |
-| minor | 10,463 |
-| insufficient | 6 |
+`RELEASE.json` lists `minor` among its `alerting_grades`. The service still keeps `minor` out of `alerts`: you get it in `information`, when you ask.
 
 ## Where a grade comes from (grade basis)
 
-Every pair carries a `grade_basis`. It says who or what set the grade. In plain words there are four kinds.
+Every pair has a `grade_basis`: a code that says who or what set the grade. This command groups the codes into four kinds:
 
-### 1. Signed by the clinical lead
+```bash
+python3 -c '
+import json, os
+c = json.load(open(os.path.expanduser("~/ddi-guide/tables/RELEASE.json")))["counts"]["by_basis"]
+g = {"clinical lead": 0, "regulator or label": 0, "published source": 0, "drafted": 0}
+for code, n in c.items():
+    if code.startswith(("rule_signed", "policy_v_signed", "v_signed")): k = "clinical lead"
+    elif code in ("source_stated_regulator", "source_stated_label_contra"): k = "regulator or label"
+    elif code == "source_stated": k = "published source"
+    else: k = "drafted"
+    g[k] += n
+for k, n in g.items(): print(k, n)
+print("total", sum(g.values()))'
+```
 
-A physician (the clinical lead) reviewed the pair or the rule and signed it. This includes:
+```text
+clinical lead 1233
+regulator or label 901
+published source 184427
+drafted 5215
+total 191776
+```
 
-- pairs signed one by one,
-- class rules signed once and applied to all pairs in the class (for example, medicines that prolong the QT interval),
-- signed lowerings, where the lead decided a source grade was too high.
+| Kind | What it means |
+|---|---|
+| Clinical lead | Signed by the clinical lead (pair by pair, or as a rule for a whole group of drugs), or ruled on the clinical lead's delegated authority. |
+| Regulator or label | A medicines regulator or an official product label states the level. |
+| Published source | A published interaction source gives the grade and it is kept. This is most of the table. |
+| Drafted | No source gave a usable grade, or the draft was higher than the source. The project drafted the grade, and kept it only after its own checks. A few were accepted by the clinical lead at a spot check. |
 
-Table v1.0.3: **774 pairs**. By code: `rule_signed` 278, `rule_signed_net` 435, `policy_v_signed` 58, `v_signed_source` 3.
+The code itself is for a pharmacist or support person who asks "why this grade?". Do not show it to the prescriber. A "drafted" basis is no reason to hide an alert.
 
-### 2. Regulator-stated
+### What changed since v1.0.5
 
-A regulator or an official label states the level. We use that level. Examples: French regulator guidance, the contraindication section of a product label.
-
-Table v1.0.3: **991 pairs**. By code: `source_stated_regulator` 973, `source_stated_label_contra` 18.
-
-### 3. Source-stated
-
-The published interaction source gives the grade, and we keep it as it is. This is most of the table.
-
-Table v1.0.3: **184,375 pairs**. Code: `source_stated`.
-
-### 4. Drafted and accepted
-
-No source gave a usable grade. The project's own review step drafted one. It is kept only after the project's checks accepted it. In some cases the clinical lead accepted it at a spot check.
-
-Table v1.0.3: **1,408 pairs**. By code, three kinds of drafted grade: drafted (1,252), drafted above the source grade (138), drafted and accepted by the clinical lead (18).
-
-The basis code names are labels from the table's own data. Read the group heading, not the code name, for the meaning. A letter "v" in a code stands for the clinical lead.
-
-The four groups add up to all 187,548 pairs.
-
-The `grade_basis` and a `signed` flag are on every alert in the API answer. They are audit codes, for a pharmacist or support person who asks "why this grade?". They are not for display to the prescriber: show the doctor the grade, the action and the action text. Do not hide the grade from the prescriber because the basis is "drafted".
+Compared with table v1.0.5: 4,210 pairs were added, 94 are no longer there and 38 changed grade. **No grade was lowered.** The table also holds more brand products and formulary items (255,481 and 2,615, up from 253,973 and 2,174) and more molecules (6,510, up from 6,494). The last step to v1.1.4b added brand ingredient rows and five names, and changed no pair. Because medicine names are read differently, the same line can answer differently than with v1.0.5: some lines are now read, and a few that were read are now listed as not checked. Test your own names again.
 
 ## Signed pairs are protected
 
-The clinical lead signed a set of 376 pairs (v1.0.3). Each has a **signed grade**.
+The clinical lead signed a set of 411 pairs, each with a grade. The rule: **a signed pair must alert at its signed grade or higher.** This command checks it in your copy:
 
-The rule: **a signed pair must alert at its signed grade or higher.** Before a table is released, a test checks every signed pair. If one is missing, or alerts below its signed grade, the release **fails** and is not published.
+```bash
+python3 -c '
+import os, sqlite3
+db = sqlite3.connect("file:%s?mode=ro&immutable=1" % os.environ["T"], uri=True)
+rank = {"contraindicated": 3, "major": 2, "moderate": 1, "minor": 0}
+rows = db.execute("""select s.signed_grade, p.grade from signed_set s
+                     left join pairs p on p.mol_a = s.mol_a and p.mol_b = s.mol_b""").fetchall()
+low = sum(1 for s, g in rows if rank.get(g, -1) < rank[s])
+high = sum(1 for s, g in rows if rank.get(g, -1) > rank[s])
+print("signed pairs:", len(rows), "| below signed grade:", low, "| above signed grade:", high)'
+```
 
-Some signed pairs alert *higher* than signed, because a regulator states a higher level. For example, `amiodarone + domperidone` was signed major and is exported as contraindicated. These are listed in `signed_raised_by_regulator` in `RELEASE.json`. In v1.0.3 there are 59.
+```text
+signed pairs: 411 | below signed grade: 0 | above signed grade: 57
+```
+
+Some signed pairs alert higher than signed, because a regulator states a higher level. `RELEASE.json` lists them under `signed_raised_by_regulator`.
+
+## Look up one pair
+
+Useful before you report a grade. Names must be the table's ingredient names in lower case (for example `acetaminophen` for paracetamol).
+
+```bash
+python3 -c '
+import os, sqlite3, sys
+db = sqlite3.connect("file:%s?mode=ro&immutable=1" % os.environ["T"], uri=True)
+a, b = sys.argv[1:3]
+q = "select name_a, name_b, grade, signed, action, action_text from pairs where (name_a=? and name_b=?) or (name_a=? and name_b=?)"
+rows = db.execute(q, (a, b, b, a)).fetchall()
+for r in rows: print(" | ".join(r))
+if not rows: print("no row: no data, which is not the same as safe")' amiodarone domperidone
+```
+
+```text
+amiodarone | domperidone | contraindicated | true | avoid | Avoid the combination; choose an alternative
+```
+
+The columns are: first drug, second drug, grade, signed, action kind, action text.
 
 ## Action kinds and action text
 
-Each pair has an `action` kind. It tells the prescriber what to do.
-
-| Action | Meaning |
+| `action` in the answer | Meaning |
 |---|---|
-| `avoid` | Do not use together. Choose another medicine. |
+| `avoid` | Do not use together, or only as the text allows. |
 | `change_dose` | Change the dose of one medicine. |
 | `cap_dose` | Do not go above a stated dose. |
 | `separate_timing` | Give the medicines at different times. |
-| `monitor` | Give, and watch the patient or a lab value. |
-| `none` | No action recorded. |
+| `monitor` | Give, and watch the patient or a blood test. |
+| `review` | No specific action. A pharmacist should review. |
+| `none` or empty | No action recorded. |
 
-For a `contraindicated` pair with action `none` or empty, the API answer sets `action` to `null` and `action_missing` to `true`. Show the grade and the drug names, and say the action needs pharmacist review. Do not invent an action. A `major` pair with no action gets `action: "review"` and the generic sentence below.
+In v1.1.4b all 474 contraindicated pairs have the action `avoid`. If a later table holds a contraindicated pair with no action, the answer sets `action_missing` to `true`: say a pharmacist must review, and do not invent an action.
 
-### Where the text comes from (`text_basis`)
+Of the 40,160 major pairs, 37,613 have no sentence of their own. They have the action `review` and this text:
 
-`action_text` is the sentence shown to the prescriber. The `text_basis` column of the table says where it came from, and the answer repeats it. In table v1.0.4 the values are `source` (from the source), `v_signed` (signed), `generic`, `none` (no text) and the label of a reviewed draft. If the table has no label for a pair, the answer says `table`. Two kinds matter to the reader.
+> Major interaction. Review before prescribing together.
 
-- **Table text:** the table has its own sentence for this pair (for example: "Do not give domperidone to patients on amiodarone; choose a non-QT-prolonging alternative.").
-- **Generic text:** the table has no pair-specific sentence. A major pair then shows this fixed text:
-
-  > Major interaction. Review before prescribing together.
-
-The answer says which one was used in `text_basis`. Treat generic text as a real alert. It only means the sentence is not specific.
+It is still a real major interaction. The `text_basis` field (an audit code) records where each text came from. `generic` means the standard sentence above.
 
 ## Local forms rule
 
-Many medicines act only where they are applied. An eye drop or a skin cream rarely interacts with an oral medicine. The table can store that as a **form condition** on a pair. Allowed conditions:
+Many medicines act only where they are put: an eye drop or a skin cream. Two separate things in the table deal with this.
 
-| `form_condition` | Meaning |
-|---|---|
-| (empty) | Alert for any form. |
-| `oral_only` | Alert only for an oral item. |
-| `solid_oral_only` | Alert only for a solid oral item. |
-| `systemic_only` | Alert only for a systemic item. |
-| `iv_only` | Alert only for an intravenous item. |
+**1. A form condition on a pair** limits which forms the pair applies to.
 
-A list inside the table (`local_form_exceptions`) names local forms whose alert is **kept** for a specific partner. For example, timolol eye drops with verapamil still alert.
+| `form_condition` | Meaning | Pairs in v1.1.4b |
+|---|---|---|
+| empty | Any form. | 191,327 |
+| `systemic_only` | Only a form that reaches the whole body. | 416 |
+| `oral_only` | Only a form taken by mouth. | 16 |
+| `iv_only` | Only a form given into a vein. | 11 |
+| `solid_oral_only` | Only a tablet, capsule or other solid taken by mouth. | 6 |
 
-The rule for silencing a pair is strict:
+If the service cannot tell the form, it keeps the alert and adds a note.
 
-> A pair is **silenced only when the local kind of the item is known AND every ingredient in the item acts locally.** In every other case the alert stays, with this note (and `form_known` is `false` when the service could not tell the form):
->
-> `Applies if the medicine is taken by mouth or injection. Ignore for skin, eye or ear products.`
+**2. The local rule.** The service sets a pair aside only when it **knows** the product is local **and every ingredient** in it acts locally. It knows from a formulary code or exact formulary item, from a confirmed `form` or `route` in the request, or from a clear word such as "eye drops" or "cream". The table also lists exceptions that keep an alert, such as timolol eye drops with verapamil.
 
-"The local kind is known" means one of:
-
-1. the item came by formulary code or an exact formulary match,
-2. the request gave a structured `form` or `route`, or
-3. the free text contains a word from the fixed list (for example "eye drops", "cream").
-
-Free text alone can leave the form unknown. So **send the formulary code, or a structured `form` and `route`, whenever you have them.** Free text alone keeps the alert.
-
-A silenced pair is never lost. It appears in `suppressed_pairs` with its reason, for a pharmacist to see.
+A pair set aside appears in `suppressed_pairs`, for a pharmacist to read. Send `form` and `route` only when the prescriber confirmed them: a wrong one can hide a real alert. See [API.md](API.md#local-products-eye-drops-creams-gels).
 
 ## How a new table is released
 
-1. **Build.** The knowledge team builds the table from the source data and signs the clinical decisions.
-2. **Gates.** Automatic checks run: every file matches its checksum, every signed pair alerts at its signed grade, and every action text matches its grade.
-3. **Refute.** A reviewer who did not build the table tries to break it. They compare it with the previous table, check what changed, and write a short review. The release must say `refuted: true`. A table that fails is fixed and rebuilt. It is never published as is.
-4. **Package.** The table is built into one `.ddipack` file with its sidecar `.sha256` and `RELEASE.json`.
-5. **Publish.** The files are attached to a GitHub Release on a new tag named `table-<table-id>`. A table is never changed after it is published. A fix is a new table with a new id.
+1. **Build.** The table is built from the source data and the clinical decisions.
+2. **Automatic checks.** Among them: files match their checksums, and signed pairs alert at their signed grade or higher.
+3. **Independent review.** Someone who did not build the table tries to prove it wrong. A table that fails is fixed and built again.
+4. **Record the result.** A table for live prescribing must show `refuted: true`. Table v1.1.4b shows `false`: see [What `refuted` means](#what-refuted-means).
+5. **Publish.** The files go on a GitHub Release with a new tag. A published table is not edited. A fix is a new table with a new id.
 
-To use a new table, follow "Update the table" and "Roll back" in `docs/INSTALL.md`.
+To change or go back to a table, follow "Update the table" and "Roll back" in [INSTALL.md](INSTALL.md).
 
 ## Report a wrong grade
 
-If a grade looks wrong, open an issue in the checker repository. Include:
+Open an issue in the checker repository on GitHub, or use the contact the release owner gave you. **The repository is public: anyone can read an issue.** Include:
 
-1. **Both drug names**, as you sent them.
-2. **The grade you saw** (and the grade you expected, with a reason if you have one).
-3. **`table_id` and `engine_version`** from the API answer. They are on every answer.
+1. Both drug names, as you sent them.
+2. The grade you saw, and the grade you expected, with your reason.
+3. `table_id` and `engine_version` from the answer.
 
-Example issue text:
-
-```
+```text
 Drugs: <drug A> + <drug B>
 Grade seen: <grade>
 Expected: <grade>, because <reason>
-table_id: ddi-table-v1.0.3-f7886242
-engine_version: <engine_version from the answer>
+table_id: ddi-table-v1.1.4b-2933a696
+engine_version: 1.0.1
 ```
 
-Do not put patient names, IDs or other patient details in the issue. The two drug names and the version fields are enough to reproduce the answer.
+Never include patient names, ids or other patient details. A confirmed error is fixed in a new table.
 
-If the grade is confirmed wrong, the fix ships as a new table.
+## Troubleshooting
+
+| What you see | Likely cause | What to do |
+|---|---|---|
+| `curl: (22) The requested URL returned error: 404` | A wrong tag or file name. | Copy step 1 exactly. |
+| `ModuleNotFoundError: No module named 'ddipack'` | You are not in the top folder of the clone. | `cd` there and run again. |
+| `KeyError: 'T'` or `KeyError: 'PIN'` | A new terminal window. | Run the `export` lines of step 1 again. |
+| `VerifyError: missing sidecar: ...` | The `.sha256` file is not beside the table. | Download it into the same folder. |
+| `VerifyError: file sha256 mismatch for ...` | The table file is damaged or was changed. | Download both files again. |
+| `PackError: not a ddipack file: ... (database disk image is malformed)` (step 3) | The download was cut short. `scripts/run.sh` reports a sha256 mismatch for the same file. | Download both files again. |
+| `VerifyError: content_sha256 ... is not the expected ...` | This is not the table your pin names. | Check the table and the pin. Do not just copy the new value. |
+| `PackError: no such pack file: ...` (the service says `no such table folder or pack`) | The path is wrong. | Check `T`. |
+| `refuted: False` | Expected for v1.1.4b. | Testing only. See [What `refuted` means](#what-refuted-means). |
+
+## The file layout (`ddipack-1`)
+
+This part is for a programmer who wants to read the table from another language. You need SQLite 3 (a database kept in one file) and SHA-256.
+
+### The container
+
+- The file is a SQLite 3 database. Its first 16 bytes are `SQLite format 3` and a zero byte.
+- Text is UTF-8. The page size is 4096. Open it read-only.
+- `pack_meta.pack_format` is `ddipack-1`. Stop on any other value.
+
+### The tables inside
+
+| Database table | Holds |
+|---|---|
+| `aliases`, `brand_ingredients`, `brands`, `class_rules`, `formulary_items`, `interaction_links`, `local_form_exceptions`, `molecules`, `non_drug_terms`, `pairs`, `signed_set` | The data, one for each original data file (`.csv`, a comma-separated text file). |
+| `release` | Columns `key`, `value`. One row: `RELEASE.json` and its full text. |
+| `pack_meta` | Columns `key`, `value`: `pack_format`, `table_id`, `content_sha256`, `built_ist` (build time), `builder_commit` (ignore). |
+| `source_files` | Columns `file`, `sha256` (of the original file), `rows`, `content_sha256` (the digest below). |
+
+### A data table
+
+- The first column, `ord`, is a row number and not data. Leave it out, and read rows in `ord` order.
+- Every cell is text. An empty cell is the empty string.
+- The columns `mol_id`, `mol_a`, `mol_b`, `product_id` and `to_mol_id` are stored as whole numbers when all their values are. Turn them back into plain decimal text.
+- A table can be empty (`class_rules` and `interaction_links` are, in v1.1.4b).
+
+### How `content_sha256` is computed
+
+A digest is the SHA-256 of a stream of bytes, written in lower-case hex (digits 0-9 and a-f).
+
+1. **For each data table:** first a line holding a JSON list of two things, the table name and the list of column names (without `ord`). Then one line for each row: a JSON list of its cells as text. Each line ends with a newline byte. The JSON has no spaces. Every character from number 127 upward is written as `\uXXXX` in lower-case hex (two of these for characters above U+FFFF). Quote, backslash and control characters use the usual JSON escapes. `/` is not escaped.
+2. **For `RELEASE.json`:** the SHA-256 of its text from the `release` table, as UTF-8 bytes.
+3. **Overall:** sort the table names plus the name `RELEASE.json` by character code. Hash the text `ddipack-content-1`, newline, the `table_id`, newline. Then for each name: the name, a tab, its digest, a newline.
+
+`file_sha256` is simply the SHA-256 of the whole file. Another build of the same rows can have a different `file_sha256`; `content_sha256` stays the same.
+
+### A reader in another way
+
+This program uses none of the checker's code. Python's `json.dumps` with these settings writes the JSON form described above.
+
+```bash
+cat > "$HOME/ddi-guide/read_pack.py" <<'PY'
+import hashlib, json, sqlite3, sys
+path = sys.argv[1]
+db = sqlite3.connect("file:%s?mode=ro&immutable=1" % path, uri=True)
+meta = dict(db.execute("select key, value from pack_meta"))
+assert meta["pack_format"] == "ddipack-1"
+files = {f[:-4]: d for f, d in db.execute("select file, content_sha256 from source_files")}
+line = lambda x: (json.dumps(x, separators=(",", ":"), ensure_ascii=True) + "\n").encode()
+digests = {}
+for name in files:
+    cur = db.execute('select * from "%s" order by ord' % name)
+    h = hashlib.sha256(line([name, [c[0] for c in cur.description][1:]]))
+    for row in cur:
+        h.update(line([str(v) for v in row[1:]]))
+    digests[name] = h.hexdigest()
+text = db.execute("select value from release where key='RELEASE.json'").fetchone()[0]
+digests["RELEASE.json"] = hashlib.sha256(text.encode()).hexdigest()
+total = "ddipack-content-1\n%s\n" % meta["table_id"]
+total += "".join("%s\t%s\n" % (n, digests[n]) for n in sorted(digests))
+content = hashlib.sha256(total.encode()).hexdigest()
+side = dict(l.split() for l in open(path + ".sha256"))
+print("table digests matching:", sum(digests[n] == files[n] for n in files), "of", len(files))
+print("content_sha256:", content)
+print("equals pack_meta and sidecar:", content == meta["content_sha256"] == side["content_sha256"])
+print("file_sha256 equals sidecar:", hashlib.sha256(open(path, "rb").read()).hexdigest() == side["file_sha256"])
+PY
+python3 "$HOME/ddi-guide/read_pack.py" "$T"
+```
+
+```text
+table digests matching: 15 of 15
+content_sha256: d6157984611bce6f9282ef1eb98db83549e3bcc8a52991fcf383b0c57fe299fb
+equals pack_meta and sidecar: True
+file_sha256 equals sidecar: True
+```
+
+A reader should refuse the table if any of these checks fails, or if `content_sha256` differs from your pin.
+
+### Fields of `RELEASE.json`
+
+| Field | Meaning |
+|---|---|
+| `table_id` | The table's name. Every answer carries it. |
+| `schema` | The layout of the data: `DDI-TABLE-SCHEMA-v1`. |
+| `created_ist` | Build time, India time. |
+| `refuted`, `refutation` | The review flag and a one-line note. See [above](#what-refuted-means). |
+| `counts` | Numbers of pairs, molecules, brands, formulary items and signed pairs; pairs by grade and by basis code. |
+| `alerting_grades`, `insufficient` | Notes on which grades can be reported. |
+| `basis_vocab`, `form_condition_vocab`, `text_basis_by_grade` | Explanations and counts for the audit codes. |
+| `signed_raised_by_regulator` | Signed pairs exported higher than signed. |
+| `diff_vs_previous`, `patch` | What changed from the table before, and how. |
+| `sha256` | Checksum of each source data file. |
+| `build_hash`, `kb_version`, `merge_commit`, `merge_build_hash`, `merge_dir`, `actiongate` | Build records. You can ignore them. |
