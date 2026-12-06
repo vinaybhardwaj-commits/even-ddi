@@ -1,9 +1,10 @@
 # ddi-checker image. Build from the repo root (the build context is the repo):
 #   docker build -f deploy/Dockerfile --build-arg DDI_VERSION=$(git rev-parse --short HEAD) -t ddi-checker:local .
-# The interaction table, the V4 data pack and the keys are NOT in the image. Mount them:
+# The interaction table, the V4 and V5 data packs and the keys are NOT in the image. Mount them:
 #   docker run --rm -p 127.0.0.1:18100:18100 --user "$(id -u):$(id -g)" \
 #     -v /path/table.ddipack:/srv/ddi/table.ddipack:ro -v /path/table.ddipack.sha256:/srv/ddi/table.ddipack.sha256:ro \
 #     -v /path/v4data.ddipack:/srv/ddi/v4data.ddipack:ro -v /path/v4data.ddipack.sha256:/srv/ddi/v4data.ddipack.sha256:ro \
+#     -v /path/v5data.ddipack:/srv/ddi/v5data.ddipack:ro -v /path/v5data.ddipack.sha256:/srv/ddi/v5data.ddipack.sha256:ro \
 #     -v /path/keys.json:/srv/ddi/keys.json:ro ddi-checker:local
 # (keys.json must be mode 0600 and readable by the uid the container runs as; without --user that is uid 10001.)
 # The service binds 0.0.0.0 INSIDE the container only (DDI_IN_CONTAINER=1); publish the port on 127.0.0.1 or behind
@@ -12,10 +13,12 @@ ARG BASE=python:3.12-slim
 FROM ${BASE}
 ARG DDI_VERSION=unknown
 ENV DDI_IN_CONTAINER=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DDI_STATE_DIR=/tmp/ddi-state
-# The reviewed content of the two data files. A release with other data sets these again (-e).
-ENV DDI_TABLE_CONTENT_SHA256=93fdc7aa541579b1b52638d1c9e06f3efaa9d154248c049391e62b2d2822a358 \
+# The reviewed content of the three data files. A release with other data sets these again (-e).
+ENV DDI_TABLE_CONTENT_SHA256=162a03a0408250439b5efe7987f6a4173fcf4f278cde882e156a0e0fd24d2d63 \
     DDI_V4_PACK=/srv/ddi/v4data.ddipack \
-    DDI_V4_CONTENT_SHA256=9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3
+    DDI_V4_CONTENT_SHA256=9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3 \
+    DDI_V5_PACK=/srv/ddi/v5data.ddipack \
+    DDI_V5_CONTENT_SHA256=18129fa9defaabea5ac6cb0d0d103444c642d52be688b21903647596d894cb0b
 RUN useradd --system --uid 10001 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin ddi \
  && mkdir -p /app /srv/ddi
 WORKDIR /app

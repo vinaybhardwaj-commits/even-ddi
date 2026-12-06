@@ -23,7 +23,7 @@ NOTES = {
                        "injections of it; powders and sachets are not decided and the alert stays.",
     "iv_only": "Applies if {drug} is given intravenously.",
 }
-# Recorded by running corpus_digests() on r20b (5c44241), table v1.0.5 (pin 4388c608...3ac2).
+# Recorded by running corpus_digests() on (5c44241), table v1.0.5 (pin 4388c608...3ac2).
 R20B_OUTPUT = "d4340d8445411cbfcc635d59f587b43366bf11a0955ba33824cb74aedb895377"
 R20B_IDS = "9b76b28d4c28d1d6717a820e4ae79b133acf6c557b54959859b6340244014905"
 
@@ -182,7 +182,7 @@ class R20c(unittest.TestCase):
         # the known line does not meet the condition: the alert hangs on the unknown line, which is named
         self.assertTrue(self.note("oral_only", None, "injection", "").endswith(want.format(drug="metoprolol")))
         self.assertTrue(self.note("oral_only", "injection", None, "").endswith(want.format(drug="doxepin")))
-        # the known line meets it, or both lines are unknown: r20b note
+        # the known line meets it, or both lines are unknown: note
         self.assertTrue(self.note("oral_only", None, "tablet", "").endswith(DEFAULT))
         self.assertTrue(self.note("oral_only", None, None, "").endswith(DEFAULT))
 

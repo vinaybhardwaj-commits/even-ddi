@@ -52,7 +52,7 @@ class R19(unittest.TestCase):
             self.assertFalse(r["alerts"], name)
 
     def test_methyl_salicylate_in_gel_documented_behaviour(self):
-        # v1.0.4: methyl salicylate has pair rows and no skin ATC -> the gel is NOT set aside (r18 note) -> ordinary alert,
+        # v1.0.4: methyl salicylate has pair rows and no skin ATC -> the gel is NOT set aside note) -> ordinary alert,
         # NO notice. Not special-cased: it follows from the table.
         for name, e, ids, r in self.run_all(["aceclofenac", "acetaminophen"],
                                             ["diclofenac", "linseed oil", "methyl salicylate", "menthol"]):
@@ -69,7 +69,7 @@ class R19(unittest.TestCase):
             self.assertFalse(r["alerts"], name)
 
     def test_eye_drop_is_not_skin(self):
-        # ruling says 'topical' / 'skin product': applied to the SKIN local kind only
+        # says 'topical' / 'skin product': applied to the SKIN local kind only
         for name, e, ids, r in self.run_all(["etoricoxib"], ["diclofenac"], locform="eye drops", locroute="Ophthalmic"):
             self.assertFalse(self.notices(r), name)
 

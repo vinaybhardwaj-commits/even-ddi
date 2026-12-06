@@ -791,7 +791,7 @@ class Round10(unittest.TestCase):
                 self.assertEqual(g(f, r_)["alerts"], [], (partner, f))
             fired += 1
         self.assertGreaterEqual(fired, 2)  # tacrolimus and sirolimus at least
-        # b4 strength travels in the note on the published table
+        # strength travels in the note on the published table
         if "phenylephrine" in ids and "phenelzine" in ids and e3.lookup(ids["phenylephrine"], ids["phenelzine"]):
             r = e3.check([L("a", [ids["phenylephrine"]], "eye drops"), L("b", [ids["phenelzine"]], "tablet", "oral")], timing=False)
             self.assertEqual(r["alerts"][0]["form_note"], "local eye form, alert kept by exception 4 (10%)")
@@ -998,7 +998,7 @@ class Round15(unittest.TestCase):
 
     def run_(self, a, fa, ra, sa, b, fb="tablet", rb="oral", sb="request", e=None):
         la = {"line_id": "a", "ingredients": [{"mol_id": m} for m in (a if isinstance(a, list) else [a])], "form": fa, "route": ra}
-        la["form_source"] = "request"  # r17: a missing form_source is none; this helper sends structured fields
+        la["form_source"] = "request"  # a missing form_source is none; this helper sends structured fields
         if sa is not None:
             la["form_source"] = sa
         lb = {"line_id": "b", "ingredients": [{"mol_id": b}], "form": fb, "route": rb, "form_source": sb}
@@ -1042,12 +1042,12 @@ class Round15(unittest.TestCase):
         self.assertEqual(r["alerts"][0]["form_note"], "local skin form, alert kept: not a locally acting drug")
         self.assertTrue(r["alerts"][0]["form_known"])
         self.assertEqual(self.run_([16, 18], "cream", None, "line_word", 43)["alerts"], [])  # (no pair 16-43; both local)
-        # systemic subgroup on nose / mouth: aspirin-like A01+B01, pseudoephedrine R01B, ketoconazole-like J
+        # systemic subgroup on nose / mouth: aspirin-like A01+B01, pseudoephedrine ketoconazole-like J
         e = self._table_with({"57": "pseudoephedrine,R01BA02", "58": "aspirinx,A01AD05;B01AC06;N02BA01"})
         for m, k, w in ((57, "nose", "nasal spray"), (58, "mouth_throat", "gargle")):
             r = self.run_(m, w, None, "line_word", 4, e=e)
             self.assertEqual(len(r["alerts"]), 1, (m, w))
-        self.assertEqual(self.run_(27, "nasal spray", None, "line_word", 43)["alerts"], [])  # oxymetazoline R01: local
+        self.assertEqual(self.run_(27, "nasal spray", None, "line_word", 43)["alerts"], [])  # oxymetazoline local
 
     def _table_with(self, extra):
         import shutil, tempfile
@@ -1073,7 +1073,7 @@ class Round15(unittest.TestCase):
         return load(t)
 
     def test_signed_exceptions_still_fire(self):
-        # b1 timolol eye x verapamil; b2 miconazole oral gel / vaginal x warfarin; b5 estradiol gel/vaginal; b6 troche
+        # b1 timolol eye x verapamil; b2 miconazole oral gel / vaginal x warfarin; estradiol gel/vaginal; troche
         r = self.run_(20, "eye drops", None, "request", 21)
         self.assertEqual(r["alerts"][0]["form_note"], "local eye form, alert kept by exception 1")
         r = self.run_(22, "oral gel", None, "formulary_exact", 4)
@@ -1085,7 +1085,7 @@ class Round15(unittest.TestCase):
             self.assertEqual(r["alerts"][0]["form_note"], "local %s form, alert kept by exception 5" % k)
         r = self.run_(28, "troche", None, "request", 29)
         self.assertEqual(r["alerts"][0]["form_note"], "local mouth_throat form, alert kept by exception 6")
-        self.assertEqual(self.run_(28, "oral gel", None, "request", 29)["alerts"], [])  # b6 names troche/lozenge only
+        self.assertEqual(self.run_(28, "oral gel", None, "request", 29)["alerts"], [])  # names troche/lozenge only
         self.assertEqual(self.run_(28, "troche", None, "line_word", 29)["alerts"][0]["form_known"], True) if False else None
 
     def test_unknown_form_alerts_with_form_known_false(self):
@@ -1149,7 +1149,7 @@ class Round15(unittest.TestCase):
                     f = " ".join(str(ln["form"] or "").lower().split())
                     f = __import__("re").sub(r"\b\d+(?:[.,]\d+)?\s*(?:%|mg|mcg|g|ml)?(?=\s|$)", " ", f)
                     f = " ".join(f.split())
-                    src = ln["form_source"] or "none"  # r17
+                    src = ln["form_source"] or "none"  #
                     kind = None
                     if src == "line_word":
                         kind = self.FIXED.get(f)
@@ -1160,7 +1160,7 @@ class Round15(unittest.TestCase):
                                     for i in ln["ingredients"]):
                         ok_lines += 1
                 self.assertGreaterEqual(ok_lines, 1, (sp, lines))
-        self.assertGreater(nsupp, 30)  # r17: a None form_source is none, so fewer pairs are silenced
+        self.assertGreater(nsupp, 30)  # a None form_source is none, so fewer pairs are silenced
 
     def test_permutation_invariance(self):
         import itertools
@@ -1282,7 +1282,7 @@ class EngineRealTable(unittest.TestCase):
             if g != s["signed_grade"]:
                 raised[(s["mol_a"], s["mol_b"])] = (s["signed_grade"], g)
                 self.assertIn(g, ("contraindicated", "major"))
-        # every raise above the signed grade is listed with exactly that exported grade (D-27)
+        # every raise above the signed grade is listed with exactly that exported grade
         import re
         want = set()
         for line in listed:

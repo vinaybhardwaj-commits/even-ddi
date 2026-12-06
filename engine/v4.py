@@ -277,7 +277,7 @@ class Layers:
                "allergy": self._allergy(meds, context, resolver, kinds),
                "population": self._population(meds, p, kinds),
                "notes": notes}
-        if unread_lines:  # D-121 4: an unread line is named in both sections, and neither says plain "checked"
+        if unread_lines:  # an unread line is named in both sections, and neither says plain "checked"
             for name in ("allergy", "population"):
                 section = out[name]
                 if section["status"] == "layer_not_present":

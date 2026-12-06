@@ -379,7 +379,7 @@ class BrandForm:
             elif any([v for v in r[2] if v[0] != "v"] for r in rows):
                 flags.add(STRENGTH_NOT_MATCHED)
                 different = {tuple(sorted(self._bf_mols(r[0]))) for r in rows}
-                if len(different) > 1:                      # D-119 4: never the nearest strength between them
+                if len(different) > 1:                      # never the nearest strength between them
                     if ambiguous is not None:
                         ambiguous.extend(s for s in sorted(different) if s not in ambiguous)
                     return None

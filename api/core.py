@@ -15,6 +15,7 @@ from engine.dosing import Advisor
 from engine.emit import scrub
 from engine.public import publish
 from engine.v4 import DOSE_UNITS, ITEM_FIELDS, RELEASES, RULE_ROUTES, Layers, dose_notes, not_loaded
+from engine.v5 import Layer as ProductLayer, not_loaded as v5_not_loaded
 
 from . import API_VERSION, SERVICE_VERSION
 from .unrecognised import STRING_MAX, did_you_mean
@@ -33,7 +34,7 @@ LINE_ID_MAX = 128
 _ISO_DATE = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})", re.ASCII)
 _ISO_DATETIME = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})T([01][0-9]|2[0-3]):([0-5][0-9])(:[0-5][0-9])?(Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])?", re.ASCII)
 ALERT_ID_RECIPE = 2
-_OPTION_KEYS = {"min_grade", "include_minor", "v4"}
+_OPTION_KEYS = {"min_grade", "include_minor", "v4", "v5"}
 ALERT_GRADES = ("contraindicated", "major", "moderate")  # minor is information, not an alert
 RECORD_LISTS = ("alerts", "information", "ungraded_pairs", "suppressed_pairs")  # the lists of interaction records
 _OPTIONAL_STR = ("code", "form", "route", "dose")
@@ -183,7 +184,7 @@ def _count_table(table_dir):
 
 
 class Service:
-    def __init__(self, resolver, engine, table_dir=None, info=None, v4_data=None):
+    def __init__(self, resolver, engine, table_dir=None, info=None, v4_data=None, v5_data=None):
         """info: optional dict engine_version, resolver_version, table_sha256, content_sha256, pack_format."""
         if resolver.table_id != engine.table_id:
             raise ValueError("resolver and engine loaded different tables")
@@ -193,6 +194,8 @@ class Service:
         self.dosing = Advisor(merged=getattr(engine, "merged", None))
         # None: started without the V4 data pack; a request that asks for the layers is told nothing was checked
         self.layers = None if v4_data is None else Layers(v4_data, merged=getattr(engine, "merged", None))
+        # None: started without the V5 data pack, same rule
+        self.products = None if v5_data is None else ProductLayer(v5_data, resolver, engine)
         self.table_id = engine.table_id
         self.refuted = bool(engine.refuted)
         self.engine_version = info.get("engine_version", "unversioned")
@@ -229,6 +232,8 @@ class Service:
                   # the data of the v4 layers; null when the service was started without that pack
                   "v4_data": None if self.layers is None else {"table_id": self.layers.table_id,
                                                                "content_sha256": self.layers.content_sha256}})
+        if self.products is not None:  # present only when that pack is loaded
+            d["v5_data"] = {"table_id": self.products.table_id, "content_sha256": self.products.content_sha256}
         return d
 
     def error(self, message, **extra):
@@ -287,6 +292,7 @@ class Service:
         min_grade = None
         include_minor = False
         v4 = False
+        v5 = False
         if opts is not None:
             if not isinstance(opts, dict):
                 raise BadRequest("options must be an object")
@@ -302,6 +308,9 @@ class Service:
             v4 = opts.get("v4", False)
             if not isinstance(v4, bool):
                 raise BadRequest("options.v4 must be true or false")
+            v5 = opts.get("v5", False)
+            if not isinstance(v5, bool):
+                raise BadRequest("options.v5 must be true or false")
         clean, seen = [], set()
         for i, it in enumerate(items):
             if not isinstance(it, dict):
@@ -361,7 +370,7 @@ class Service:
                        dose_unit=None if unit is None else DOSE_UNITS[unit.strip().lower()])
             clean.append(rec)
         return {"items": clean, "min_grade": min_grade, "include_minor": include_minor, "client_ref": cref,
-                "context": ctx, "context_present": ctx is not None, "v4": v4}
+                "context": ctx, "context_present": ctx is not None, "v4": v4, "v5": v5}
 
     def _has_rows(self):
         """Fallback when the resolver gives no has_pairs: molecules with any table row."""
@@ -585,6 +594,18 @@ class Service:
                     unread_lines=[u.get("text") or "line %s" % u.get("line_id") for u in unresolved]))
                 if used is not None:
                     out["dose_advice_context"]["notes"] = dose_notes(out["dose_advice_context"]["notes"])
+            # additive: product, herbal and homoeopathy layer, apart from every interaction list; only when asked
+            if req["v5"] and self.products is None:
+                out["v5"] = v5_not_loaded()
+            elif req["v5"]:
+                v5 = self.products.check(
+                    items, resolved, lines, req["context"],
+                    local_kinds={k: v.get("local_kind") for k, v in info_by_line.items() if v.get("local_kind")},
+                    allergy_layers=self.layers, v4=out.get("v4") if req["v4"] else None, base_alerts=alerts)
+                for a in v5["table_alerts"]:
+                    a["alert_id"] = alert_id(a, info_by_line)
+                v5["table_alerts"] = [publish(a) for a in v5["table_alerts"]]
+                out["v5"] = scrub(v5)
             needed = {}
             for a in advice:
                 if a["needs"]:

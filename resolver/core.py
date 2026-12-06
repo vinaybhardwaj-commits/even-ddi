@@ -25,7 +25,7 @@ SALT_WORDS = frozenset({
     "mesylate", "mesilate", "sulfate", "sulphate", "phosphate", "maleate", "tartrate", "bitartrate", "citrate",
     "acetate", "succinate", "besylate", "besilate", "tosylate", "oxalate", "fumarate", "nitrate", "lactate",
     "gluconate", "diethylamine", "dihydrate", "trihydrate", "monohydrate", "anhydrous"})
-# r15h (R1): words that turn one substance into another table id of it: salt / ion words, then hydrate / physical-form words
+# words that turn one substance into another table id of it: salt / ion words, then hydrate / physical-form words
 _SUB_SALT = SALT_WORDS | frozenset("""hydroxide oxide carbonate bicarbonate chloride bromide iodide silicate trisilicate
     aluminometasilicate disodium dipotassium monosodium dibasic monobasic acefyllinate silver ammonium choline lysine
     arginine meglumine tromethamine olamine epolamine ethanolamine diolamine propionate dipropionate furoate valerate
@@ -153,7 +153,7 @@ def _deletes(w):
     one = {w[:i] + w[i + 1:] for i in range(len(w))}
     return {w} | one | {x[:i] + x[i + 1:] for x in one for i in range(len(x))}
 _EARLIER = "earlier_item_text"        # alias kind: the text an item carried before it was corrected
-_NOT_ALL = "not_in_every_product"   # r15h (R2): an ingredient left out of a shared read
+_NOT_ALL = "not_in_every_product"   # an ingredient left out of a shared read
 _DISAGREE = "sources_disagree"   # r15d: code and text name different drugs
 _PREFIX_CAP = 2000
 _FUZZY_MAX_KEY = 48
@@ -161,7 +161,7 @@ _BRAND_ROW = re.compile(
     r'^(\d+),(?:"(?:[^"]|"")*"|[^,"\n]*),([^,"\n]*),([^,"\n]*,[^,"\n]*)$', re.M)
 _PAIR_ROW = re.compile(r'^(\d+),(\d+),[^\n]*$', re.M)
 # Name-only molecules whose pair rows must not turn the name into a reading of its own: "potassium citrate and citric
-# acid oral" (6337, rows added by ruling D-121 6) stays read as its two medicines, which hold far more rows.
+# acid oral" (6337, rows added by clinical decision) stays read as its two medicines, which hold far more rows.
 _ROWS_NOT_READ = frozenset((6337,))
 _ING_ROW = re.compile(r'^(\d+),(\d+),[^\n]*$', re.M)
 
@@ -253,7 +253,7 @@ class Resolver(BrandForm):
         self.release = {}
         self.names = {}
         self.alias = {}       # key -> (mols tuple | None if ambiguous, tier)
-        self._ruled = {}      # key -> (alias kind, mols): a ruling on the line that is exactly this name
+        self._ruled = {}      # key -> (alias kind, mols): a decision on the line that is exactly this name
         self.link = {}        # key -> mols tuple | None
         self._word_order = None
         self.item_code = {}   # casefolded code -> _Item
@@ -355,7 +355,7 @@ class Resolver(BrandForm):
         for key, r in zip(keys, rows):
             if r[ik].strip() in _RULED:
                 ruled.setdefault((key, r[ik].strip()), set()).add(int(r[im]))
-                continue                  # a whole-line ruling is no alias: it never answers for a word inside a line
+                continue                  # a whole-line decision is no alias: it never answers for a word inside a line
             if not key or N.form_only(key):
                 continue                  # res11c D1: a form word (cream, gel, tablet ...) is never an alias on its own
             if r[ik].strip() in ("preferred", "rxnorm"):
@@ -634,7 +634,7 @@ class Resolver(BrandForm):
     def _ruled_name(self, folded):
         """-> (alias kind, mols) when the line is exactly a ruled name, strength and form words aside; else None.  A
         longer brand name or formulary text written in full keeps its own reading, and two or more bare numbers
-        ("30/70") name a preparation: no ruling."""
+        ("30/70") name a preparation: no decision."""
         v2 = N.stripped(folded)
         words = v2.split()
         keys = [v2]
@@ -1678,7 +1678,7 @@ class Resolver(BrandForm):
         return self._GLUED.sub(fix, folded)
 
     def _unreadable(self, text, error):
-        """A line whose read failed: not checked, and said so.  One such line never fails the request (D-119)."""
+        """A line whose read failed: not checked, and said so.  One such line never fails the request."""
         logging.getLogger("ddi.resolver").error("a line could not be read: %s", type(error).__name__)
         return {"input": text, "status": "unresolved", "ingredients": [], "form": None, "route": None,
                 "form_source": None, "unresolved_reason": "read_error", "candidate_sets": []}
@@ -1943,12 +1943,12 @@ class Resolver(BrandForm):
     def _letter_damage(self, folded, mols, part=False):
         """-> [molecule tuples] when the line writes a generic name with one letter dropped or two swapped and what was
         read is another drug; else None.  Excused only where the damaged string is itself a held name of what was read:
-        an alias; the exact full name of a held or stocked brand (D-105); a brand the formulary stocks; or a held brand
+        an alias; the exact full name of a held or stocked brand; a brand the formulary stocks; or a held brand
         whose near molecules no prescriber would mean."""
         dmg, gen, held = self._damage_index(), self._generics(), set(mols)
         full = self._name_readings(folded)[:1]
         for w in self._cores(folded):
-            # D-105: the whole name as written is a brand: the guard is over.  Longer runs that keep a number of the
+            # The whole name as written is a brand: the guard is over.  Longer runs that keep a number of the
             # line ("dextra 40") come first and are still judged as the generic they damage.
             if [w] == full and self._exact_brand(w, held):
                 return None
@@ -1987,7 +1987,7 @@ class Resolver(BrandForm):
         return any(self._agrees(m, mols) for m in self._stock.get(words, ()))
 
     def _also_close(self, text, r, code=None):
-        """D-105: a line read through the exact name of a brand that is also a generic name with one letter dropped or
+        """A line read through the exact name of a brand that is also a generic name with one letter dropped or
         two swapped says so: `also_close_to`.  The near generic is shown beside the reading and is never checked."""
         if r["status"] != "resolved" or self._code_item(code) is not None:
             return r
@@ -2266,7 +2266,7 @@ class Resolver(BrandForm):
         return dict(r, composition_source={"note": note, "mol_ids": mols, "ingredients": names,
                                            "urls": sorted({x[1] for x in pages} - {""})[:5]})
 
-    # ---- D-102: one edit off one held generic, one drug fitting, is read, and the answer says so
+    # ---- one edit off one held generic, one drug fitting, is read, and the answer says so
     def _held_drugs(self, name):
         """-> set of molecule tuples the table holds under exactly this name (generic, alias, interaction link, brand
         name words, formulary brand text, non-drug term); () stands for a held name with no known molecules; empty set:
@@ -2445,7 +2445,7 @@ class Resolver(BrandForm):
             lo += 1
         return out
 
-    # ---- r15h (R1): one substance under two molecule ids
+    # ---- one substance under two molecule ids
     @staticmethod
     def _substance_name(name):
         """A molecule name as words for the same-substance test: one spelling, "-ic acid" as "-ate", hydrate / form words out."""
@@ -2547,7 +2547,7 @@ class Resolver(BrandForm):
         held = set().union(*sets)
         rest = sorted(held - set(shared), key=lambda m: (self.names.get(m, "mol:%d" % m), m))
         if self._split_substance(rest, held):
-            return r            # r15h (R1): "aluminum" / "aluminum hydroxide": what is shared cannot be told by id
+            return r            # "aluminum" / "aluminum hydroxide": what is shared cannot be told by id
         form, route = r["form"], r["route"]
         if form == "gel" and r["form_source"] == "line_word" and self._antacid_mols() & set().union(*sets):
             form = "oral gel"                       # antacid gels are swallowed (the rule of any resolved line)

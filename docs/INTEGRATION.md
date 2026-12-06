@@ -117,7 +117,7 @@ Rules for the call:
 
 For each line, in order of preference:
 
-1. **A `code`, only if your formulary is the one loaded into the table** (today one hospital's formulary; see [TABLE.md](TABLE.md)). Send it on every line, together with `text`. If your hospital's formulary has not been loaded, do **not** send `code`: a code that equals a different item in the loaded formulary would be read as that item. In v1.0.0 the code wins over the text. In the next version (v1.0.1) a code and a name that disagree are not checked at all (`sources_disagree`, see [API.md](API.md#a-code-and-a-name-that-disagree-sources_disagree)).
+1. **A `code`, only if your formulary is the one loaded into the table** (today one hospital's formulary; see [TABLE.md](TABLE.md)). Send it on every line, together with `text`. If your hospital's formulary has not been loaded, do **not** send `code`: a code that equals a different item in the loaded formulary would be read as that item. A code and a name that disagree are not checked at all (`sources_disagree`, see [API.md](API.md#a-code-and-a-name-that-disagree-sources_disagree)).
 2. **`text` plus structured `form` and `route`**, when they are real values (see the rule below).
 3. **Free text only.** Works, and is the safe choice when you are unsure.
 
@@ -263,7 +263,7 @@ This is a made-up system, to show the mapping. It sends no `code`, because its i
 
 Why the generic name first: on real prescriptions, sending the generic name checked slightly more lines than the brand name, and never dropped a listed ingredient; brand names sometimes resolve to a product with fewer ingredients and still say fully checked.
 
-v1.0.0 takes no separate `generic_name` or `brand_name` request fields: an unknown field answers `400`. The next version (v1.0.1) takes both: see [API.md](API.md#separate-name-fields-generic_name-and-brand_name).
+v5.0.0 takes both `generic_name` and `brand_name` as item fields (v1.0.0 did not and answered `400`): see [API.md](API.md#separate-name-fields-generic_name-and-brand_name).
 
 Leave out any empty optional value (an empty string counts as absent). Never send `options.min_grade`: ask for everything and filter when you display. Never put patient data in a line or in `client_ref` (use an opaque id, for example a hash of the prescription id).
 
@@ -423,7 +423,7 @@ suppressed pairs (a pharmacist should read a sample): 2
 |---|---|---|
 | `curl: (7) Failed to connect to 127.0.0.1 port 18210` | The service is not running, or is still loading. | Start it (step 3). Wait for the `listening on` line. In an EMR: the order is not checked, so fail closed. |
 | `"error": "unauthorized"` (401) | The key is missing or wrong. A new terminal has no `DDI_KEY`. | Set `DDI_KEY` again (step 4). |
-| `"error": "items[0]: 1 unknown field(s)"` (400) | A line has a field the service does not know, such as `generic_name`. | Send only the fields in [API.md](API.md#items-what-you-send). |
+| `"error": "items[0]: 1 unknown field(s)"` (400) | A line has a field the service does not know, such as `group`. | Send only the fields in [API.md](API.md#items-what-you-send). |
 | `"error": "items[1].line_id duplicates an earlier line_id"` (400) | Two lines share a `line_id`. | Give each line its own. |
 | `"error": "client_ref must be a string of 1-64 characters from A-Z a-z 0-9 . _ : -"` (400) | `client_ref` has a space or another character. | Use an opaque id with those characters only. |
 | `"error": "too many items (max 200)"` (400) | More than 200 lines. | Send 200 lines or fewer. |

@@ -226,7 +226,7 @@ class FormKnownVsEngine(unittest.TestCase):
                  {"text": "amiodarone", "form": "injection"}, {"text": "digoxin"}]
         st, o = post(self.svc, {"items": items})
         self.assertEqual(st, 200)
-        its = {"L%d" % i: x for i, x in enumerate(items)}  # r8: lines are built as the API builds them (form_source)
+        its = {"L%d" % i: x for i, x in enumerate(items)}  # lines are built as the API builds them (form_source)
         lines = []
         for r in o["resolved"]:
             if r["status"] == "resolved":

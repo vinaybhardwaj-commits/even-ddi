@@ -186,7 +186,7 @@ total 191776
 
 | Kind | What it means |
 |---|---|
-| Clinical lead | Signed by the clinical lead (pair by pair, or as a rule for a whole group of drugs), or ruled on the clinical lead's delegated authority. |
+| Clinical lead | Signed by the clinical lead (pair by pair, or as a rule for a whole group of drugs), or decided on the clinical lead's delegated authority. |
 | Regulator or label | A medicines regulator or an official product label states the level. |
 | Published source | A published interaction source gives the grade and it is kept. This is most of the table. |
 | Drafted | No source gave a usable grade, or the draft was higher than the source. The project drafted the grade, and kept it only after its own checks. A few were accepted by the clinical lead at a spot check. |

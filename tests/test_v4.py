@@ -169,7 +169,7 @@ class Allergy(unittest.TestCase):
     def test_sulfa(self):
         g, _ = self.grades(["furosemide"], ["sulfa drugs"])
         self.assertEqual(g[("furosemide", "sulfa drugs")], "caution")
-        g, a = self.grades(["sulfamethoxazole"], ["Sulpha allergy"])  # held (D-114): said, not guessed
+        g, a = self.grades(["sulfamethoxazole"], ["Sulpha allergy"])  # held: said, not guessed
         self.assertEqual(g, {})
         self.assertIn("allergy not checked for this class", a["not_checked"][0])
 

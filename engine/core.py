@@ -114,6 +114,11 @@ _NONSOLID = {"syrup", "solution", "suspension", "liquid", "elixir", "mixture", "
              "cream", "ointment", "gel", "lotion", "liniment", "shampoo", "soap", "paste", "foam",
              "spray", "inhaler", "respules", "enema", "suppository", "pessary", "ophthalmic",
              "otic", "eye", "ear", "nasal", "flexpen", "penfill", "penfil", "pen", "emulgel", "dusting"}
+# for the potassium chloride rows with form_condition solid_oral_only ONLY, powders, sachets, granules and ORS
+# are taken as solutions, never as solid doses. Kept out of _NONSOLID so that no other row and no line's form_known
+# changes (the v4.0.0 difference list stays exact).
+_NONSOLID_KCL = frozenset({"powder", "powders", "sachet", "sachets", "granules", "granule", "ors", "rtd", "rehydration"})
+_KCL_MOL = 630
 # closed local-FORM allowlist. GENERIC words say nothing about the site (kind skin by default);
 # KIND anchors name the site. A form is local only if EVERY token is generic, an anchor, a number
 # or a CONDITIONAL word whose condition holds (see _local_form_kind).
@@ -412,6 +417,70 @@ def form_condition_met(cond, form, route=None):
     return None  # unrecognised condition: fail safe
 
 
+_UNLESS_LINE = re.compile(r"flag:unless_(ors|ddci|lowdose)\b")
+# the drug whose line is examined: potassium chloride; levodopa; methotrexate
+_UNLESS_MOL = {"ors": 630, "ddci": 443, "lowdose": 496}
+_ORS_WORDS = re.compile(r"\b(ors|oral rehydration|rehydration salts?|electral|rtd)\b", re.I)
+_DDCI_WORDS = re.compile(r"\b(benserazide|madopar|prolopa|carbidopa|syndopa|sinemet|stalevo|tidomet|lecopa)\b", re.I)
+_DDCI_MOL = 135  # carbidopa; benserazide is not a molecule of this table, so it is read from the written line
+
+
+_MTX_WEEKLY = re.compile(r"weekly|\bonce (?:a|per|every|in a) week\b|\bper week\b|\ba week\b|\bevery week\b|"
+                         r"/\s*(?:week|wk)\b|\bq\.?\s?wk?\b|\bqw\b|\bevery (?:mon|tues|wednes|thurs|fri|satur|sun)day\b|"
+                         r"\bon (?:mon|tues|wednes|thurs|fri|satur|sun)days?\b", re.I)
+_MTX_DAILY = re.compile(r"\b(?:daily|od|bd|bid|tds|tid|qds|qid|once a day|twice a day|per day|a day|every day|"
+                        r"q\.?d|hs|nocte)\b|/\s*(?:day|d)\b", re.I)
+_MTX_HIGH = re.compile(r"\b(?:high[- ]?dose|oncology|leucovorin|folinic|calcium folinate|intrathecal|it|infusion|"
+                       r"iv|intravenous|g/m2|mg/m2|/m2)\b", re.I)
+_MTX_INJ = re.compile(r"\b(?:inj\w*|vial|ampoule|ampule|syringe|pen|autoinjector|sc|im|subcut\w*)\b", re.I)
+_MTX_MG = re.compile(r"(\d+(?:[.,]\d+)?)\s*(mg|g|gm)\b", re.I)
+
+
+def methotrexate_low_dose(text, dose=None):
+    """True when the methotrexate line is low dose: weekly dosing (no amount above 30 mg written), or a stated
+    amount of at most 30 mg that is not an injection (the oral tablets, 2.5 mg to 25 mg, are taken once a week).
+    Anything that says high dose, oncology, an infusion, intravenous or intrathecal use, an injection without "weekly",
+    a daily schedule, or gives no amount at all is not low dose: the alert stays with its condition text."""
+    t = " ".join(str(x) for x in (text, dose) if x)
+    if not t.strip() or _MTX_HIGH.search(t):
+        return False
+    mg = []
+    for v, u in _MTX_MG.findall(t):
+        x = float(v.replace(",", "."))
+        mg.append(x * 1000 if u.lower() in ("g", "gm") else x)
+    if any(x > 30 for x in mg):
+        return False
+    if _MTX_WEEKLY.search(t):
+        return True
+    if _MTX_DAILY.search(t) or not mg or _MTX_INJ.search(t):
+        return False
+    # a stated amount of at most 30 mg, not an injection and not daily: one weekly dose of the oral tablets (2.5 mg to
+    # 25 mg; "Folitrax 15mg"). An oncology dose is written above 30 mg, per m2, or as an infusion.
+    return True
+
+
+def line_excluded(tokens, drug_line_mols, written, dose=None):
+    """table rows with an `unless_line` flag in evidence: True when the line holding the named drug is excluded:
+    `ors` = an oral rehydration salt line (potassium chloride + sodium chloride + glucose or sodium citrate, the ORS
+    molecule, or the words ORS / oral rehydration / Electral); `ddci` = levodopa with a decarboxylase inhibitor
+    (carbidopa as an ingredient, or benserazide or a co-careldopa brand written on the line); `lowdose` =
+    low-dose methotrexate (methotrexate_low_dose of the written words and the line's dose)."""
+    text = " ".join(str(w) for w in (written or ()) if w)
+    for kind, drug in tokens:
+        if kind == "lowdose":
+            if methotrexate_low_dose(text, dose):
+                return True
+            continue
+        if kind == "ors":
+            if 6450 in drug_line_mols or ({630, 706} <= drug_line_mols and (358 in drug_line_mols or 1260 in drug_line_mols)) \
+                    or _ORS_WORDS.search(text):
+                return True
+        elif kind == "ddci":
+            if _DDCI_MOL in drug_line_mols or _DDCI_WORDS.search(text):
+                return True
+    return False
+
+
 def _b(v):
     s = str(v).strip().lower()
     if s == "true":
@@ -534,6 +603,9 @@ APPLIES_NOTE_BY_COND = {
     "oral_only": "Applies if {drug} is taken by mouth. Ignore if it is an injection or a skin, eye or ear product.",
     "solid_oral_only": "Applies if {drug} is taken by mouth as a tablet, capsule or lozenge. Ignore liquids and "
                        "injections of it; powders and sachets are not decided and the alert stays.",
+    # the potassium chloride rows read powders, sachets, granules, ORS and liquids as non-solid (see _fcm)
+    "solid_oral_only_kcl": "Applies if {drug} is taken by mouth as a tablet or capsule. Ignore liquids, powders, sachets, "
+                           "granules, oral rehydration salts and injections of it.",
     "iv_only": "Applies if {drug} is given intravenously.",
 }
 _STRENGTH = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:%|mg|mcg|g|ml)?(?=\s|$)")
@@ -574,9 +646,24 @@ def line_local_kind(form, route, form_source="none"):
     return cands[0]
 
 
-def _fcm(cond, form, route, er):
+_KCL_WRITTEN_NONSOLID = re.compile(r"\b(?:ors|oral rehydration|rehydration salts?|electral|rtd|liquid|syrup|solution|"
+                                   r"suspension|elixir|drops|powder|powders|sachets?|granules?)\b", re.I)
+_KCL_WRITTEN_SOLID = re.compile(r"\b(?:tablets?|tabs?|capsules?|caps?|caplets?|er|sr|xl|cr|retard|durules)\b", re.I)
+
+
+def _fcm(cond, form, route, er, drug=None, written=None):
     """form_condition_met for check(): a line that is local-looking or of unknown form can never make a condition
-    'not met' (None -> the alert stays)."""
+    'not met' (None -> the alert stays). drug: the molecule the condition is judged on (a potassium chloride
+    powder, sachet, granule or ORS line does not meet solid_oral_only). A potassium chloride line WRITTEN as an
+    oral rehydration salt or a liquid ("ORS", "Electral", "Oral rehydration salts", "Potklor Liquid") with no solid word
+    does not meet it either, whatever form the table gives the line."""
+    if drug == _KCL_MOL and cond == "solid_oral_only":
+        ts = set(_toks(form))
+        if ts & _NONSOLID_KCL and not ts & _SOLID:
+            return False
+        text = " ".join(str(w) for w in (written or ()) if w)
+        if not ts & _SOLID and _KCL_WRITTEN_NONSOLID.search(text) and not _KCL_WRITTEN_SOLID.search(text):
+            return False
     if er in LOCAL_ROUTES or er == UNKNOWN:
         return None
     return form_condition_met(cond, form, route)
@@ -923,6 +1010,7 @@ class Engine:
             "form_condition_drug": int(fcd) if fcd else None,
             "review_v": _b(r.get("review_v", "")),
             "route_dependence": r.get("route_dependence") or "",
+            "unless_line": [(m.group(1), _UNLESS_MOL[m.group(1)]) for m in _UNLESS_LINE.finditer(r.get("evidence") or "")],
             "name_a": r.get("name_a") or self.mol_names.get(a, ""),
             "name_b": r.get("name_b") or self.mol_names.get(b, ""),
             "row": r,  # the raw pairs.csv row, for emission
@@ -1170,13 +1258,26 @@ class Engine:
                             continue
                         cf = self._condition_fields(met, ctext)
                         note = None
+                        ul = p.get("unless_line")
+                        if ul and any(
+                                line_excluded([(kd, dr)], set(ings_i if dr == x else ings_j),
+                                              list(lines[i if dr == x else j].get("written") or ()) + (
+                                                  [lines[i if dr == x else j].get("form"),
+                                                   lines[i if dr == x else j].get("route")] if kd == "lowdose" else []),
+                                              lines[i if dr == x else j].get("dose"))
+                                for kd, dr in ul if dr in (x, y)):
+                            sup["form_condition_not_met"] += 1
+                            sp.append(self._carry(k, dict(self._sp(k[0], k[1], la, lb, g, "unless_line"), **cf)))
+                            continue
                         cond = p["form_condition"]
                         if cond:
                             drug = p["form_condition_drug"]
+                            wa, wb = ((lines[i].get("written"), lines[j].get("written")) if x < y
+                                      else (lines[j].get("written"), lines[i].get("written")))
                             if drug == k[0]:
-                                res = _fcm(cond, fa, ra, era)
+                                res = _fcm(cond, fa, ra, era, drug, wa)
                             elif drug == k[1]:
-                                res = _fcm(cond, fb, rb, erb)
+                                res = _fcm(cond, fb, rb, erb, drug, wb)
                             else:
                                 r1, r2 = _fcm(cond, fa, ra, era), _fcm(cond, fb, rb, erb)
                                 res = True if (r1 is True or r2 is True) else (None if (r1 is None or r2 is None) else False)
@@ -1210,7 +1311,8 @@ class Engine:
                                     if _fcm(cond, *((fa, ra, era) if ka else (fb, rb, erb))) is False:
                                         named = (p["name_b"] or nb) if ka else (p["name_a"] or na)
                                 if named:
-                                    soft = APPLIES_NOTE_BY_COND[cond].format(drug=named)
+                                    ck = cond + "_kcl" if (cond == "solid_oral_only" and drug == _KCL_MOL) else cond
+                                    soft = APPLIES_NOTE_BY_COND[ck].format(drug=named)
                             note = soft if note is None else note + "; " + soft
                         act, atext, basis = p["action"], p["action_text"], p["text_basis"] or "table"  # the table value wins
                         miss = act in ("", "none") and g in ("contraindicated", "major")

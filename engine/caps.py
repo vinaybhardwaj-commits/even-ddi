@@ -25,7 +25,7 @@ ABSORPTION_PAIRS = frozenset(tuple(int(x) for x in p.split("-")) for p in """
 """.split())
 
 # ---- is this line only a local product?
-# D-115 1 as amended by D-121 1 and 2: a line written in a local form is local.  Only an ACTIVE drug of a product made
+# A line written in a local form is local.  Only an ACTIVE drug of a product made
 # to act on the whole body takes that away.  Co-ingredients and their codes never do (linseed or flaxseed oil carry a
 # laxative code), so nothing here is decided by ATC codes.
 _LOCAL_FORM = re.compile(r"\b(?:gel|emulgel|cream|ointment|oint|spray|lotion|patch|patches|mouth ?wash|"
@@ -40,14 +40,14 @@ _SUSPENSION = re.compile(r"\b(?:suspension|susp)\b")
 _EYE_EAR_NOSE = re.compile(r"\b(?:eye|ear|nasal|nose|ophthalmic|eyedrops?|eardrops?)\b")
 _SL = re.compile(r"\bsl\b")
 _SL_SKIN = re.compile(r"\b(?:gel|cream|ointment|oint|lotion)\b")
-# D-121 2: made for delivery through the skin into the whole body, so a patch, gel, cream, ointment, lotion or spray of
-# one is NOT local.  Table mol ids.  Ruled: fentanyl, buprenorphine, nicotine, estradiol, testosterone, rivastigmine,
+# Made for delivery through the skin into the whole body, so a patch, gel, cream, ointment, lotion or spray of
+# one is NOT local.  Table mol ids.  Listed: fentanyl, buprenorphine, nicotine, estradiol, testosterone, rivastigmine,
 # rotigotine, clonidine, glyceryl trinitrate (nitroglycerin), scopolamine, granisetron.
 SKIN_SYSTEMIC = frozenset((322, 111, 538, 294, 741, 1466, 1779, 194, 363, 693, 975))
-# the same principle, not named in D-121 (it can only keep the table's grade): selegiline, methylphenidate, oxybutynin,
+# the same principle, not on that list (it can only keep the table's grade): selegiline, methylphenidate, oxybutynin,
 # ethinyl estradiol, norethindrone, norelgestromin patches or gels
 SKIN_SYSTEMIC_MORE = frozenset((694, 502, 1044, 300, 549, 1685))
-# not through the skin and not named in D-121; kept as before so no whole-body nasal spray is lowered: sumatriptan,
+# not through the skin and not on that list; kept as before so no whole-body nasal spray is lowered: sumatriptan,
 # zolmitriptan, midazolam, tapentadol, desmopressin, calcitonin (two ids), ketamine, esketamine, butorphanol, oxytocin
 NASAL_SYSTEMIC = frozenset((1131, 1439, 512, 1824, 234, 1104, 5935, 430, 4987, 115, 568))
 

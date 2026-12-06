@@ -18,7 +18,7 @@ CLIENT_ROUTES = {
     "Sublingual": "sublingual", "Rectal": "rectal", "Per rectal": "rectal", "Inhaled": "inhaled", "Inhalation": "inhaled",
     "Topical": "topical", "Ophthalmic": "ophthalmic", "Otic": "otic", "nasal": "nasal", "Intranasal": "nasal",
     "Per nasal": "nasal", "Vaginal": "vaginal", "PER VAGINAL": "vaginal",
-    "Topical application": "topical",          # known since r14; was in UNKNOWN
+    "Topical application": "topical",          # known since was in UNKNOWN
 }
 LOCAL = {"topical", "ophthalmic", "otic", "nasal", "vaginal"}
 UNKNOWN = ["for external use", "per oral route", "oral/iv", "nasally", "Per  Vaginally", "oraal", "po.",

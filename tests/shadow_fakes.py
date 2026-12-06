@@ -58,7 +58,7 @@ class FakeResolver:
             ms = sorted({self.alias[light(x)] for x in t.split("+")})
             out["ingredients"] = [self._ing(m, "combination") for m in ms]
             if any(self.mol[m] in SKIN_ONLY for m in ms):
-                src = ("line_word", "cream", "topical")  # a listed line word, as the real resolver emits (engine r17)
+                src = ("line_word", "cream", "topical")  # a listed line word, as the real resolver emits (engine
         else:
             out["unresolved_reason"] = "no_match"
         if out["ingredients"]:

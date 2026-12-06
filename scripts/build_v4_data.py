@@ -115,7 +115,7 @@ def allergy(cons, classes, molecules):
 def population(path):
     out, seen = {}, set()
     for r in rows(path):
-        if r["translation"]:  # D-121 5: a statement that is not in English (it carries a translation) is not shipped
+        if r["translation"]:  # a statement that is not in English (it carries a translation) is not shipped
             continue
         k = (r["mol_id"], r["population"], r["statement"], r["trimester_or_age_key"], r["sentence"])
         if k in seen:

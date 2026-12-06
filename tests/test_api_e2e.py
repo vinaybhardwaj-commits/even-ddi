@@ -81,9 +81,9 @@ class TestRealTableE2E(E2EBase, unittest.TestCase):
     table = _REAL
 
     def test_fuzzy_rivaroxiban_alerts_and_no_data_molecule(self):
-        """ADD-071 item 15: a misspelt drug resolves by fuzzy and alerts; a molecule with no table rows is listed."""
+        """A misspelt drug resolves by fuzzy and alerts; a molecule with no table rows is listed."""
         import csv, os
-        # resolver r10: a misspelling that fuzzy-matches only a name-only label is unresolved (listed), never silent
+        # resolver a misspelling that fuzzy-matches only a name-only label is unresolved (listed), never silent
         with open(os.path.join(self.table, "aliases.csv"), encoding="utf-8", newline="") as f:
             fixed = any(r["alias_light"] == "rivaroxiban" and r["kind"] == "confirmed_fix" for r in csv.DictReader(f))
         st, o = self.post({"items": [{"text": "Rivaroxiban"}, {"text": "aspirin"}]})
