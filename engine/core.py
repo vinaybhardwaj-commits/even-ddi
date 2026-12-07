@@ -426,37 +426,100 @@ _DDCI_MOL = 135  # carbidopa; benserazide is not a molecule of this table, so it
 
 
 _MTX_WEEKLY = re.compile(r"weekly|\bonce (?:a|per|every|in a) week\b|\bper week\b|\ba week\b|\bevery week\b|"
-                         r"/\s*(?:week|wk)\b|\bq\.?\s?wk?\b|\bqw\b|\bevery (?:mon|tues|wednes|thurs|fri|satur|sun)day\b|"
+                         r"/\s*(?:week|wk)\b|\bq\.?\s?(?:wk|week|w)\b|\bqwk\b|\bevery (?:mon|tues|wednes|thurs|fri|satur|sun)day\b|"
                          r"\bon (?:mon|tues|wednes|thurs|fri|satur|sun)days?\b", re.I)
-_MTX_DAILY = re.compile(r"\b(?:daily|od|bd|bid|tds|tid|qds|qid|once a day|twice a day|per day|a day|every day|"
-                        r"q\.?d|hs|nocte)\b|/\s*(?:day|d)\b", re.I)
+# any daily or course token (checked on the line with its weekly wording taken out, so "every Sunday" and "a week" do not count):
+# abbreviations with or without dots and a leading count (1OD, b.d., t.d.s., h.s., BDS, OAD, q6hrs, q 8 h), schedule words,
+# part-of-day and meal words, hours, days, courses ("for", "x 7", "5x3", "N days")
+_MTX_DAILY = re.compile(
+    r"(?<![a-z])(?:\d+\s*)?(?:o\.?\s?a?\.?\s?d|b\.?\s?i?\.?\s?d\.?\s?s?|t\.?\s?d\.?\s?s|t\.?\s?i\.?\s?d|q\.?\s?d\.?\s?s?|"
+    r"q\.?\s?i\.?\s?d|q\.?\s?o\.?\s?d|h\.?\s?s|q\.?\s?\d*\s?h(?:rs?|ours?)?|a\.?m|p\.?m)\.?(?![a-z])"
+    r"|\b(?:daily|everyday|every\s+(?:day|other|alternate|\d|one|two|three|four|six|eight|twelve|morning|evening|night|"
+    r"noon|afternoon|hour|h)|nightly|mane|nocte|morning|mornings|evening|evenings|night|nights|bedtime|bed|noon|"
+    r"afternoon|dinner|lunch|breakfast|meal|meals|food|supper|twice|thrice|times?|once\s+a\s+day|per\s+day|a\s+day|"
+    r"alternate|alt|other\s+day|days?|hourly|hours?|hrs?|stat|sos|prn|course|for|until|till|then|taper\w*|"
+    r"initially|loading|continuous|continue)\b|/\s*(?:day|d|hr|h)\b|"
+    r"\d\s*-\s*\d\s*-\s*\d\s*-\s*\d|(?<![A-Za-z0-9])x\s*\d|"
+    r"(?<![A-Za-z0-9.])(?!1\s*x)\d+(?:[.,]\d+)?\s*x\s*\d|\b\d+(?:[.,]\d+)?\s*(?:days?|d|h|hrs?|hours?)\b", re.I)
 _MTX_HIGH = re.compile(r"\b(?:high[- ]?dose|oncology|leucovorin|folinic|calcium folinate|intrathecal|it|infusion|"
-                       r"iv|intravenous|g/m2|mg/m2|/m2)\b", re.I)
+                       r"iv|intravenous|g/m2|mg/m2|/m2|mg/kg|/kg)(?![\w])", re.I)
+# a unit the low-dose read does not know (g, gm, gms, gram, mg/m2, mg/kg, per m2, sqm) is never low dose
+_MTX_UNKNOWN_UNIT = re.compile(r"\d\s*(?:g|gm|gms|gr|gram|grams|grammes?)\b|/\s*(?:kg|m2|m\u00b2|sqm|sq)|"
+                               r"\bper\s*(?:kg|m2|m\u00b2|sqm|sq)", re.I)
 _MTX_INJ = re.compile(r"\b(?:inj\w*|vial|ampoule|ampule|syringe|pen|autoinjector|sc|im|subcut\w*)\b", re.I)
-_MTX_MG = re.compile(r"(\d+(?:[.,]\d+)?)\s*(mg|g|gm)\b", re.I)
+_MTX_NUM = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+)?")
+_MTX_MG = re.compile(r"(\d+(?:[.,]\d+)?)\s*mg\b", re.I)
+# a number with its unit, and the form words, are the only things besides the name that a bare-strength line may hold
+_MTX_STRENGTH = re.compile(r"(?<![\w.,/-])(\d+(?:[.,]\d+)?)(?:\s*mg)?(?![\w.,%/-])", re.I)
+_MTX_FORM = re.compile(r"(?<![A-Za-z])(?:tab|tabs|tablet|tablets)(?![A-Za-z])\.?", re.I)
+# The name part of a bare-strength line is ONLY a known methotrexate name: the generic, or a brand the table maps to
+# methotrexate alone (closed list, read from the table's brands and brand_ingredients; a test checks it against the table)
+_MTX_NAMES = frozenset((
+    "aiitrex", "alltrex", "auratrex", "b trax", "beltrax", "biotrexate", "caditrex", "cytotrex",
+    "davaindia methotrexate", "dermatrax", "dermotrex", "duce", "ethitrex", "extrate", "folitrax", "folitrax lp",
+    "gerate", "glasitrex", "hitrex", "imotrax", "imusis", "imutaj", "imutrex", "leetrexate", "mecan", "meditrex",
+    "merex", "metatrex", "meth", "methate", "methest", "metho ml", "methocel", "methocip", "methofast", "methorex",
+    "methosis", "methotex", "methotin", "methotrexate", "metrex", "mevotrex", "mexate", "mext", "mtrex", "mtx",
+    "mtxe", "mxte", "nanotrax", "neotrexate", "neoturn", "nidtrex", "noltrexate", "oncotrex", "oxate", "plastomet",
+    "psoriax", "psorwin", "ra mex", "remtrex", "rextop", "rhutrax", "rhutrex", "roxate", "trex", "trexglo", "trexjoy",
+    "trexo", "trexopar", "trexova", "unitrexate", "vibzi", "zexate",
+))
 
 
-def methotrexate_low_dose(text, dose=None):
-    """True when the methotrexate line is low dose: weekly dosing (no amount above 30 mg written), or a stated
-    amount of at most 30 mg that is not an injection (the oral tablets, 2.5 mg to 25 mg, are taken once a week).
-    Anything that says high dose, oncology, an infusion, intravenous or intrathecal use, an injection without "weekly",
-    a daily schedule, or gives no amount at all is not low dose: the alert stays with its condition text."""
+def _mtx_bare_strength(text, dose):
+    """Bare-strength read: True only when the line is ONE known methotrexate name (generic or table brand), one strength
+    number of 2.5 to 25 (with or without mg) and form words (tab, tabs, tablet, tablets, tab.), and the dose
+    field is empty, "1" or "1 tab". Any other word, number or punctuation anywhere on the line means not low dose."""
+    d = (str(dose).strip().lower() if dose else "")
+    if d and not re.fullmatch(r"1(?:\s+tab)?", d):
+        return False
+    t = str(text or "").strip()
+    nums = _MTX_NUM.findall(t)
+    st = list(_MTX_STRENGTH.finditer(t))
+    if len(nums) != 1 or len(st) != 1:
+        return False
+    v = float(st[0].group(1).replace(",", "."))
+    if not 2.5 <= v <= 25:
+        return False
+    parts = [_MTX_FORM.sub(" ", t[:st[0].start()]), _MTX_FORM.sub(" ", t[st[0].end():])]
+    parts = [" ".join(x.lower().split()) for x in parts]
+    if sum(1 for x in parts if x) != 1:  # the name is on one side of the strength, the other side holds nothing
+        return False
+    return next(x for x in parts if x) in _MTX_NAMES
+
+
+def methotrexate_low_dose(text, dose=None, other=None):
+    """Allow list. A methotrexate line (the dose field included) is low dose only when
+    A. it has a weekly expression (weekly, once a week, every week, per week, /week, /wk, every <weekday>, on <weekday>s,
+       q week, qwk), every stated strength is 30 mg or less, and it has no daily or course token of any kind (daily is
+       checked before weekly: "daily for a week" and "x 7 days a week" are not low dose); or
+    B. the line is one known methotrexate name (the generic or a brand the table maps to methotrexate), one strength number
+       (2.5 to 25, with or without mg) and form words (tab, tabs, tablet, tablets, tab.): any other word, number or
+       punctuation anywhere means not low dose; the dose field is empty, "1" or "1 tab".
+    Everything else is not low dose and the folic acid alert stays. A unit g, gm, gms, mg/m2, mg/kg, high dose, oncology,
+    intravenous or intrathecal wording, and an injection without weekly wording are never low dose. `other` holds the
+    words the checker added (matched product, form): an injection form among them keeps the alert unless weekly."""
     t = " ".join(str(x) for x in (text, dose) if x)
-    if not t.strip() or _MTX_HIGH.search(t):
+    if not t.strip() or _MTX_HIGH.search(t) or _MTX_UNKNOWN_UNIT.search(t):
         return False
-    mg = []
-    for v, u in _MTX_MG.findall(t):
-        x = float(v.replace(",", "."))
-        mg.append(x * 1000 if u.lower() in ("g", "gm") else x)
-    if any(x > 30 for x in mg):
+    # the line's route and form fields and the matched product count as part of the line for the high-dose and unit
+    # checks on every path, weekly included: route iv, intravenous or intrathecal keeps the alert
+    if other and (_MTX_HIGH.search(str(other)) or _MTX_UNKNOWN_UNIT.search(str(other))):
         return False
-    if _MTX_WEEKLY.search(t):
-        return True
-    if _MTX_DAILY.search(t) or not mg or _MTX_INJ.search(t):
+    wk = _MTX_WEEKLY.search(t)
+    if wk:
+        mg = [float(v.replace(",", ".")) for v in _MTX_MG.findall(t)]
+        nums = [float(v.replace(",", ".")) for v in _MTX_NUM.findall(_MTX_WEEKLY.sub(" ", t))]
+        if any(x > 30 for x in mg + nums):
+            return False
+        return not _MTX_DAILY.search(_MTX_WEEKLY.sub(" ", t))
+    # the line's route and form fields and the matched product count as part of the line for the high-dose and unit checks
+    # (route iv, intravenous or intrathecal keeps the alert); the same check also runs before the weekly path
+    if other and (_MTX_HIGH.search(str(other)) or _MTX_UNKNOWN_UNIT.search(str(other))):
         return False
-    # a stated amount of at most 30 mg, not an injection and not daily: one weekly dose of the oral tablets (2.5 mg to
-    # 25 mg; "Folitrax 15mg"). An oncology dose is written above 30 mg, per m2, or as an infusion.
-    return True
+    if _MTX_INJ.search(t) or (other and _MTX_INJ.search(str(other))):  # an injection form of the matched product
+        return False
+    return _mtx_bare_strength(text, dose)
 
 
 def line_excluded(tokens, drug_line_mols, written, dose=None):
@@ -468,7 +531,10 @@ def line_excluded(tokens, drug_line_mols, written, dose=None):
     text = " ".join(str(w) for w in (written or ()) if w)
     for kind, drug in tokens:
         if kind == "lowdose":
-            if methotrexate_low_dose(text, dose):
+            # the line is what was written (first of the written words); the others are the matched product, generic and
+            # form words added by the checker, which would only repeat the name and the strength
+            ws = [str(w) for w in (written or ()) if w]
+            if ws and methotrexate_low_dose(ws[0], dose, " ".join(ws[1:])):
                 return True
             continue
         if kind == "ors":
@@ -648,6 +714,8 @@ def line_local_kind(form, route, form_source="none"):
 
 _KCL_WRITTEN_NONSOLID = re.compile(r"\b(?:ors|oral rehydration|rehydration salts?|electral|rtd|liquid|syrup|solution|"
                                    r"suspension|elixir|drops|powder|powders|sachets?|granules?)\b", re.I)
+# Potklor or Kesol followed by a volume (N ml), with or without a frequency, is liquid potassium chloride
+_KCL_LIQUID_BRAND = re.compile(r"\b(?:potklor|kesol)\b[^0-9]{0,6}\d+(?:[.,]\d+)?\s*ml\b", re.I)
 _KCL_WRITTEN_SOLID = re.compile(r"\b(?:tablets?|tabs?|capsules?|caps?|caplets?|er|sr|xl|cr|retard|durules)\b", re.I)
 
 
@@ -662,7 +730,8 @@ def _fcm(cond, form, route, er, drug=None, written=None):
         if ts & _NONSOLID_KCL and not ts & _SOLID:
             return False
         text = " ".join(str(w) for w in (written or ()) if w)
-        if not ts & _SOLID and _KCL_WRITTEN_NONSOLID.search(text) and not _KCL_WRITTEN_SOLID.search(text):
+        if not ts & _SOLID and (_KCL_WRITTEN_NONSOLID.search(text) or _KCL_LIQUID_BRAND.search(text)) \
+                and not _KCL_WRITTEN_SOLID.search(text):
             return False
     if er in LOCAL_ROUTES or er == UNKNOWN:
         return None

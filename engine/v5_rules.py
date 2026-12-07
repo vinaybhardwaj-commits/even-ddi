@@ -41,10 +41,10 @@ HOMEO_WORDS = re.compile(r"\b(homoeopath\w*|homeopath\w*|mother tincture|biochem
                          r"tissue salts?)\b")
 _COSMETIC_OVERRIDE = re.compile(r"\b(shampoo|conditioner|soap|face ?wash|body ?wash|hair oil|toothpaste|lip balm|"
                                 r"sunscreen|moisturi[sz]\w*)\b")
-_P_DEC = re.compile(r"(?<![a-z0-9.])(\d{1,3}) ?x(?![a-z0-9])(?! ?\d)")
+_P_DEC = re.compile(r"(?<![a-z0-9.])(\d{1,3})x(?![a-z0-9])(?! ?\d)")
 _P_D = re.compile(r"(?<![a-z0-9])d ?(\d{1,3})(?![a-z0-9])")
-_P_CEN = re.compile(r"(?<![a-z0-9.])(\d{1,4}) ?(?:ch|ck|c)(?![a-z0-9])")
-_P_M = re.compile(r"(?<![a-z0-9.])(\d{1,3}) ?m(?![a-z0-9])")
+_P_CEN = re.compile(r"(?<![a-z0-9.])(\d{1,4})(?:c| ?ch| ?ck)(?![a-z0-9])")  # "30 CH" is never "times"; a bare "C" must be attached
+_P_M = re.compile(r"(?<![a-z0-9.])(\d{1,3})m(?![a-z0-9])")
 _P_CM = re.compile(r"(?<![a-z0-9])(cm|mm)(?![a-z0-9])")
 _P_LM = re.compile(r"(?<![a-z0-9])(?:lm ?\d{1,3}|\d{1,3} ?lm|0/\d{1,3})(?![a-z0-9])")
 _P_Q = re.compile(r"(?<![a-z0-9])(?:q|mt|mother tincture)(?![a-z0-9])|[øɸ]")
@@ -90,8 +90,16 @@ TOPICAL = _Topical()
 _TOPICAL = TOPICAL
 
 
+# a line that carries a frequency or a dose word is a prescription for a substance, not a dilution
+_DOSE_WORD = re.compile(r"\b(?:od|bd|bid|tds|tid|qds|qid|hs|sos|prn|stat|tab|tabs|cap|caps|mg|ml)\b|\d ?(?:mg|ml)\b|"
+                        r"\bx ?\d* ?days?\b|\b\d+ ?days?\b")
+
+
 def _potencies(t, maker, remedy):
-    """-> list of (token, class) with class "ultra" or "low"."""
+    """-> list of (token, class) with class "ultra" or "low". A potency is a number with its scale attached (30C, 6X, 1M,
+    D30, LM6, Q); none is read when the line carries a frequency or dose word."""
+    if _DOSE_WORD.search(t):
+        return []
     out = []
     for rx, factor in ((_P_DEC, 1), (_P_D, 1), (_P_CEN, 2)):
         if rx is _P_D and not remedy:
@@ -155,7 +163,7 @@ def homeo_explicit(text, remedies, products):
     for alias, p in products.items():
         if re.search(r"(?<![a-z0-9])%s(?![a-z0-9])" % re.escape(alias), t):
             return homeo(text, remedies, products)
-    if _HAS_DOSE.search(t):
+    if _HAS_DOSE.search(t) or _DOSE_WORD.search(t):
         return None
     found, spans = [], []
     for alias in sorted(remedies, key=len, reverse=True):

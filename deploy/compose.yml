@@ -11,11 +11,11 @@ services:
     ports:
       - "127.0.0.1:18100:18100"
     environment:
-      DDI_TABLE_CONTENT_SHA256: "162a03a0408250439b5efe7987f6a4173fcf4f278cde882e156a0e0fd24d2d63"
+      DDI_TABLE_CONTENT_SHA256: "0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371"
       DDI_V4_PACK: /srv/ddi/v4data.ddipack
       DDI_V4_CONTENT_SHA256: "9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3"
       DDI_V5_PACK: /srv/ddi/v5data.ddipack
-      DDI_V5_CONTENT_SHA256: "18129fa9defaabea5ac6cb0d0d103444c642d52be688b21903647596d894cb0b"
+      DDI_V5_CONTENT_SHA256: "d90ca35e17b0db403f2c8f466840ccfbab63e41a569707b10c2b46e568150c00"
     volumes:
       - ${DDI_DATA:?set DDI_DATA}/table.ddipack:/srv/ddi/table.ddipack:ro
       - ${DDI_DATA}/table.ddipack.sha256:/srv/ddi/table.ddipack.sha256:ro

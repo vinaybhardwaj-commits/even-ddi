@@ -84,6 +84,14 @@ def written_form(texts):
     return None
 
 
+def _summary_for(summary, group, partner):
+    """a fact written about warfarin that reaches another oral anticoagulant by group membership says the
+    partner's own name in its summary (the quote stays the warfarin quote)."""
+    if group == "oral vka" and partner and partner.lower() != "warfarin":
+        return re.sub(r"\bwarfarin\b", partner, summary, flags=re.I)
+    return summary
+
+
 def _tidy(name):
     return " ".join((name or "").split())
 
@@ -252,6 +260,27 @@ class Layer:
                         return part, got
         return None
 
+    _SAYS_LOCAL = re.compile(r"\b(?:topical|solution for (?:the )?skin|skin solution|lotion|gel|cream|ointment|spray|"
+                             r"patch(?:es)?)\b")
+    _SAYS_SKIN = re.compile(r"\b(?:topical|skin|lotion|cream|ointment)\b")
+
+    def _word_path_local(self, shown, mol_ids):
+        """is a word-path line a local product by what it says? The base cap's own test is used on the
+        line's own words, without a form guessed from a word like "solution". A brand written without a form word
+        ("Dynapar QPS solution") is local when every formulary item that starts with the brand words is a topical one."""
+        t = " ".join(re.sub(r"[^a-z0-9]+", " ", shown.casefold()).split())
+        if self._SAYS_LOCAL.search(t):
+            return caps.topical_line([t], "topical" if self._SAYS_SKIN.search(t) else None, mol_ids)
+        core = [w for w in t.split() if w not in self._FORM_PACK_WORDS and not self._STRENGTH_WORD.fullmatch(w)
+                and not w.isdigit()]
+        if len(core) < 2:
+            return False
+        key = " ".join(core)
+        items = [it for k, v in self.resolver.item_text.items() if k == key or k.startswith(key + " ") for it in v]
+        if not items or any(it.route != "topical" for it in items):
+            return False
+        return caps.topical_line([t], "topical", mol_ids)
+
     def substance_keys(self, *names):
         out = set()
         for n in names:
@@ -328,6 +357,10 @@ class Layer:
                 extra = set(R.key(self.products[hit]["products"][0]["name"]).split()) - words
                 if extra & VARIANT_WORDS:
                     continue
+                # the iron brands read from a quoted page: a line that says tablet never takes the composition quoted for a capsule (and the reverse)
+                if self._IRON_FAMILY.match(self.products[hit]["products"][0]["name"]) and \
+                        self._solid_form_conflict(text, self.products[hit]["products"][0]["name"]):
+                    continue
                 # the line is the whole brand name of a branded multi-ingredient product of the brand table
                 # (spacing, maker and dosage-form words aside: "Gasex", "Septilin", "Himalaya Gasex Tablet"): an exact
                 # brand match. A line of one core word that matches no such brand row ("Dura", "Gaba", "Cinn",
@@ -339,10 +372,23 @@ class Layer:
                 return self.products[hit], "", "inferred"
         return None, "", None
 
+    _IRON_FAMILY = re.compile(r"(?:dexorange|haem ?up|ferium|livogen)\b", re.I)
+
+    @staticmethod
+    def _solid_form_conflict(text, name):
+        """True when the line names one solid oral form (tablet or capsule) and the listed product the other."""
+        def forms(x):
+            ws = set(re.sub(r"[^a-z0-9 ]+", " ", (x or "").lower()).split())
+            return ({"tablet"} if ws & {"tab", "tabs", "tablet", "tablets"} else set()) | \
+                   ({"capsule"} if ws & {"cap", "caps", "capsule", "capsules"} else set())
+        a, b = forms(text), forms(name)
+        return bool(a) and bool(b) and not a & b
+
     @classmethod
-    def _whole_brand(cls, text, rec):
+    def _whole_brand(cls, text, rec, by_string=True):
         """True when the line's core words (maker, dosage-form and strength words dropped) are the core words of the
-        record's own brand string, and the record is one unambiguous product of two or more ingredients."""
+        record's own brand string (by_string) or of the name of the product it maps to, and the record is one unambiguous
+        product of two or more ingredients."""
         prods = rec.get("products") or ()
         if rec.get("ambiguous") != "no" or len(prods) != 1 or len(prods[0].get("ingredients") or ()) < 2:
             return False
@@ -354,7 +400,7 @@ class Layer:
             return [w for w in ws if (w not in LOOSE_FORM_WORDS or w in VARIANT_WORDS) and w not in LOOSE_MAKER_WORDS
                     and not _LOOSE_STRENGTH.fullmatch(w)]
         mine = core(text)
-        return bool(mine) and mine == core(rec.get("string") or prods[0].get("name"))
+        return bool(mine) and mine == core(rec.get("string") if by_string else prods[0].get("name"))
 
     @staticmethod
     def _loose_forms(text):
@@ -409,7 +455,7 @@ class Layer:
             d["source"] = source
         return d
 
-    def _read_product(self, rec, dropped, how="exact"):
+    def _read_product(self, rec, dropped, how="exact", whole=False):
         """-> (line fields, ingredients). Ingredients of an ambiguous product that are not in every listed product carry
         `only_if`: the names of the products that hold them."""
         products = rec["products"]
@@ -443,7 +489,8 @@ class Layer:
             caveats.append("several strengths listed; no strength is asserted")
         if "same_brand_other_strength" in conf:
             caveats.append("listing is the same brand at another strength; strength not asserted")
-        if "inferred" in conf or "from_string" in conf:
+        if "from_string" in conf or ("inferred" in conf and not (whole and how == "exact")):
+            # a line that is the whole brand name of an unambiguous listed product is an exact brand match
             caveats.append("product match inferred, not exact")
         if how == "inferred":
             caveats.append("product name matched on spacing, maker, dosage-form or strength words: inferred, not exact")
@@ -662,7 +709,8 @@ class Layer:
                 elif h.get("solid"):
                     form = "tablet"
             elif rec is not None:
-                fields, ings = self._read_product(rec, dropped, how)
+                whole = how == "exact" and any(self._whole_brand(x, rec, False) for x in texts if x)
+                fields, ings = self._read_product(rec, dropped, how, whole)
                 form = fields.pop("form")
                 if how != "exact" or fields.get("ambiguous") != "no" or set(fields.get("confidence") or ()) - {
                         "exact_product", "listed_product"}:
@@ -753,6 +801,10 @@ class Layer:
             if mols and (caps.topical_line(ltexts, it.get("route"), list(mols)) or (
                     R.is_topical(" ".join(ltexts), local_form, it.get("route"))
                     and caps.topical_line(ltexts, "topical", list(mols)))):
+                v5_local.add(lid)
+            elif wd and mols and self._word_path_local(shown, list(mols)):
+                # a line only the word path reads, whose own words say topical, skin solution, lotion, gel,
+                # cream, ointment, spray or patch (or whose brand words only match topical formulary items), is local
                 v5_local.add(lid)
             ors = line_excluded([("ors", 630)], {int(m) for m in mols}, [shown, local_form] + list(out.get("products") or ()))
             held[lid] = {"subs": subs, "mols": mols, "form": (local_form or "").lower(), "ings": ings, "ors": ors,
@@ -989,7 +1041,7 @@ class Layer:
                                 continue
                             grade, action = self._grade(f, m, b["text"])
                             rec.update(grade=grade, action=action, source_layer="v5_fact",
-                                       evidence_level=f["level"], summary=f["summary"],
+                                       evidence_level=f["level"], summary=_summary_for(f["summary"], f["partner_mols"][m], name_b),
                                        summary_basis="inferred reading of the quote",
                                        evidence=[f["evidence"]])
                             if f["level"] in WEAK:

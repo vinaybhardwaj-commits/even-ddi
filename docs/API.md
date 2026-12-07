@@ -3,9 +3,9 @@
 **Who this is for:** the programmer who connects a prescribing system to the checker.
 **What you will have:** a working request on your own computer, and the meaning of every part of the answer.
 
-Version 5.0.0 is for integration and testing, not for live prescribing. Read [KNOWN-ISSUES.md](../KNOWN-ISSUES.md) first.
+Version 5.0.1 is for integration and testing, not for live prescribing. Read [KNOWN-ISSUES.md](../KNOWN-ISSUES.md) first.
 
-Most sample outputs on this page were captured on an earlier table (v1.1.4b) and checker (1.0.1): the table id, counts and version numbers in them differ from v5.0.0, and a few alert texts may differ. The outputs of `/v1/health` and `/v1/version` below, and the `v5` object, are from v5.0.0.
+Most sample outputs on this page were captured on an earlier table (v1.1.4b) and checker (1.0.1): the table id, counts and version numbers in them differ from v5.0.1, and a few alert texts may differ. The outputs of `/v1/health` and `/v1/version` below, and the `v5` object, are from v5.0.1.
 
 Commands were run on Linux. On macOS: **not yet tested** (macOS ships the older shell bash 3.2). On Windows: **not yet tested**.
 
@@ -40,18 +40,18 @@ You need `git`, `curl` and Python 3.10 or newer, and a clone (your own copy) of 
 
 ```bash
 mkdir -p "$HOME/ddi-guide/tables"
-B=https://github.com/vinaybhardwaj-commits/even-ddi/releases/download/v5.0.0
-for f in ddi-table-v1.1.9z-cf4a840c.ddipack ddi-table-v1.1.9z-cf4a840c.ddipack.sha256 \
+B=https://github.com/vinaybhardwaj-commits/even-ddi/releases/download/v5.0.1
+for f in ddi-table-v1.1.9z1-0626e12c.ddipack ddi-table-v1.1.9z1-0626e12c.ddipack.sha256 \
          ddi-v4data-1-d2822669.ddipack ddi-v4data-1-d2822669.ddipack.sha256 \
-         ddi-v5data-1-7eea4871.ddipack ddi-v5data-1-7eea4871.ddipack.sha256; do
+         ddi-v5data-1-126abe89.ddipack ddi-v5data-1-126abe89.ddipack.sha256; do
   curl -fsSL -o "$HOME/ddi-guide/tables/$f" "$B/$f"
 done
-export T="$HOME/ddi-guide/tables/ddi-table-v1.1.9z-cf4a840c.ddipack"
-export PIN=162a03a0408250439b5efe7987f6a4173fcf4f278cde882e156a0e0fd24d2d63
+export T="$HOME/ddi-guide/tables/ddi-table-v1.1.9z1-0626e12c.ddipack"
+export PIN=0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371
 export DDI_V4_PACK="$HOME/ddi-guide/tables/ddi-v4data-1-d2822669.ddipack"
 export DDI_V4_CONTENT_SHA256=9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3
-export DDI_V5_PACK="$HOME/ddi-guide/tables/ddi-v5data-1-7eea4871.ddipack"
-export DDI_V5_CONTENT_SHA256=18129fa9defaabea5ac6cb0d0d103444c642d52be688b21903647596d894cb0b
+export DDI_V5_PACK="$HOME/ddi-guide/tables/ddi-v5data-1-126abe89.ddipack"
+export DDI_V5_CONTENT_SHA256=d90ca35e17b0db403f2c8f466840ccfbab63e41a569707b10c2b46e568150c00
 ls "$HOME/ddi-guide/tables"
 ```
 
@@ -83,7 +83,7 @@ cat "$HOME/ddi-guide/service.out"
 After about 20 seconds you should see one line:
 
 ```text
-ddi-api listening on 127.0.0.1:18247 table=ddi-table-v1.1.9z-cf4a840c refuted=False content_sha256=162a03a0408250439b5efe7987f6a4173fcf4f278cde882e156a0e0fd24d2d63
+ddi-api listening on 127.0.0.1:18247 table=ddi-table-v1.1.9z1-0626e12c refuted=False content_sha256=0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371
 ```
 
 `refuted=False` means the table file does not record a passed independent review. It is one reason this release is for testing only. [TABLE.md](TABLE.md#what-refuted-means) explains it.
@@ -109,7 +109,7 @@ When you have finished with this page, stop the service with `kill "$DDI_PID"`.
   | `api_version` | `"v1"`. |
   | `table_version` | The table that produced the answer. |
   | `table_id` | The same value as `table_version`. |
-  | `engine_version` | The checker release that produced the answer: `"5.0.0"` for release v5.0.0. |
+  | `engine_version` | The checker release that produced the answer: `"5.0.1"` for release v5.0.1. |
 
   **Store `table_version` and `engine_version` with every decision you log.**
 - The old paths `/check` and `/health` still work. Use `/v1/...` in new code.
@@ -386,7 +386,7 @@ This is the accepted way to fill an item. [INTEGRATION.md](INTEGRATION.md#worked
 | A default route from your catalogue | Nothing. Send `route` only when the prescriber confirmed it. |
 | Frequency, duration, instructions | Nothing. |
 
-An item may also carry `generic_name` and `brand_name` ([separate name fields](#separate-name-fields-generic_name-and-brand_name)); both are accepted in 5.0.0. The patient fields (`context`) and the V4 layers are in [V4.md](V4.md).
+An item may also carry `generic_name` and `brand_name` ([separate name fields](#separate-name-fields-generic_name-and-brand_name)); both are accepted in 5.0.1. The patient fields (`context`) and the V4 layers are in [V4.md](V4.md).
 
 ## Reading the answer
 
@@ -474,7 +474,7 @@ No answer carries a file path or one of our internal identifiers. In interaction
 | `class_peer` | Taken from other members of the class. | class peers |
 | `class_imputation` | Imputed from the class. | imputed |
 | `derived_rule` | Derived by rule from another list. | derived |
-| `clinician_ruling` | A clinician decided it. | signature, ruling |
+| `clinician_ruling` | A clinician decided it. | signature, decision |
 | `clinician_policy` | A clinician-signed policy. | signed policy |
 | `model_assessment` | Assessed by an AI model, not accepted by a clinician. | model grade |
 | `second_review` | Changed on second review. | review pass |
@@ -489,7 +489,7 @@ No answer carries a file path or one of our internal identifiers. In interaction
 | `policy_id` | `clinician_policy:ref-…` |
 | `table_fields.source_layer` | `base_table`, `base_table_pending_review`, `class_rule`, `label_statement`, `label_statement_and_class_rule`, `reference_list`, `regulator_source`, or `other_provenance:ref-…`. |
 | `table_fields.evidence_quote_source` | A source label, never a location: `regulator_source:ANSM Thesaurus p.N` or `label_statement:ref-…`. Several are joined by ` \|\| `, in the order of the quotes. |
-| `route_dependence`, `statement` | Text; an internal ruling number reads `clinician_ruling`. |
+| `route_dependence`, `statement` | Text; an internal decision number reads `clinician_ruling`. |
 
 | `evidence` entry | Meaning |
 |---|---|
@@ -500,9 +500,9 @@ No answer carries a file path or one of our internal identifiers. In interaction
 | `flag:…`, `scope:…`, `section:…`, `sections:…`, `class:…` | Descriptive tags, as stored. |
 | `class_peers:<n> of <m>`, `same_substance:<a> and <b>` | Class agreement; two ids of one substance. |
 | `class_rule:ref-…`, `inherited_statement:ref-…`, `grade_floor:ref-…` | A rule that applied. |
-| `clinician_ruling:ref-…` | A clinician ruling or signature. |
+| `clinician_ruling:ref-…` | A clinician decision or signature. |
 | `model_assessment:ref-…` | An AI model pass. |
-| `editorial_record:ref-…` | An internal change record. It is not a clinician ruling. |
+| `editorial_record:ref-…` | An internal change record. It is not a clinician decision. |
 | `source_set:ref-…`, `second_review:ref-…`, `other_provenance:ref-…` | A set of sources; a review pass; anything else. |
 
 Two ANSM quotes that have not been verified are sent empty (`table_fields.evidence_quote` is `null`, `evidence_verified` is `false`): calcium with strontium, and sorbitol with calcium polystyrene sulfonate. `evidence_verified: true` with an empty quote is possible: the source names both drugs, and there is no quotable English sentence.
@@ -722,7 +722,7 @@ alerts: 0 | set aside: [('major', 'local_route')]
 
 ## Separate name fields and related behaviour
 
-Everything in this section is available in v5.0.0. (It was added in v1.0.1; the released v1.0.0 did not do it.)
+Everything in this section is available in v5.0.1. (It was added in v1.0.1; the released v1.0.0 did not do it.)
 
 ### Separate name fields: generic_name and brand_name
 
@@ -853,7 +853,7 @@ curl -s "$DDI_URL/v1/health"; echo
 ```
 
 ```text
-{"api_version": "v1", "engine_version": "5.0.0", "loaded_at": "2026-12-06T15:39:30Z", "pairs": 195296, "refuted": false, "service_version": "ddi-api-5.0.0", "signed": 413, "status": "ok", "table_id": "ddi-table-v1.1.9z-cf4a840c", "table_version": "ddi-table-v1.1.9z-cf4a840c"}
+{"api_version": "v1", "engine_version": "5.0.1", "loaded_at": "2026-12-07T02:59:24Z", "pairs": 195296, "refuted": false, "service_version": "ddi-api-5.0.1", "signed": 413, "status": "ok", "table_id": "ddi-table-v1.1.9z1-0626e12c", "table_version": "ddi-table-v1.1.9z1-0626e12c"}
 ```
 
 ### GET /v1/version (no key)
@@ -863,7 +863,7 @@ curl -s "$DDI_URL/v1/version"; echo
 ```
 
 ```text
-{"api_version": "v1", "content_sha256": "162a03a0408250439b5efe7987f6a4173fcf4f278cde882e156a0e0fd24d2d63", "engine_version": "5.0.0", "pack_format": "ddipack-1", "pinned": true, "resolver_version": "5.0.0", "service_version": "ddi-api-5.0.0", "table_id": "ddi-table-v1.1.9z-cf4a840c", "table_sha256": "7d18c87096004c1441830141122984e165828a7d55970402e4f0d7f7318ce475", "table_version": "ddi-table-v1.1.9z-cf4a840c", "v4_data": {"content_sha256": "9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3", "table_id": "ddi-v4data-1-d2822669"}, "v5_data": {"content_sha256": "18129fa9defaabea5ac6cb0d0d103444c642d52be688b21903647596d894cb0b", "table_id": "ddi-v5data-1-7eea4871"}}
+{"api_version": "v1", "content_sha256": "0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371", "engine_version": "5.0.1", "pack_format": "ddipack-1", "pinned": true, "resolver_version": "5.0.1", "service_version": "ddi-api-5.0.1", "table_id": "ddi-table-v1.1.9z1-0626e12c", "table_sha256": "60604eafe5883ca78aa0c00087247ae5a87d67af0e36ce98485161f4b1888dd3", "table_version": "ddi-table-v1.1.9z1-0626e12c", "v4_data": {"content_sha256": "9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3", "table_id": "ddi-v4data-1-d2822669"}, "v5_data": {"content_sha256": "d90ca35e17b0db403f2c8f466840ccfbab63e41a569707b10c2b46e568150c00", "table_id": "ddi-v5data-1-126abe89"}}
 ```
 
 Compare `content_sha256` with the pin published for the table, and the `content_sha256` in `v4_data` and `v5_data` (present only when that pack is loaded) with the pin of each pack. `pinned: false` means the service was started without a pin: testing only. `pinned: true` says only that the table matched *a* pin, so compare the value yourself.
@@ -941,7 +941,7 @@ An error answer holds `error`, a message, and the four common fields. The messag
 | `refusing to start: FileNotFoundError: ... keys.json'` | No keys file. | Run step 2. |
 | `refusing to start: ValueError: keys file ... must be mode 0600 ...` | Other users may read the keys file. | `chmod 600 "$HOME/ddi-guide/keys.json"` |
 | `"error": "unauthorized"` (401) | `DDI_KEY` is empty or wrong, perhaps because you opened a new terminal. | Run step 2 again. |
-| `"error": "items[0]: 1 unknown field(s)"` (400) | A field name is misspelt or not in version 5.0.0. | Compare with [Items](#items-what-you-send). |
+| `"error": "items[0]: 1 unknown field(s)"` (400) | A field name is misspelt or not in version 5.0.1. | Compare with [Items](#items-what-you-send). |
 | `"error": "body is not valid JSON"` (400) | A quoting or comma mistake. | Check the JSON text. |
 | `"error": "items is required and must be a list"` (400) | `items` is missing. | Send `{"items": [...]}`. |
 | `"error": "items[1].line_id duplicates an earlier line_id"` (400) | Two lines share an id. | Give each line its own id. |

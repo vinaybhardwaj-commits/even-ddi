@@ -263,7 +263,7 @@ This is a made-up system, to show the mapping. It sends no `code`, because its i
 
 Why the generic name first: on real prescriptions, sending the generic name checked slightly more lines than the brand name, and never dropped a listed ingredient; brand names sometimes resolve to a product with fewer ingredients and still say fully checked.
 
-v5.0.0 takes both `generic_name` and `brand_name` as item fields (v1.0.0 did not and answered `400`): see [API.md](API.md#separate-name-fields-generic_name-and-brand_name).
+v5.0.1 takes both `generic_name` and `brand_name` as item fields (v1.0.0 did not and answered `400`): see [API.md](API.md#separate-name-fields-generic_name-and-brand_name).
 
 Leave out any empty optional value (an empty string counts as absent). Never send `options.min_grade`: ask for everything and filter when you display. Never put patient data in a line or in `client_ref` (use an opaque id, for example a hash of the prescription id).
 

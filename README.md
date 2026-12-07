@@ -1,4 +1,4 @@
-STATUS: v5.0.0 with table ddi-table-v1.1.9z-cf4a840c, V4 data pack ddi-v4data-1-d2822669 and V5 data pack ddi-v5data-1-7eea4871, for integration and testing only.
+STATUS: v5.0.1 with table ddi-table-v1.1.9z1-0626e12c, V4 data pack ddi-v4data-1-d2822669 and V5 data pack ddi-v5data-1-126abe89, for integration and testing only.
 
 # DDI checker
 
@@ -17,7 +17,7 @@ A drug-drug interaction (DDI) is a pair of medicines that can cause harm when ta
 | Install it for another system to call | [docs/INSTALL.md](docs/INSTALL.md) |
 | Run it for real users | [docs/HOSTING.md](docs/HOSTING.md) |
 
-**v5.0.0 is for integration and testing. Do not switch it on for live prescribing until KNOWN-ISSUES.md is empty.**
+**v5.0.1 is for integration and testing. Do not switch it on for live prescribing until KNOWN-ISSUES.md is empty.**
 
 **No alert does not mean safe.** Lines the checker could not check are listed. Your system must show them.
 
@@ -82,7 +82,7 @@ These are decisions of the first deploying hospital's clinical lead (3 Dec 2026)
 ## Quick start: the service
 
 This starts the service and asks it one question.
-The outputs below are real. They were captured on Linux (Ubuntu 22.04) with an earlier table, so the table name, counts and version numbers in them differ from v5.0.0. Where a value matters it is given for v5.0.0 in the text.
+The outputs below are real. They were captured on Linux (Ubuntu 22.04) with an earlier table, so the table name, counts and version numbers in them differ from v5.0.1. Where a value matters it is given for v5.0.1 in the text.
 Your key, key id, user name and times will differ.
 
 macOS: not yet tested on macOS. macOS ships an old shell (bash 3.2); the scripts have not been tried with it.
@@ -101,23 +101,23 @@ cd even-ddi
 ```
 
 You should see a line that starts `Cloning into 'even-ddi'...`.
-Then switch to the v5.0.0 release (the code, the table and the two data packs must all be from this release):
+Then switch to the v5.0.1 release (the code, the table and the two data packs must all be from this release):
 
 ```bash
-git checkout v5.0.0
+git checkout v5.0.1
 ```
 
-This is the tag of release v5.0.0. If your clone has no such tag, use `git checkout release-v5.0.0`, the branch it was cut from.
+This is the tag of release v5.0.1. If your clone has no such tag, use `git checkout release-v5.0.1`, the branch it was cut from.
 
 ### 2. Get the table and the two data packs
 
-Three data files are not in the code. All are attached to the GitHub Release v5.0.0 (a download page):
+Three data files are not in the code. All are attached to the GitHub Release v5.0.1 (a download page):
 
 | File | Content SHA-256 (the pin) |
 |---|---|
-| `ddi-table-v1.1.9z-cf4a840c.ddipack` (the interaction table: 195,296 pairs, 413 signed) | `162a03a0408250439b5efe7987f6a4173fcf4f278cde882e156a0e0fd24d2d63` |
+| `ddi-table-v1.1.9z1-0626e12c.ddipack` (the interaction table: 195,296 pairs, 413 signed) | `0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371` |
 | `ddi-v4data-1-d2822669.ddipack` (the V4 data pack: geriatric, allergy and population layers, see [docs/V4.md](docs/V4.md)) | `9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3` |
-| `ddi-v5data-1-7eea4871.ddipack` (the V5 data pack: supplement, herbal, homoeopathic and cosmetic lines, see [docs/V5.md](docs/V5.md)) | `18129fa9defaabea5ac6cb0d0d103444c642d52be688b21903647596d894cb0b` |
+| `ddi-v5data-1-126abe89.ddipack` (the V5 data pack: supplement, herbal, homoeopathic and cosmetic lines, see [docs/V5.md](docs/V5.md)) | `d90ca35e17b0db403f2c8f466840ccfbab63e41a569707b10c2b46e568150c00` |
 
 Each file has a sidecar with the same name plus `.sha256`. Download all six files. No login is needed. The release also lists `RELEASE.json` (the three names and pins) and `SHA256SUMS` (a checksum of every file).
 
@@ -125,10 +125,10 @@ macOS (not yet tested on macOS) and Linux:
 
 ```bash
 mkdir -p tables
-B=https://github.com/vinaybhardwaj-commits/even-ddi/releases/download/v5.0.0
-for f in ddi-table-v1.1.9z-cf4a840c.ddipack ddi-table-v1.1.9z-cf4a840c.ddipack.sha256 \
+B=https://github.com/vinaybhardwaj-commits/even-ddi/releases/download/v5.0.1
+for f in ddi-table-v1.1.9z1-0626e12c.ddipack ddi-table-v1.1.9z1-0626e12c.ddipack.sha256 \
          ddi-v4data-1-d2822669.ddipack ddi-v4data-1-d2822669.ddipack.sha256 \
-         ddi-v5data-1-7eea4871.ddipack ddi-v5data-1-7eea4871.ddipack.sha256; do
+         ddi-v5data-1-126abe89.ddipack ddi-v5data-1-126abe89.ddipack.sha256; do
   curl -sSfL -o "tables/$f" "$B/$f"
 done
 ls -l tables
@@ -157,10 +157,10 @@ key (shown once, store it safely): <your-key>
 ### 4. Start the service
 
 ```bash
-export DDI_V5_PACK=tables/ddi-v5data-1-7eea4871.ddipack
-export DDI_V5_CONTENT_SHA256=18129fa9defaabea5ac6cb0d0d103444c642d52be688b21903647596d894cb0b
-scripts/run.sh --table tables/ddi-table-v1.1.9z-cf4a840c.ddipack \
-  --expect-content-sha256 162a03a0408250439b5efe7987f6a4173fcf4f278cde882e156a0e0fd24d2d63 \
+export DDI_V5_PACK=tables/ddi-v5data-1-126abe89.ddipack
+export DDI_V5_CONTENT_SHA256=d90ca35e17b0db403f2c8f466840ccfbab63e41a569707b10c2b46e568150c00
+scripts/run.sh --table tables/ddi-table-v1.1.9z1-0626e12c.ddipack \
+  --expect-content-sha256 0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371 \
   --v4-data tables/ddi-v4data-1-d2822669.ddipack \
   --v4-expect-content-sha256 9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3 \
   --keys keys/keys.json --port 18100
@@ -168,7 +168,7 @@ scripts/run.sh --table tables/ddi-table-v1.1.9z-cf4a840c.ddipack \
 
 The three pins make the service refuse any other table or data pack. `run.sh` has options for the table and the V4 pack; the V5 pack is named by the two variables above, and a V5 pack with no pin is refused. For the table and the V4 pack, `run.sh` uses the value in the sidecar when you give no pin, which only protects against a damaged download.
 The start takes about 20 seconds and the service uses about 2 GB of RAM.
-When it is up you should see one line that starts `ddi-api listening on 127.0.0.1:18100 table=ddi-table-v1.1.9z-cf4a840c`.
+When it is up you should see one line that starts `ddi-api listening on 127.0.0.1:18100 table=ddi-table-v1.1.9z1-0626e12c`.
 
 Leave this terminal open.
 If the line says `refuted=False`, the review result is not written into the table file ([KNOWN-ISSUES.md](KNOWN-ISSUES.md), section E).
@@ -186,7 +186,7 @@ curl -s http://127.0.0.1:18100/v1/health
 You should see:
 
 ```text
-{"api_version": "v1", "engine_version": "5.0.0", "loaded_at": "<time>", "pairs": 195296, "refuted": <true or false>, "service_version": "<service version>", "signed": 413, "status": "ok", "table_id": "ddi-table-v1.1.9z-cf4a840c", "table_version": "ddi-table-v1.1.9z-cf4a840c"}
+{"api_version": "v1", "engine_version": "5.0.1", "loaded_at": "<time>", "pairs": 195296, "refuted": <true or false>, "service_version": "<service version>", "signed": 413, "status": "ok", "table_id": "ddi-table-v1.1.9z1-0626e12c", "table_version": "ddi-table-v1.1.9z1-0626e12c"}
 ```
 
 Ask about two medicines. Replace `<your-key>` with the key from step 3:
@@ -214,7 +214,7 @@ To stop the service, press Ctrl+C in the first terminal.
 
 | What you see | Why | What to do |
 |---|---|---|
-| `curl: (22) The requested URL returned error: 404` | The download address is wrong. | Copy the lines in step 2 exactly. The release tag is `v5.0.0`. |
+| `curl: (22) The requested URL returned error: 404` | The download address is wrong. | Copy the lines in step 2 exactly. The release tag is `v5.0.1`. |
 | `refusing to start: no such table file: tables/...` | The table is not there, or you are in the wrong folder. | Run step 2. Run the commands from the `even-ddi` folder. |
 | `refusing to start: table file sha256 ... does not match its sidecar ...` | The download is damaged. | Download the files again (step 2). |
 | `port 18100 is in use` | Another program uses the port, often a copy of the service. | Stop it, or use another `--port` in every command. |
@@ -270,7 +270,7 @@ A newer table will be published as a new release; the checker reports which tabl
 
 ## Known limits
 
-The counts in this section were measured on an earlier table and formulary and were not re-measured for v5.0.0.
+The counts in this section were measured on an earlier table and formulary and were not re-measured for v5.0.1.
 
 A formulary is a hospital's list of medicines. A systemic medicine acts on the whole body.
 
@@ -323,7 +323,7 @@ Windows PowerShell (not yet tested on Windows):
 py -m unittest discover -s tests -t .
 ```
 
-This run needs no table, so many tests are skipped. The count of the v5.0.0 run without a table was not measured; the run with the table is below.
+This run needs no table, so many tests are skipped. The count of the v5.0.1 run without a table was not measured; the run with the table is below.
 
 Some tests need the table.
 Without it they are **skipped, not passed**: a skipped test has checked nothing.
@@ -332,17 +332,17 @@ Give them the table file you downloaded.
 macOS (not yet tested on macOS) and Linux:
 
 ```bash
-DDI_TABLE_DIR=tables/ddi-table-v1.1.9z-cf4a840c.ddipack python3 -m unittest discover -s tests -t .
+DDI_TABLE_DIR=tables/ddi-table-v1.1.9z1-0626e12c.ddipack python3 -m unittest discover -s tests -t .
 ```
 
 Windows PowerShell (not yet tested on Windows):
 
 ```powershell
-$env:DDI_TABLE_DIR = "tables\ddi-table-v1.1.9z-cf4a840c.ddipack"
+$env:DDI_TABLE_DIR = "tables\ddi-table-v1.1.9z1-0626e12c.ddipack"
 py -m unittest discover -s tests -t .
 ```
 
-For v5.0.0 the full run, with the table and with both data packs named (`DDI_V4_PACK`, `DDI_V4_CONTENT_SHA256`, `DDI_V5_PACK`, `DDI_V5_CONTENT_SHA256`), has 926 tests: 826 pass, 100 are skipped and none fail. The tests that need files outside the repository (a private damage-check fixture) are not part of it. The time was not recorded.
+For v5.0.1 the full run, with the table and with both data packs named (`DDI_V4_PACK`, `DDI_V4_CONTENT_SHA256`, `DDI_V5_PACK`, `DDI_V5_CONTENT_SHA256`), has 964 tests: 864 pass, 100 are skipped and none fail. The tests that need files outside the repository (a private damage-check fixture) are not part of it. The time was not recorded.
 
 **Memory for this run.**
 Measured on Linux: all its processes together peaked at about 14 GB.

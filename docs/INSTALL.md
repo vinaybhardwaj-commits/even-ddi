@@ -18,7 +18,7 @@ To only look at the demo page, use [DEMO.md](../DEMO.md) instead.
 This page takes you from a fresh Ubuntu machine to a first answer from the service.
 Follow the steps in order. Each step shows the output you should see.
 
-There are four ways to run the checker. They use the same engine, the same table file and the same two data packs (V4 and V5), refuse the same wrong checksum, and give the same answer and the same `table_version` for the same request. (`engine_version` is `5.0.0` for the service run from a clone (A7), for the library and for `ddi-check` (C4); the container (B4) shows the build's `DDI_VERSION` value.)
+There are four ways to run the checker. They use the same engine, the same table file and the same two data packs (V4 and V5), refuse the same wrong checksum, and give the same answer and the same `table_version` for the same request. (`engine_version` is `5.0.1` for the service run from a clone (A7), for the library and for `ddi-check` (C4); the container (B4) shows the build's `DDI_VERSION` value.)
 
 | Way | What it is | Choose it when | Section |
 |---|---|---|---|
@@ -30,7 +30,7 @@ There are four ways to run the checker. They use the same engine, the same table
 Do Part A first if you plan to use the service or the container: it is short, and it proves the table and key work. Part C needs only the clone and the table (steps A1 to A4). It needs no key.
 
 A line marked **(expected)** is output we did not capture on a real run.
-Other sample outputs were copied from earlier runs on Linux (Ubuntu 22.04) with an earlier table (v1.1.4b). In them the table id, the pair counts, the `signed` count, the checksums and the version numbers are not those of v5.0.0. The v5.0.0 values are in A3, A4, A6, A7 and A8.
+Other sample outputs were copied from earlier runs on Linux (Ubuntu 22.04) with an earlier table (v1.1.4b). In them the table id, the pair counts, the `signed` count, the checksums and the version numbers are not those of v5.0.1. The v5.0.1 values are in A3, A4, A6, A7 and A8.
 
 Words used on this page:
 
@@ -42,7 +42,7 @@ Words used on this page:
 - **Pin**: give the service the table's fingerprint from the release page, so that it refuses any other table.
 - **`refuted`**: `true` means an independent reviewer tried to find errors in the table and it passed. A table shows `false` when the review result is not yet written into the file ([KNOWN-ISSUES.md](../KNOWN-ISSUES.md), section E). It is one reason this release is not for live prescribing. [TABLE.md](TABLE.md#what-refuted-means) explains what it means.
 - **Key**: a secret string that a client system sends with each request.
-- **`<table-id>`**: the name of the table, `ddi-table-v1.1.9z-cf4a840c` for v5.0.0. The table and both data packs are attached to the one GitHub Release `v5.0.0`, with `RELEASE.json` (the three names and their pins) and `SHA256SUMS` (a checksum of every file).
+- **`<table-id>`**: the name of the table, `ddi-table-v1.1.9z1-0626e12c` for v5.0.1. The table and both data packs are attached to the one GitHub Release `v5.0.1`, with `RELEASE.json` (the three names and their pins) and `SHA256SUMS` (a checksum of every file).
 
 The service needs no internet at run time. You only need internet for the install steps (apt, git clone, table download).
 
@@ -50,7 +50,7 @@ The service needs no internet at run time. You only need internet for the instal
 
 - Ubuntu 22.04 or 24.04, 64-bit.
 - A user who can run `sudo` (only for the apt step).
-- At least 4 GB RAM on the machine (the service itself uses about 2 GB) and 1 GB free disk. With v5.0.0 and all three data files, the service uses about 2 GB of RAM and starts in about 20 seconds (a clean install on 6 Dec 2026). The start includes a full check of the files. Older figures in this page (8 seconds, 680 to 740 MiB) are from earlier tables and no longer hold.
+- At least 4 GB RAM on the machine (the service itself uses about 2 GB) and 1 GB free disk. With v5.0.1 and all three data files, the service uses about 2 GB of RAM and starts in about 20 seconds (a clean install on 6 Dec 2026). The start includes a full check of the files. Older figures in this page (8 seconds, 680 to 740 MiB) are from earlier tables and no longer hold.
 - Python 3.10 or newer. Ubuntu 22.04 ships 3.10. Ubuntu 24.04 ships 3.12. Both work. The service (Parts A and B) needs no pip, no virtual environment and no Python package: it uses only the Python standard library. Part C installs the checker with pip.
 
 ---
@@ -96,37 +96,37 @@ Expected (the list can be longer in later releases):
 CHANGELOG.md  KNOWN-ISSUES.md  README.md  VERSION  api  ddi_checker  ddipack  deploy  docs  engine  resolver  scripts  shadow  tests  ...
 ```
 
-Use the code of release v5.0.0. The table and the two data packs must be from the same release:
+Use the code of release v5.0.1. The table and the two data packs must be from the same release:
 
 ```bash
-git checkout v5.0.0
+git checkout v5.0.1
 ```
 
-(If your clone has no tag `v5.0.0`, use `git checkout release-v5.0.0`, the branch it was cut from.)
+(If your clone has no tag `v5.0.1`, use `git checkout release-v5.0.1`, the branch it was cut from.)
 
 Every command below is run from this `even-ddi` folder.
 
 ### A3. Get the table and the two data packs
 
-Three data files are needed. All are assets of the GitHub Release `v5.0.0`. For each there is the file and its sidecar, six files in all:
+Three data files are needed. All are assets of the GitHub Release `v5.0.1`. For each there is the file and its sidecar, six files in all:
 
-- `ddi-table-v1.1.9z-cf4a840c.ddipack` and `ddi-table-v1.1.9z-cf4a840c.ddipack.sha256` (the interaction table: 195,296 pairs, 413 signed)
+- `ddi-table-v1.1.9z1-0626e12c.ddipack` and `ddi-table-v1.1.9z1-0626e12c.ddipack.sha256` (the interaction table: 195,296 pairs, 413 signed)
 - `ddi-v4data-1-d2822669.ddipack` and `ddi-v4data-1-d2822669.ddipack.sha256` (the V4 data pack)
-- `ddi-v5data-1-7eea4871.ddipack` and `ddi-v5data-1-7eea4871.ddipack.sha256` (the V5 data pack)
+- `ddi-v5data-1-126abe89.ddipack` and `ddi-v5data-1-126abe89.ddipack.sha256` (the V5 data pack)
 
 Make a folder for them and download them. The repository is public, so **no login is needed**. The plain way, with curl only:
 
 ```bash
 mkdir -p tables
-B=https://github.com/vinaybhardwaj-commits/even-ddi/releases/download/v5.0.0
-for f in ddi-table-v1.1.9z-cf4a840c.ddipack ddi-table-v1.1.9z-cf4a840c.ddipack.sha256 \
+B=https://github.com/vinaybhardwaj-commits/even-ddi/releases/download/v5.0.1
+for f in ddi-table-v1.1.9z1-0626e12c.ddipack ddi-table-v1.1.9z1-0626e12c.ddipack.sha256 \
          ddi-v4data-1-d2822669.ddipack ddi-v4data-1-d2822669.ddipack.sha256 \
-         ddi-v5data-1-7eea4871.ddipack ddi-v5data-1-7eea4871.ddipack.sha256; do
+         ddi-v5data-1-126abe89.ddipack ddi-v5data-1-126abe89.ddipack.sha256; do
   curl -fL -o "tables/$f" "$B/$f"
 done
 ```
 
-Or use the browser. Open the repository on GitHub, click **Releases**, open the release `v5.0.0`, and download the six files into a folder called `tables` inside `even-ddi`.
+Or use the browser. Open the repository on GitHub, click **Releases**, open the release `v5.0.1`, and download the six files into a folder called `tables` inside `even-ddi`.
 
 Or use the GitHub command line tool (this one needs a GitHub account and `gh auth login`):
 
@@ -134,7 +134,7 @@ Or use the GitHub command line tool (this one needs a GitHub account and `gh aut
 sudo apt-get install -y gh
 gh auth login
 mkdir -p tables
-gh release download v5.0.0 --repo vinaybhardwaj-commits/even-ddi --pattern 'ddi-table-v1.1.9z-cf4a840c.ddipack*' --pattern 'ddi-v4data-1-d2822669.ddipack*' --pattern 'ddi-v5data-1-7eea4871.ddipack*' --dir tables
+gh release download v5.0.1 --repo vinaybhardwaj-commits/even-ddi --pattern 'ddi-table-v1.1.9z1-0626e12c.ddipack*' --pattern 'ddi-v4data-1-d2822669.ddipack*' --pattern 'ddi-v5data-1-126abe89.ddipack*' --dir tables
 ls -l tables
 ```
 
@@ -143,9 +143,9 @@ You should see the six files. Their sizes are not listed here.
 The rest of this page uses three shell variables: `T` for the table, `V4` for the V4 data pack and `V5` for the V5 data pack. Set them once:
 
 ```bash
-T=tables/ddi-table-v1.1.9z-cf4a840c.ddipack
+T=tables/ddi-table-v1.1.9z1-0626e12c.ddipack
 V4=tables/ddi-v4data-1-d2822669.ddipack
-V5=tables/ddi-v5data-1-7eea4871.ddipack
+V5=tables/ddi-v5data-1-126abe89.ddipack
 ```
 
 Without the V4 data pack the service still checks interactions, but no geriatric, allergy, pregnancy, lactation or age layer is checked ([V4.md](V4.md)). Without the V5 data pack a request with `options.v5` is answered `"v5": {"status": "layer_not_present", ...}` and nothing of that layer is checked ([V5.md](V5.md)). Install all three.
@@ -179,13 +179,13 @@ You should see two matching values for each file. If the two values differ, the 
 
 The service repeats this check every time it starts, and refuses to start on a mismatch. So this step is a safety check for you, not a requirement.
 
-The `content_sha256` values of release v5.0.0 are:
+The `content_sha256` values of release v5.0.1 are:
 
 | File | `content_sha256` |
 |---|---|
-| table `ddi-table-v1.1.9z-cf4a840c` | `162a03a0408250439b5efe7987f6a4173fcf4f278cde882e156a0e0fd24d2d63` |
+| table `ddi-table-v1.1.9z1-0626e12c` | `0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371` |
 | V4 data pack `ddi-v4data-1-d2822669` | `9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3` |
-| V5 data pack `ddi-v5data-1-7eea4871` | `18129fa9defaabea5ac6cb0d0d103444c642d52be688b21903647596d894cb0b` |
+| V5 data pack `ddi-v5data-1-126abe89` | `d90ca35e17b0db403f2c8f466840ccfbab63e41a569707b10c2b46e568150c00` |
 
 These are the pins. Compare them with the values in the release notes on GitHub, and pin all three in the service (see A6). Without a pin the service only compares each file with its own sidecar.
 
@@ -233,9 +233,9 @@ KEY='<your-key>'
 
 ```bash
 export DDI_V5_PACK="$V5"
-export DDI_V5_CONTENT_SHA256=18129fa9defaabea5ac6cb0d0d103444c642d52be688b21903647596d894cb0b
+export DDI_V5_CONTENT_SHA256=d90ca35e17b0db403f2c8f466840ccfbab63e41a569707b10c2b46e568150c00
 scripts/run.sh --table "$T" \
-  --expect-content-sha256 162a03a0408250439b5efe7987f6a4173fcf4f278cde882e156a0e0fd24d2d63 \
+  --expect-content-sha256 0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371 \
   --v4-data "$V4" \
   --v4-expect-content-sha256 9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3 \
   --keys keys.json --log requests.log --port 18100
@@ -244,7 +244,7 @@ scripts/run.sh --table "$T" \
 The service starts in the foreground. It needs about 2 GB of RAM, and after about 20 seconds you see one line:
 
 ```
-ddi-api listening on 127.0.0.1:18100 table=ddi-table-v1.1.9z-cf4a840c refuted=<True or False> content_sha256=162a03a0408250439b5efe7987f6a4173fcf4f278cde882e156a0e0fd24d2d63
+ddi-api listening on 127.0.0.1:18100 table=ddi-table-v1.1.9z1-0626e12c refuted=<True or False> content_sha256=0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371
 ```
 
 Leave this terminal open. Open a second terminal in the same folder for the next steps. (To stop the service, press Ctrl+C.)
@@ -270,12 +270,12 @@ curl -s http://127.0.0.1:18100/v1/health
 Expected (one line; spaced out here to read):
 
 ```
-{"api_version": "v1", "engine_version": "5.0.0", "loaded_at": "2026-12-06T15:39:30Z",
- "pairs": 195296, "refuted": false, "service_version": "ddi-api-5.0.0", "signed": 413,
- "status": "ok", "table_id": "ddi-table-v1.1.9z-cf4a840c", "table_version": "ddi-table-v1.1.9z-cf4a840c"}
+{"api_version": "v1", "engine_version": "5.0.1", "loaded_at": "2026-12-07T02:59:24Z",
+ "pairs": 195296, "refuted": false, "service_version": "ddi-api-5.0.1", "signed": 413,
+ "status": "ok", "table_id": "ddi-table-v1.1.9z1-0626e12c", "table_version": "ddi-table-v1.1.9z1-0626e12c"}
 ```
 
-`"status": "ok"` means the service is up and the table is loaded. `engine_version` is the checker release, `5.0.0`; it changes with a new release.
+`"status": "ok"` means the service is up and the table is loaded. `engine_version` is the checker release, `5.0.1`; it changes with a new release.
 
 ```bash
 curl -s http://127.0.0.1:18100/v1/version
@@ -284,14 +284,14 @@ curl -s http://127.0.0.1:18100/v1/version
 Expected:
 
 ```
-{"api_version": "v1", "content_sha256": "162a03a0408250439b5efe7987f6a4173fcf4f278cde882e156a0e0fd24d2d63",
- "engine_version": "5.0.0", "pack_format": "ddipack-1", "pinned": true,
- "resolver_version": "5.0.0", "service_version": "ddi-api-5.0.0",
- "table_id": "ddi-table-v1.1.9z-cf4a840c",
- "table_sha256": "7d18c87096004c1441830141122984e165828a7d55970402e4f0d7f7318ce475",
- "table_version": "ddi-table-v1.1.9z-cf4a840c",
+{"api_version": "v1", "content_sha256": "0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371",
+ "engine_version": "5.0.1", "pack_format": "ddipack-1", "pinned": true,
+ "resolver_version": "5.0.1", "service_version": "ddi-api-5.0.1",
+ "table_id": "ddi-table-v1.1.9z1-0626e12c",
+ "table_sha256": "60604eafe5883ca78aa0c00087247ae5a87d67af0e36ce98485161f4b1888dd3",
+ "table_version": "ddi-table-v1.1.9z1-0626e12c",
  "v4_data": {"content_sha256": "9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3", "table_id": "ddi-v4data-1-d2822669"},
- "v5_data": {"content_sha256": "18129fa9defaabea5ac6cb0d0d103444c642d52be688b21903647596d894cb0b", "table_id": "ddi-v5data-1-7eea4871"}}
+ "v5_data": {"content_sha256": "d90ca35e17b0db403f2c8f466840ccfbab63e41a569707b10c2b46e568150c00", "table_id": "ddi-v5data-1-126abe89"}}
 ```
 
 `"pinned": true` only says that the table matched *some* checksum. Without `--expect-content-sha256` that checksum is the sidecar's own value. Check that `content_sha256` in this answer, and in `v4_data` and `v5_data`, equals the value on the release page. (`v4_data` and `v5_data` appear only when the pack is loaded.) `table_sha256` is the file checksum from step A4. `/v1/health` and `/v1/version` need no key, so a monitoring tool can call them.
@@ -328,8 +328,8 @@ The answer is one JSON line. Here it is, cut down to the important parts:
   "resolved": [ {"input": "warfarin 5 mg tablet", "status": "resolved", "line_id": "L0"},
                 {"input": "aspirin 75 mg tablet", "status": "resolved", "line_id": "L1"} ],
   "unresolved": [],
-  "table_version": "ddi-table-v1.1.9z-cf4a840c",
-  "engine_version": "5.0.0"
+  "table_version": "ddi-table-v1.1.9z1-0626e12c",
+  "engine_version": "5.0.1"
 }
 ```
 
@@ -455,7 +455,7 @@ The image runs as a normal user (uid 10001), not root. It has no table and no ke
 
 ### B3. Run the container
 
-The container needs seven read-only mounts: the table, its sidecar, the V4 data pack, its sidecar, the V5 data pack, its sidecar and the keys file. The image already holds the three v5.0.0 pins (`DDI_TABLE_CONTENT_SHA256`, `DDI_V4_CONTENT_SHA256`, `DDI_V5_CONTENT_SHA256`) and the pack paths (`DDI_V4_PACK`, `DDI_V5_PACK`), so it refuses any other table or data pack, and it does not start if a pack is not mounted. Run it as your own user so it can read your `keys.json` (which is mode 0600).
+The container needs seven read-only mounts: the table, its sidecar, the V4 data pack, its sidecar, the V5 data pack, its sidecar and the keys file. The image already holds the three v5.0.1 pins (`DDI_TABLE_CONTENT_SHA256`, `DDI_V4_CONTENT_SHA256`, `DDI_V5_CONTENT_SHA256`) and the pack paths (`DDI_V4_PACK`, `DDI_V5_PACK`), so it refuses any other table or data pack, and it does not start if a pack is not mounted. Run it as your own user so it can read your `keys.json` (which is mode 0600).
 
 ```bash
 docker run --rm --name ddi-checker -p 127.0.0.1:18100:18100 \
@@ -473,7 +473,7 @@ docker run --rm --name ddi-checker -p 127.0.0.1:18100:18100 \
 You should see, after about 40 seconds (not timed for the container):
 
 ```
-ddi-api listening on 0.0.0.0:18100 table=ddi-table-v1.1.9z-cf4a840c refuted=<True or False> content_sha256=162a03a0408250439b5efe7987f6a4173fcf4f278cde882e156a0e0fd24d2d63
+ddi-api listening on 0.0.0.0:18100 table=ddi-table-v1.1.9z1-0626e12c refuted=<True or False> content_sha256=0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371
 ```
 
 `0.0.0.0` is correct inside the container. The `-p 127.0.0.1:18100:18100` part publishes it on the machine's loopback only. Never publish it on a public address. Put your TLS reverse proxy in front.
@@ -501,7 +501,7 @@ curl -s -X POST http://127.0.0.1:18100/v1/check \
   -d '{"items":[{"text":"warfarin 5 mg tablet"},{"text":"aspirin 75 mg tablet"}]}'
 ```
 
-Expected: the same answers as in Part A, except `engine_version` and `resolver_version`: the image writes the build's `DDI_VERSION` value into its own `VERSION` file, so they show that value (a short repository hash, not the `5.0.0` shown in A7). Keep that in mind if you compare audit logs from Docker and from the plain service. If the plain service from Part A is still running on port 18100, stop it first (Ctrl+C), or use another host port, for example `-p 127.0.0.1:18200:18100` and then call port 18200.
+Expected: the same answers as in Part A, except `engine_version` and `resolver_version`: the image writes the build's `DDI_VERSION` value into its own `VERSION` file, so they show that value (a short repository hash, not the `5.0.1` shown in A7). Keep that in mind if you compare audit logs from Docker and from the plain service. If the plain service from Part A is still running on port 18100, stop it first (Ctrl+C), or use another host port, for example `-p 127.0.0.1:18200:18100` and then call port 18200.
 
 ### B5. Confirm it is not root
 
@@ -532,7 +532,7 @@ python3 -m venv .venv
 pip install .
 ```
 
-The last line you should see starts `Successfully installed ddi-checker-5.0.0`.
+The last line you should see starts `Successfully installed ddi-checker-5.0.1`.
 
 macOS (not yet tested on macOS):
 
@@ -573,12 +573,12 @@ from ddi_checker import open_checker, TableRefused
 # All three files must be pinned. Use the content_sha256 values from the release notes
 # (or, for a quick test, the content_sha256 line of each sidecar file).
 try:
-    checker = open_checker("tables/ddi-table-v1.1.9z-cf4a840c.ddipack",
-                           expect_content_sha256="162a03a0408250439b5efe7987f6a4173fcf4f278cde882e156a0e0fd24d2d63",
+    checker = open_checker("tables/ddi-table-v1.1.9z1-0626e12c.ddipack",
+                           expect_content_sha256="0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371",
                            v4_path="tables/ddi-v4data-1-d2822669.ddipack",
                            v4_expect_content_sha256="9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3",
-                           v5_path="tables/ddi-v5data-1-7eea4871.ddipack",
-                           v5_expect_content_sha256="18129fa9defaabea5ac6cb0d0d103444c642d52be688b21903647596d894cb0b")   # loads and checks the three files once
+                           v5_path="tables/ddi-v5data-1-126abe89.ddipack",
+                           v5_expect_content_sha256="d90ca35e17b0db403f2c8f466840ccfbab63e41a569707b10c2b46e568150c00")   # loads and checks the three files once
 except TableRefused as e:
     raise SystemExit("table refused: %s" % e)
 answer = checker.check({"items": [{"text": "warfarin 5 mg tablet"},
@@ -596,9 +596,9 @@ for s in answer["suppressed_pairs"]:   # for a pharmacist: set aside, never "no 
 print(answer["table_version"], answer["engine_version"])
 ```
 
-Save the program as `first.py` and run `python first.py` from the `even-ddi` folder. The first line printed is the alert, `major aspirin + warfarin`, and the last line is the table id and engine version, `ddi-table-v1.1.9z-cf4a840c 5.0.0`. (Not re-run for v5.0.0; the alert is from an earlier table.)
+Save the program as `first.py` and run `python first.py` from the `even-ddi` folder. The first line printed is the alert, `major aspirin + warfarin`, and the last line is the table id and engine version, `ddi-table-v1.1.9z1-0626e12c 5.0.1`. (Not re-run for v5.0.1; the alert is from an earlier table.)
 
-- `open_checker(table, expect_content_sha256=None, expect_file_sha256=None, no_pin=False, v4_path=None, v4_expect_content_sha256=None, v5_path=None, v5_expect_content_sha256=None)` takes the table file and a pin, and optionally the V4 and V5 data packs, each with its own pin (`v4_path` and `v4_expect_content_sha256`, `v5_path` and `v5_expect_content_sha256`; the environment variables `DDI_V4_PACK`, `DDI_V4_CONTENT_SHA256`, `DDI_V5_PACK` and `DDI_V5_CONTENT_SHA256` do the same). A pack with no pin is refused. The table pin is: the `content_sha256` from the release page, or the `file_sha256` of the file (the environment variables `DDI_TABLE_CONTENT_SHA256` and `DDI_TABLE_FILE_SHA256` also pin). **With no pin it refuses**, unless you pass `no_pin=True`, which is for staging only. It loads and checks the table once; with v5.0.0 and both files, opening takes about 20 seconds and about 2 GB of RAM. Open it once, when your program starts, and keep the `Checker` (it also works in a `with` block, which frees its temporary files on exit; call `checker.close()` otherwise).
+- `open_checker(table, expect_content_sha256=None, expect_file_sha256=None, no_pin=False, v4_path=None, v4_expect_content_sha256=None, v5_path=None, v5_expect_content_sha256=None)` takes the table file and a pin, and optionally the V4 and V5 data packs, each with its own pin (`v4_path` and `v4_expect_content_sha256`, `v5_path` and `v5_expect_content_sha256`; the environment variables `DDI_V4_PACK`, `DDI_V4_CONTENT_SHA256`, `DDI_V5_PACK` and `DDI_V5_CONTENT_SHA256` do the same). A pack with no pin is refused. The table pin is: the `content_sha256` from the release page, or the `file_sha256` of the file (the environment variables `DDI_TABLE_CONTENT_SHA256` and `DDI_TABLE_FILE_SHA256` also pin). **With no pin it refuses**, unless you pass `no_pin=True`, which is for staging only. It loads and checks the table once; with v5.0.1 and both files, opening takes about 20 seconds and about 2 GB of RAM. Open it once, when your program starts, and keep the `Checker` (it also works in a `with` block, which frees its temporary files on exit; call `checker.close()` otherwise).
 - `Checker.check(request)` takes the same JSON object as `POST /v1/check` (a Python dict) and returns the same answer as a dict. Every field in [API.md](API.md) applies: `items`, `options`, `client_ref`, `alerts`, `unresolved`, `no_interaction_data`, and so on. A request that the service would refuse with 400 comes back as a dict with an `error` key and no `alerts`: **always test for `"error"` before you read the answer.** `Checker.check_status(request)` returns `(http_status, answer)` instead, with the same codes as the service (200, 400, 500).
 - A table that is damaged, missing its sidecar, or different from the pinned checksum is refused when you open it: `open_checker` raises `TableRefused` (its message is one line, and it may name the command's flags, such as `--expect-content-sha256`; with the library, pass the matching argument `expect_content_sha256`, `expect_file_sha256` or `no_pin`). No checker is returned.
 - There is no key, no rate limit and no request log.
@@ -642,11 +642,11 @@ Exit codes:
 
 **Any exit code other than 0, or an answer that does not parse as JSON, means the order was not checked.** Codes 1, 2 and 3 tell you why. (A crash, or a process killed for memory, gives another code.) Treat it as "interaction check unavailable", as for an HTTP error (see INTEGRATION.md). Never show "no interactions".
 
-Each run loads and checks the table first. That takes several seconds (about 20 with v5.0.0). The command is right for a batch job, a script or a program that checks now and then. A program that checks many orders should use the library (kept open), the service or the container.
+Each run loads and checks the table first. That takes several seconds (about 20 with v5.0.1). The command is right for a batch job, a script or a program that checks now and then. A program that checks many orders should use the library (kept open), the service or the container.
 
 ### C4. Same answers in all four ways
 
-Run the same request through the service (A8), the library (C2) and the command (C3), and compare. The answers are the same, apart from `timing_ms` and `engine_version`. The library, `ddi-check` and the service run from a clone show `5.0.0` (the installed package version, or the `VERSION` file of the clone); Docker shows its build value. Leave those fields out when you compare. All four call one function.
+Run the same request through the service (A8), the library (C2) and the command (C3), and compare. The answers are the same, apart from `timing_ms` and `engine_version`. The library, `ddi-check` and the service run from a clone show `5.0.1` (the installed package version, or the `VERSION` file of the clone); Docker shows its build value. Leave those fields out when you compare. All four call one function.
 
 ---
 
@@ -687,21 +687,21 @@ With Docker, stop the container and run B3 again with the new file paths. With s
 
 Every answer carries `table_version`, so your EMR logs show which table gave which alert.
 
-## Upgrade from v4.0.0 to v5.0.0
+## Upgrade to v5.0.1
 
-v5.0.0 changes the code, the table and adds the V5 data pack. All three must be from the release; do not mix them with the files of v4.0.0 (the v4.0.0 table is not the v5.0.0 table, and the pins differ).
+v5.0.1 changes the code, the table (`ddi-table-v1.1.9z1-0626e12c`) and the V5 data pack (`ddi-v5data-1-126abe89`). The V4 data pack is the same file as in v4.0.0 and v5.0.0. The code, the table and the V5 data pack must all be from this release; do not mix them with files of an earlier release (the tables and the V5 packs of v4.0.0, v5.0.0 and v5.0.1 differ, and so do their pins). The steps are the same from v4.0.0 and from v5.0.0.
 
-1. Keep the v4.0.0 clone, table and V4 data pack where they are, so you can roll back.
-2. Get the code of v5.0.0 (`git fetch --tags`, then `git checkout v5.0.0`) and download the six files of A3 into `tables/`. The V4 data pack is the same file as in v4.0.0 (`ddi-v4data-1-d2822669`, content `9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3`).
+1. Keep the old clone, table and data packs where they are, so you can roll back.
+2. Get the code of v5.0.1 (`git fetch --tags`, then `git checkout v5.0.1`) and download the six files of A3 into `tables/`. The V4 data pack is `ddi-v4data-1-d2822669`, content `9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3`; if you already have it, it is the same file.
 3. Check the checksums (A4) against `SHA256SUMS` and `RELEASE.json` of the release.
-4. Stop the service and start it as in A6, with the new table and its new pin (`162a03a0408250439b5efe7987f6a4173fcf4f278cde882e156a0e0fd24d2d63`), the V4 pack and its unchanged pin, and the V5 pack with `DDI_V5_PACK` and `DDI_V5_CONTENT_SHA256`. With Docker, rebuild the image (B2) and add the two V5 mounts of B3. With systemd, replace the files, take the three pins from `deploy/ddi-checker.service`, and restart.
-5. Check `/v1/version`: `engine_version` `5.0.0`, `table_id` `ddi-table-v1.1.9z-cf4a840c`, and `v4_data` and `v5_data` with the pins above.
+4. Stop the service and start it as in A6, with the new table and its new pin (`0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371`), the V4 pack and its unchanged pin, and the V5 pack with `DDI_V5_PACK` and its new pin `DDI_V5_CONTENT_SHA256` (`d90ca35e17b0db403f2c8f466840ccfbab63e41a569707b10c2b46e568150c00`). From v4.0.0 the V5 pack is new to you: add it. From v5.0.0 only the two pins change; an old V5 pin with the new pack, or the new pin with the old pack, is refused. With Docker, rebuild the image (B2) and add the two V5 mounts of B3. With systemd, replace the files, take the three pins from `deploy/ddi-checker.service`, and restart.
+5. Check `/v1/version`: `engine_version` `5.0.1`, `table_id` `ddi-table-v1.1.9z1-0626e12c`, and `v4_data` and `v5_data` with the pins above.
 
-What changes for a client: nothing, unless it sends `options.v5`. Without that option the answer has no `v5` object, and the part of the answer other than the `v5` object is the same whether the V5 pack is loaded or not. The base answer differs from v4.0.0 only in the table rows listed in [V5.md](V5.md#differences-from-v400-in-the-base-answer): vitamin D, potassium chloride with anticholinergics, folic acid with methotrexate, Gelusil and Electral Rtd Liquid. A client written for v4.0.0 needs no change.
+What changes for a client: nothing, unless it sends `options.v5`. Without that option the answer has no `v5` object, and the part of the answer other than the `v5` object is the same whether the V5 pack is loaded or not. The base answer differs from v4.0.0 only in the table rows listed in [V5.md](V5.md#differences-from-v400-in-the-base-answer): vitamin D, potassium chloride with anticholinergics, folic acid with methotrexate, Gelusil and Electral Rtd Liquid. From v5.0.0 the base answer differs on the lines named in the release notes: folic acid with methotrexate (the low-dose read is narrower and recognises a tablet strength written without "mg"), Potklor and Kesol (read as liquid potassium chloride) and the iron brands (read with their iron in the `v5` object). A client written for v4.0.0 or v5.0.0 needs no change.
 
 ## Roll back
 
-Stop the service and start it with the old table file (and its sidecar), exactly as in "Update the table". To go back from v5.0.0 to v4.0.0, put all three back together: the v4.0.0 code (`git checkout v4.0.0`), the v4.0.0 table with its pin, and the V4 data pack. Unset `DDI_V5_PACK` and `DDI_V5_CONTENT_SHA256`; the v4.0.0 code does not use them. Check `/v1/version` shows the old `table_id`. Keep the last two tables on disk so a rollback takes one minute.
+Stop the service and start it with the old table file (and its sidecar), exactly as in "Update the table". To go back from v5.0.1 to v5.0.0, put the v5.0.0 code (`git checkout v5.0.0`), the v5.0.0 table and the v5.0.0 V5 data pack back together with their pins. To go back to v4.0.0, put back the v4.0.0 code (`git checkout v4.0.0`), the v4.0.0 table with its pin, and the V4 data pack, and unset `DDI_V5_PACK` and `DDI_V5_CONTENT_SHA256`; the v4.0.0 code does not use them. Check `/v1/version` shows the old `table_id`. Keep the last two tables on disk so a rollback takes one minute.
 
 ## Rotate or revoke a key
 
@@ -760,7 +760,7 @@ Still stuck? Send us the one-line message, the table id (`ls tables`), and the o
 These lines were not run while writing this page:
 
 - The `apt-get`, `usermod`, `gh` and `chown` lines (they need administrator rights or a GitHub account).
-- The sample outputs that may still show an earlier table (A9, C3, C4, B4) were not re-run for v5.0.0. The outputs of A7, A8 and A8b were captured from a v5.0.0 service.
+- The sample outputs that may still show an earlier table (A9, C3, C4, B4) were not re-run for v5.0.1. The outputs of A7, A8 and A8b were captured from a v5.0.1 service.
 - The container (Part B) and the systemd unit with the three data packs, and the upgrade steps, were not run as written; the service was started with `scripts/run.sh` and the same variables.
 - The container build with its default base image `python:3.12-slim`, and `docker run --restart`.
 - `pip install .` with a working package index. The install was run with `--no-build-isolation` and an already present `setuptools`, on Python 3.14.

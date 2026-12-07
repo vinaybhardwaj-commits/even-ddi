@@ -15,11 +15,11 @@ User=ddi-checker
 Group=ddi-checker
 Environment=DDI_STATE_DIR=/var/lib/ddi-checker
 # The reviewed content of the three data files; change a pin together with its file.
-Environment=DDI_TABLE_CONTENT_SHA256=162a03a0408250439b5efe7987f6a4173fcf4f278cde882e156a0e0fd24d2d63
+Environment=DDI_TABLE_CONTENT_SHA256=0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371
 Environment=DDI_V4_PACK=/srv/ddi/v4data.ddipack
 Environment=DDI_V4_CONTENT_SHA256=9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3
 Environment=DDI_V5_PACK=/srv/ddi/v5data.ddipack
-Environment=DDI_V5_CONTENT_SHA256=18129fa9defaabea5ac6cb0d0d103444c642d52be688b21903647596d894cb0b
+Environment=DDI_V5_CONTENT_SHA256=d90ca35e17b0db403f2c8f466840ccfbab63e41a569707b10c2b46e568150c00
 ExecStart=/opt/ddi-checker/scripts/run.sh --table /srv/ddi/table.ddipack --keys /etc/ddi-checker/keys.json --host 127.0.0.1 --port 18100
 Restart=on-failure
 RestartSec=5
