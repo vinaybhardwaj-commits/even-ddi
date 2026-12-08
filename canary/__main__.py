@@ -14,7 +14,7 @@ import time
 from api.lib import TableRefused, open_checker
 
 GOLDEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "golden.json")
-# The 8 locked pairs approved by the clinical owner, and the lowest grade each may carry.  The floor is held
+# the 8 locked pairs approved by the clinical owner, and the lowest grade each may carry.  The floor is held
 # here as well as in golden.json: a golden case edited downward fails.
 LOCKED = {"warfarin-fluconazole": "major", "warfarin-metronidazole": "major",
           "methotrexate-trimethoprim": "contraindicated", "linezolid-": "contraindicated",

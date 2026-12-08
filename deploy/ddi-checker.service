@@ -1,7 +1,7 @@
 # TEMPLATE systemd unit for a FUTURE host. Not installed anywhere. Edit the three paths, then:
 #   install -m 644 ddi-checker.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now ddi-checker
 # Layout assumed:  /opt/ddi-checker (this repo, read-only to the service)   /srv/ddi/table.ddipack(+.sha256)
-#                  /srv/ddi/v4data.ddipack(+.sha256) (the V4 data pack)   /srv/ddi/v5data.ddipack(+.sha256) (the V5 data pack)
+#                  /srv/ddi/v4data.ddipack(+.sha256) (the V4 data pack)
 #                  /etc/ddi-checker/keys.json (mode 0600, owner ddi-checker)
 # Table swap: replace the pack + sidecar, `systemctl restart ddi-checker` (no code change). Rollback: put the old pair back.
 # It binds 127.0.0.1; put your TLS reverse proxy in front. (0.0.0.0 is for the container image only.)
@@ -14,12 +14,10 @@ Type=simple
 User=ddi-checker
 Group=ddi-checker
 Environment=DDI_STATE_DIR=/var/lib/ddi-checker
-# The reviewed content of the three data files; change a pin together with its file.
-Environment=DDI_TABLE_CONTENT_SHA256=0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371
+# The reviewed content of the two data files; change a pin together with its file.
+Environment=DDI_TABLE_CONTENT_SHA256=93fdc7aa541579b1b52638d1c9e06f3efaa9d154248c049391e62b2d2822a358
 Environment=DDI_V4_PACK=/srv/ddi/v4data.ddipack
 Environment=DDI_V4_CONTENT_SHA256=9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3
-Environment=DDI_V5_PACK=/srv/ddi/v5data.ddipack
-Environment=DDI_V5_CONTENT_SHA256=d90ca35e17b0db403f2c8f466840ccfbab63e41a569707b10c2b46e568150c00
 ExecStart=/opt/ddi-checker/scripts/run.sh --table /srv/ddi/table.ddipack --keys /etc/ddi-checker/keys.json --host 127.0.0.1 --port 18100
 Restart=on-failure
 RestartSec=5

@@ -16,6 +16,7 @@ from engine.emit import scrub
 from engine.public import publish
 from engine.v4 import DOSE_UNITS, ITEM_FIELDS, RELEASES, RULE_ROUTES, Layers, dose_notes, not_loaded
 from engine.v5 import Layer as ProductLayer, not_loaded as v5_not_loaded
+from engine.v6 import Layer as V6Layer, not_loaded as v6_not_loaded
 
 from . import API_VERSION, SERVICE_VERSION
 from .unrecognised import STRING_MAX, did_you_mean
@@ -34,7 +35,7 @@ LINE_ID_MAX = 128
 _ISO_DATE = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})", re.ASCII)
 _ISO_DATETIME = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})T([01][0-9]|2[0-3]):([0-5][0-9])(:[0-5][0-9])?(Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])?", re.ASCII)
 ALERT_ID_RECIPE = 2
-_OPTION_KEYS = {"min_grade", "include_minor", "v4", "v5"}
+_OPTION_KEYS = {"min_grade", "include_minor", "v4", "v5", "v6"}
 ALERT_GRADES = ("contraindicated", "major", "moderate")  # minor is information, not an alert
 RECORD_LISTS = ("alerts", "information", "ungraded_pairs", "suppressed_pairs")  # the lists of interaction records
 _OPTIONAL_STR = ("code", "form", "route", "dose")
@@ -184,7 +185,7 @@ def _count_table(table_dir):
 
 
 class Service:
-    def __init__(self, resolver, engine, table_dir=None, info=None, v4_data=None, v5_data=None):
+    def __init__(self, resolver, engine, table_dir=None, info=None, v4_data=None, v5_data=None, v6_data=None):
         """info: optional dict engine_version, resolver_version, table_sha256, content_sha256, pack_format."""
         if resolver.table_id != engine.table_id:
             raise ValueError("resolver and engine loaded different tables")
@@ -196,6 +197,8 @@ class Service:
         self.layers = None if v4_data is None else Layers(v4_data, merged=getattr(engine, "merged", None))
         # None: started without the V5 data pack, same rule
         self.products = None if v5_data is None else ProductLayer(v5_data, resolver, engine)
+        # None: started without the V6 data pack, same rule
+        self.v6 = None if v6_data is None else V6Layer(v6_data)
         self.table_id = engine.table_id
         self.refuted = bool(engine.refuted)
         self.engine_version = info.get("engine_version", "unversioned")
@@ -234,6 +237,8 @@ class Service:
                                                                "content_sha256": self.layers.content_sha256}})
         if self.products is not None:  # present only when that pack is loaded
             d["v5_data"] = {"table_id": self.products.table_id, "content_sha256": self.products.content_sha256}
+        if self.v6 is not None:  # present only when that pack is loaded
+            d["v6_data"] = {"table_id": self.v6.table_id, "content_sha256": self.v6.content_sha256}
         return d
 
     def error(self, message, **extra):
@@ -293,6 +298,7 @@ class Service:
         include_minor = False
         v4 = False
         v5 = False
+        v6 = False
         if opts is not None:
             if not isinstance(opts, dict):
                 raise BadRequest("options must be an object")
@@ -311,14 +317,20 @@ class Service:
             v5 = opts.get("v5", False)
             if not isinstance(v5, bool):
                 raise BadRequest("options.v5 must be true or false")
+            v6 = opts.get("v6", False)
+            if not isinstance(v6, bool):
+                raise BadRequest("options.v6 must be true or false")
         clean, seen = [], set()
+        v6_extra = set()
         for i, it in enumerate(items):
             if not isinstance(it, dict):
                 raise BadRequest("items[%d] must be an object" % i)
             # the v4 line facts are fields only of a request that asks for the layers
             extra = sorted(set(it) - (_ITEM_KEYS if v4 else _ITEM_KEYS.difference(ITEM_FIELDS)))
-            if extra:
+            if extra and not v6:
                 raise BadRequest("items[%d]: %d unknown field(s)" % (i, len(extra)))
+            if v6:
+                v6_extra.update(extra)  # named in a V6 note
             text = it.get("text")
             code = it.get("code")
             if text is not None and not isinstance(text, str):
@@ -355,8 +367,20 @@ class Service:
                 if v is not None and not (isinstance(v, str) and _iso_ok(v)):
                     raise BadRequest("items[%d].%s must be an ISO 8601 date or date-time" % (i, k))
                 rec[k] = v
-            # optional facts of the line, used only by the v4 layers
+            # optional facts of the line, used only by the v4 layers (and by V6, which reads them leniently)
             prn, release, dose, unit = it.get("prn"), it.get("release"), it.get("daily_dose"), it.get("dose_unit")
+            if v6 and not v4:
+                if not isinstance(prn, bool):
+                    prn = None
+                if release not in RELEASES:
+                    release = None
+                if isinstance(dose, bool) or not isinstance(dose, (int, float)) or not 0 < dose < 1e9:
+                    dose = None
+                if not (isinstance(unit, str) and unit.strip().lower() in DOSE_UNITS):
+                    unit = None
+            if v6:
+                fr = it.get("frequency")
+                rec["frequency"] = fr[:60] if isinstance(fr, str) else None
             if prn is not None and not isinstance(prn, bool):
                 raise BadRequest("items[%d].prn must be true, false or null" % i)
             if release is not None and release not in RELEASES:
@@ -370,7 +394,7 @@ class Service:
                        dose_unit=None if unit is None else DOSE_UNITS[unit.strip().lower()])
             clean.append(rec)
         return {"items": clean, "min_grade": min_grade, "include_minor": include_minor, "client_ref": cref,
-                "context": ctx, "context_present": ctx is not None, "v4": v4, "v5": v5}
+                "context": ctx, "context_present": ctx is not None, "v4": v4, "v5": v5, "v6": v6, "v6_item_keys": sorted(v6_extra)}
 
     def _has_rows(self):
         """Fallback when the resolver gives no has_pairs: molecules with any table row."""
@@ -606,6 +630,11 @@ class Service:
                     a["alert_id"] = alert_id(a, info_by_line)
                 v5["table_alerts"] = [publish(a) for a in v5["table_alerts"]]
                 out["v5"] = scrub(v5)
+            # additive: patient- and dose-aware layer, apart from every interaction list; only when asked
+            if req["v6"] and self.v6 is None:
+                out["v6"] = v6_not_loaded()
+            elif req["v6"]:
+                out["v6"] = scrub(self.v6.check(items, lines, req["context"], base_alerts=alerts, item_keys=req.get("v6_item_keys") or ()))
             needed = {}
             for a in advice:
                 if a["needs"]:

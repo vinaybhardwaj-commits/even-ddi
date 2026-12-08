@@ -92,7 +92,7 @@ class StrippedVariants(unittest.TestCase):
             self.assertTrue(x.get("candidates"), t)
         for t, want in (("Tab Zinc 50mg", "zinc"), ("Procaine", "procaine"), ("Doxepin", "doxepin")):
             x, a = self.R.resolve(t), self.R.alias.get(want)
-            # bare Procaine checks BOTH readings, flagged: the table's `procaine,580,line_ruling_dosed`
+            # bare Procaine checks BOTH readings, flagged: the table's `procaine,580,line_ruling_dosed` ruling
             if want == "procaine" and want in self.R._ruled:
                 self.assertEqual({i["name"].lower() for i in x["ingredients"]}, {"penicillin g", "procaine"}, t)
                 self.assertTrue(x.get("sources_disagree"), t)
@@ -133,7 +133,7 @@ class StrippedVariants(unittest.TestCase):
 
     def test_larinate_number_picks_the_sibling(self):
         x = self.R._resolve("Larinate 200 Kit")              # the siblings are never picked between ...
-        shared_only(self, self.R, "Larinate 200 Kit")        # ... only what they share is checked
+        shared_only(self, self.R, "Larinate 200 Kit")        # ... r15g: only what they share is checked
         self.assertEqual((x["status"], x["unresolved_reason"]), ("unresolved", "ambiguous"))
         self.assertTrue(["pyrimethamine", "artesunate", "sulfadoxine"] in x["candidates"])
 

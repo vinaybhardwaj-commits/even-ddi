@@ -3,13 +3,11 @@
 **Who this is for:** the programmer who connects a prescribing system to the checker.
 **What you will have:** a working request on your own computer, and the meaning of every part of the answer.
 
-Version 5.0.1 is for integration and testing, not for live prescribing. Read [KNOWN-ISSUES.md](../KNOWN-ISSUES.md) first.
-
-Most sample outputs on this page were captured on an earlier table (v1.1.4b) and checker (1.0.1): the table id, counts and version numbers in them differ from v5.0.1, and a few alert texts may differ. The outputs of `/v1/health` and `/v1/version` below, and the `v5` object, are from v5.0.1.
+Version 1.0.0 is for integration and testing, not for live prescribing. Read [KNOWN-ISSUES.md](../KNOWN-ISSUES.md) first.
 
 Commands were run on Linux. On macOS: **not yet tested** (macOS ships the older shell bash 3.2). On Windows: **not yet tested**.
 
-Contents: [Words](#words-used-here) · [Start a test service](#start-a-test-service) · [Basics](#basics) · [Items](#items-what-you-send) · [POST /v1/check](#post-v1check) · [Your medicine line](#from-your-medicine-line-to-an-item) · [The answer](#reading-the-answer) · [Grades](#grades-and-what-your-system-should-do) · [Actions](#actions) · [Duplicates](#duplicates) · [Unchecked lines](#unchecked-lines-what-your-system-must-show) · [Local products](#local-products-eye-drops-creams-gels) · [Separate name fields](#separate-name-fields-and-related-behaviour) · [Other requests](#other-endpoints) · [Without a server](#the-same-request-without-a-server) · [Errors](#errors) · [Troubleshooting](#troubleshooting) · [Limits](#limits) · [Versions](#versioning)
+Contents: [Words](#words-used-here) · [Start a test service](#start-a-test-service) · [Basics](#basics) · [Items](#items-what-you-send) · [POST /v1/check](#post-v1check) · [Your medicine line](#from-your-medicine-line-to-an-item) · [The answer](#reading-the-answer) · [Grades](#grades-and-what-your-system-should-do) · [Actions](#actions) · [Duplicates](#duplicates) · [Unchecked lines](#unchecked-lines-what-your-system-must-show) · [Local products](#local-products-eye-drops-creams-gels) · [Next version (v1.0.1)](#in-the-next-version-v101) · [Other requests](#other-endpoints) · [Without a server](#the-same-request-without-a-server) · [Errors](#errors) · [Troubleshooting](#troubleshooting) · [Limits](#limits) · [Versions](#versioning)
 
 ## Words used here
 
@@ -36,26 +34,26 @@ Contents: [Words](#words-used-here) · [Start a test service](#start-a-test-serv
 
 You need `git`, `curl` and Python 3.10 or newer, and a clone (your own copy) of the checker repository. [INSTALL.md](INSTALL.md), steps A1 and A2, gets you there. Run every command on this page from the top folder of the clone, in one terminal window.
 
-**1. Download the table and the two data packs** (the table is 72 MiB, 75.1 MB). The `PIN` values are the fingerprints of the files.
+**1. Download the table** (56 MiB, 59.1 MB). The `PIN` value is the table's fingerprint.
 
 ```bash
 mkdir -p "$HOME/ddi-guide/tables"
-B=https://github.com/vinaybhardwaj-commits/even-ddi/releases/download/v5.0.1
-for f in ddi-table-v1.1.9z1-0626e12c.ddipack ddi-table-v1.1.9z1-0626e12c.ddipack.sha256 \
-         ddi-v4data-1-d2822669.ddipack ddi-v4data-1-d2822669.ddipack.sha256 \
-         ddi-v5data-1-126abe89.ddipack ddi-v5data-1-126abe89.ddipack.sha256; do
+B=https://github.com/vinaybhardwaj-commits/even-ddi/releases/download/table-ddi-table-v1.1.4b-2933a696
+for f in ddi-table-v1.1.4b-2933a696.ddipack ddi-table-v1.1.4b-2933a696.ddipack.sha256 RELEASE.json; do
   curl -fsSL -o "$HOME/ddi-guide/tables/$f" "$B/$f"
 done
-export T="$HOME/ddi-guide/tables/ddi-table-v1.1.9z1-0626e12c.ddipack"
-export PIN=0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371
-export DDI_V4_PACK="$HOME/ddi-guide/tables/ddi-v4data-1-d2822669.ddipack"
-export DDI_V4_CONTENT_SHA256=9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3
-export DDI_V5_PACK="$HOME/ddi-guide/tables/ddi-v5data-1-126abe89.ddipack"
-export DDI_V5_CONTENT_SHA256=d90ca35e17b0db403f2c8f466840ccfbab63e41a569707b10c2b46e568150c00
+export T="$HOME/ddi-guide/tables/ddi-table-v1.1.4b-2933a696.ddipack"
+export PIN=d6157984611bce6f9282ef1eb98db83549e3bcc8a52991fcf383b0c57fe299fb
 ls "$HOME/ddi-guide/tables"
 ```
 
-You should see the six files. The two data packs are optional: without them the service runs, but `options.v4` and `options.v5` check nothing ([V4.md](V4.md), [V5.md](V5.md)). A pack that is named must have its pin.
+You should see:
+
+```text
+RELEASE.json
+ddi-table-v1.1.4b-2933a696.ddipack
+ddi-table-v1.1.4b-2933a696.ddipack.sha256
+```
 
 **2. Make a key.** The key is shown only once, so this command puts it straight into the variable `DDI_KEY`.
 
@@ -80,10 +78,10 @@ for i in $(seq 60); do curl -sf "$DDI_URL/v1/health" > /dev/null && break; sleep
 cat "$HOME/ddi-guide/service.out"
 ```
 
-After about 20 seconds you should see one line:
+After about 10 seconds you should see one line:
 
 ```text
-ddi-api listening on 127.0.0.1:18247 table=ddi-table-v1.1.9z1-0626e12c refuted=False content_sha256=0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371
+ddi-api listening on 127.0.0.1:18247 table=ddi-table-v1.1.4b-2933a696 refuted=False content_sha256=d6157984611bce6f9282ef1eb98db83549e3bcc8a52991fcf383b0c57fe299fb
 ```
 
 `refuted=False` means the table file does not record a passed independent review. It is one reason this release is for testing only. [TABLE.md](TABLE.md#what-refuted-means) explains it.
@@ -109,7 +107,7 @@ When you have finished with this page, stop the service with `kill "$DDI_PID"`.
   | `api_version` | `"v1"`. |
   | `table_version` | The table that produced the answer. |
   | `table_id` | The same value as `table_version`. |
-  | `engine_version` | The checker release that produced the answer: `"5.0.1"` for release v5.0.1. |
+  | `engine_version` | The checker release that produced the answer: `"1.0.0"` (in the next version, v1.0.1: `"1.0.1"`). |
 
   **Store `table_version` and `engine_version` with every decision you log.**
 - The old paths `/check` and `/health` still work. Use `/v1/...` in new code.
@@ -121,19 +119,19 @@ A request holds a list called `items`. One item is one prescribed medicine line.
 
 | Field | Type | Rules |
 |---|---|---|
-| `text` | string | The medicine line, for example `Tab Warfarin 5mg OD`. Needed unless you send `code` (or `generic_name` or `brand_name`). |
+| `text` | string | The medicine line, for example `Tab Warfarin 5mg OD`. Needed unless you send `code` (in the next version, v1.0.1: or `generic_name` or `brand_name`). |
 | `code` | string | Optional. An item code from the formulary loaded into the table (today one hospital's). **If your formulary is not the loaded one, never send `code`.** |
 | `line_id` | string | Optional. 1 to 128 characters, different on each line. Default: `L0`, `L1`, and so on. Alerts point to lines by this id. Never put a patient identifier in it. |
 | `form` | string or null | Optional, for example `tablet` or `eye drops`. See the rule below. |
 | `route` | string or null | Optional, for example `oral`, `iv` or `topical` (on the skin). See the rule below. |
-| `generic_name`, `brand_name` | string or null | Optional. See [Separate name fields](#separate-name-fields-generic_name-and-brand_name). |
+| `generic_name`, `brand_name` | string or null | Optional, in the next version (v1.0.1) only. See [Separate name fields](#separate-name-fields-generic_name-and-brand_name). |
 | `dose` | string or null | Optional. Accepted, but it changes no grade. |
 | `status` | string or null | Optional: `active`, `prn` (as needed), `stopped`, `planned` or `held`. Sent back as `item_status`. **It has no effect: a stopped line is still checked.** |
 | `start`, `stop` | string or null | Optional dates such as `2026-12-02` or `2026-12-02T10:30+05:30`. Sent back unchanged. No effect on the check. |
 
 **The rule for `form` and `route`.** Send them only when the prescriber confirmed them for this line. Do not send a catalogue default. The service believes what you send. A wrong `topical` can hide a real alert. When unsure, send neither.
 
-Any other field is refused with error 400. A field named `group` is also refused. It is planned for a later version ([ROADMAP-V2.md](ROADMAP-V2.md)).
+Any other field is refused with error 400. A field named `group` is also refused, in the next version (v1.0.1) too. It is planned for a later version ([ROADMAP-V2.md](ROADMAP-V2.md)).
 
 A line can be sent three ways:
 
@@ -143,7 +141,7 @@ A line can be sent three ways:
 {"line_id": "rx1", "text": "Warfarin", "form": "tablet", "route": "oral", "dose": "5 mg"}
 ```
 
-`EX-0001` is a made-up code. A known code sent with a name that points to another drug is not checked ([sources_disagree](#a-code-and-a-name-that-disagree-sources_disagree)). If the table does not know the code, it reads `text`. With a code it does not know and no text, the line comes back unchecked.
+`EX-0001` is a made-up code. In v1.0.0, if the table knows a code, the code decides the ingredients. In the next version (v1.0.1), a known code sent with a name that points to another drug is not checked ([sources_disagree](#a-code-and-a-name-that-disagree-sources_disagree)). If the table does not know the code, it reads `text`. With a code it does not know and no text, the line comes back unchecked.
 
 ## POST /v1/check
 
@@ -154,10 +152,12 @@ A line can be sent three ways:
 | `items` | Required list, at most 200 items. An empty list is allowed. |
 | `options.include_minor` | Optional, `true` or `false` (default). See [Minor](#minor). |
 | `options.min_grade` | Optional: `contraindicated`, `major`, `moderate` or `minor`. Keeps only alerts at that grade or worse. **It hides alerts. Do not set it when a prescriber is ordering or signing.** |
-| `options.v4` | Optional, `true` or `false` (default). Asks for the V4 layers (allergy, pregnancy, lactation, older age) in a `v4` object. See [V4.md](V4.md). |
-| `options.v5` | Optional, `true` or `false` (default). Asks for the V5 layer (supplement, herbal, Ayurvedic, homoeopathic, cosmetic and device lines) in a `v5` object. Needs the V5 data pack; without it the object says `"status": "layer_not_present"`. See [V5.md](V5.md). |
 | `client_ref` | Optional. Your own reference, 1 to 64 characters from `A-Z a-z 0-9 . _ : -`. Sent back and written to the service's log. **Never a patient identifier.** |
 | `context` | Optional object of patient fields, used only for `dose_advice`. It never changes an alert or a grade. See [Patient fields and dose advice](#patient-fields-and-dose-advice). |
+
+### V6 patient- and dose-aware checks
+
+`options.v6: true` adds a `v6` object (enzyme roles of medicine pairs, kidney, liver, age, pregnancy, breastfeeding, stack and pharmacogenomic checks, timing after stopping). It never changes an alert, a grade or any other part of the answer, and it is off by default. It reads the fields of `context` above and the extra fields listed in [docs/V6.md](V6.md), where the request, the response and the meaning of `needs` are described in full.
 
 ### Patient fields and dose advice
 
@@ -371,7 +371,7 @@ not checked: 0
 set aside for the pharmacist: 0
 ```
 
-**V4 layers:** allergies, pregnancy, lactation and older-age criteria are answered in a separate `v4` object, only when asked (`options.v4: true`). See [V4.md](V4.md); it replaces what this page says about those fields. The V5 layer for supplement, herbal, Ayurvedic, homoeopathic and cosmetic lines is asked for the same way (`options.v5: true`) and answered in a separate `v5` object: see [V5.md](V5.md).
+**V4 candidate:** allergies, pregnancy, lactation and older-age criteria are answered in a separate `v4` object, only when asked (`options.v4: true`). See [V4.md](V4.md); it replaces what this page says about those fields.
 
 ## From your medicine line to an item
 
@@ -386,7 +386,7 @@ This is the accepted way to fill an item. [INTEGRATION.md](INTEGRATION.md#worked
 | A default route from your catalogue | Nothing. Send `route` only when the prescriber confirmed it. |
 | Frequency, duration, instructions | Nothing. |
 
-An item may also carry `generic_name` and `brand_name` ([separate name fields](#separate-name-fields-generic_name-and-brand_name)); both are accepted in 5.0.1. The patient fields (`context`) and the V4 layers are in [V4.md](V4.md).
+From version 1.0.1 an item may also carry `generic_name` and `brand_name` ([separate name fields](#separate-name-fields-generic_name-and-brand_name)). Version 1.0.0 refuses them with error 400.
 
 ## Reading the answer
 
@@ -397,7 +397,7 @@ An item may also carry `generic_name` and `brand_name` ([separate name fields](#
 | `alerts` | Interactions graded `contraindicated`, `major` or `moderate`. Worst grade first. |
 | `information` | `minor` pairs. Empty unless you set `include_minor`. |
 | `minor_withheld` | How many `minor` pairs were left out. |
-| `minor_withheld_pairs` | Names every `minor` pair left out only because `include_minor` is not set: `line_a`, `line_b`, `mol_a`, `mol_b`, `name_a`, `name_b`, `grade` (`minor`), `alert_id`, and `withheld_by: "include_minor"`. `[]` when `include_minor` is `true`. Its length equals `minor_withheld`. |
+| `minor_withheld_pairs` | In the next version. Names every `minor` pair left out only because `include_minor` is not set: `line_a`, `line_b`, `mol_a`, `mol_b`, `name_a`, `name_b`, `grade` (`minor`), `alert_id`, and `withheld_by: "include_minor"`. `[]` when `include_minor` is `true`. Its length equals `minor_withheld`. |
 | `duplications` | The same ingredient on two lines, and one other case. See [Duplicates](#duplicates). |
 | `unresolved` | Lines, or parts of lines, that were **not checked**. |
 | `no_interaction_data` | Drugs the service knows but has no interaction rows for. **Not checked.** |
@@ -408,8 +408,6 @@ An item may also carry `generic_name` and `brand_name` ([separate name fields](#
 | `refuted` | The table's review flag. `false` means the table file records no passed review: do not use it for live prescribing. See [TABLE.md](TABLE.md#what-refuted-means). |
 | `advisories` | Reserved. Always `[]`. |
 | `client_ref` | Yours, sent back. Present only if you sent it. |
-| `v4` | Only when `options.v4` is true. See [V4.md](V4.md). |
-| `v5` | Only when `options.v5` is true. The V5 layer: lines it read, alerts from graded facts with their quotes, warnings, items under review, and every line not checked. Nothing else in the answer is changed by it. See [V5.md](V5.md). Show its `caveat` text with it. |
 | `timing_ms` | Time the service took, in thousandths of a second. |
 
 New fields may appear in later versions. **Ignore fields you do not know.**
@@ -474,7 +472,7 @@ No answer carries a file path or one of our internal identifiers. In interaction
 | `class_peer` | Taken from other members of the class. | class peers |
 | `class_imputation` | Imputed from the class. | imputed |
 | `derived_rule` | Derived by rule from another list. | derived |
-| `clinician_ruling` | A clinician decided it. | signature, decision |
+| `clinician_ruling` | A clinician decided it. | signature, ruling |
 | `clinician_policy` | A clinician-signed policy. | signed policy |
 | `model_assessment` | Assessed by an AI model, not accepted by a clinician. | model grade |
 | `second_review` | Changed on second review. | review pass |
@@ -489,7 +487,7 @@ No answer carries a file path or one of our internal identifiers. In interaction
 | `policy_id` | `clinician_policy:ref-…` |
 | `table_fields.source_layer` | `base_table`, `base_table_pending_review`, `class_rule`, `label_statement`, `label_statement_and_class_rule`, `reference_list`, `regulator_source`, or `other_provenance:ref-…`. |
 | `table_fields.evidence_quote_source` | A source label, never a location: `regulator_source:ANSM Thesaurus p.N` or `label_statement:ref-…`. Several are joined by ` \|\| `, in the order of the quotes. |
-| `route_dependence`, `statement` | Text; an internal decision number reads `clinician_ruling`. |
+| `route_dependence`, `statement` | Text; an internal ruling number reads `clinician_ruling`. |
 
 | `evidence` entry | Meaning |
 |---|---|
@@ -500,9 +498,9 @@ No answer carries a file path or one of our internal identifiers. In interaction
 | `flag:…`, `scope:…`, `section:…`, `sections:…`, `class:…` | Descriptive tags, as stored. |
 | `class_peers:<n> of <m>`, `same_substance:<a> and <b>` | Class agreement; two ids of one substance. |
 | `class_rule:ref-…`, `inherited_statement:ref-…`, `grade_floor:ref-…` | A rule that applied. |
-| `clinician_ruling:ref-…` | A clinician decision or signature. |
+| `clinician_ruling:ref-…` | A clinician ruling or signature. |
 | `model_assessment:ref-…` | An AI model pass. |
-| `editorial_record:ref-…` | An internal change record. It is not a clinician decision. |
+| `editorial_record:ref-…` | An internal change record. It is not a clinician ruling. |
 | `source_set:ref-…`, `second_review:ref-…`, `other_provenance:ref-…` | A set of sources; a review pass; anything else. |
 
 Two ANSM quotes that have not been verified are sent empty (`table_fields.evidence_quote` is `null`, `evidence_verified` is `false`): calcium with strontium, and sorbitol with calcium polystyrene sulfonate. `evidence_verified: true` with an empty quote is possible: the source names both drugs, and there is no quotable English sentence.
@@ -551,7 +549,7 @@ python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["reso
 | `item_status`, `start`, `stop` | What you sent, unchanged. |
 | `unresolved_reason` | Why a line was not read. |
 | `candidates` | On some `ambiguous` lines: the possible readings, each a list of ingredient names. **For display only.** |
-| `candidate_sets`, `sources_disagree`, `resolved_by`, `code_unknown` | Available now. See [Separate name fields and related behaviour](#separate-name-fields-and-related-behaviour). `candidate_sets` is on every unresolved line; the others only when they apply. |
+| `candidate_sets`, `sources_disagree`, `resolved_by`, `code_unknown` | In the next version (v1.0.1). See [Next version](#in-the-next-version-v101). `candidate_sets` is on every unresolved line; the others only when they apply. |
 | `suggestions` | On some unchecked lines: names you might have meant. **For display only.** |
 
 ## Grades and what your system should do
@@ -651,7 +649,7 @@ alerts: 0 pairs checked: 0
 
 | `reason` | Meaning |
 |---|---|
-| `no_match` | The name is not known. Spelling suggestions, if any, are in `did_you_mean`. |
+| `no_match` | The name is not known. In the next version (v1.0.1), spelling suggestions, if any, are in `did_you_mean`. |
 | `empty` | Nothing usable on the line. |
 | `non_drug` | A known item that is not a drug, such as a dressing. |
 | `ambiguous` | The name fits more than one drug. The service does not guess. |
@@ -661,15 +659,15 @@ alerts: 0 pairs checked: 0
 | `name_only_no_pairs` | A known name with no interaction rows. |
 | `combination_component_unresolved` | A combination product whose parts could not all be read. |
 | `not_checkable_component` | One part of a combination could not be checked. |
-| `sources_disagree` | The code and a name sent with it point to different drugs. Neither is checked. |
-| `not_in_every_product` | An ingredient that only some of the products this name could mean contain; pairs with it were not checked. Always `part_of_line`. |
+| `sources_disagree` | In the next version (v1.0.1): the code and a name sent with it point to different drugs. Neither is checked. |
+| `not_in_every_product` | In the next version (v1.0.1): an ingredient that only some of the products this name could mean contain; pairs with it were not checked. Always `part_of_line`. |
 | `strength_without_ingredient` | The line, or the full name of the product, states more strengths than ingredients were read. Always `part_of_line`. |
 | `combination_name_ingredient_missing` | The product name promises more ingredients (`Trio`) than were read. Always `part_of_line`. |
 | `variant_ingredient_not_recorded` | A variant name (such as `D`) holds nothing the plain brand does not: what it adds is not recorded. Always `part_of_line`. |
 
 A partly checked line appears in `resolved` for the parts read, and in `unresolved` with `"part_of_line": true` for each part not read. Show it as "Not fully checked".
 
-When the products a brand or formulary item name could mean share only some ingredients, only the shared ones are checked: each other ingredient is listed in `unresolved` with `"reason": "not_in_every_product"` and `"part_of_line": true`, and the line in `resolved` carries `"partly_checked": true` (absent otherwise).
+In the next version (v1.0.1), when the products a brand or formulary item name could mean share only some ingredients, only the shared ones are checked: each other ingredient is listed in `unresolved` with `"reason": "not_in_every_product"` and `"part_of_line": true`, and the line in `resolved` carries `"partly_checked": true` (absent otherwise).
 
 A known brand is read when the written strength matches none of its products, as long as those products of the same form hold the same ingredients; the line in `resolved` carries `"strength_not_matched": true` (absent otherwise). When they hold different ingredients the line is not checked: `ambiguous_product`. The nearest strength is never picked. Where the brand is held only in a closely related form (tablet and capsule, spray and drops) with one composition, the line carries `"form_not_matched": true`. `not_in_every_product` is also listed when another record of the same product name and form holds an ingredient the read one lacks. A line that was could-not-check between candidates stays so unless it writes a strength and names the form (or writes a strength with its unit that a product of the name has); one number never turns an ingredient that only some candidates hold into a checked one.
 
@@ -720,18 +718,18 @@ a=json.load(sys.stdin); print("alerts:", len(a["alerts"]), "| set aside:", [(s["
 alerts: 0 | set aside: [('major', 'local_route')]
 ```
 
-## Separate name fields and related behaviour
+## In the next version (v1.0.1)
 
-Everything in this section is available in v5.0.1. (It was added in v1.0.1; the released v1.0.0 did not do it.)
+Everything in this section is **in the next version (v1.0.1)**. The released v1.0.0 does not do it.
 
 ### Separate name fields: generic_name and brand_name
 
 | Field | Type | Rules |
 |---|---|---|
-| `generic_name` | string or null | Optional. The ingredient name or names as your system stores them, several joined with `+`. |
-| `brand_name` | string or null | Optional. The product name as your system stores it. Text after the first ` \| ` is ignored. |
+| `generic_name` | string or null | Optional, in the next version (v1.0.1). The ingredient name or names as your system stores them, several joined with `+`. |
+| `brand_name` | string or null | Optional, in the next version (v1.0.1). The product name as your system stores it. Text after the first ` \| ` is ignored. |
 
-An item needs at least one of `text`, `code`, `generic_name` and `brand_name`. A request without the two name fields, or with them `null` or blank, sends nothing new.
+An item needs at least one of `text`, `code`, `generic_name` and `brand_name`. A request without the two name fields, or with them `null` or blank, sends nothing new. Release 1.0.0 refuses the two fields with 400.
 
 ```json
 {"line_id": "rx1", "generic_name": "aceclofenac+paracetamol", "brand_name": "<product name>", "route": "oral"}
@@ -750,7 +748,7 @@ When either name field holds a value:
 
 ### A code and a name that disagree: sources_disagree
 
-A code does not overrule a name. When a line sends a known `code` with a `text`, `generic_name` or `brand_name` that names a drug outside that item, the line is **not checked**: `status: "unresolved"`, `unresolved_reason: "sources_disagree"`, `sources_disagree: true`. Both readings are in `candidate_sets` and `did_you_mean`. Neither is checked. Show the line as not checked and have the prescriber or pharmacist correct the code or the name.
+In the next version (v1.0.1) a code does not overrule a name. When a line sends a known `code` with a `text`, `generic_name` or `brand_name` that names a drug outside that item, the line is **not checked**: `status: "unresolved"`, `unresolved_reason: "sources_disagree"`, `sources_disagree: true`. Both readings are in `candidate_sets` and `did_you_mean`. Neither is checked. Show the line as not checked and have the prescriber or pharmacist correct the code or the name.
 
 `sources_disagree: true` on a line that **is** resolved means two sources for it list different ingredients (for example `generic_name` and `brand_name`). Show it to the pharmacist.
 
@@ -782,11 +780,11 @@ A name that could be several drugs, which was `no_match` in some cases before, i
 
 ### One alert for one pair: merged_ids
 
-Some tables hold one drug under two ids. When the table marks two ids as the same drug (the same preferred name, or each name listed as an alias of the other), the same two lines get **one** alert for that pair: the most serious grade, then a signed one, then one with specific action text. The alert keeps its own `id` and gains `merged_ids`, the sorted list of the ids folded into it. The field is present only when two or more were folded. Table v1.1.4b marks no two ids this way, so you will not see it with that table.
+Some tables hold one drug under two ids. In the next version (v1.0.1), when the table marks two ids as the same drug (the same preferred name, or each name listed as an alias of the other), the same two lines get **one** alert for that pair: the most serious grade, then a signed one, then one with specific action text. The alert keeps its own `id` and gains `merged_ids`, the sorted list of the ids folded into it. The field is present only when two or more were folded. Table v1.1.4b marks no two ids this way, so you will not see it with that table.
 
 ### form_note wording
 
-When the form of a line is unknown, the alert stays and `form_note` says when it applies. For a pair limited to oral, solid oral or intravenous use, the note names the drug whose form is unknown, where the service can tell which one it is:
+When the form of a line is unknown, the alert stays and `form_note` says when it applies. In the next version (v1.0.1), for a pair limited to oral, solid oral or intravenous use, the note names the drug whose form is unknown, where the service can tell which one it is:
 
 | `form_condition` | The sentence in `form_note` |
 |---|---|
@@ -799,7 +797,7 @@ When the form of a line is unknown, the alert stays and `form_note` says when it
 
 ### The unrecognised-name log (operator how-to)
 
-The operator of the service can have it count the drug names it could not read, so that missing names can be added to a later table. It is **off** unless the environment variable `DDI_UNRECOGNISED_LOG` names a file when the service starts. The library and `ddi-check` never write it.
+In the next version (v1.0.1) the operator of the service can have it count the drug names it could not read, so that missing names can be added to a later table. It is **off** unless the environment variable `DDI_UNRECOGNISED_LOG` names a file when the service starts. The library and `ddi-check` never write it.
 
 **Plain service:**
 
@@ -853,7 +851,7 @@ curl -s "$DDI_URL/v1/health"; echo
 ```
 
 ```text
-{"api_version": "v1", "engine_version": "5.0.1", "loaded_at": "2026-12-07T02:59:24Z", "pairs": 195296, "refuted": false, "service_version": "ddi-api-5.0.1", "signed": 413, "status": "ok", "table_id": "ddi-table-v1.1.9z1-0626e12c", "table_version": "ddi-table-v1.1.9z1-0626e12c"}
+{"api_version": "v1", "engine_version": "1.0.1", "loaded_at": "2026-12-03T09:34:44Z", "pairs": 191776, "refuted": false, "service_version": "ddi-api-1.0.1", "signed": 411, "status": "ok", "table_id": "ddi-table-v1.1.4b-2933a696", "table_version": "ddi-table-v1.1.4b-2933a696"}
 ```
 
 ### GET /v1/version (no key)
@@ -863,10 +861,10 @@ curl -s "$DDI_URL/v1/version"; echo
 ```
 
 ```text
-{"api_version": "v1", "content_sha256": "0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371", "engine_version": "5.0.1", "pack_format": "ddipack-1", "pinned": true, "resolver_version": "5.0.1", "service_version": "ddi-api-5.0.1", "table_id": "ddi-table-v1.1.9z1-0626e12c", "table_sha256": "60604eafe5883ca78aa0c00087247ae5a87d67af0e36ce98485161f4b1888dd3", "table_version": "ddi-table-v1.1.9z1-0626e12c", "v4_data": {"content_sha256": "9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3", "table_id": "ddi-v4data-1-d2822669"}, "v5_data": {"content_sha256": "d90ca35e17b0db403f2c8f466840ccfbab63e41a569707b10c2b46e568150c00", "table_id": "ddi-v5data-1-126abe89"}}
+{"api_version": "v1", "content_sha256": "d6157984611bce6f9282ef1eb98db83549e3bcc8a52991fcf383b0c57fe299fb", "engine_version": "1.0.1", "pack_format": "ddipack-1", "pinned": true, "resolver_version": "1.0.1", "service_version": "ddi-api-1.0.1", "table_id": "ddi-table-v1.1.4b-2933a696", "table_sha256": "5dccd0fd903adbbe141d3f8be134ecd991b2c1b74abcb7a66465bcc8234ea435", "table_version": "ddi-table-v1.1.4b-2933a696"}
 ```
 
-Compare `content_sha256` with the pin published for the table, and the `content_sha256` in `v4_data` and `v5_data` (present only when that pack is loaded) with the pin of each pack. `pinned: false` means the service was started without a pin: testing only. `pinned: true` says only that the table matched *a* pin, so compare the value yourself.
+Compare `content_sha256` with the pin published for the table. `pinned: false` means the service was started without a pin: testing only. `pinned: true` says only that the table matched *a* pin, so compare the value yourself.
 
 ### GET /v1/resolve (key)
 
@@ -916,7 +914,7 @@ An error answer holds `error`, a message, and the four common fields. The messag
 
 | Status | When |
 |---|---|
-| 400 | The request is wrong: not JSON, no `items` list, more than 200 items, an item without `text` or `code` (without any of `text`, `code`, `generic_name`, `brand_name`), a repeated or too long `line_id`, an unknown field, a bad value, JSON nested more than 32 levels, or a chunked body. |
+| 400 | The request is wrong: not JSON, no `items` list, more than 200 items, an item without `text` or `code` (in the next version, v1.0.1: without any of `text`, `code`, `generic_name`, `brand_name`), a repeated or too long `line_id`, an unknown field, a bad value, JSON nested more than 32 levels, or a chunked body. |
 | 401 | Missing or wrong key. |
 | 404 | Unknown path. |
 | 405 | Wrong kind of request for the path. |
@@ -941,7 +939,7 @@ An error answer holds `error`, a message, and the four common fields. The messag
 | `refusing to start: FileNotFoundError: ... keys.json'` | No keys file. | Run step 2. |
 | `refusing to start: ValueError: keys file ... must be mode 0600 ...` | Other users may read the keys file. | `chmod 600 "$HOME/ddi-guide/keys.json"` |
 | `"error": "unauthorized"` (401) | `DDI_KEY` is empty or wrong, perhaps because you opened a new terminal. | Run step 2 again. |
-| `"error": "items[0]: 1 unknown field(s)"` (400) | A field name is misspelt or not in version 5.0.1. | Compare with [Items](#items-what-you-send). |
+| `"error": "items[0]: 1 unknown field(s)"` (400) | A field name is misspelt or not in version 1.0.0. | Compare with [Items](#items-what-you-send). |
 | `"error": "body is not valid JSON"` (400) | A quoting or comma mistake. | Check the JSON text. |
 | `"error": "items is required and must be a list"` (400) | `items` is missing. | Send `{"items": [...]}`. |
 | `"error": "items[1].line_id duplicates an earlier line_id"` (400) | Two lines share an id. | Give each line its own id. |

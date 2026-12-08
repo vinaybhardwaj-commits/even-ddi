@@ -36,7 +36,7 @@ class Round8(unittest.TestCase):
                 "SYNCAPONE": {"carbidopa", "levodopa", "entacapone"}, "TELMAXX": {"telmisartan", "metoprolol"}}
         for t, want in full.items():
             x = self.r._resolve(t)                    # the tiers still never collapse a family to a subset
-            shared_only(self, self.r, t)              # a shared read names every other candidate as unchecked
+            shared_only(self, self.r, t)              # r15g: a shared read names every other candidate as unchecked
             if x["status"] == "resolved":
                 self.assertTrue(names(x) >= want or not (names(x) < want), (t, names(x)))
                 self.assertFalse(names(x) < want, (t, names(x)))       # never a strict subset
