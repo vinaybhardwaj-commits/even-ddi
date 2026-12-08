@@ -41,7 +41,7 @@ class V101(unittest.TestCase):
     def test_stem_does_not_overrule_could_not_check(self):
         for t in ("Amfy Gel", "Alwel 10mg Tablet", "Cap Fole", "Syp Coldex"):
             self.assertUncheckedUnlessOwnRow(t)
-        shared_only(self, self.R, "NEORELAX MR 8MG TAB")     # both candidates hold aceclofenac + thiocolchicoside
+        shared_only(self, self.R, "NEORELAX MR 8MG TAB")     # r15g: both candidates hold aceclofenac + thiocolchicoside
 
     def test_tusq_x_is_never_the_wrong_sibling(self):
         # could-not-check (v1.0.5); a table that fixes the item (v1.1.2) may read the item's own dextromethorphan
@@ -118,7 +118,7 @@ class V101Stems(unittest.TestCase):
                   "MP 250 mg 1-0-1", "A2B 1-0-1 x 5 days", "TMN 1-0-1 X 5 DAYS", "O 1g 1-0-1 x 5 days"):
             r = self.R._resolve(t)                           # no stem picks a set ...
             self.assertEqual((r["status"], r["ingredients"]), ("unresolved", []), (t, r))
-            shared_only(self, self.R, t)                     # ... only what every candidate holds
+            shared_only(self, self.R, t)                     # ... r15g: only what every candidate holds
 
 
 @unittest.skipIf(TABLE is None, "no real table")

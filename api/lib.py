@@ -45,14 +45,17 @@ class Checker:
 
 
 def open_checker(table_path, expect_content_sha256=None, expect_file_sha256=None, no_pin=False,
-                 v4_path=None, v4_expect_content_sha256=None, v5_path=None, v5_expect_content_sha256=None):
+                 v4_path=None, v4_expect_content_sha256=None, v5_path=None, v5_expect_content_sha256=None,
+                 v6_path=None, v6_expect_content_sha256=None):
     """Open a table folder or .ddipack. Raises TableRefused on any refusal (same rules as api.serve:
     a pin is required unless no_pin=True, staging only; env DDI_TABLE_CONTENT_SHA256 / DDI_TABLE_FILE_SHA256 also pin).
     v4_path / v4_expect_content_sha256 (env DDI_V4_PACK / DDI_V4_CONTENT_SHA256): the V4 data pack, same rules.
-    v5_path / v5_expect_content_sha256 (env DDI_V5_PACK / DDI_V5_CONTENT_SHA256): the V5 data pack, same rules."""
+    v5_path / v5_expect_content_sha256 (env DDI_V5_PACK / DDI_V5_CONTENT_SHA256): the V5 data pack, same rules.
+    v6_path / v6_expect_content_sha256 (env DDI_V6_PACK / DDI_V6_CONTENT_SHA256): the V6 data pack, same rules."""
     try:
         svc = load_service(table_path, expect_content_sha256, expect_file_sha256, no_pin,
-                           v4_path, v4_expect_content_sha256, v5_path, v5_expect_content_sha256)
+                           v4_path, v4_expect_content_sha256, v5_path, v5_expect_content_sha256,
+                           v6_path, v6_expect_content_sha256)
     except NoPin as e:
         raise TableRefused(str(e)) from None
     except Exception as e:

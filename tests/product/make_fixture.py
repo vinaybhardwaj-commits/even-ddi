@@ -70,7 +70,7 @@ BRANDS = [("Coumadin 5 mg tablet", "coumadin", "tablet", "oral", ["warfarin"]),
           ("Bactroban ointment", "bactroban", "ointment", "topical", ["mupirocin"]),
           ("Cipro 500 mg tablet", "cipro", "tablet", "oral", ["ciprofloxacin"]),
           ("Dilantin injection", "dilantin", "injection", "iv", ["phenytoin"])]
-RAISED = {("sertraline", "tramadol"): "contraindicated"}  # signed major, exported contraindicated by regulator
+RAISED = {("sertraline", "tramadol"): "contraindicated"}  # signed major, exported contraindicated by regulator ( style)
 NON_DRUG = ["water", "normal saline", "diet", "rest", "physiotherapy"]
 
 

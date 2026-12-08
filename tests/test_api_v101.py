@@ -11,7 +11,7 @@ import unittest
 from api.core import Service
 from api.lib import Checker
 from api.serve import load_service
-from api.unrecognised import ENV_LOG, HEADER, STRING_MAX, UnrecognisedLog, did_you_mean
+from api.unrecognised import ENV_LOG, HEADER, STRING_MAX, UnrecognisedLog, did_you_mean, redact
 from tests import test_api_r5
 from tests.test_api_r5 import _free_port
 from tests.test_api_support import FIXTURE, FakeEngine, FakeResolver, LiveServer, real_table
@@ -243,24 +243,24 @@ class Log(unittest.TestCase):
         self.assertEqual(read_log(self.path), {})
         log.add(["zeta", "alpha", "zeta", "  ", "a\tb\nc d"])
         log.close()
-        self.assertEqual(read_log(self.path), {"zeta": 2, "alpha": 1, "a b c d": 1})
-        self.assertEqual(list(read_log(self.path)), ["a b c d", "alpha", "zeta"])
+        self.assertEqual(read_log(self.path), {redact("zeta"): 2, redact("alpha"): 1, redact("a b c d"): 1})
+        self.assertEqual(list(read_log(self.path)), sorted(redact(s) for s in ("a b c d", "alpha", "zeta")))
         self.assertEqual(stat.S_IMODE(os.stat(self.path).st_mode), 0o600)
         log = self.new()
         log.add(["alpha"])
         log.flush()
-        self.assertEqual(read_log(self.path)["alpha"], 2)
+        self.assertEqual(read_log(self.path)[redact("alpha")], 2)
         self.assertEqual(os.listdir(os.path.dirname(self.path)), ["unrecognised.tsv"])
 
     def test_bounded(self):
         log = self.new(max_strings=2)
         log.add(["a", "b", "c", "a", "c", "x" * 10000])
         log.flush()
-        self.assertEqual(read_log(self.path), {"a": 2, "b": 1})
+        self.assertEqual(read_log(self.path), {redact("a"): 2, redact("b"): 1})
         long = self.new(max_strings=9)
         long.add(["y" * 10000])
         long.flush()
-        self.assertEqual(max(len(s) for s in read_log(self.path)), STRING_MAX)
+        self.assertIn(redact("y" * STRING_MAX), read_log(self.path))
 
     def test_a_foreign_file_is_never_overwritten(self):
         for content in (b'{"keys": []}\n', b"\xff\xfe", (HEADER + "\nnot a row\n").encode()):
@@ -276,9 +276,9 @@ class Log(unittest.TestCase):
         log = self.new(interval=0.05)
         log.add(["later"])
         end = time.time() + 5
-        while time.time() < end and "later" not in read_log(self.path):
+        while time.time() < end and redact("later") not in read_log(self.path):
             time.sleep(0.02)
-        self.assertEqual(read_log(self.path), {"later": 1})
+        self.assertEqual(read_log(self.path), {redact("later"): 1})
 
     def test_server_logs_strings_and_counts_only(self):
         log = self.new()
@@ -294,7 +294,7 @@ class Log(unittest.TestCase):
         self.assertEqual(srv.request("POST", "/v1/check", {"items": [{"text": "unauth"}]}, auth=False)[0], 401)
         self.assertEqual(srv.request("GET", "/v1/resolve?q=qqresolve&code=CODE-SECRET")[0], 200)
         self.assertEqual(srv.request("GET", "/v1/resolve?q=aspirin")[0], 200)
-        want = {"wafarin": 2, "qqpart": 1, "qqgeneric": 1, "qqbrand": 1, "qqresolve": 1}
+        want = {redact(k): v for k, v in {"wafarin": 2, "qqpart": 1, "qqgeneric": 1, "qqbrand": 1, "qqresolve": 1}.items()}
         log.flush()                     # a count is taken before its answer is sent
         self.assertEqual(read_log(self.path), want)
 
@@ -346,7 +346,7 @@ class ServeEnv(unittest.TestCase):
         self.assertFalse(os.path.exists(path))
         self.run_once(path)
         self.run_once(path)
-        self.assertEqual(read_log(path), {"xqzzyplugh": 2})
+        self.assertEqual(read_log(path), {redact("xqzzyplugh"): 2})
 
     def test_refuses_a_foreign_file(self):
         import subprocess

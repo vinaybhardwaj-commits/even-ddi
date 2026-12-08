@@ -55,17 +55,17 @@ class R17b(unittest.TestCase):
                                 self.assertIn("major", [a["grade"] for a in al])
 
     def test_rule6_other_mouth_routes_with_coingredient_alert(self):
-        # REFUTATION list: routes Oromucosal / Mouth wash with menthol/linseed/hypromellose alert (as on.
-        # Clotrimazole ALONE on those routes is NOT a troche/lozenge: it stays silent, unchanged by.
+        # REFUTATION list: routes Oromucosal / Mouth wash with menthol/linseed/hypromellose alert (as on r17).
+        # Clotrimazole ALONE on those routes is NOT a troche/lozenge: it stays silent, unchanged by r17b.
         for e, ids in self.engines():
             for r in ("Oromucosal", "Mouth wash"):
                 for p in ("tacrolimus", "sirolimus"):
                     for order in (0, 1):
                         for co in ("menthol", "linseed oil", "hypromellose"):
                             with self.subTest(table=e.table_id, route=r, p=p, co=co, order=order):
-                                # merge: with form_source 'request' the structured-route rule ignores co-ingredients with no pair rows
+                                # r19 merge: with form_source 'request' the structured-route rule ignores co-ingredients with no pair rows
                                 # (menthol, linseed oil, hypromellose), so the line is local and, being no troche/lozenge, silent.
-                                # Without a structured source (none) the alert is kept as on.
+                                # Without a structured source (none) the alert is kept as on r17.
                                 self.assertTrue(self.alerted(e, ln("A", [ids["clotrimazole"], ids[co]], "", r, "none"), ln("B", [ids[p]], "tablet", "oral"), order))
                         with self.subTest(table=e.table_id, route=r, p=p, alone=True, order=order):
                             self.assertFalse(self.alerted(e, ln("A", [ids["clotrimazole"]], "", r), ln("B", [ids[p]], "tablet", "oral"), order))

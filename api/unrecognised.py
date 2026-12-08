@@ -3,6 +3,7 @@
 Neither is ever read by the check: the candidates are copied out of the resolver's answer for the client to show,
 and the log is written for the operator.
 """
+import hashlib
 import os
 import sys
 import threading
@@ -57,6 +58,12 @@ def clean(s):
     return " ".join(s.split())[:STRING_MAX].rstrip()
 
 
+def redact(s):
+    """Text that stays out of every log: a sha256 prefix (12 hex) and the length, never the text."""
+    s = s if isinstance(s, str) else str(s or "")
+    return "sha256:%s len=%d" % (hashlib.sha256(s.encode("utf-8", "replace")).hexdigest()[:12], len(s))
+
+
 class UnrecognisedLog:
     """Counts of unrecognised strings, kept in memory and written to `path` as `count<TAB>string`, sorted by string
     (the order therefore says nothing about which strings arrived together). The file is replaced atomically, mode
@@ -108,6 +115,7 @@ class UnrecognisedLog:
                 s = clean(s)
                 if not s:
                     continue
+                s = redact(s)
                 full = False
                 with self._lock:
                     if s in self._counts:

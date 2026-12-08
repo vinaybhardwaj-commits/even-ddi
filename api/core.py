@@ -16,9 +16,13 @@ from engine.emit import scrub
 from engine.public import publish
 from engine.v4 import DOSE_UNITS, ITEM_FIELDS, RELEASES, RULE_ROUTES, Layers, dose_notes, not_loaded
 from engine.v5 import Layer as ProductLayer, not_loaded as v5_not_loaded
+from engine.v6 import Layer as V6Layer, not_loaded as v6_not_loaded
+from resolver import v6n
+from engine import condx
+from engine.rxfields import parse_med, _ALIASES as _RX_ALIASES
 
 from . import API_VERSION, SERVICE_VERSION
-from .unrecognised import STRING_MAX, did_you_mean
+from .unrecognised import STRING_MAX, did_you_mean, redact
 
 MAX_ITEMS = 200
 SPELLING_LOOKUPS_MAX = 200  # extra resolver reads per request, made only to fill did_you_mean
@@ -33,8 +37,10 @@ ITEM_STATUSES = ("active", "prn", "stopped", "planned", "held")
 LINE_ID_MAX = 128
 _ISO_DATE = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})", re.ASCII)
 _ISO_DATETIME = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})T([01][0-9]|2[0-3]):([0-5][0-9])(:[0-5][0-9])?(Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])?", re.ASCII)
+_SP_DT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]{1,9})?)?", re.ASCII)
+_DOSE_NUM = re.compile(r"\s*([0-9]+(?:\.[0-9]+)?)\s*", re.ASCII)
 ALERT_ID_RECIPE = 2
-_OPTION_KEYS = {"min_grade", "include_minor", "v4", "v5"}
+_OPTION_KEYS = {"min_grade", "include_minor", "v4", "v5", "v6"}
 ALERT_GRADES = ("contraindicated", "major", "moderate")  # minor is information, not an alert
 RECORD_LISTS = ("alerts", "information", "ungraded_pairs", "suppressed_pairs")  # the lists of interaction records
 _OPTIONAL_STR = ("code", "form", "route", "dose")
@@ -42,6 +48,121 @@ _NAME_FIELDS = ("generic_name", "brand_name")  # the two name fields of an EMR l
 
 
 MAX_DEPTH = 32
+
+_CATALOG = []
+
+
+def _catalog():
+    """The Even catalog map, loaded once; None when its file is missing."""
+    if not _CATALOG:
+        try:
+            from resolver.catalog import Catalog
+            _CATALOG.append(Catalog.load())
+        except Exception:
+            _CATALOG.append(None)
+    return _CATALOG[0]
+
+
+_FORMCAT = []
+
+
+def _formcat():
+    """The agreed release types of catalog products, loaded once from DDI_FORMULATION_CATALOG; None when not supplied."""
+    if not _FORMCAT:
+        try:
+            _FORMCAT.append(condx.FormCatalog.load())
+        except Exception:
+            _FORMCAT.append(None)
+    return _FORMCAT[0]
+
+
+_NULL_WORDS = {"none", "nil", "null", "nan", "na", "n/a", "n.a.", "n.a", "-", "--", "---", "\u2013", "\u2014", "\u2212", "none.", "nil.", "not applicable", "no value", "nothing", "."}
+_NULL_TOKEN = re.compile(r"(?<![\w])(?:none|nil)(?![\w])", re.I)
+
+
+def _null_values(it):
+    """ (V6 requests only): "None", "nil" and "-" are no value, never a medicine. A name or text field that is only such a word is
+    removed; a standalone "none" or "nil" inside a longer text is taken out of it. -> (item, reason or None); a reason means the line holds
+    no medicine at all and is skipped with a note."""
+    names = ("text", "generic_name", "brand_name") + tuple(k for ks in _RX_ALIASES.values() for k in ks) + ("uid", "drug_code", "code")
+    it, seen = dict(it), []
+    for k in names:
+        v = it.get(k)
+        if isinstance(v, str) and "&" in v and k in ("text", "generic_name", "brand_name", "dose", "strength", "dosage", "frequency", "route", "form"):
+            v = __import__("html").unescape(v)   # an HTML entity ("&nbsp;", "&amp;") is the character it stands for
+            it[k] = v
+        if isinstance(v, str):
+            t = " ".join(v.split())
+            if t.casefold() in _NULL_WORDS or (t and not re.search(r"[^\W_]", t)):
+                it.pop(k)
+                seen.append(t[:12])
+            elif k in ("text", "generic_name", "brand_name") and _NULL_TOKEN.search(t):
+                rest = " ".join(_NULL_TOKEN.sub(" ", t).split())
+                if rest:
+                    it[k] = rest
+                else:
+                    it.pop(k)
+                seen.append(t[:12])
+    ident = ("text", "generic_name", "brand_name", "uid", "drug_code", "code") + tuple(_RX_ALIASES["generic"]) + tuple(_RX_ALIASES["brand"])
+    if seen and not any(isinstance(it.get(k), str) and it[k].strip() for k in ident):
+        return it, "/".join(sorted(set(seen)))
+    return it, None
+
+
+def _pulse_fields(it, rec):
+    """/ (V6 requests only): EMR medicine fields. The catalog id (uid, drug_code) is used first, then the
+    generic, then the brand, then the free text. The dose comes from rxfields.parse_med and never overrides daily_dose."""
+    keys = {k for names in _RX_ALIASES.values() for k in names} | {"uid"}
+    if not any(it.get(k) not in (None, "") for k in keys - {"route", "frequency", "dose"}):
+        return
+    f = {k: it.get(k) for k in keys}
+    if not (it.get("generic_name") or "").strip():
+        g = next((str(it[k]).strip() for k in _RX_ALIASES["generic"] if isinstance(it.get(k), str) and it[k].strip()), None)
+        if g:
+            rec["generic_name"] = g
+    if not (it.get("brand_name") or "").strip():
+        b = next((str(it[k]).strip() for k in _RX_ALIASES["brand"] if isinstance(it.get(k), str) and it[k].strip()), None)
+        if b:
+            rec["brand_name"] = b
+    cat = _catalog() if (it.get("uid") or it.get("drug_code")) else None
+    if cat is not None:
+        # the catalog id is read first, then the generic, the brand and the text. A catalog row with no generic leaves the fields as they are.
+        try:
+            r = cat.lookup({"uid": it.get("uid"), "drug_code": it.get("drug_code"), "strength": it.get("strength")})
+        except Exception:
+            r = None
+        if r and r.get("status") == "resolved":
+            cg = " + ".join(i["name"] for i in r["ingredients"])
+            if rec.get("generic_name") and re.sub(r"[^a-z0-9]+", "", rec["generic_name"].lower()) != re.sub(r"[^a-z0-9]+", "", cg.lower()):
+                rec["generic_not_used"] = rec["generic_name"][:60]
+            rec["generic_name"] = cg
+            rec["catalog_via"] = r["via"]
+    st_ = next((str(it[k]).strip() for k in _RX_ALIASES["strength"] if isinstance(it.get(k), str) and it[k].strip()), None)
+    if st_:
+        rec["strength_text"] = st_   # the brand is read with its strength, as the same text would be
+    # the duration field and the catalog's agreed release type, for the condition tables
+    dur = next((str(it[k]).strip() for k in _RX_ALIASES["duration"] if isinstance(it.get(k), str) and it[k].strip()), None)
+    if dur:
+        try:
+            d_days = parse_med({"duration": dur}).get("duration_days")
+        except Exception:
+            d_days = None
+        rec["duration_days"], rec["duration_open"], rec["duration_prn"] = condx.duration_facts(dur, d_days)
+    if rec.get("release") is None:
+        fc = _formcat()
+        if fc is not None:
+            rel = fc.release(it.get("uid"), it.get("drug_code"), next((str(it[k]).strip() for k in _RX_ALIASES["brand"] if isinstance(it.get(k), str) and it[k].strip()), None))
+            if rel:
+                rec["release"], rec["release_from_catalog"] = rel, True
+    if rec.get("daily_dose") is None and not rec.get("daily_dose_bad"):
+        try:
+            m = parse_med({k: v for k, v in f.items() if v is not None})
+        except Exception:
+            m = None
+        if m and m.get("n_ingredients") == 1 and m["daily_amounts"] and isinstance(m["daily_amounts"][0], (int, float)) and not isinstance(m["daily_amounts"][0], bool) and m["daily_amounts"][0] > 0 and m["ingredients"][0].get("amount_unit") == "mg":
+            pass   # a daily dose worked out from free-text EMR fields is not stored as daily_dose
+        elif m and (m.get("reasons") or (m.get("daily_amounts") and m["daily_amounts"][0] is None)):
+            rec["dose_fields_unread"] = "; ".join(str(x) for x in (m.get("reasons") or ["daily dose not worked out"]))[:120]
 
 
 def _too_deep(raw):
@@ -88,9 +209,15 @@ def _valid_text(obj):
     return True
 
 
+_ISO_DATETIME_FRAC = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})T([01][0-9]|2[0-3]):([0-5][0-9])(:[0-5][0-9](?:\.[0-9]{1,9})?)?(Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])?", re.ASCII)
+_V6REQ = __import__("threading").local()
+
+
 def _iso_ok(v):
     """True for an ISO 8601 date YYYY-MM-DD or date-time YYYY-MM-DDThh:mm[:ss][Z|+hh:mm] (a real calendar date)."""
     m = _ISO_DATE.fullmatch(v) or _ISO_DATETIME.fullmatch(v)
+    if not m and getattr(_V6REQ, "on", False):
+        m = _ISO_DATETIME_FRAC.fullmatch(v)   # fractional seconds (JavaScript toISOString) are read on the V6 path only
     if not m:
         return False
     try:
@@ -184,7 +311,7 @@ def _count_table(table_dir):
 
 
 class Service:
-    def __init__(self, resolver, engine, table_dir=None, info=None, v4_data=None, v5_data=None):
+    def __init__(self, resolver, engine, table_dir=None, info=None, v4_data=None, v5_data=None, v6_data=None):
         """info: optional dict engine_version, resolver_version, table_sha256, content_sha256, pack_format."""
         if resolver.table_id != engine.table_id:
             raise ValueError("resolver and engine loaded different tables")
@@ -196,6 +323,8 @@ class Service:
         self.layers = None if v4_data is None else Layers(v4_data, merged=getattr(engine, "merged", None))
         # None: started without the V5 data pack, same rule
         self.products = None if v5_data is None else ProductLayer(v5_data, resolver, engine)
+        # None: started without the V6 data pack, same rule
+        self.v6 = None if v6_data is None else V6Layer(v6_data)
         self.table_id = engine.table_id
         self.refuted = bool(engine.refuted)
         self.engine_version = info.get("engine_version", "unversioned")
@@ -234,6 +363,8 @@ class Service:
                                                                "content_sha256": self.layers.content_sha256}})
         if self.products is not None:  # present only when that pack is loaded
             d["v5_data"] = {"table_id": self.products.table_id, "content_sha256": self.products.content_sha256}
+        if self.v6 is not None:  # present only when that pack is loaded
+            d["v6_data"] = {"table_id": self.v6.table_id, "content_sha256": self.v6.content_sha256}
         return d
 
     def error(self, message, **extra):
@@ -255,7 +386,7 @@ class Service:
         d = self.base()
         d["resolved"] = r
         info = {"n_items": 1, "n_resolved": 0 if un else 1, "n_unresolved": 1 if un else 0,
-                "unresolved": [(q or code or "")[:LOG_NAME_MAX]] if un else [],
+                "unresolved": [redact(q or code or "")] if un else [],
                 "unrecognised": [q] if un and q else []}
         return 200, d, info
 
@@ -267,9 +398,31 @@ class Service:
         try:
             def no_const(c):
                 raise ValueError(c)
-            body = json.loads(raw.decode("utf-8"), parse_constant=no_const)
+            dups, v6vals = [], []
+
+            def pairs(ps):
+                d = {}
+                for k_, v_ in ps:
+                    if k_ == "v6":
+                        v6vals.append(v_)
+                    if k_ in d and len(dups) < 5:
+                        dups.append(k_)
+                    d[k_] = v_
+                return d
+            text = raw.decode("utf-8")
+            bom = text.startswith("\ufeff")
+            if bom:
+                text = text[1:]   # a UTF-8 byte order mark is ignored on the V6 path (RFC 8259 section 8.1 allows it)
+            body = json.loads(text, parse_constant=no_const, object_pairs_hook=pairs)
         except (UnicodeDecodeError, ValueError, RecursionError):
             raise BadRequest("body is not valid JSON")
+        v6on = any(v_ not in (None, False, 0, "") for v_ in v6vals)
+        _V6REQ.on = v6on
+        if bom and not v6on:
+            raise BadRequest("body is not valid JSON")
+        if dups and v6on:
+            # a repeated key is never settled by taking one copy (the last would silently win). On the V6 path the request is refused and the key named.
+            raise BadRequest("the JSON key %s is repeated; neither copy was used, send it once" % ", ".join(repr(x)[:40] for x in sorted(set(dups))))
         if not _valid_text(body):
             raise BadRequest("invalid text")
         if not isinstance(body, dict):
@@ -293,6 +446,7 @@ class Service:
         include_minor = False
         v4 = False
         v5 = False
+        v6 = False
         if opts is not None:
             if not isinstance(opts, dict):
                 raise BadRequest("options must be an object")
@@ -311,13 +465,21 @@ class Service:
             v5 = opts.get("v5", False)
             if not isinstance(v5, bool):
                 raise BadRequest("options.v5 must be true or false")
-        clean, seen = [], set()
+            v6 = opts.get("v6", False)
+            if not isinstance(v6, bool):
+                raise BadRequest("options.v6 must be true or false")
+        clean, seen, pre_notes = [], set(), []
         for i, it in enumerate(items):
             if not isinstance(it, dict):
                 raise BadRequest("items[%d] must be an object" % i)
+            if v6:
+                it, skip = _null_values(it)
+                if skip:
+                    pre_notes.append("items[%d] held no medicine value (%s); it was not read as a medicine and was not checked." % (i, skip))
+                    continue
             # the v4 line facts are fields only of a request that asks for the layers
             extra = sorted(set(it) - (_ITEM_KEYS if v4 else _ITEM_KEYS.difference(ITEM_FIELDS)))
-            if extra:
+            if extra and not v6:
                 raise BadRequest("items[%d]: %d unknown field(s)" % (i, len(extra)))
             text = it.get("text")
             code = it.get("code")
@@ -327,6 +489,8 @@ class Service:
                 if it.get(k) is not None and not isinstance(it.get(k), str):
                     raise BadRequest("items[%d].%s must be a string or null" % (i, k))
             has_name = any((it.get(k) or "").strip() for k in _NAME_FIELDS)
+            if v6 and not has_name:
+                has_name = any(isinstance(it.get(k), str) and it[k].strip() for k in _RX_ALIASES["generic"] + _RX_ALIASES["brand"] + ("uid", "drug_code"))
             if text is None and not (isinstance(code, str) and code.strip()) and not has_name:
                 raise BadRequest("items[%d] needs text, code, generic_name or brand_name" % i)
             lid = it.get("line_id", "L%d" % i)
@@ -347,16 +511,42 @@ class Service:
                     raise BadRequest("items[%d].%s must be a string or null" % (i, k))
                 rec[k] = v
             st = it.get("status")
+            if v6 and isinstance(st, str) and st.strip().lower() in ITEM_STATUSES:
+                st = st.strip().lower()      # C1: V6 path reads "Active" / " ACTIVE " as active
             if st is not None and st not in ITEM_STATUSES:  # also rejects non-strings
                 raise BadRequest("items[%d].status must be one of %s" % (i, ", ".join(ITEM_STATUSES)))
             rec["status"] = st
             for k in ("start", "stop"):
                 v = it.get(k)
+                if v6 and isinstance(v, str) and _SP_DT.fullmatch(v):
+                    v = v[:10] + "T" + v[11:]    # C1: V6 path reads "YYYY-MM-DD HH:MM[:SS]" as the T form
                 if v is not None and not (isinstance(v, str) and _iso_ok(v)):
                     raise BadRequest("items[%d].%s must be an ISO 8601 date or date-time" % (i, k))
                 rec[k] = v
-            # optional facts of the line, used only by the v4 layers
+            # optional facts of the line, used only by the v4 layers (and by V6, which reads them leniently)
             prn, release, dose, unit = it.get("prn"), it.get("release"), it.get("daily_dose"), it.get("dose_unit")
+            if v6 and not v4:
+                if not isinstance(prn, bool):
+                    prn = None
+                if release not in RELEASES:
+                    release = None
+                if isinstance(dose, str) and _DOSE_NUM.fullmatch(dose):
+                    dose = float(dose)           # C1 dose rule: a numeric string is a number
+                    if isinstance(unit, str) and unit.strip().lower() == "g":
+                        unit = "mg"; dose = dose * 1000.0
+                elif isinstance(dose, (int, float)) and not isinstance(dose, bool) and isinstance(unit, str) and unit.strip().lower() == "g":
+                    unit = "mg"; dose = dose * 1000.0   # C1 dose rule: g is converted to mg
+                if isinstance(dose, bool) or not isinstance(dose, (int, float)) or not 0 < dose < 1e9:
+                    rec["daily_dose_bad"] = None if dose is None else str(dose)[:30]
+                    dose = None
+                if not (isinstance(unit, str) and unit.strip().lower() in DOSE_UNITS):
+                    unit = None
+            if v6 and release is None and isinstance(text, str) and re.search(r"(?<![a-z0-9])immediate[\s-]+release(?![a-z0-9])", text, re.I) \
+                    and not re.search(r"(?<![a-z0-9])(?:extended|modified|controlled|sustained|delayed)[\s-]+release(?![a-z0-9])", text, re.I):
+                release = "immediate"       # C1: the words "immediate release" in the text are the release fact
+            if v6:
+                fr = it.get("frequency")
+                rec["frequency"] = fr[:400] if isinstance(fr, str) else None   # a long frequency is read in full
             if prn is not None and not isinstance(prn, bool):
                 raise BadRequest("items[%d].prn must be true, false or null" % i)
             if release is not None and release not in RELEASES:
@@ -368,9 +558,43 @@ class Service:
                 raise BadRequest("items[%d].dose_unit must be mg or microgram" % i)
             rec.update(prn=True if prn is None and st == "prn" else prn, release=release, daily_dose=dose,
                        dose_unit=None if unit is None else DOSE_UNITS[unit.strip().lower()])
+            if v6:
+                _pulse_fields(it, rec)
             clean.append(rec)
         return {"items": clean, "min_grade": min_grade, "include_minor": include_minor, "client_ref": cref,
-                "context": ctx, "context_present": ctx is not None, "v4": v4, "v5": v5}
+                "context": ctx, "context_present": ctx is not None, "v4": v4, "v5": v5, "v6": v6, "pre_notes": pre_notes}
+
+    def _v6_groups(self, it, r, ings, req, named):
+        """ (V6 path): two different medicines named on one line are two lines, never one merged line. A line whose name fields disagree
+        (generic against brand, catalog against brand), or whose free text names a medicine its name fields do not, is split into one line per
+        source; the answer says so. -> list of ingredient lists (one when nothing disagrees)."""
+        try:
+            groups = []
+            if r.get("sources_disagree") and len({i.get("match") for i in ings}) > 1:
+                for mt in ("generic_name", "brand_name"):
+                    g = [i for i in ings if i.get("match") == mt]
+                    if g:
+                        groups.append(g)
+            else:
+                groups.append(ings)
+            txt = (it.get("text") or "").strip()
+            if named and txt:
+                rt = dict(self.resolver.resolve(txt, code=None, form=it["form"], route=it["route"]))
+                have = {i["mol_id"] for i in ings}
+                extra = [i for i in (rt.get("ingredients") or []) if i["mol_id"] not in have] if rt.get("status") == "resolved" else []
+                if extra and not (have <= {i["mol_id"] for i in rt.get("ingredients") or []}):
+                    groups.append(extra)
+                elif extra and rt.get("status") == "resolved":
+                    groups.append(extra)
+            if len(groups) > 1:
+                req.setdefault("pre_notes", []).append(
+                    "line %s names more than one medicine in its fields (%s); they were checked as separate lines (%s), so a pair between them is checked, and a dose written on the line was not attributed to any of them." % (
+                        it["line_id"], " | ".join(" + ".join(str(i.get("name")) for i in g) for g in groups),
+                        ", ".join(it["line_id"] if k == 0 else "%s~%d" % (it["line_id"], k + 1) for k in range(len(groups)))))
+                return groups
+        except Exception:
+            pass
+        return [ings]
 
     def _has_rows(self):
         """Fallback when the resolver gives no has_pairs: molecules with any table row."""
@@ -474,6 +698,10 @@ class Service:
             return 400, self.error("bad request"), info
         items, min_grade = req["items"], req["min_grade"]
         info.update(client_ref=req["client_ref"], context_present=req["context_present"], n_items=len(items))
+        with v6n.active(req["v6"]):  # the name rescue is a V6-path change only
+            return self._check_body(req, items, min_grade, t0, info)
+
+    def _check_body(self, req, items, min_grade, t0, info):
         try:
             resolved, unresolved, lines, nodata, unrecognised = [], [], [], [], []
             lookups = [SPELLING_LOOKUPS_MAX]
@@ -481,9 +709,12 @@ class Service:
             for it in items:
                 named = any((it.get(k) or "").strip() for k in _NAME_FIELDS)
                 if named:  # a resolver without resolve_fields fails the request: a name field is never silently dropped
+                    kw = {}
+                    if req["v6"] and it.get("strength_text") and (it.get("brand_name") or "").strip():
+                        kw["brand_text"] = (it["brand_name"].strip() + " " + it["strength_text"]).strip()
                     r = dict(self.resolver.resolve_fields(it["text"], code=it["code"], form=it["form"], route=it["route"],
                                                           generic_name=it.get("generic_name"),
-                                                          brand_name=it.get("brand_name")))
+                                                          brand_name=it.get("brand_name"), **kw))
                 else:
                     r = dict(self.resolver.resolve(it["text"], code=it["code"],
                                                    form=it["form"], route=it["route"]))
@@ -500,18 +731,24 @@ class Service:
                 if r.get("status") == "resolved":
                     ings = r.get("ingredients") or []
                     f_form, f_route, f_src = self.line_form_fields(r, it)
-                    lines.append({"line_id": it["line_id"], "ingredients": ings,
-                                  "form": f_form, "route": f_route, "form_source": f_src,
-                                  # the words written about the line, read only for the topical cap (engine.caps)
-                                  "written": [it.get(k) for k in ("text", "brand_name", "generic_name", "form")],
-                                  # a line with a part left unchecked may be a combination: its dose is nobody's
-                                  "dose": None if r.get("unchecked_parts") else it["dose"],
-                                  "geri": {"prn": it["prn"], "release": it["release"],
-                                           "daily_dose": None if r.get("unchecked_parts") else it["daily_dose"],
-                                           "dose_unit": it["dose_unit"],
-                                           "start_date": it["start"][:10] if it["start"] else None,
-                                           "route": (it["route"] or "").strip().lower()
-                                           if (it["route"] or "").strip().lower() in RULE_ROUTES else None}})
+                    if req["v6"] and it.get("generic_not_used"):
+                        req.setdefault("pre_notes", []).append("line %s: the generic %r was not used: the catalog id names %s (the catalog id is read first)." % (
+                            it["line_id"], it["generic_not_used"], " + ".join(i.get("name") or "?" for i in ings)))
+                    groups = self._v6_groups(it, r, ings, req, named) if req["v6"] else [ings]
+                    for gi, gings in enumerate(groups):
+                        lines.append({"line_id": it["line_id"] if gi == 0 else "%s~%d" % (it["line_id"], gi + 1), "ingredients": gings,
+                                      "form": f_form, "route": f_route, "form_source": f_src,
+                                      **({"item_id": it["line_id"], "split": True} if len(groups) > 1 else {}),
+                                      # the words written about the line, read only for the topical cap (engine.caps)
+                                      "written": [it.get(k) for k in ("text", "brand_name", "generic_name", "form")],
+                                      # a line with a part left unchecked may be a combination: its dose is nobody's
+                                      "dose": None if (r.get("unchecked_parts") or len(groups) > 1) else it["dose"],
+                                      "geri": {"prn": it["prn"], "release": it["release"],
+                                               "daily_dose": None if (r.get("unchecked_parts") or len(groups) > 1) else it["daily_dose"],
+                                               "dose_unit": it["dose_unit"],
+                                               "start_date": it["start"][:10] if it["start"] else None,
+                                               "route": (it["route"] or "").strip().lower()
+                                               if (it["route"] or "").strip().lower() in RULE_ROUTES else None}})
                     for ing in ings:
                         hp = ing.get("has_pairs")
                         if hp is None:
@@ -606,6 +843,14 @@ class Service:
                     a["alert_id"] = alert_id(a, info_by_line)
                 v5["table_alerts"] = [publish(a) for a in v5["table_alerts"]]
                 out["v5"] = scrub(v5)
+            # additive: patient- and dose-aware layer, apart from every interaction list; only when asked
+            if req["v6"] and self.v6 is None:
+                out["v6"] = v6_not_loaded()
+            elif req["v6"]:
+                out["v6"] = scrub(self.v6.check(items, lines, req["context"], base_alerts=alerts,
+                                                 unread_lines=[u.get("line_id") for u in unresolved]))
+                if req.get("pre_notes") and isinstance(out["v6"].get("notes"), list):
+                    out["v6"]["notes"].extend(req["pre_notes"])
             needed = {}
             for a in advice:
                 if a["needs"]:
@@ -620,7 +865,7 @@ class Service:
         for a in alerts:
             by_grade[a["grade"]] = by_grade.get(a["grade"], 0) + 1
         info.update(n_resolved=len(lines), n_unresolved=len(unresolved), alerts_by_grade=by_grade,
-                    unresolved=[u["text"][:LOG_NAME_MAX] for u in unresolved],
+                    unresolved=[redact(u["text"]) for u in unresolved],
                     no_data=sorted({(n["name"] or "")[:LOG_NAME_MAX] for n in nodata}),
                     no_row_pairs=[list(p) for p in nrp[:LOG_PAIRS_MAX]],
                     no_row_pairs_total=len(nrp),

@@ -203,7 +203,9 @@ class TestClientRefContextLog(Base):
         self.assertEqual(rec["client_ref"], "ref:7")
         self.assertEqual((rec["n_items"], rec["n_resolved"], rec["n_unresolved"], rec["status"]), (5, 4, 1, 200))
         self.assertEqual(rec["alerts_by_grade"], {"major": 1})
-        self.assertEqual(rec["unresolved"], ["SecretDrugName xyz"])
+        from api.unrecognised import redact
+        self.assertEqual(rec["unresolved"], [redact("SecretDrugName xyz")])
+        self.assertNotIn("SecretDrugName", slurp(self.srv.logpath))
         self.assertEqual(rec["no_data"], ["dabigatran"])
         self.assertIn("latency_ms", rec)
         self.assertIn("ts", rec)
@@ -216,7 +218,7 @@ class TestClientRefContextLog(Base):
 
     def test_unresolved_names_truncated_80(self):
         self.check({"items": [{"text": "q" * 300}]})
-        self.assertEqual(self.srv.log_lines()[-1]["unresolved"], ["q" * 80])
+        self.assertEqual(self.srv.log_lines()[-1]["unresolved"], ["sha256:%s len=300" % __import__("hashlib").sha256(("q" * 300).encode()).hexdigest()[:12]])
 
     def test_error_requests_logged_without_content(self):
         self.check({"items": [{"text": "LEAKME", "bogus": 1}]})

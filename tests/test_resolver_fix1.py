@@ -110,7 +110,7 @@ class Fix2(unittest.TestCase):
     def test_nit_mouthwash_is_a_form(self):
         x = self.r.resolve("Chlorhexidine mouthwash")
         self.assertNotIn("mouthwash", [i["name"].lower() for i in x["ingredients"]])
-        self.assertEqual(self.r.resolve("Paracetamol mouthwash")["form"], "mouthwash")  # the exact list phrase
+        self.assertEqual(self.r.resolve("Paracetamol mouthwash")["form"], "mouthwash")  # r7: the exact list phrase
 
 
 class Fix2Item6(unittest.TestCase):

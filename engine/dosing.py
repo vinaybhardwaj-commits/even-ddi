@@ -72,7 +72,7 @@ def cockcroft_gault(age_years, weight_kg, serum_creatinine_mgdl, sex):
     return max(kidney.cockcroft_gault_raw(age_years, weight_kg, serum_creatinine_mgdl, sex), 0.0)
 
 
-def parse_context(ctx, layers=False):
+def parse_context(ctx, layers=False, v6=False):
     """-> (patient dict, notes). A value that cannot be used is named in the notes, never guessed and never
     a reason to refuse the request. Values are not echoed in notes."""
     p, notes = {}, []
@@ -123,7 +123,7 @@ def parse_context(ctx, layers=False):
                     notes.append("The serum creatinine date is shown; how old it is was not judged.")
                 else:
                     bad("serum_creatinine date")
-    _parse_other(given, p, notes, bad)
+    _parse_other(given, p, notes, bad, v6)
     if "child_pugh" in given:
         v = given["child_pugh"]
         if isinstance(v, str) and v.strip().upper() in ("A", "B", "C"):
@@ -161,7 +161,7 @@ def _date_ok(v):
     return True
 
 
-def _parse_other(given, p, notes, bad):
+def _parse_other(given, p, notes, bad, v6=False):
     """Diagnoses and vitals: read and counted. No rule uses them (nor potassium or sodium) yet."""
     if "diagnoses" in given:
         got, v = [], given["diagnoses"]
@@ -169,9 +169,15 @@ def _parse_other(given, p, notes, bad):
             bad("diagnoses")
         else:
             wrong = 0
+            diff = 0
             for d in v:
                 if isinstance(d, str):
                     d = {"text": d}
+                if v6 and isinstance(d, dict) and any(str(d.get(k_)).strip().lower() not in ("", "none", "false", "no", "n", "0", "null")
+                                               for k_ in ("is_differential_diagnosis", "is_differential", "differential", "differential_diagnosis")
+                                               if d.get(k_) is not None):
+                    diff += 1   # a differential diagnosis is a possibility, not a diagnosis: it decides nothing (, v6-cond)
+                    continue
                 code = d.get("code") if isinstance(d, dict) else None
                 text = d.get("text") if isinstance(d, dict) else None
                 code = code.strip().upper() if isinstance(code, str) else ""
@@ -183,6 +189,8 @@ def _parse_other(given, p, notes, bad):
                 elif not (isinstance(d, dict) and d.get("code")):
                     wrong += 1
             p["diagnoses"] = got
+            if diff:
+                notes.append("%d diagnosis entr%s flagged as a differential diagnosis %s not used." % (diff, "y" if diff == 1 else "ies", "was" if diff == 1 else "were"))
             if wrong:
                 notes.append("%d diagnosis entry or code could not be read." % wrong)
     if "vitals" in given:

@@ -1,4 +1,4 @@
-STATUS: v5.0.1 with table ddi-table-v1.1.9z1-0626e12c, V4 data pack ddi-v4data-1-d2822669 and V5 data pack ddi-v5data-1-126abe89, for integration and testing only.
+STATUS: v1.0.1 with table ddi-table-v1.1.4b-2933a696, for integration and testing only. The last released version is v1.0.0, with table ddi-table-v1.0.5-be889b9e.
 
 # DDI checker
 
@@ -11,13 +11,13 @@ A drug-drug interaction (DDI) is a pair of medicines that can cause harm when ta
 
 | I want to... | Open |
 |---|---|
-| **See it working on my own computer (about 5 minutes).** | **[DEMO.md](DEMO.md)** |
+| **Next version: see it working on my own computer (about 5 minutes).** The released v1.0.0 does not have the demo command yet. | **[DEMO.md](DEMO.md)** |
 | **Know what is wrong in this release** | **[KNOWN-ISSUES.md](KNOWN-ISSUES.md)** |
 | Try the service on a Linux computer | [Quick start](#quick-start-the-service), below |
 | Install it for another system to call | [docs/INSTALL.md](docs/INSTALL.md) |
 | Run it for real users | [docs/HOSTING.md](docs/HOSTING.md) |
 
-**v5.0.1 is for integration and testing. Do not switch it on for live prescribing until KNOWN-ISSUES.md is empty.**
+**v1.0.0 and v1.0.1 are for integration and testing. Do not switch either on for live prescribing until KNOWN-ISSUES.md is empty.**
 
 **No alert does not mean safe.** Lines the checker could not check are listed. Your system must show them.
 
@@ -34,8 +34,7 @@ A drug-drug interaction (DDI) is a pair of medicines that can cause harm when ta
 ## What it is not
 
 - It does **not** check dose or heart rhythm. Kidney, liver and age statements from labels are shown as `dose_advice` for some medicines only; potassium, sodium, diagnoses and vitals are accepted and not used.
-- Allergies, pregnancy, lactation and older-age criteria are checked only by the unreviewed V4 layers ([docs/V4.md](docs/V4.md)), and only when a request asks for them (`options.v4`).
-- Supplements, herbal products, Ayurvedic and homoeopathic lines, and cosmetic and device lines are read by the V5 layer ([docs/V5.md](docs/V5.md)), only when a request asks for it (`options.v5`). It is new and has listed limits. Its grades have not been reviewed by a pharmacist.
+- Allergies, pregnancy, lactation and older-age criteria are checked only by the unreviewed V4 candidate layers ([docs/V4.md](docs/V4.md)).
 - Interaction alerts do **not** look at the patient. The same two medicines give the same alert for everyone.
 - It does **not** replace a pharmacist.
 - It may set a pair aside without an alert, for example a skin cream with a tablet. Those pairs are listed in `suppressed_pairs` for a pharmacist.
@@ -45,9 +44,9 @@ A drug-drug interaction (DDI) is a pair of medicines that can cause harm when ta
 Many shortened brand names answer *could not check*.
 Some brand names wait for a pharmacist to confirm them. They also answer *could not check*.
 The checker never guesses.
-A medicine that every product of such a brand or formulary item name shares is checked, and the others are listed as not checked.
+In the next version (v1.0.1), a medicine that every product of such a brand or formulary item name shares is checked, and the others are listed as not checked.
 The full list is in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
-The kinds of line it cannot check are counted in [Known limits](#known-limits), below.
+The kinds of line it cannot check are counted in [Known limits](#known-limits-of-v100), below.
 
 ## Four ways to run it
 
@@ -82,11 +81,11 @@ These are decisions of the first deploying hospital's clinical lead (3 Dec 2026)
 ## Quick start: the service
 
 This starts the service and asks it one question.
-The outputs below are real. They were captured on Linux (Ubuntu 22.04) with an earlier table, so the table name, counts and version numbers in them differ from v5.0.1. Where a value matters it is given for v5.0.1 in the text.
+The outputs below are real. They are from Linux (Ubuntu 22.04) with table v1.1.4b.
 Your key, key id, user name and times will differ.
 
 macOS: not yet tested on macOS. macOS ships an old shell (bash 3.2); the scripts have not been tried with it.
-Windows: not yet tested on Windows. From the code, we expect these steps not to work there. Use [DEMO.md](DEMO.md) or the library ([docs/INSTALL.md](docs/INSTALL.md), Part C). Neither has been tested on Windows.
+Windows: not yet tested on Windows. From the code, we expect these steps not to work there. Use [DEMO.md](DEMO.md) (next version) or the library ([docs/INSTALL.md](docs/INSTALL.md), Part C). Neither has been tested on Windows.
 
 The service needs `git`, `curl` (a program that fetches web addresses) and Python 3.10 or newer.
 The pip way ([DEMO.md](DEMO.md) Way B) also needs Python's `venv` module, which some Linux systems ship as a separate package (`python3-venv`).
@@ -101,40 +100,37 @@ cd even-ddi
 ```
 
 You should see a line that starts `Cloning into 'even-ddi'...`.
-Then switch to the v5.0.1 release (the code, the table and the two data packs must all be from this release):
+This line downloads the released v1.0.0.
+It was not run while writing this page: a local copy was used.
 
-```bash
-git checkout v5.0.1
-```
+### 2. Get the table
 
-This is the tag of release v5.0.1. If your clone has no such tag, use `git checkout release-v5.0.1`, the branch it was cut from.
-
-### 2. Get the table and the two data packs
-
-Three data files are not in the code. All are attached to the GitHub Release v5.0.1 (a download page):
-
-| File | Content SHA-256 (the pin) |
-|---|---|
-| `ddi-table-v1.1.9z1-0626e12c.ddipack` (the interaction table: 195,296 pairs, 413 signed) | `0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371` |
-| `ddi-v4data-1-d2822669.ddipack` (the V4 data pack: geriatric, allergy and population layers, see [docs/V4.md](docs/V4.md)) | `9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3` |
-| `ddi-v5data-1-126abe89.ddipack` (the V5 data pack: supplement, herbal, homoeopathic and cosmetic lines, see [docs/V5.md](docs/V5.md)) | `d90ca35e17b0db403f2c8f466840ccfbab63e41a569707b10c2b46e568150c00` |
-
-Each file has a sidecar with the same name plus `.sha256`. Download all six files. No login is needed. The release also lists `RELEASE.json` (the three names and pins) and `SHA256SUMS` (a checksum of every file).
+The table is not in the code. It is attached to a GitHub Release (a download page).
+This example uses table v1.1.4b.
+The address holds the release tag `table-ddi-table-v1.1.4b-2933a696`. A tag is the name of a release.
+There is no table tag named `v1.0.0`.
 
 macOS (not yet tested on macOS) and Linux:
 
 ```bash
 mkdir -p tables
-B=https://github.com/vinaybhardwaj-commits/even-ddi/releases/download/v5.0.1
-for f in ddi-table-v1.1.9z1-0626e12c.ddipack ddi-table-v1.1.9z1-0626e12c.ddipack.sha256 \
-         ddi-v4data-1-d2822669.ddipack ddi-v4data-1-d2822669.ddipack.sha256 \
-         ddi-v5data-1-126abe89.ddipack ddi-v5data-1-126abe89.ddipack.sha256; do
+B=https://github.com/vinaybhardwaj-commits/even-ddi/releases/download/table-ddi-table-v1.1.4b-2933a696
+for f in ddi-table-v1.1.4b-2933a696.ddipack ddi-table-v1.1.4b-2933a696.ddipack.sha256 RELEASE.json; do
   curl -sSfL -o "tables/$f" "$B/$f"
 done
 ls -l tables
 ```
 
-You should see the six files. Without the V4 data pack the service still checks interactions, but no allergy, pregnancy, lactation or older-age layer is checked. Without the V5 data pack a request with `options.v5` is answered `layer_not_present` and nothing of that layer is checked.
+The download of this table from this address was not run while writing this page: a local copy of the three files was used.
+
+You should see these three files:
+
+```text
+total 57772
+-rw-r--r-- 1 you you    42094 ... RELEASE.json
+-rw-r--r-- 1 you you 59109376 ... ddi-table-v1.1.4b-2933a696.ddipack
+-rw-r--r-- 1 you you      157 ... ddi-table-v1.1.4b-2933a696.ddipack.sha256
+```
 
 ### 3. Make a key
 
@@ -157,21 +153,18 @@ key (shown once, store it safely): <your-key>
 ### 4. Start the service
 
 ```bash
-export DDI_V5_PACK=tables/ddi-v5data-1-126abe89.ddipack
-export DDI_V5_CONTENT_SHA256=d90ca35e17b0db403f2c8f466840ccfbab63e41a569707b10c2b46e568150c00
-scripts/run.sh --table tables/ddi-table-v1.1.9z1-0626e12c.ddipack \
-  --expect-content-sha256 0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371 \
-  --v4-data tables/ddi-v4data-1-d2822669.ddipack \
-  --v4-expect-content-sha256 9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3 \
-  --keys keys/keys.json --port 18100
+scripts/run.sh --table tables/ddi-table-v1.1.4b-2933a696.ddipack --keys keys/keys.json --port 18100
 ```
 
-The three pins make the service refuse any other table or data pack. `run.sh` has options for the table and the V4 pack; the V5 pack is named by the two variables above, and a V5 pack with no pin is refused. For the table and the V4 pack, `run.sh` uses the value in the sidecar when you give no pin, which only protects against a damaged download.
-The start takes about 20 seconds and the service uses about 2 GB of RAM.
-When it is up you should see one line that starts `ddi-api listening on 127.0.0.1:18100 table=ddi-table-v1.1.9z1-0626e12c`.
+After a few seconds you should see one line:
+
+```text
+ddi-api listening on 127.0.0.1:18100 table=ddi-table-v1.1.4b-2933a696 refuted=False content_sha256=d6157984611bce6f9282ef1eb98db83549e3bcc8a52991fcf383b0c57fe299fb
+```
 
 Leave this terminal open.
-If the line says `refuted=False`, the review result is not written into the table file ([KNOWN-ISSUES.md](KNOWN-ISSUES.md), section E).
+`refuted=False` means the review result is not yet written into this table file.
+It is one reason this release is not for live prescribing ([KNOWN-ISSUES.md](KNOWN-ISSUES.md), section E).
 
 ### 5. Ask it a question
 
@@ -186,7 +179,7 @@ curl -s http://127.0.0.1:18100/v1/health
 You should see:
 
 ```text
-{"api_version": "v1", "engine_version": "5.0.1", "loaded_at": "<time>", "pairs": 195296, "refuted": <true or false>, "service_version": "<service version>", "signed": 413, "status": "ok", "table_id": "ddi-table-v1.1.9z1-0626e12c", "table_version": "ddi-table-v1.1.9z1-0626e12c"}
+{"api_version": "v1", "engine_version": "1.0.1", "loaded_at": "2026-12-03T09:42:28Z", "pairs": 191776, "refuted": false, "service_version": "ddi-api-1.0.1", "signed": 411, "status": "ok", "table_id": "ddi-table-v1.1.4b-2933a696", "table_version": "ddi-table-v1.1.4b-2933a696"}
 ```
 
 Ask about two medicines. Replace `<your-key>` with the key from step 3:
@@ -214,9 +207,9 @@ To stop the service, press Ctrl+C in the first terminal.
 
 | What you see | Why | What to do |
 |---|---|---|
-| `curl: (22) The requested URL returned error: 404` | The download address is wrong. | Copy the lines in step 2 exactly. The release tag is `v5.0.1`. |
+| `curl: (22) The requested URL returned error: 404` | The download address is wrong. | Copy the lines in step 2 exactly. The tag starts with `table-`. |
 | `refusing to start: no such table file: tables/...` | The table is not there, or you are in the wrong folder. | Run step 2. Run the commands from the `even-ddi` folder. |
-| `refusing to start: table file sha256 ... does not match its sidecar ...` | The download is damaged. | Download the files again (step 2). |
+| `refusing to start: table file sha256 ... does not match its sidecar ...` | The download is damaged. | Download both files again (step 2). |
 | `port 18100 is in use` | Another program uses the port, often a copy of the service. | Stop it, or use another `--port` in every command. |
 | `curl: (7) Failed to connect to 127.0.0.1 port 18100 ...: Connection refused` (newer `curl`: `Could not connect to server`) | The service is not running, or is still starting. | Wait for the `ddi-api listening` line in step 4. |
 | The answer holds `"error": "unauthorized"` | The key is wrong or was not pasted. | Make a new key (step 3). |
@@ -238,18 +231,16 @@ A newer table will be published as a new release; the checker reports which tabl
 
 | Page | What is in it |
 |---|---|
-| [DEMO.md](DEMO.md) | Run the demo page on your own computer. |
+| [DEMO.md](DEMO.md) | Run the demo page on your own computer (next version). |
 | [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | Faults in this release. |
 | [docs/INSTALL.md](docs/INSTALL.md) | Install, from an empty machine to a first answer. |
 | [docs/HOSTING.md](docs/HOSTING.md) | The run book: run, watch, update and repair the service. |
 | [docs/API.md](docs/API.md) | Every request, field and error. |
-| [docs/V4.md](docs/V4.md) | The patient fields and the V4 layers (geriatric, allergy, pregnancy, lactation, age). |
-| [docs/V5.md](docs/V5.md) | The V5 layer: supplement, herbal, homoeopathic and cosmetic lines, and its limits. |
 | [docs/INTEGRATION.md](docs/INTEGRATION.md) | Where to call it in a prescribing system. |
 | [docs/examples/INPATIENT.md](docs/examples/INPATIENT.md) | A worked example for a hospital ward. |
 | [docs/TABLE.md](docs/TABLE.md) | What the table is and what the grades mean. |
 | [docs/ROADMAP-V2.md](docs/ROADMAP-V2.md) | Plans. Not built. |
-| [docs/RELEASE-NOTES-v1.0.0.md](docs/RELEASE-NOTES-v1.0.0.md) | The first release (v1.0.0). |
+| [docs/RELEASE-NOTES-v1.0.0.md](docs/RELEASE-NOTES-v1.0.0.md) | This release. |
 | [CHANGELOG.md](CHANGELOG.md) | What changed. |
 
 ## What is in the code folder
@@ -268,9 +259,7 @@ A newer table will be published as a new release; the checker reports which tabl
 | `v2/` | A placeholder for version 2. |
 | `tests/` | Automatic checks of the code. |
 
-## Known limits
-
-The counts in this section were measured on an earlier table and formulary and were not re-measured for v5.0.1.
+## Known limits of v1.0.0
 
 A formulary is a hospital's list of medicines. A systemic medicine acts on the whole body.
 
@@ -304,12 +293,14 @@ The 20 most important systemic medicines among them:
 Four rules hold regardless:
 
 1. Whatever cannot be checked is returned in `unresolved[]` with a reason. It is never reported as "no interaction".
-2. Combining several sources, and `sources_disagree`, can add an alert; they never remove one. A code and a name that disagree are listed as not checked.
+2. Combining several sources, and `sources_disagree`, can add an alert; they never remove one. (In the next version, v1.0.1, a code and a name that disagree are listed as not checked.)
 3. A line is treated as local (skin, eye, ear and so on) only when its form is known.
 4. A newer table is expected to resolve items left unchecked here, as the table is extended.
 
 ## Running the tests
 
+The counts below are for the next version of the code (the one with the demo).
+The released v1.0.0 has fewer tests.
 
 macOS (not yet tested on macOS) and Linux:
 
@@ -323,7 +314,13 @@ Windows PowerShell (not yet tested on Windows):
 py -m unittest discover -s tests -t .
 ```
 
-This run needs no table, so many tests are skipped. The count of the v5.0.1 run without a table was not measured; the run with the table is below.
+The last lines you should see (about 1 to 2 minutes on Linux, Python 3.14; the time will differ):
+
+```text
+Ran 699 tests in 88.690s
+
+OK (skipped=226)
+```
 
 Some tests need the table.
 Without it they are **skipped, not passed**: a skipped test has checked nothing.
@@ -332,17 +329,24 @@ Give them the table file you downloaded.
 macOS (not yet tested on macOS) and Linux:
 
 ```bash
-DDI_TABLE_DIR=tables/ddi-table-v1.1.9z1-0626e12c.ddipack python3 -m unittest discover -s tests -t .
+DDI_TABLE_DIR=tables/ddi-table-v1.1.4b-2933a696.ddipack python3 -m unittest discover -s tests -t .
 ```
 
 Windows PowerShell (not yet tested on Windows):
 
 ```powershell
-$env:DDI_TABLE_DIR = "tables\ddi-table-v1.1.9z1-0626e12c.ddipack"
+$env:DDI_TABLE_DIR = "tables\ddi-table-v1.1.4b-2933a696.ddipack"
 py -m unittest discover -s tests -t .
 ```
 
-For v5.0.1 the full run, with the table and with both data packs named (`DDI_V4_PACK`, `DDI_V4_CONTENT_SHA256`, `DDI_V5_PACK`, `DDI_V5_CONTENT_SHA256`), has 964 tests: 864 pass, 100 are skipped and none fail. The tests that need files outside the repository (a private damage-check fixture) are not part of it. The time was not recorded.
+The with-table figures below are from a separate full run on table v1.1.4b with the final checker fixes. They were not measured while writing this page.
+The last lines you should see (about 13 minutes on Linux; the time will differ):
+
+```text
+Ran 707 tests
+
+OK (skipped=78)
+```
 
 **Memory for this run.**
 Measured on Linux: all its processes together peaked at about 14 GB.

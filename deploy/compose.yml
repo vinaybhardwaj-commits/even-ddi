@@ -1,4 +1,4 @@
-# The service with Docker Compose, from the repo root. Put the interaction table, the V4 and V5 data packs (each with its
+# The service with Docker Compose, from the repo root. Put the interaction table, the V4 data pack (each with its
 # .sha256 file) and keys.json in one folder and name it in DDI_DATA:
 #   DDI_DATA=/path/folder DDI_UID=$(id -u) DDI_GID=$(id -g) docker compose -f deploy/compose.yml up --build
 services:
@@ -11,16 +11,12 @@ services:
     ports:
       - "127.0.0.1:18100:18100"
     environment:
-      DDI_TABLE_CONTENT_SHA256: "0e9527955ff3d4d3f261b19cfc24d56891544b1e78834a963c51d00b2a8c9371"
+      DDI_TABLE_CONTENT_SHA256: "93fdc7aa541579b1b52638d1c9e06f3efaa9d154248c049391e62b2d2822a358"
       DDI_V4_PACK: /srv/ddi/v4data.ddipack
       DDI_V4_CONTENT_SHA256: "9fbb403a223ba0996d4fb054f62a6fba0e95d956596b49d59ebd9413cde456c3"
-      DDI_V5_PACK: /srv/ddi/v5data.ddipack
-      DDI_V5_CONTENT_SHA256: "d90ca35e17b0db403f2c8f466840ccfbab63e41a569707b10c2b46e568150c00"
     volumes:
       - ${DDI_DATA:?set DDI_DATA}/table.ddipack:/srv/ddi/table.ddipack:ro
       - ${DDI_DATA}/table.ddipack.sha256:/srv/ddi/table.ddipack.sha256:ro
       - ${DDI_DATA}/v4data.ddipack:/srv/ddi/v4data.ddipack:ro
       - ${DDI_DATA}/v4data.ddipack.sha256:/srv/ddi/v4data.ddipack.sha256:ro
-      - ${DDI_DATA}/v5data.ddipack:/srv/ddi/v5data.ddipack:ro
-      - ${DDI_DATA}/v5data.ddipack.sha256:/srv/ddi/v5data.ddipack.sha256:ro
       - ${DDI_DATA}/keys.json:/srv/ddi/keys.json:ro

@@ -20,7 +20,7 @@ class PassA(unittest.TestCase):
     def test_line_carries_form_source(self):
         ln = core._line("A", {"ingredients": [], "form": "cream", "route": "topical", "form_source": "line_word"})
         self.assertEqual(ln["form_source"], "line_word")
-        self.assertEqual(core._line("A", {"ingredients": [], "form": None, "route": None})["form_source"], "none")  # engine missing is none
+        self.assertEqual(core._line("A", {"ingredients": [], "form": None, "route": None})["form_source"], "none")  # engine r17: missing is none
 
     def test_unchecked_reasons(self):
         self.assertEqual(core.unchecked_reasons({"unchecked_parts": [{"reason": "x"}]}, {}), ["x"])

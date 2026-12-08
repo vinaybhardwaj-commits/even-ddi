@@ -1,0 +1,8 @@
+molecule,label_max_per_day_mg,max_per_day_mg,source
+*,,20000,"generic ceiling set by this build: no systemic medicine is given above 20 g a day; a molecule with its own row below uses that row"
+efavirenz,600,1200,"Sustiva label (efavirenz 600 mg once daily); plausible maximum = 2 x label maximum"
+ritonavir,1200,2400,"Norvir label (600 mg twice daily maximum); plausible maximum = 2 x label maximum"
+apixaban,20,40,"Eliquis label (10 mg twice daily for 7 days, DVT/PE treatment); plausible maximum = 2 x label maximum"
+lorlatinib,100,200,"Lorbrena label (100 mg once daily); plausible maximum = 2 x label maximum"
+lovastatin,80,160,"Mevacor label (80 mg daily maximum); plausible maximum = 2 x label maximum"
+simvastatin,80,160,"Zocor label (80 mg daily maximum); plausible maximum = 2 x label maximum"
