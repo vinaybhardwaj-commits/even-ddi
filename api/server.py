@@ -25,6 +25,8 @@ ROUTES = {
     "/v1/health": ("GET", False, "health"), "/health": ("GET", False, "health"),
     "/v1/version": ("GET", False, "version"),
     "/v1/resolve": ("GET", True, "resolve"),
+    "/v1/monograph": ("GET", True, "monograph"),
+    "/v1/search": ("GET", True, "search"),
 }
 
 
@@ -198,6 +200,12 @@ def make_handler(service, keys, limiter, reqlog, fail_limiter=None, read_timeout
                 status, body, info = service.resolve(one("q"), one("code"), one("form"), one("route"))
                 self._log(t0, path, key_id, status, info)
                 self._count_unrecognised(info)
+                return self._send(status, body)
+            if name in ("monograph", "search"):
+                q = parse_qs(parts.query, keep_blank_values=True)
+                one = lambda k: (q.get(k) or [None])[0]
+                status, body, info = service.monograph_api(name, one("q"), one("form") or one("strength"), one("limit"))
+                self._log(t0, path, key_id, status, info)
                 return self._send(status, body)
             # check
             if self.headers.get("Transfer-Encoding"):

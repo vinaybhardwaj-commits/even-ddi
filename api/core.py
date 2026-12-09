@@ -7,6 +7,7 @@ import csv
 import hashlib
 import json
 import os
+import sys
 import re
 import time
 from datetime import datetime, timezone
@@ -22,6 +23,7 @@ from engine import condx
 from engine.rxfields import parse_med, _ALIASES as _RX_ALIASES
 
 from . import API_VERSION, SERVICE_VERSION
+from . import drconst  # V7 integ: DR product -> constituents (new module)
 from .unrecognised import STRING_MAX, did_you_mean, redact
 
 MAX_ITEMS = 200
@@ -366,7 +368,7 @@ def _count_table(table_dir):
 
 
 class Service:
-    def __init__(self, resolver, engine, table_dir=None, info=None, v4_data=None, v5_data=None, v6_data=None):
+    def __init__(self, resolver, engine, table_dir=None, info=None, v4_data=None, v5_data=None, v6_data=None, dr_pack=None, overlay_data=None):
         """info: optional dict engine_version, resolver_version, table_sha256, content_sha256, pack_format."""
         if resolver.table_id != engine.table_id:
             raise ValueError("resolver and engine loaded different tables")
@@ -380,6 +382,29 @@ class Service:
         self.products = None if v5_data is None else ProductLayer(v5_data, resolver, engine)
         # None: started without the V6 data pack, same rule
         self.v6 = None if v6_data is None else V6Layer(v6_data)
+        # None: started without the DR pack; /v1/monograph and /v1/search then answer 503 (the checker itself is unchanged)
+        self.dr = dr_pack
+        # V7 ddi: the DR overlay pack (rewrites engine rows at load; /version shows it only when loaded)
+        self.dr_overlay = None if overlay_data is None else {"table_id": overlay_data["table_id"], "content_sha256": overlay_data["content_sha256"]}
+        # V7 integ: DR constituent map (env DDI_DR_CONSTITUENTS, optional pin DDI_DR_CONSTITUENTS_SHA256); None = base behaviour exactly
+        self.drc = drconst.DRConst.open(os.environ.get("DDI_DR_CONSTITUENTS"), os.environ.get("DDI_DR_CONSTITUENTS_SHA256"))
+        self.mono = None
+        if dr_pack is not None:
+            from .monograph import Monograph
+            # V7 asm: the pre-built index (env DDI_DR_INDEX, optional pin DDI_DR_INDEX_SHA256) carries the pre-built search state
+            self.dridx, state = None, None
+            try:
+                from .dridx import DrIndex
+                self.dridx = DrIndex.open(os.environ.get("DDI_DR_INDEX"), os.environ.get("DDI_DR_INDEX_SHA256"), getattr(dr_pack, "content_sha256", None))
+                if self.dridx is not None:
+                    fp = Monograph.fingerprint_of(resolver, engine)
+                    state = self.dridx.state(fp)
+                    if state is None:
+                        sys.stderr.write("DR index does not match the checker packs: state built in memory\n")
+            except Exception as ex:
+                sys.stderr.write("DR index refused (%s): started without it\n" % ex)
+                self.dridx, state = None, None
+            self.mono = Monograph(dr_pack, resolver, engine, v4_data, v5_data, v6_data, state=state)
         self.table_id = engine.table_id
         self.refuted = bool(engine.refuted)
         self.engine_version = info.get("engine_version", "unversioned")
@@ -406,6 +431,8 @@ class Service:
         d = self.base()
         d.update({"status": "ok", "refuted": self.refuted, "pairs": self.pairs, "signed": self.signed,
                   "loaded_at": self.loaded_at, "service_version": SERVICE_VERSION})
+        if self.dr is not None:  # present only when the DR pack is loaded
+            d["dr_data"] = {"table_id": self.dr.table_id, "content_sha256": self.dr.content_sha256}
         return d
 
     def version(self):
@@ -420,6 +447,11 @@ class Service:
             d["v5_data"] = {"table_id": self.products.table_id, "content_sha256": self.products.content_sha256}
         if self.v6 is not None:  # present only when that pack is loaded
             d["v6_data"] = {"table_id": self.v6.table_id, "content_sha256": self.v6.content_sha256}
+        if self.dr_overlay is not None:  # present only when the DR overlay is loaded
+            d["dr_overlay"] = dict(self.dr_overlay)
+        if self.dr is not None:  # present only when the DR pack is loaded
+            d["dr_data"] = {"table_id": self.dr.table_id, "content_sha256": self.dr.content_sha256,
+                            "period": self.dr.period, "file_sha256": self.dr.meta.get("file_sha256")}
         return d
 
     def error(self, message, **extra):
@@ -444,6 +476,21 @@ class Service:
                 "unresolved": [redact(q or code or "")] if un else [],
                 "unrecognised": [q] if un and q else []}
         return 200, d, info
+
+    # ---- /v1/monograph, /v1/search (information only; /v1/check is not touched)
+    def monograph_api(self, what, q, hint=None, limit=None):
+        """-> (status, body, info). what: "monograph" or "search"."""
+        if self.mono is None:
+            return 503, self.error("no DR pack loaded: start the service with DDI_DR_PACK (and its pin)"), {"n_items": 0}
+        try:
+            status, body, _ = self.mono.search(q, limit) if what == "search" else self.mono.monograph(q, hint)
+        except Exception:
+            return 500, self.error("internal error while looking up; no result produced"), {"n_items": 1}
+        if status != 200:
+            return status, self.error(body["error"]), {"n_items": 0}
+        d = self.base()
+        d.update(body)
+        return 200, d, {"n_items": 1}
 
     # ---- /check
     def parse(self, raw):
@@ -642,6 +689,8 @@ class Service:
                 if known is None:
                     known = _catalog_combinations()
                 parts = fn(text, known)
+                if not parts and self.drc is not None:  # V7 integ hook: a part that exactly names a DR product
+                    parts = self._dr_split(text)
             except Exception:
                 parts = None
             if not parts:
@@ -711,6 +760,93 @@ class Service:
             "was checked, and a dose written on the line was not attributed to any of them." % (
                 it["line_id"], len(out), " + ".join(str(g[0].get("name")) for g in out)))
         return out
+
+    def _dr_split(self, text):
+        """V7 integ: 'A + B' where a part exactly names a DR product -> [{'text','ok'}] in the shape of the base splitter"""
+        got = self.drc.split(text) if "|" not in text else None
+        if not got:
+            return None
+        out = []
+        for p in got:
+            ok = p["dr"] or dict(self.resolver.resolve(p["text"])).get("status") == "resolved"
+            out.append({"text": p["text"], "ok": ok})
+        return out if len(out) >= 2 and all(p["ok"] for p in out) else None  # a part nobody reads: leave the line to the base (never drop a part)
+
+    def _dr_basekeys(self):
+        """fix1 (B2): every table molecule name and base alias key (normalised)"""
+        k = getattr(self, "_drk", None)
+        if k is None:
+            res = self.resolver
+            k = self._drk = frozenset({drconst.light(n) for n in getattr(res, "names", {}).values() if n}
+                                      | {drconst.light(a) for a in getattr(res, "alias", {})})
+        return k
+
+    def _dr_nametokens(self):
+        """fix1 (B3): single words (5+ letters) that are a table molecule name or a preferred alias of a molecule with pair rows"""
+        t = getattr(self, "_drt", None)
+        if t is None:
+            res = self.resolver
+            inn = getattr(res, "_inn", ())
+            pm = set()
+            for a, v in getattr(res, "alias", {}).items():
+                if a in inn and v[0] and any(res.has_pairs(m) for m in v[0]):
+                    pm.add(drconst.light(a))
+            names = {drconst.light(n) for n in getattr(res, "names", {}).values() if n}
+            t = self._drt = frozenset(x for x in (names | pm) if re.fullmatch(r"[a-z]{5,}", x))
+        return t
+
+    _DR_BRANDISH = {"brand", "brand_name", "formulary_code", "combination"}
+    _DR_REPLACE = {"token_longest", "fuzzy", "spelling_assumed"}
+
+    def _base_would_split(self, it, r):
+        """True when fix3's _several_medicines would have split this resolved base reading into one line per molecule."""
+        try:
+            if r.get("status") != "resolved":
+                return False
+            mols = {int(i["mol_id"]) for i in (r.get("ingredients") or [])}
+            fn = getattr(self.resolver, "one_product", None)
+            if fn is None or len(mols) < 2 or fn(it.get("text") or "", mols, _catalog_combinations()):
+                return False
+            if self._classify is not None:
+                f_form, f_route, _src = self.line_form_fields(r, it)
+                if self._classify(f_form, f_route, ())["local"]:
+                    return False
+            return True
+        except Exception:
+            return False
+
+    def _dr_line(self, it, r, items, used):
+        """V7 integ: replace the base answer of a line that exactly names a DR product. A line the base resolver read as a plain generic
+        (or any other non-brand tier) is left alone; a brand read is kept and the DR constituents are added to it."""
+        try:
+            if (it.get("code") or "").strip() or any((it.get(k) or "").strip() for k in _NAME_FIELDS):
+                return r
+            text = it.get("text") or ""
+            if not text.strip():
+                return r
+            if r.get("status") == "resolved" and r.get("ingredients") and not r.get("unchecked_parts"):
+                m = {i.get("match") for i in r["ingredients"]}
+                if not (m <= (self._DR_BRANDISH | self._DR_REPLACE)):
+                    return r
+            if drconst.light(text) in self._dr_basekeys():
+                return r   # fix1 (B2): a line that IS a table molecule name or a base alias key keeps the base reading; no DR product key overrides it
+            rec, why = self.drc.match(text, it.get("form"))
+            if rec is None:
+                if why == "ambiguous":
+                    r = dict(r, dr_ambiguous=True)
+                return r
+            bad = drconst.name_mismatch(rec, self._dr_nametokens(), getattr(self.resolver, "names", None))
+            if bad:
+                return r   # fix1 (B3): DR's composition contradicts its own product name: the base reading (or 'unresolved') stands
+            split = self._base_would_split(it, r)
+            r2, virt, plan = drconst.apply(self, it, r, rec, items, {"used": used})
+            if split:   # the base reading split this line into several medicines and checked every pair among them: those alerts stay (no alert is lost)
+                r2["dr"]["pairs_among_constituents_kept"] = ("the base reading took this line for several medicines and checked every pair among them; "
+                                                              "those pairs stay in the alerts")
+            items.extend(virt)
+            return r2
+        except Exception:
+            return r
 
     def _v6_groups(self, it, r, ings, req, named):
         """ (V6 path): two different medicines named on one line are two lines, never one merged line. A line whose name fields disagree
@@ -853,8 +989,12 @@ class Service:
         try:
             resolved, unresolved, lines, nodata, unrecognised = [], [], [], [], []
             lookups = [SPELLING_LOOKUPS_MAX]
+            dr_used = {it["line_id"] for it in items}
             ungraded_only = getattr(self.engine, "ungraded_only_mols", set)()
             for it in items:
+                if it.get("dr_virtual"):  # V7 integ hook: a constituent line made from a DR product; read by the V5 layer only
+                    resolved.append(drconst.virtual_r(it))
+                    continue
                 named = any((it.get(k) or "").strip() for k in _NAME_FIELDS)
                 if named:  # a resolver without resolve_fields fails the request: a name field is never silently dropped
                     kw = {}
@@ -866,6 +1006,8 @@ class Service:
                 else:
                     r = dict(self.resolver.resolve(it["text"], code=it["code"],
                                                    form=it["form"], route=it["route"]))
+                if self.drc is not None:  # V7 integ hook: the line exactly names a DR product -> its constituents
+                    r = self._dr_line(it, r, items, dr_used)
                 r["line_id"] = it["line_id"]
                 if it.get("split_from"):
                     r["split_from"] = it["split_from"]
@@ -885,7 +1027,9 @@ class Service:
                         req.setdefault("pre_notes", []).append("line %s: the generic %r was not used: the catalog id names %s (the catalog id is read first)." % (
                             it["line_id"], it["generic_not_used"], " + ".join(i.get("name") or "?" for i in ings)))
                     groups = self._v6_groups(it, r, ings, req, named) if req["v6"] else [ings]
-                    if len(groups) == 1 and not named and not (it.get("code") or "").strip():
+                    if r.get("dr_nomol"):
+                        groups = []  # V7 integ: a DR product with no table molecule has no engine line (its other constituents are read by V5)
+                    if len(groups) == 1 and not named and not (it.get("code") or "").strip() and (not r.get("dr") or (r["dr"] or {}).get("pairs_among_constituents_kept")):   # V7: a line that exactly names a DR product is one product (its composition is DR's), unless the base reading split it (then it splits as before: no alert is lost)
                         groups = self._several_medicines(it, r, ings, groups, req, unresolved)
                     for gi, gings in enumerate(groups):
                         lines.append({"line_id": it["line_id"] if gi == 0 else "%s~%d" % (it["line_id"], gi + 1), "ingredients": gings,
@@ -952,7 +1096,7 @@ class Service:
                 alerts = [a for a in alerts if GRADE_RANK.get(a.get("grade"), 99) <= cut]
             out = self.base()
             out.update({"refuted": self.refuted,
-                        "resolved": resolved, "alerts": alerts,
+                        "resolved": [r for r in resolved if not r.get("dr_virtual")], "alerts": alerts,
                         "duplications": res.get("duplications") or [],
                         "information": minor if req["include_minor"] else [],
                         "minor_withheld": 0 if req["include_minor"] else len(minor),
@@ -993,7 +1137,7 @@ class Service:
                 out["v5"] = v5_not_loaded()
             elif req["v5"]:
                 v5 = self.products.check(
-                    items, resolved, lines, req["context"],
+                    items, [dict(r, status="unresolved") if r.get("dr_nomol") else r for r in resolved], lines, req["context"],
                     local_kinds={k: v.get("local_kind") for k, v in info_by_line.items() if v.get("local_kind")},
                     allergy_layers=self.layers, v4=out.get("v4") if req["v4"] else None, base_alerts=alerts)
                 for a in v5["table_alerts"]:
@@ -1008,6 +1152,8 @@ class Service:
                                                  unread_lines=[u.get("line_id") for u in unresolved]))
                 if req.get("pre_notes") and isinstance(out["v6"].get("notes"), list):
                     out["v6"]["notes"].extend(req["pre_notes"])
+            if self.drc is not None:  # V7 integ hook: honest gaps, dr_lines, within-product pairs
+                alerts = drconst.finish(self, out, resolved, items, req, nodata, alerts)
             needed = {}
             for a in advice:
                 if a["needs"]:

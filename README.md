@@ -1,3 +1,5 @@
+V7.0.0: adds the optional Data Requisite parts (monograph, search, DR products in /v1/check, constituent map, DR overlay). See docs/API.md, section "V7.0", and CHANGELOG.md.
+
 STATUS: v1.0.1 with table ddi-table-v1.1.4b-2933a696, for integration and testing only. The last released version is v1.0.0, with table ddi-table-v1.0.5-be889b9e.
 
 # DDI checker

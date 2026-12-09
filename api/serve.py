@@ -225,17 +225,55 @@ def open_v6(path=None, expect_sha=None, no_pin=False):
     return v6data.load(path, expect_sha)
 
 
+def open_dr(path=None, expect_sha=None, no_pin=False):
+    """-> the open Data Requisite pack (ddipack.drdata.DrPack, read-only), or None when no pack is named. Same refusals as the V6 pack."""
+    from ddipack import drdata
+    path = path or os.environ.get("DDI_DR_PACK") or None
+    expect_sha = (expect_sha or os.environ.get("DDI_DR_CONTENT_SHA256") or "").strip().lower() or None
+    if not path:
+        if expect_sha:
+            raise ValueError("a DR data pin is given but no DR pack: give --dr-data (or DDI_DR_PACK)")
+        return None
+    if not expect_sha and not no_pin:
+        raise NoPin("no pin for the DR pack: give --dr-expect-content-sha256, "
+                    "or --no-pin-i-know for staging only")
+    return drdata.load(path, expect_sha)
+
+
+def open_dr_overlay(path=None, expect_sha=None, no_pin=False):
+    """-> the data of the DR overlay pack, or None when no pack is named (then answers are exactly as without it).
+    Same refusals as for the V6 data pack. Env: DDI_DR_OVERLAY, DDI_DR_OVERLAY_CONTENT_SHA256."""
+    from ddipack import droverlay
+    path = path or os.environ.get("DDI_DR_OVERLAY") or None
+    expect_sha = (expect_sha or os.environ.get("DDI_DR_OVERLAY_CONTENT_SHA256") or "").strip().lower() or None
+    if not path:
+        if expect_sha:
+            raise ValueError("a DR overlay pin is given but no DR overlay pack: give --dr-overlay (or DDI_DR_OVERLAY)")
+        return None
+    if not expect_sha and not no_pin:
+        raise NoPin("no pin for the DR overlay pack: give --dr-overlay-expect-content-sha256, "
+                    "or --no-pin-i-know for staging only")
+    return droverlay.load(path, expect_sha)
+
+
 def load_service(table, expect_sha=None, expect_file_sha=None, no_pin=False, v4_path=None, v4_expect_sha=None,
-                 v5_path=None, v5_expect_sha=None, v6_path=None, v6_expect_sha=None):
+                 v5_path=None, v5_expect_sha=None, v6_path=None, v6_expect_sha=None, dr_path=None, dr_expect_sha=None,
+                 overlay_path=None, overlay_expect_sha=None):
     import engine
     import resolver
     tdir, info = open_table(table, expect_sha, expect_file_sha, no_pin)
     v4 = open_v4(v4_path, v4_expect_sha, no_pin)
     v5 = open_v5(v5_path, v5_expect_sha, no_pin)
     v6 = open_v6(v6_path, v6_expect_sha, no_pin)
+    dr = open_dr(dr_path, dr_expect_sha, no_pin)
+    ov = open_dr_overlay(overlay_path, overlay_expect_sha, no_pin)
     info["engine_version"] = module_version(engine)
     info["resolver_version"] = module_version(resolver)
-    svc = Service(resolver.load(tdir), engine.load(tdir), tdir, info, v4_data=v4, v5_data=v5, v6_data=v6)
+    eng = engine.load(tdir)
+    if ov is not None:  # optional DR overlay (V7 ddi): engine/dr_overlay.py, documented in HOOKS.md
+        from engine import dr_overlay
+        dr_overlay.apply(eng, ov, info.get("content_sha256"))
+    svc = Service(resolver.load(tdir), eng, tdir, info, v4_data=v4, v5_data=v5, v6_data=v6, dr_pack=dr, overlay_data=ov)
     warm_up(svc)
     return svc
 
@@ -259,6 +297,10 @@ def main(argv=None):
     ap.add_argument("--v5-expect-content-sha256", default=None, help="pin the content of the V5 data pack")
     ap.add_argument("--v6-data", default=None, help="V6 data pack (.ddipack with its .sha256 sidecar)")
     ap.add_argument("--v6-expect-content-sha256", default=None, help="pin the content of the V6 data pack")
+    ap.add_argument("--dr-data", default=None, help="optional Data Requisite pack (monograph and search endpoints; env DDI_DR_PACK)")
+    ap.add_argument("--dr-expect-content-sha256", default=None, help="pin the content of the DR pack (env DDI_DR_CONTENT_SHA256)")
+    ap.add_argument("--dr-overlay", default=None, help="Data Requisite overlay pack (.ddipack with its .sha256 sidecar); optional (env DDI_DR_OVERLAY)")
+    ap.add_argument("--dr-overlay-expect-content-sha256", default=None, help="pin the content of the DR overlay pack (env DDI_DR_OVERLAY_CONTENT_SHA256)")
     ap.add_argument("--no-pin-i-know", action="store_true", help="start WITHOUT a pin (staging only; logged loudly)")
     ap.add_argument("--keys", default=DEFAULT_KEYS)
     ap.add_argument("--log", default=DEFAULT_LOG)
@@ -284,7 +326,8 @@ def main(argv=None):
             keys = KeyStore(a.keys)
             svc = load_service(a.table, a.expect_content_sha256, a.expect_file_sha256, a.no_pin_i_know,
                                a.v4_data, a.v4_expect_content_sha256, a.v5_data,
-                               a.v5_expect_content_sha256, a.v6_data, a.v6_expect_content_sha256)
+                               a.v5_expect_content_sha256, a.v6_data, a.v6_expect_content_sha256,
+                               a.dr_data, a.dr_expect_content_sha256, a.dr_overlay, a.dr_overlay_expect_content_sha256)
             if not svc.pinned:
                 print("WARNING: *** STARTED WITHOUT A TABLE PIN (--no-pin-i-know): staging only, the table content is NOT verified against a reviewed digest ***", file=sys.stderr, flush=True)
         except Exception as e:  # refuse to start; message names the problem, never a key

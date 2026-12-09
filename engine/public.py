@@ -30,6 +30,7 @@ GRADE_BASIS = {
     "principal_ruling_D68": "clinician_ruling", "policy_v_signed": "clinician_policy",
     "model_v3": "model_assessment", "model_v3_hr": "model_assessment", "model_v3_raise": "model_assessment",
     "fest_register_unsigned": "regulator_source", _REVIEW + "_r1": "second_review",
+    "dr_raised": "dr_raised", "dr_single_source": "dr_single_source",   # V7: the Data Requisite overlay (engine/dr_overlay.py)
     "evidence_panel": "evidence_panel",
 }
 OTHER_BASIS = "other_basis"

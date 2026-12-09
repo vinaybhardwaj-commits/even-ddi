@@ -1445,7 +1445,8 @@ class Engine:
                             "rule_ids": list(p["rule_ids"]), "policy_id": p["policy_id"],
                             "action": act, "action_missing": miss, "action_text": atext, "text_basis": basis,
                             "mechanism": p["mechanism"], "evidence": list(p["evidence"]),
-                            "form_condition": cond, "form_note": note, "form_known": fk, "review_v": p["review_v"], **cf})
+                            "form_condition": cond, "form_note": note, "form_known": fk, "review_v": p["review_v"], **cf,
+                            **({"dr_overlay": p["dr"]} if "dr" in p else {})})  # DR overlay (engine.dr_overlay) only
         alerts = [self._carry((a["mol_a"], a["mol_b"]), a) for a in alerts]
         alerts = [self._cap(a, topical, kept) for a in alerts]
         alerts = self._merge_alerts(alerts, line_info)

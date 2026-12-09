@@ -850,6 +850,30 @@ Environment=DDI_UNRECOGNISED_LOG=/var/lib/ddi-checker/unrecognised.tsv
 - One file per running service. The service refuses to start if it cannot write the file, or if the file exists and is not one of these logs.
 - To start the counts again, stop the service, move the file away and start it.
 
+## V7.0: Data Requisite products in /v1/check, start-up files
+
+These parts are optional. With none of the settings below the service answers exactly as 6.0.1 did.
+
+| Environment variable | What it points to | Pin |
+|---|---|---|
+| `DDI_DR_PACK` | the Data Requisite (DR) pack, `ddi-drdata-<period>-<hash8>.ddipack` (1.79 GB) | `DDI_DR_CONTENT_SHA256` (required unless `--no-pin-i-know`) |
+| `DDI_DR_CONSTITUENTS` | `dr_constituents.sqlite`: each DR product with its constituents (molecule, supplement substance, homeopathic remedy, herb, excipient ...) | `DDI_DR_CONSTITUENTS_SHA256` |
+| `DDI_DR_OVERLAY` | `ddi-droverlay-<period>-<hash8>.ddipack`: where Data Requisite and the table disagree, 875 new pairs, 376 raises moderate/minor to major (never lowers a grade, never touches a signed pair, never contraindicated); an alert it changed carries `dr_overlay` and `grade_basis` `dr_raised` or `dr_single_source` | `DDI_DR_OVERLAY_CONTENT_SHA256` (required with the overlay; it refuses another table) |
+| `DDI_DR_INDEX` | `ddi-drindex-<hash8>.sqlite`: the pre-built search state, built when the DR pack is built | `DDI_DR_INDEX_SHA256` (file sha256) |
+
+Without the index file the service still starts: it builds the search state in memory (about 75 s extra). An index that was built from another DR pack or other checker packs is refused with a line on stderr, never used.
+
+### A line that names a DR product
+A line whose text is exactly a DR product name (spelling, case, spacing and strength words are normalised; two different compositions under one name are never guessed between) is read as that product's constituents. Table molecules become the engine line; supplement, herb and remedy constituents are read by the V5 layer. The base reading of a line is never dropped: a name the checker already read as a brand keeps its molecules and DR's are added; a name read as a plain generic is left alone.
+The answer carries `dr_lines` (product id and name, source "Data Requisite Oct 2026", every constituent with kind, target, amount, potency, match method, confidence, the raw DR text and what was done with it) and `no_interaction_data` entries "ingredient not assessed for interactions: <name>" for each constituent no layer holds facts for. That is a gap, not an all-clear. A homeopathic product above X3 / C1 (not mother tincture Q) gets "no pharmacological interaction expected".
+Classical formulations (Triphala, Trikatu and others) are expanded into their herbs from AYUSH round 2.
+
+### did_you_mean
+Unchanged from 6.0.1: see "did_you_mean and candidate_sets" above. V7 adds no fuzzy name search; a line that matches nothing exactly gets only the resolver's own candidates. A suggestion is never substituted and never checked.
+
+### Start-up
+Start-up time is dominated by checks that were already there (table pin recompute, V5 warm-up). The DR pack adds about 12 s on t4 with the index file and about 90 s without it.
+
 ## Other endpoints
 
 `GET` is the kind of web request that only reads.
@@ -888,6 +912,342 @@ curl -s -H "Authorization: Bearer $DDI_KEY" "$DDI_URL/v1/resolve?q=Tab%20Aspirin
 
 ```text
 {"api_version": "v1", "engine_version": "1.0.1", "resolved": {"form": "tablet", "form_source": "line_word", "ingredients": [{"has_pairs": true, "match": "exact_alias", "mol_id": 69, "mol_status": "anchored_rxnorm", "name": "aspirin"}], "input": "Tab Aspirin 75mg", "route": "oral", "status": "resolved", "unresolved_reason": null}, "table_id": "ddi-table-v1.1.4b-2933a696", "table_version": "ddi-table-v1.1.4b-2933a696"}
+```
+
+### GET /v1/monograph (key)
+
+A MIMS-style page for one medicine: the product, one section per molecule it holds, the interactions of each molecule from both sources, and cheaper substitutes. It needs the Data Requisite (DR) pack: start the service with `DDI_DR_PACK=<file>.ddipack` and `DDI_DR_CONTENT_SHA256=<pin>` (or `--dr-data` and `--dr-expect-content-sha256`; `--no-pin-i-know` waives the pin for staging). Without the pack the service runs as before, `/v1/health` and `/v1/version` show no `dr_data`, and this endpoint and `/v1/search` answer `503`. With it, both show `dr_data` (table id and content sha256; `/v1/version` adds the period and the file sha256).
+
+Every lookup is deterministic: nothing here calls a model, and **nothing here changes `/v1/check`**. The interaction rows are information only.
+
+| Parameter | Meaning |
+|---|---|
+| `q` | Required. A brand name, a generic name, or a DR product id (`DRS...` for a drug, `DR...` for an OTC product). |
+| `form` (or `strength`) | Optional hint, for example `1000mg` or `suspension`. It narrows a list of several products; when it fits none of them the list is returned whole and `hint_matched` is `false`. |
+
+How `q` is read, in this order: a DR product id; an exact DR product name; the checker's resolver (a brand is matched to DR products by name and molecules, a plain generic name gives the molecule page); a prefix or word-prefix match over DR names. The answer's `status` is one of:
+
+- `ok`: `sections` holds the page. `resolved_as` is `drug`, `otc` or `generic` (a molecule page with no product).
+- `choose`: `q` is ambiguous. `candidates` holds up to 10 of `n_matches` products (`id`, `name`, `kind`, `composition`, `form`, `marketer`) and `sections` is empty. Repeat the call with a product id (or a hint).
+- `not_found`: nothing matched. `did_you_mean` lists close names; `sections` is empty.
+
+Sections come in a fixed order, and **each one carries a `source`** naming the pack and drop (for example `Data Requisite Oct 2026`, `Even DDI table ddi-table-v1.1.9z2-743085b9`, `Even DDI V6 (ddi-v6data-1-a40703fd)`):
+
+1. `product` (drug): name, id, composition, `ingredients` (each with its strength and resolved molecule), form, pack, quantity, marketer, `mrp`, `classes` (therapeutic, chemical, action), `habit_forming`, `discontinued`, `primary_use`, `how_to_use`, `safety` (alcohol, pregnancy, lactation, driving, kidney, liver: a DR category and text each) and `images`. `discontinued` is always `null`: the DR drop has no such flag.
+2. One `molecule` section per molecule (in the order of the product's ingredients), each holding, in this order:
+   - `dr_text`: DR uses and how to use, and the six safety advices, from the product itself when it holds only that molecule, else from a representative single-ingredient DR product (`from_product` and `basis` say which). The DR pack does not hold "how it works", "side effects", "introduction" or "benefits" (they were left out when it was built); `not_in_pack` lists them.
+   - `v6`: the checker's V6 rows for the molecule: `renal`, `hepatic`, `pregnancy`, `lactation`, `lactmed`, `beers`, `qt`, `anticholinergic_burden`, `pgx_rules`.
+   - `allergy`: the V4 cross-reactivity groups the molecule belongs to.
+   - `interactions`: `partners`, one row per partner: `checker_grade` and its source reference (`checker_source`, `checker_evidence`, `checker_rule_ids`, `checker_action_text`); `dr_severity` and `dr_advice` (DR's own entry for that partner, the highest severity among DR's single-ingredient products of the molecule); `only_in` (`both`, `checker` or `dr`; DR-only partners such as vaccines have no `partner_id`); and `sources_disagree`, `true` when DR is higher than the checker (Life-threatening is contraindicated, Severe is major, Moderate is moderate, Mild is minor).
+3. `substitutes`: other DR products with the same ingredient set and strengths, sorted by MRP (up to 25; `total` is the full count).
+
+An OTC product has `product` and `otc_ingredients` instead: each ingredient is mapped to a V5 remedy or substance and to a table molecule where the existing name lists can.
+
+The molecule sections can be large (a molecule with hundreds of partners is several hundred KB). Example: `Crocin` with the hint `1000mg` (cut here: lists are shortened and the V6 block is left out).
+
+```bash
+curl -s -H "Authorization: Bearer $DDI_KEY" "$DDI_URL/v1/monograph?q=Crocin&form=1000mg"
+```
+
+```text
+{
+ "api_version": "v1",
+ "dr_pack": {
+  "content_sha256": "7b6028423f1deaedd97f695937c6573487a0c3b4f802c1c46211af392633f19b",
+  "file_sha256": "f8049854fffd726f3627f6a8d739da1d18c59c6b27acec8d58d064a9000d99bb",
+  "period": "202610",
+  "table_id": "ddi-drdata-202610"
+ },
+ "engine_version": "6.0.1",
+ "hint": "1000mg",
+ "hint_matched": true,
+ "product_id": "DRS074346",
+ "q": "Crocin",
+ "resolved_as": "drug",
+ "sections": [
+  {
+   "classes": {
+    "action": "Analgesic & Antipyretic-PCM",
+    "chemical": "1- hydroxy- 2- unsubstituted benzenoids",
+    "therapeutic": "PAIN ANALGESICS"
+   },
+   "composition": "Paracetamol (1000mg)",
+   "country_of_origin": "India",
+   "discontinued": null,
+   "discontinued_note": "the DR drop carries no discontinued flag",
+   "form": "Tablet",
+   "habit_forming": "No",
+   "how_to_use": "Take this medicine in the dose and duration as advised by your doctor. Swallow it as a whole. Do not...",
+   "id": "DRS074346",
+   "images": [],
+   "ingredients": [
+    {
+     "molecule": "acetaminophen",
+     "molecule_id": 11,
+     "name": "Paracetamol",
+     "resolve_method": "exact",
+     "strength": "1000mg",
+     "strength_unit": "mg",
+     "strength_value": 1000
+    }
+   ],
+   "kind": "drug",
+   "marketer": "GlaxoSmithKline India Pvt. Ltd.",
+   "medicine_type": "drugs",
+   "mrp": 38.44,
+   "mrp_text": "38.44",
+   "name": "Crocin 1000mg Tablet",
+   "pack": "strip of 10 tablets",
+   "package": "Strip",
+   "prescription_required": "",
+   "primary_use": "Pain relief|Treatment of Fever",
+   "quantity": "10",
+   "safety": {
+    "alcohol": {
+     "category": "CAUTION",
+     "text": "Alcohol should be used with caution while taking Crocin 1000mg Tablet."
+    },
+    "driving": {
+     "category": "SAFE",
+     "text": "Crocin 1000mg Tablet does not usually affect your ability to drive."
+    },
+    "kidney": {
+     "category": "CAUTION",
+     "text": "Crocin 1000mg Tablet should be used with caution in patients with severe kidney disease. Dose adjust..."
+    },
+    "lactation": {
+     "category": "SAFE IF PRESCRIBED",
+     "text": "Available human data suggest that the drug does not pass into breast milk in clinically significant ..."
+    },
+    "liver": {
+     "category": "UNSAFE",
+     "text": "Crocin 1000mg Tablet is unsafe to use in patients with liver disease and should be avoided.<BR>Howev..."
+    },
+    "pregnancy": {
+     "category": "SAFE IF PRESCRIBED",
+     "text": "Crocin 1000mg Tablet is generally considered safe to use during pregnancy. Animal studies do not ind..."
+    }
+   },
+   "section": "product",
+   "source": "Data Requisite Oct 2026",
+   "storage": "Store below 30\u00b0C"
+  },
+  {
+   "mol_id": 11,
+   "name": "acetaminophen",
+   "section": "molecule",
+   "sections": [
+    {
+     "available": true,
+     "basis": "requested product",
+     "from_product": {
+      "id": "DRS074346",
+      "name": "Crocin 1000mg Tablet"
+     },
+     "how_it_works": null,
+     "how_to_use": "Take this medicine in the dose and duration as advised by your doctor. Swallow it as a whole. Do not...",
+     "not_in_pack": [
+      "how_it_works",
+      "side_effects",
+      "... (2 more)"
+     ],
+     "safety": {
+      "alcohol": {
+       "category": "CAUTION",
+       "text": "Alcohol should be used with caution while taking Crocin 1000mg Tablet."
+      },
+      "driving": {
+       "category": "SAFE",
+       "text": "Crocin 1000mg Tablet does not usually affect your ability to drive."
+      },
+      "kidney": {
+       "category": "CAUTION",
+       "text": "Crocin 1000mg Tablet should be used with caution in patients with severe kidney disease. Dose adjust..."
+      },
+      "lactation": {
+       "category": "SAFE IF PRESCRIBED",
+       "text": "Available human data suggest that the drug does not pass into breast milk in clinically significant ..."
+      },
+      "liver": {
+       "category": "UNSAFE",
+       "text": "Crocin 1000mg Tablet is unsafe to use in patients with liver disease and should be avoided.<BR>Howev..."
+      },
+      "pregnancy": {
+       "category": "SAFE IF PRESCRIBED",
+       "text": "Crocin 1000mg Tablet is generally considered safe to use during pregnancy. Animal studies do not ind..."
+      }
+     },
+     "section": "dr_text",
+     "side_effects": null,
+     "source": "Data Requisite Oct 2026",
+     "uses": "Pain relief|Treatment of Fever"
+    },
+    {
+     "available": true,
+     "cross_reactivity_groups": [],
+     "section": "allergy",
+     "source": "Even DDI V4 (ddi-v4data-1-d2822669)"
+    },
+    "... (1 more)"
+   ],
+   "source": "Data Requisite Oct 2026; Even DDI table ddi-table-v1.1.9z2-743085b9"
+  },
+  "... (1 more)"
+ ],
+ "sources": [
+  "Data Requisite Oct 2026",
+  "Data Requisite Oct 2026; Even DDI table ddi-table-v1.1.9z2-743085b9"
+ ],
+ "status": "ok",
+ "table_id": "ddi-table-v1.1.9z2-743085b9",
+ "table_version": "ddi-table-v1.1.9z2-743085b9"
+}
+```
+
+An ambiguous name:
+
+```bash
+curl -s -H "Authorization: Bearer $DDI_KEY" "$DDI_URL/v1/monograph?q=Crocin"
+```
+
+```text
+{
+ "api_version": "v1",
+ "candidates": [
+  {
+   "composition": "Paracetamol (1000mg)",
+   "form": "Tablet",
+   "id": "DRS074346",
+   "kind": "drug",
+   "marketer": "GlaxoSmithKline India Pvt. Ltd.",
+   "name": "Crocin 1000mg Tablet"
+  },
+  {
+   "composition": "Paracetamol (500mg)",
+   "form": "Tablet",
+   "id": "DRS074347",
+   "kind": "drug",
+   "marketer": "GlaxoSmithKline India Pvt. Ltd.",
+   "name": "Crocin Advance 500mg Tablet"
+  },
+  {
+   "composition": "Paracetamol (500mg)",
+   "form": "Tablet",
+   "id": "DRS074348",
+   "kind": "drug",
+   "marketer": "GlaxoSmithKline Consumer Healthcare",
+   "name": "Crocin Advance Tablet Pack of 7"
+  },
+  {
+   "composition": "Paracetamol (650mg)",
+   "form": "Tablet",
+   "id": "DRS384034",
+   "kind": "drug",
+   "marketer": "GlaxoSmithKline India Pvt. Ltd.",
+   "name": "Crocin 650mg Tablet"
+  },
+  {
+   "composition": "Paracetamol (650mg)",
+   "form": "Tablet",
+   "id": "DRS384035",
+   "kind": "drug",
+   "marketer": "GlaxoSmithKline India Pvt. Ltd.",
+   "name": "Crocin 650mg Tablet Pack of 4"
+  }
+ ],
+ "dr_pack": {
+  "content_sha256": "7b6028423f1deaedd97f695937c6573487a0c3b4f802c1c46211af392633f19b",
+  "file_sha256": "f8049854fffd726f3627f6a8d739da1d18c59c6b27acec8d58d064a9000d99bb",
+  "period": "202610",
+  "table_id": "ddi-drdata-202610"
+ },
+ "engine_version": "6.0.1",
+ "hint": null,
+ "n_matches": 5,
+ "q": "Crocin",
+ "sections": [],
+ "status": "choose",
+ "table_id": "ddi-table-v1.1.9z2-743085b9",
+ "table_version": "ddi-table-v1.1.9z2-743085b9"
+}
+```
+
+A name that matches nothing:
+
+```bash
+curl -s -H "Authorization: Bearer $DDI_KEY" "$DDI_URL/v1/monograph?q=zzqxv"
+```
+
+```text
+{
+ "api_version": "v1",
+ "did_you_mean": [],
+ "dr_pack": {
+  "content_sha256": "7b6028423f1deaedd97f695937c6573487a0c3b4f802c1c46211af392633f19b",
+  "file_sha256": "f8049854fffd726f3627f6a8d739da1d18c59c6b27acec8d58d064a9000d99bb",
+  "period": "202610",
+  "table_id": "ddi-drdata-202610"
+ },
+ "engine_version": "6.0.1",
+ "hint": null,
+ "q": "zzqxv",
+ "sections": [],
+ "status": "not_found",
+ "table_id": "ddi-table-v1.1.9z2-743085b9",
+ "table_version": "ddi-table-v1.1.9z2-743085b9"
+}
+```
+
+### GET /v1/search (key)
+
+Type-ahead over DR drug products, OTC products, generic names and the checker's brands. Send `q` (at least 2 characters) and `limit` (default 20, at most 50; a bigger value is cut to 50). Rank: an exact name, then a name that starts with `q`, then a name with a word that starts with each word of `q`; within each rank, the products sharing that name first (popularity), then products with an MRP. Each result holds `id`, `name`, `kind` (`drug`, `otc` or `generic`), `composition` and `form`; DR products also carry `marketer`. A generic's id is `mol:<table id>`; a checker brand that DR does not list is `brand:<n>`. The index is built in memory when the service starts and is never written into the DR pack. A `q` under 2 characters, or a `limit` that is not a number, answers `400`.
+
+```bash
+curl -s -H "Authorization: Bearer $DDI_KEY" "$DDI_URL/v1/search?q=liv%2052&limit=3"
+```
+
+```text
+{
+ "api_version": "v1",
+ "dr_pack": {
+  "content_sha256": "7b6028423f1deaedd97f695937c6573487a0c3b4f802c1c46211af392633f19b",
+  "file_sha256": "f8049854fffd726f3627f6a8d739da1d18c59c6b27acec8d58d064a9000d99bb",
+  "period": "202610",
+  "table_id": "ddi-drdata-202610"
+ },
+ "engine_version": "6.0.1",
+ "limit": 8,
+ "n": 3,
+ "q": "liv 52",
+ "results": [
+  {
+   "composition": "HimsraKasaniKakamachiArjunaKasamardaBiranjasiphaJhabhuka",
+   "form": "Syrup",
+   "id": "DR305412",
+   "kind": "otc",
+   "marketer": "Himalaya Wellness Company",
+   "name": "Liv.52 DS Syrup | Protect the Liver | Enhance Liver Functions | Supports Liver Health"
+  },
+  {
+   "composition": "",
+   "form": "Syrup",
+   "id": "DR142618",
+   "kind": "otc",
+   "marketer": "Himalaya Wellness Company",
+   "name": "Himalaya Liv.52 DS Syrup | For Appetite, Growth & Stomach Care"
+  },
+  {
+   "composition": "",
+   "form": "Syrup",
+   "id": "DR142619",
+   "kind": "otc",
+   "marketer": "Himalaya Wellness Company",
+   "name": "Himalaya Liv.52 DS Syrup | For Appetite, Growth & Stomach Care"
+  }
+ ],
+ "table_id": "ddi-table-v1.1.9z2-743085b9",
+ "table_version": "ddi-table-v1.1.9z2-743085b9"
+}
 ```
 
 ## The same request without a server
