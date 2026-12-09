@@ -112,6 +112,10 @@ def src(row, **extra):
     return d
 
 
+MECH_BASED = {"clarithromycin", "erythromycin", "phenelzine", "tranylcypromine", "isocarboxazid", "selegiline", "rasagiline", "safinamide", "moclobemide"}
+MECH_IF_UNKNOWN = {"linezolid"}
+
+
 def item(section, drugs, grade, action, why, row=None, needs=(), **extra):
     d = {"section": section, "drugs": list(drugs), "grade": grade, "action": action, "why": why,
          "needs": sorted(set(needs))}
@@ -376,6 +380,9 @@ def universal(it):
     bad = bool(BAD_ACT.search(it.get("action") or ""))
     if not (high or bad) or is_agreed(it):
         return False
+    gf = it.get("grade_floor")
+    if gf and it.get("grade") == gf.get("grade") and not bad:
+        return False  # raised to the grade of an agreed pair inside it (see _stack_floor)
     if it.get("grade") is not None:
         it["grade"] = "minor"
     it["action"] = "review"
@@ -433,8 +440,8 @@ class Layer:
             v = ctx.get(src_key)
             if isinstance(v, bool):
                 p[dst] = v
-            elif v is not None:
-                notes.append("context.%s could not be read; it was not used." % src_key)
+            elif v is not None and not any(n.startswith("context.%s could not be read" % src_key) for n in notes):
+                notes.append("context.%s could not be read; it was not used." % src_key)  # one note per value: the shared reader may have said it
         tri = ctx.get("trimester", ctx.get("pregnancy_trimester"))
         if tri is not None:
             n = _num(tri)
@@ -443,6 +450,11 @@ class Layer:
             else:
                 notes.append("context.trimester could not be read; it was not used.")
         p["as_of"] = _date(ctx.get("as_of")) or datetime.now(timezone.utc).date()
+        if _date(ctx.get("as_of")) is not None:
+            today_ = datetime.now(timezone.utc).date()
+            if p["as_of"].year < 2000 or p["as_of"] > today_.replace(year=today_.year + 1) + (date(2000, 1, 2) - date(2000, 1, 1)):
+                notes.append("context.as_of (%s) is before 2000 or more than a year ahead of today, which is not believable; check it. "
+                             "It was used as written, so every date-dependent result is measured from it." % p["as_of"].isoformat())
         for k_ in ("egfr", "crcl"):
             if k_ in p and p[k_] <= 0:
                 notes.append("context.%s of 0 or below is not a believable measurement (0 is often a missing value); it was not used." % k_)
@@ -520,10 +532,10 @@ class Layer:
                 bad += 1
                 continue
             e = {"gene": self._canon_gene(g["gene"])}
-            for k in ("diplotype", "phenotype", "result"):
+            for k in ("diplotype", "phenotype", "result") + (("allele",) if e["gene"].startswith("HLA") else ()):
                 if isinstance(g.get(k), str) and g[k].strip():
                     e[k] = g[k].strip()
-            if self.not_the_patients(*(g.get(k) for k in ("gene", "diplotype", "phenotype", "result"))):
+            if self.not_the_patients(*(g.get(k) for k in ("gene", "diplotype", "phenotype", "result", "allele"))):
                 # another person's result, or a hedged one ("positive?", "mother", "probably"): not the patient's genotype. It is kept as an entry that
                 # cannot be read, so the answer says "could not be read: confirm" and never gives standard dosing or a grade
                 if len(e) > 1 and not e["gene"].startswith("HLA"):
@@ -532,13 +544,13 @@ class Layer:
                 else:
                     bad += 1
                     if e["gene"].startswith("HLA"):
-                        hla_un.append(self._hla_unread(e.values()))
+                        hla_un.append(self._hla_unread(e.values(), e["gene"]))
                 continue
             if len(e) > 1:
                 n_ = self._norm_genotype(e)
                 if n_["gene"].startswith("HLA") and not n_.get("phenotype"):
                     bad += 1  # an HLA entry that names no single allele with one result word is not guessed
-                    hla_un.append(self._hla_unread(e.values()))  # it is a need on every drug the gene governs
+                    hla_un.append(self._hla_unread(e.values(), e["gene"]))  # it is a need on every drug the gene governs
                     continue
                 gen.append(n_)
             else:
@@ -555,7 +567,7 @@ class Layer:
                 gen.append(a)
             else:
                 bad += 1
-                hla_un.append(self._hla_unread(h.values() if isinstance(h, dict) else [h]))
+                hla_un.append(self._hla_unread(h.values() if isinstance(h, dict) else [h], h.get("gene", "") if isinstance(h, dict) else ""))
         if bad:
             notes.append("%d genotype entry or HLA allele could not be read." % bad)
         if len(gen) > 60:
@@ -571,6 +583,7 @@ class Layer:
         p["dx_text"] = (aff + " " + " ".join((x.get("code") or "").lower() for x in dx)).strip()
         p["dx_unc"] = unc
         p["dx_codes"] = [x["code"] for x in dx if x.get("code")]
+        notes = list(dict.fromkeys(notes))  # one note per unreadable value
         return p, notes
 
     def _canon_gene(self, name):
@@ -628,6 +641,19 @@ class Layer:
             return None
         return found[0] if len(set(found)) == 1 and len(found) == 1 else None
 
+    BARE_STAR = re.compile(r"(?<![A-Za-z0-9*])\*(\d{2}):?(\d{2,3})\b")
+
+    @classmethod
+    def _hla_text(cls, parts, gene=""):
+        """The words of an HLA entry as one text; an allele written without its gene letter ("*57:01", {"gene": "HLA-B", "allele": "*15:02"})
+        takes the letter of the gene, so that two alleles in one entry are counted as two."""
+        t = " ".join(str(x or "") for x in parts)
+        m = re.search(r"HLA-?\s*([ABC])\b", str(gene or ""), re.I) or re.fullmatch(r"\s*([ABC])\s*", str(gene or ""), re.I)
+        if m:
+            t = cls.BARE_STAR.sub(lambda x: "%s*%s:%s" % (m.group(1).upper(), x.group(1), x.group(2)), t)
+            t = re.sub(r"\bHLA-?\s*([ABC])\s+(?=\d{2}:?\d{2,3}\b)", lambda x: "HLA-%s*" % x.group(1), t)
+        return t
+
     @classmethod
     def _norm_genotype(cls, e):
         """Every shape of a genotype entry that read_context accepts (gene + phenotype, gene + diplotype, gene + result, an HLA allele
@@ -643,7 +669,7 @@ class Layer:
                 else:
                     out["phenotype"] = res
             return out
-        text = " ".join(str(e.get(k) or "") for k in ("gene", "phenotype", "result", "diplotype"))
+        text = cls._hla_text([e.get(k) for k in ("gene", "allele", "phenotype", "result", "diplotype")], gene)
         alleles = {(m.group(1).upper(), m.group(2), m.group(3)) for m in cls.HLA_ALLELE.finditer(re.sub(r"\([^)]*\)", " ", text))}
         sign = cls._hla_sign(text)
         if len(alleles) == 1 and sign:
@@ -654,9 +680,10 @@ class Layer:
         return out
 
     @classmethod
-    def _hla_unread(cls, vals):
+    def _hla_unread(cls, vals, gene=""):
         """An HLA entry whose sign (or allele) could not be read -> {"allele": "B*15:02" | None, "text": short}. ."""
         txt = " ".join(str(v) for v in vals if isinstance(v, (str, int, float)) and not isinstance(v, bool))
+        txt = cls._hla_text([txt], gene)
         al = {"%s*%s:%s" % (x.group(1).upper(), x.group(2), x.group(3)) for x in cls.HLA_ALLELE.finditer(re.sub(r"\([^)]*\)", " ", txt))}
         return {"allele": next(iter(al)) if len(al) == 1 else None, "text": " ".join(txt.split())[:40]}
 
@@ -685,7 +712,10 @@ class Layer:
                 # a sign that cannot be read, or two that disagree, is unreadable: never positive, never negative
                 # an unreadable word (a use status such as "new") beside a readable sign is not a result
                 res = known[0] if known and len(set(known)) == 1 else None
+            gene_ = h.get("gene")
             h = h.get("allele")
+            if isinstance(h, str) and isinstance(gene_, str):
+                h = cls._hla_text([h], gene_)  # "*15:02" with gene "HLA-B" is B*15:02
         if not isinstance(h, str) or res is None:
             return None
         m = re.fullmatch(r"\s*(?:HLA-?)?([ABC])\*?(\d{2}):?(\d{2,3})\s*", h, re.I)
@@ -829,7 +859,7 @@ class Layer:
                "notes": notes}
         out["exposure"] = self.exposure(cur, p, base_alerts, [m for m in meds if m["stopped"]])
         out["patient"] = self.patient(cur, p, cur_all)
-        out["stacks"] = self.stacks(cur, p)
+        out["stacks"] = self.stacks(cur, p, base_alerts)
         out["pgx"] = self.pgx(cur, p)
         cur_names = {m["name"] for m in cur_all}
         both = sorted({m["name"] for m in meds if m["stopped"] and m["name"] in cur_names})
@@ -1673,6 +1703,20 @@ class Layer:
         out = []
         for m in cur:
             rows = [r for r in self.d["renal"].get(m["name"], []) if r["act"] in self.RENAL_GRADE and self.fit(r, m)]
+            # a row that says the label gives no dosing recommendation below a threshold: a review item quoting it, never a grade and never silence
+            nr = [r for r in self.d["renal"].get(m["name"], []) if r["act"] == "no_recommendation" and self.fit(r, m)]
+            nr_hit = None
+            for r in nr:
+                val = p.get(r["metric"], p.get("crcl" if r["metric"] == "egfr" else "egfr"))
+                if val is not None and (r["lo"] is not None or r["hi"] is not None) and _op_ok(val, r["lo"], r["lo_op"], r["hi"], r["hi_op"]):
+                    if nr_hit is None or r["quote"] < nr_hit[0]["quote"]:
+                        nr_hit = (r, val)
+            if nr_hit:
+                r, val = nr_hit
+                out.append(item("renal", [m["name"]], None, "review: the label gives no dosing recommendation at this kidney function",
+                                "%s: the label has no dosing recommendation at this kidney function (%s %g); read its wording and decide by hand, "
+                                "nothing is graded." % (m["name"], r["measure"], round(val, 1)), r, needs=["prescriber decision: the label gives no recommendation"],
+                                value_used=round(val, 1), metric=r["metric"]))
             rows, unkc = self.split_conds(rows, m, p)
             for r, cneed in unkc:
                 if r["lo"] is None and r["hi"] is None:
@@ -1816,9 +1860,12 @@ class Layer:
         involved = sorted({x["mol"] for r in rows for x in r["members"] if x["mol"] in names})
         if age is None:
             if involved:
+                # the item carries the quote and source of the Beers row of the first medicine it names
+                row0 = next((r for r in rows if any(x["mol"] == involved[0] for x in r["members"]) and r.get("quote") and r.get("source_url")), None) or \
+                    next((r for r in rows if any(x["mol"] in involved for x in r["members"]) and r.get("quote")), {})
                 out.append(item("older_adult", involved[:8], None, "needs age",
                                 "These medicines appear in the AGS Beers criteria for adults aged 65 and over; the age "
-                                "was not given.", {}, needs=["age"]))
+                                "was not given.", row0, needs=["age"]))
             return out
         if age < 65:
             return out
@@ -2070,6 +2117,9 @@ class Layer:
             add("acute_mi", bool(re.search(r"myocardial infarction|\bstemi\b|\bnstemi\b", dx)) or any(c.startswith("I21") for c in codes))
             add("sepsis", bool(re.search(r"sepsis|septic", dx)) or any(c[:3] in ("A40", "A41") for c in codes))
             add("heart_failure", bool(re.search(r"heart failure|cardiac failure", dx)) or any(c.startswith("I50") for c in codes))
+            # "exact" only when every input was read: an unreadable entry, or a hedged mention of one of the three conditions, is a need
+            if p.get("dx_unread") or re.search(r"myocardial infarction|\bstemi\b|\bnstemi\b|sepsis|septic|heart failure|cardiac failure", p.get("dx_unc") or ""):
+                needs.append("diagnoses (an entry could not be read or is hedged: acute MI, sepsis, heart failure)")
         if known:
             add("qt_drug_1", True)
             add("qt_drugs_ge_2", len(known) >= 2)
@@ -2255,7 +2305,7 @@ class Layer:
         return out
 
     # ------------------------------------------------------------------ stacks
-    def stacks(self, cur, p):
+    def stacks(self, cur, p, base_alerts=()):
         """Stack items (serotonin load, CNS depressants, bleeding, potassium, triple whammy). a stack uses the member rows
         by their own verdict. A member whose row is held is never counted, never makes an item major or moderate, and is shown as a review
         item; a major item needs the rule and every member it rests on to be agreed; independent_check on an item is agreed only when every
@@ -2364,7 +2414,8 @@ class Layer:
             why = "%d medicines that can raise potassium." % len(pdrugs)
             rk = rule_row("potassium", S["potassium_raisers"][0])
             pka = [r for r in pk if r.get("cv") == "agreed"]
-            allag = len(pka) == len(pk) and rk["cv"] == "agreed"
+            # the grade rests on the agreed members alone: a member without the independent check is listed but does not lower the grade
+            allag = len(pka) >= 2 and rk["cv"] == "agreed"
             if p.get("potassium") is not None and p["potassium"] >= 5.0:
                 why += " Potassium given is %g mmol/L." % p["potassium"]
                 g = "major" if allag else "minor"
@@ -2401,6 +2452,30 @@ class Layer:
             x["independent_check"] = verdict(tw, rt["cv"])
             x["rows_used"] = used(tw, rt["cv"])
             out.append(x)
+        return self._stack_floor(out, base_alerts)
+
+    @staticmethod
+    def _stack_floor(out, base_alerts):
+        """A stack item is never graded lower than the highest graded pair inside it: the pair items of the stacks. Only the grade is raised; the item keeps its own action and says which pair set the floor."""
+        pairs = []
+        for x in out:
+            if x["grade"] in RANK and len(x["drugs"]) >= 2 and (x["grade"] not in ("contraindicated", "major") or is_agreed(x)):
+                pairs.append((RANK[x["grade"]], x["grade"], frozenset(x["drugs"]), "the %s stack" % x.get("stack", "stack"), x))
+        for x in out:
+            mem = set(x["drugs"])
+            best = None
+            for r, g, ms, lab, px in pairs:
+                if len(ms) >= 2 and ms < mem:
+                    if best is None or r < best[0]:
+                        best = (r, g, lab, px)
+            if best and RANK.get(x["grade"], 9) > best[0]:
+                x["why"] += " Graded %s because it holds %s, which is graded %s." % (best[1], best[2], best[1])
+                x["grade"] = best[1]
+                x["grade_floor"] = {"grade": best[1], "from": best[2]}  # the grade rests on that pair, not on the rows of the larger stack
+                if best[1] in ("contraindicated", "major"):
+                    # what the grade rests on is the agreed pair: its rows are the rows used; the rows of the other members are not graded on
+                    x["rows_used"] = list(best[3].get("rows_used") or [])
+                    x["independent_check"] = best[3].get("independent_check")
         return out
 
     # ------------------------------------------------------------------ pharmacogenomics
@@ -2540,8 +2615,11 @@ class Layer:
         parts = t.split("/")
         if len(parts) != 2:
             return None
-        for x in self._aliases(parts[0]) | ({"*1"} if parts[0].strip().lower() in self.REF_WORDS else set()):
-            for y in self._aliases(parts[1]) | ({"*1"} if parts[1].strip().lower() in self.REF_WORDS else set()):
+        def side(part):
+            a_ = self._aliases(part)
+            return a_ | ({"*1"} if a_ & self.REF_WORDS else set())  # "wild type", "wild-type", "WT", "normal" are the reference allele
+        for x in side(parts[0]):
+            for y in side(parts[1]):
                 row = self._dix.get((gene, x, y))
                 if row is not None:
                     return row
@@ -2588,7 +2666,7 @@ class Layer:
         bad = [r for r in rds if not r["ok"]]
         labels = []
         for r in rds:
-            lab = "%s %s" % (r["field"], r["label"])
+            lab = "a %s" % r["field"]  # the field only: the entry as written is never echoed
             if lab not in labels:
                 labels.append(lab)
         if not okr:
@@ -2638,7 +2716,7 @@ class Layer:
                             req_.add("%s*%s:%s" % (m2_.group(1).upper(), m2_.group(2), m2_.group(3)))
                     un = [u for u in unread if u["allele"] is None or u["allele"] in req_ or not req_]
                     if un:
-                        out["items"].append(self._unread_item(drug, gene, ["HLA entry %r" % u["text"] for u in un], rules[0]))
+                        out["items"].append(self._unread_item(drug, gene, ["an HLA entry"], rules[0]))
                         if gene not in by_gene:
                             continue
                 if gene not in by_gene:
@@ -3077,6 +3155,60 @@ class Layer:
                              "%s is marked stopped and acts on %s; how long the effect lasts depends on the stop date, which was not given." % (
                                  s_["name"], n["name"]), rp[3] if rp else {}, needs=["stop date of " + s_["name"]], computed=False,
                              pair_grade_if_current=ba["grade"] if ba else "minor"), pair)
+        # a recently stopped medicine whose base-table pair with a current or planned medicine is graded major or contraindicated:
+        # the effect may persist. Never lowers or removes a base alert; the item is one step below the base grade.
+        for s_ in stopped:
+            if s_.get("bad_dates"):
+                continue
+            for n in ahead:
+                if n["name"] == s_["name"] or n["line_id"] == s_["line_id"] or n.get("bad_dates"):
+                    continue
+                pair = (s_["name"], n["name"])
+                ba = base.get(frozenset(pair))
+                if ba is None or ba.get("grade") not in ("contraindicated", "major"):
+                    continue
+                ex = found.get(pair)
+                if ex is not None and (ex["grade"] is not None or "label_days" in ex):
+                    continue  # a graded or label-wait item for the pair is already there: no duplicate
+                lower = "major" if ba["grade"] == "contraindicated" else "moderate"
+                q = ba.get("quote") or ba.get("action_text") or ""
+                row = {"quote": q, "source_url": ba.get("source_url") or ba.get("source") or "",
+                       "evidence_level": ba.get("grade_basis") or "", "fetched": ba.get("source_edition") or ""}
+                if ba.get("signed") and ba.get("grade_basis") in ("regulator_source", "label_statement"):
+                    row["cv"] = "agreed"  # the table's own signed alert on this pair stands as the check; unsigned alerts fall to review by the output rule
+                if s_["stop_date"] is None:
+                    if ex is None:
+                        put(item("timing", pair, None, "needs stop date",
+                                 "%s is marked stopped and the interaction table grades it %s with %s; whether the effect persists depends on the stop date, which was not given." % (
+                                     s_["name"], ba["grade"], n["name"]), row, needs=["stop date of " + s_["name"]], computed=False,
+                                 pair_grade_if_current=ba["grade"]), pair)
+                    continue
+                d = (p["as_of"] - s_["stop_date"]).days
+                if d < 0:
+                    continue
+                wins = []
+                h = T["half_life"].get(s_["name"])
+                if h is not None:
+                    wins.append((h["days_5hl"], "5 half-lives of its label half-life is %.1f days" % h["days_5hl"], "computed: 5 x label half-life (INFERRED)"))
+                for r in T["persistence"].get(s_["name"], []):
+                    w = r["high"] if r["high"] is not None else r["low"]
+                    if r["kind"] == "explicit" and w is not None:
+                        wins.append((w, "its label gives about %g days" % w, "label wording"))
+                for r in self._wash.get(pair, []):
+                    wins.append((r["days"], "its label wait is %d days" % r["days"], "label wording"))
+                if s_["name"] in MECH_BASED or (s_["name"] in MECH_IF_UNKNOWN and h is None):
+                    wins.append((14, "a mechanism-based or irreversible inhibitor is taken to act for 14 days", "computed: 14-day rule for mechanism-based inhibitors"))
+                if not wins:
+                    continue
+                w = max(wins, key=lambda x: x[0])
+                if d >= w[0]:
+                    continue
+                out["windows_computed"] = True
+                put(item("timing", pair, lower, "possibly still active: confirm the stop date",
+                         "possibly still active: %s was stopped %d days ago (%s); the interaction table grades the pair %s when both are current." % (
+                             s_["name"], d, w[1], ba["grade"]),
+                         row, needs=["confirm the stop date"], days_since_stop=d, window_days=w[0], basis=w[2],
+                         computed=w[2].startswith("computed"), pair_grade_if_current=ba["grade"]), pair)
         # a current inducer that was started recently may not yet be at full effect
         for c in ahead:
             for r in T["induction"].get(c["name"], []):

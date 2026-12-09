@@ -166,9 +166,18 @@ class TestF1(Base):
 
 
 class TestNits(Base):
+    def test_head_health_version_200_no_body(self):
+        for p in ("/v1/health", "/health", "/v1/version"):
+            r, data = self.srv.raw("HEAD", p)
+            self.assertEqual(r.status, 200, p)
+            self.assertEqual(data, b"", p)
+            self.assertEqual(r.getheader("Content-Type"), "application/json; charset=utf-8")
+
     def test_head_options_405_json(self):
         for m in ("HEAD", "OPTIONS"):
             for p in ("/v1/check", "/v1/health", "/v1/version", "/check"):
+                if m == "HEAD" and p in ("/v1/health", "/v1/version"):
+                    continue          # HEAD of a GET route answers 200 with no body (test above)
                 r, data = self.srv.raw(m, p)
                 self.assertEqual(r.status, 405, (m, p))
                 self.assertEqual(r.getheader("Content-Type"), "application/json; charset=utf-8")

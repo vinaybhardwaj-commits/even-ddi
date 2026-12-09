@@ -20,7 +20,14 @@ TIERS = ("formulary_code", "exact_alias", "brand", "confirmed_fix", "interaction
          "combination", "token_longest", "fuzzy")
 _SEP = re.compile(r"\s*(?:\+|&|,|(?<!\d)/|/(?!\d)|;|\s+and\s+)\s*")   # "30/70" is not a split
 _PAREN = re.compile(r"\([^()]*\)")
+# Names of an excipient or solvent that the table's alias list maps to an active molecule. They are not aliases of it: the
+# line is read as a non-drug word, never as the active ("dimethyl isosorbide" is a solvent, not isosorbide).
+EXCIPIENT_ALIASES = frozenset({"dimethyl isosorbide"})
 _PLUS = re.compile(r"\s+plus\s+")
+_SV_BRAND = re.compile(r"(?<![a-z0-9])(?:entresto|sacurise|valentas)(?![a-z0-9])", re.I)   # sacubitril + valsartan brands the table lacks
+_ABBR = re.compile(r"^([tc])\.\s*(?=[a-z])", re.I)   # "T. Warfarin" / "C. Amoxicillin": tablet / capsule
+_SV_TAILFORM = re.compile(r"[\s,]+(?:tablets?|tabs?)\.?\s*$", re.I)
+_MED_SEP = re.compile(r"\s*(?:\+|&|,|;|\s+and\s+|\s+with\s+)\s*", re.I)   # "/" is not a separator here (sacubitril/valsartan)
 SALT_WORDS = frozenset({
     "sodium", "potassium", "calcium", "magnesium", "hydrochloride", "dihydrochloride", "hcl", "hydrobromide",
     "mesylate", "mesilate", "sulfate", "sulphate", "phosphate", "maleate", "tartrate", "bitartrate", "citrate",
@@ -111,7 +118,8 @@ _NOT_SKIN = frozenset("""tab tabs tablet tablets cap caps capsule capsules softg
     teeth toothpaste gum gums ulcer lozenge""".split())
 _ORAL_FORMS = frozenset(("tablet", "capsule", "caplet", "syrup", "suspension", "injection", "sachet", "granules",
                          "powder", "solution", "drops", "oral gel", "dispersible", "chewable"))
-_SKIN_FORM = "for external use"            # the line-word form the local-route rules already know as skin
+_NSAID_GEL_MOLS = frozenset(("diclofenac", "ketoprofen", "piroxicam", "aceclofenac", "etofenamate", "ibuprofen", "naproxen"))
+_SKIN_FORM = "for external use"           # the line-word form the local-route rules already know as skin
 _INHALED_ATC = ("R01", "R03")              # a spray of these with no site word is not taken to be a skin spray
 _LISTING = "public product listing"
 _COUNTED = re.compile(r"\d+(?:units?|lakhs?|lacs?|k)\Z")     # "20units", "1k": a strength written as one word
@@ -277,6 +285,7 @@ class Resolver(BrandForm):
         self._brand_idx = {}  # key -> row index of the first row with that key
         self.brand_dup = {}   # key -> [row indexes] when the key occurs more than once
         self._ing_loaded = False
+        self._combos = None
         self._ing_pid = []    # brand_ingredients, sorted by product_id
         self._ing_mol = []
         self._tl = None
@@ -333,7 +342,7 @@ class Resolver(BrandForm):
             lk.setdefault(N.light(r["from_name_light"]), set()).add(int(r["to_mol_id"]))
         for key, s in lk.items():
             self.link[key] = tuple(sorted(s)) if len(s) == 1 else None
-        self.nondrug = {N.light(r["term_light"]) for r in self._dicts_of("non_drug_terms")} - {""}
+        self.nondrug = ({N.light(r["term_light"]) for r in self._dicts_of("non_drug_terms")} - {""}) | EXCIPIENT_ALIASES
         self._build_items()
 
     @staticmethod
@@ -357,6 +366,8 @@ class Resolver(BrandForm):
             if r[ik].strip() in _RULED:
                 ruled.setdefault((key, r[ik].strip()), set()).add(int(r[im]))
                 continue                  # a whole-line ruling is no alias: it never answers for a word inside a line
+            if key in EXCIPIENT_ALIASES:
+                continue
             if not key or N.form_only(key):
                 continue                  # res11c D1: a form word (cream, gel, tablet ...) is never an alias on its own
             if r[ik].strip() in ("preferred", "rxnorm"):
@@ -1405,6 +1416,135 @@ class Resolver(BrandForm):
             masked = m
         return [p.replace("\x00", ",") for p in _SEP.split(masked)]
 
+    def known_combinations(self):
+        """Every ingredient set (frozenset of mol ids, two or more) the table names as ONE product: a formulary item or a brand."""
+        s = self._combos
+        if s is None:
+            s = set()
+            for items in self.item_text.values():
+                for it in items:
+                    if len(set(it.mols)) >= 2:
+                        s.add(frozenset(it.mols))
+            self._ensure_brands()
+            if not self._ing_loaded:
+                self._load_ingredients()
+            cur, grp = None, set()
+            for pid, mol in zip(self._ing_pid, self._ing_mol):
+                if pid != cur:
+                    if len(grp) >= 2:
+                        s.add(frozenset(grp))
+                    cur, grp = pid, set()
+                grp.add(mol)
+            if len(grp) >= 2:
+                s.add(frozenset(grp))
+            self._combos = s
+        return s
+
+    def split_medicines(self, text, known=None):
+        """A free-text line naming two or more medicines joined by , + ; & " and " " with ".
+        -> None when the line is to be read as it always was (fewer than two medicines, a part that names the same
+        molecule as another, or the line is a known combination product); else a list of
+        {"text", "ok"}: one entry per part that names something, in order; ok False = the part does not resolve.
+        `known`: more ingredient sets (frozensets of mol ids) that are one product, e.g. the catalog's."""
+        if not text or not _MED_SEP.search(text):
+            return None
+        masked = text
+        while True:
+            m = _PAREN.sub(lambda x: re.sub(r"[+&,;]", "\x00", x.group(0)), masked)
+            if m == masked:
+                break
+            masked = m
+        masked = re.sub(r"(?<=\d),(?=\d)", "\x00", masked)
+        pieces = [_ABBR.sub(lambda m: {"t": "Tab ", "c": "Cap "}[m.group(1).lower()], p.replace("\x00", ",").strip(" -."))
+                  for p in _MED_SEP.split(masked)]
+        pieces = [p for p in pieces if p]
+        if len(pieces) < 2:
+            return None
+        key = N.light(text)
+        if key in self.item_text or key in self.brand_idx or key in self.alias:
+            return None                              # the whole line is a product's own name
+        whole = self.resolve(text)
+        if whole.get("status") == "resolved" and not whole.get("unchecked_parts") and any(
+                i.get("match") not in ("combination", "token_longest", "fuzzy", "spelling_assumed") for i in whole.get("ingredients") or []):
+            return None
+        if "|" in text:
+            return None
+        formed = whole.get("status") == "resolved" and bool(whole.get("form") or whole.get("route"))
+        parts = []
+        for p in pieces:
+            mols, why, _ex = self._part(p)
+            if why is None and not mols:
+                continue                             # nothing to check in it (a dose, a form, a sig word)
+            parts.append({"text": p, "mols": frozenset(mols) if why is None else None, "ok": why is None})
+        known = self.known_combinations() | (known or set())
+        merged = True
+        while merged:                                # "amoxicillin, clavulanic acid" next to others stays one product
+            merged = False
+            for i in range(len(parts) - 1):
+                a, b = parts[i], parts[i + 1]
+                if a["ok"] and b["ok"] and not (a["mols"] & b["mols"]) and (a["mols"] | b["mols"]) in known:
+                    parts[i:i + 2] = [{"text": a["text"] + " + " + b["text"], "mols": a["mols"] | b["mols"], "ok": True}]
+                    merged = True
+                    break
+        if formed and not (len(parts) >= 2 and all(p["ok"] for p in parts)):
+            return None                              # a product listing (a form word: spray, lotion, capsule ...) is not a list of medicines
+        def has_form(s):
+            return any(w in N.FORM_TOKENS for w in N.light(s).split())
+        if any(not p["ok"] and has_form(p["text"]) for p in parts) or (
+                re.search(r"\swith\s", text, re.I) and has_form(re.split(r"\swith\s", text, 1, flags=re.I)[0])):
+            return None                              # "<Product> Capsule with a, b & c": a product listing, not a list of medicines
+        good = [p for p in parts if p["ok"]]
+        if len(good) < 2 or len(parts) < 2:
+            return None
+        seen = set()
+        for p in good:
+            if seen & p["mols"]:
+                return None                          # two parts name one molecule: not two medicines
+            seen |= p["mols"]
+        if len(good) == len(parts) and frozenset(seen) in known:
+            return None                              # the whole line is a known combination product
+        return [{"text": p["text"], "ok": p["ok"]} for p in parts]
+
+    def multi_unknown(self, text, known=None):
+        """True when a line the splitter declined still reads as two or more distinct medicines joined by a separator, every
+        part resolving, and the whole is neither a product's own name nor one known combination product: it must never be silent."""
+        try:
+            if not text or "|" in text or not _MED_SEP.search(text):
+                return False
+            masked = text
+            while True:
+                m = _PAREN.sub(lambda x: re.sub(r"[+&,;]", "\x00", x.group(0)), masked)
+                if m == masked:
+                    break
+                masked = m
+            masked = re.sub(r"(?<=\d),(?=\d)", "\x00", masked)
+            pieces = [p for p in (_ABBR.sub(lambda m: {"t": "Tab ", "c": "Cap "}[m.group(1).lower()], q.strip(" -.")) for q in _MED_SEP.split(masked)) if p]
+            if len(pieces) < 2:
+                return False
+            key = N.light(text)
+            if key in self.item_text or key in self.brand_idx or key in self.alias:
+                return False
+            if self.resolve(text).get("status") != "resolved":
+                return False                         # an unresolved line is already listed
+            sets = []
+            for p in pieces:
+                mols, why, _ex = self._part(p)
+                if why is None and not mols:
+                    continue
+                if why is not None:
+                    return False
+                sets.append(frozenset(mols))
+            if len(sets) < 2:
+                return False
+            seen = set()
+            for s_ in sets:
+                if seen & s_:
+                    return False
+                seen |= s_
+            return frozenset(seen) not in (self.known_combinations() | (known or set()))
+        except Exception:
+            return False
+
     def _plus_as_sep(self, nostr):
         """r15g (F3b): the word 'plus' joining two drugs is written as '+'.  It stays a word of the name when the whole
         line is a table name ('Telma Plus ...'), when it stands inside brackets, or when nothing but form, strength,
@@ -1684,11 +1824,59 @@ class Resolver(BrandForm):
         return {"input": text, "status": "unresolved", "ingredients": [], "form": None, "route": None,
                 "form_source": None, "unresolved_reason": "read_error", "candidate_sets": []}
 
+    _CLASS_WORDS = {"insulin": "insulin", "insulins": "insulin", "statin": "statin", "statins": "statin",
+                    "antibiotic": "antibiotic", "antibiotics": "antibiotic", "antibacterial": "antibiotic",
+                    "steroid": "steroid", "steroids": "steroid", "nsaid": "NSAID", "nsaids": "NSAID",
+                    "opioid": "opioid", "opioids": "opioid", "beta blocker": "beta blocker", "beta blockers": "beta blocker",
+                    "anticoagulant": "anticoagulant", "anticoagulants": "anticoagulant", "diuretic": "diuretic",
+                    "diuretics": "diuretic", "antidepressant": "antidepressant", "antidepressants": "antidepressant",
+                    "antihypertensive": "antihypertensive", "antihypertensives": "antihypertensive"}
+    _CLASS_NOISE = frozenset({"pen", "pens", "vial", "vials", "cartridge", "cartridges", "penfill", "iu", "ml", "unit", "units", "u"})
+
+    def class_word(self, text):
+        """The class a bare class word names ("insulin", "insulin injection", "statin", "antibiotic tablet"), else None. Strength,
+        form and device words beside it are ignored; any other word (a product, a salt, "human") makes it a name, not a class."""
+        if not isinstance(text, str) or not text.strip():
+            return None
+        try:
+            folded = N.fold(text)
+            toks = [x for x in N.stripped(folded).split() if not x.isdigit() and x not in self._CLASS_NOISE]
+            key = " ".join(toks)
+            cls = self._CLASS_WORDS.get(key)
+            if cls is None or N.light(folded) in self.item_text or N.light(folded) in self.brand_idx:
+                return None                      # not a bare class word, or the table holds this exact text as a product
+            return cls
+        except Exception:
+            return None
+
+    def _classed(self, r, cls):
+        """The answer for a bare class word: never a guessed molecule."""
+        out = dict(r, status="unresolved", ingredients=[], unresolved_reason="which %s? name the product" % cls, candidate_sets=[])
+        for k in ("suggestions", "candidates", "part_suggestions", "sources_disagree", "unchecked_parts"):
+            out.pop(k, None)
+        return out
+
     def resolve(self, text, code=None, form=None, route=None):
         try:
-            return self._resolve_line(text, code=code, form=form, route=route)
+            r = self._resolve_line(self._sv_brand(text, code), code=code, form=form, route=route)
+            if self._code_item(code) is None:
+                cls = self.class_word(text)
+                if cls:
+                    r = self._classed(r, cls)
+            return r
         except Exception as e:
             return self._unreadable(text, e)
+
+    def _sv_brand(self, text, code=None):
+        """Sacubitril + valsartan brands (Entresto and the Indian brands of the catalog files) that the table has no row for:
+        the brand word is read as the two ingredients, the rest of the line (strength, form) is kept."""
+        if not isinstance(text, str) or (code or "").strip() or not _SV_BRAND.search(text):
+            return text
+        m = _SV_BRAND.search(text)
+        rest = _SV_TAILFORM.sub("", (text[:m.start()] + " " + text[m.end():]).strip())
+        if re.search(r"sacubitril|valsartan", text, re.I) or re.sub(r"\d+(?:\.\d+)?|mg|mcg|tablets?|tabs?|film|coated|[^a-z]", "", rest.lower()):
+            return text                    # the line names the molecules itself, or carries another word (a variant): not read here
+        return ("Tab sacubitril/valsartan " + rest).strip()   # the form word leads: a form word after a strength is read as a part
 
     def _resolve_line(self, text, code=None, form=None, route=None):
         """One line (_resolve_line0), then, only when it came back unresolved and no item code was given, the name
@@ -2803,6 +2991,7 @@ class Resolver(BrandForm):
             out_route = out_form if out_form != "topical" else "topical"
         if form_source == "none":
             out_route = None                 # no known form -> no route derived from the line's own words
+        # 6.0.1 change E (generic "<NSAID> gel" read as topical) reverted at release under D-215: oral "gel caps"/"gel tab" lost alerts (round-1 B1). Returns in a later release with per-part form rules.
         unchecked = []
         extras = dict(extras or {})
         disagree = bool(extras.pop("_disagree", False))
@@ -2945,6 +3134,10 @@ class Resolver(BrandForm):
             r = self._resolve_named(text, code, form, route, generic_name, brand_name)
             if v6n.is_active() and self._field(brand_name):
                 r = self._brand_as_text(r, self._field(brand_text) or self._field(brand_name), code, form, route)
+            if self._code_item(code) is None:
+                given = [x for x in (generic_name, brand_name, text) if isinstance(x, str) and x.strip()]
+                if given and all(self.class_word(x) for x in given):
+                    return self._classed(r, self.class_word(given[0]))
             if v6n.is_active() and r.get("status") != "resolved" and (text or "").strip():
                 #  order: generic, then brand, then the free text: text sent beside fields that read nothing is read
                 rt = self.resolve(text, code=code, form=form, route=route)

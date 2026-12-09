@@ -34,6 +34,7 @@ _RANGES = {"age_years": (0, 130), "weight_kg": (0.2, 500), "height_cm": (20, 260
 _ZERO_OK = frozenset(("age_years", "egfr", "crcl"))
 RENAL_UNIT = {"CrCl": "mL per min", "eGFR": "mL per min per 1.73 m2"}
 VITALS = {"systolic_bp": (30, 320), "diastolic_bp": (10, 220), "heart_rate": (15, 350)}
+BARE_ICD10 = re.compile(r"[A-Z][0-9]{2}[0-9A-Z]?(\.[0-9A-Z]{1,4})?", re.ASCII)  # a bare string must look like a code: letter, two digits ("T2D", "A1C" are not)
 ICD10 = re.compile(r"[A-Z][0-9][0-9A-Z](\.[0-9A-Z]{1,4})?", re.ASCII)
 _DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", re.ASCII)
 # request field -> the words used in "needs ..."
@@ -172,7 +173,8 @@ def _parse_other(given, p, notes, bad, v6=False):
             diff = 0
             for d in v:
                 if isinstance(d, str):
-                    d = {"text": d}
+                    # V6: a bare string shaped like an ICD-10 code ("I21.9") is a code, not free text
+                    d = {"code": d.strip()} if v6 and BARE_ICD10.fullmatch(d.strip().upper()) else {"text": d}
                 if v6 and isinstance(d, dict) and any(str(d.get(k_)).strip().lower() not in ("", "none", "false", "no", "n", "0", "null")
                                                for k_ in ("is_differential_diagnosis", "is_differential", "differential", "differential_diagnosis")
                                                if d.get(k_) is not None):
@@ -189,6 +191,8 @@ def _parse_other(given, p, notes, bad, v6=False):
                 elif not (isinstance(d, dict) and d.get("code")):
                     wrong += 1
             p["diagnoses"] = got
+            if v6 and (wrong or diff):
+                p["dx_unread"] = wrong + diff
             if diff:
                 notes.append("%d diagnosis entr%s flagged as a differential diagnosis %s not used." % (diff, "y" if diff == 1 else "ies", "was" if diff == 1 else "were"))
             if wrong:

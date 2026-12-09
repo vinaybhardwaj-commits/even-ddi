@@ -49,7 +49,25 @@ _NAME_FIELDS = ("generic_name", "brand_name")  # the two name fields of an EMR l
 
 MAX_DEPTH = 32
 
+_SPLIT_HINT = re.compile(r"[+&,;]|\s(?:and|with)\s", re.I)
 _CATALOG = []
+_CATCOMBO = []
+
+
+def _catalog_combinations():
+    """Ingredient sets (frozensets of mol ids) the catalog map names as one product, two or more ingredients; empty without the map."""
+    if not _CATCOMBO:
+        s = set()
+        try:
+            cat = _catalog()
+            for e in (cat.rows if cat is not None else ()):
+                ids = {m for g in e.get("mol_ids") or () for m in g}
+                if e.get("status") == "ok" and len(ids) >= 2:
+                    s.add(frozenset(ids))
+        except Exception:
+            s = set()
+        _CATCOMBO.append(s)
+    return _CATCOMBO[0]
 
 
 def _catalog():
@@ -564,6 +582,66 @@ class Service:
         return {"items": clean, "min_grade": min_grade, "include_minor": include_minor, "client_ref": cref,
                 "context": ctx, "context_present": ctx is not None, "v4": v4, "v5": v5, "v6": v6, "pre_notes": pre_notes}
 
+    SPLIT_REASON = "more than one medicine on one line; send one medicine per line"
+
+    def _split_lines(self, req, items):
+        """A free-text line naming two or more medicines (joined by , + ; & " and " " with ") is read as one line per medicine
+        when every part resolves to a different medicine and the whole line is not a known combination product. The
+        parts keep the line_id with a suffix (L3.1, L3.2) and the answer says so (`split_lines`). A part that does not
+        resolve is listed in `unresolved`; the parts that do resolve are still checked."""
+        fn = getattr(self.resolver, "split_medicines", None)
+        if fn is None:
+            return items
+        out, used, did = [], {it["line_id"] for it in items}, []
+        known = None
+        for it in items:
+            text = it.get("text") or ""
+            if not text or (it.get("code") or "").strip() or any(
+                    isinstance(it.get(k), str) and it[k].strip()
+                    for k in _NAME_FIELDS + ("uid", "drug_code")) or not _SPLIT_HINT.search(text):
+                out.append(it)
+                continue
+            try:
+                if known is None:
+                    known = _catalog_combinations()
+                parts = fn(text, known)
+            except Exception:
+                parts = None
+            if not parts:
+                out.append(it)
+                try:
+                    if getattr(self.resolver, "multi_unknown", None) and self.resolver.multi_unknown(text, known):
+                        req.setdefault("split_unresolved", []).append(
+                            {"line_id": it["line_id"], "text": text, "reason": self.SPLIT_REASON, "part_of_line": True, "did_you_mean": []})
+                except Exception:
+                    pass
+                continue
+            lid, rec, k = it["line_id"], [], 0
+            for p in parts:
+                k += 1
+                pid = "%s.%d" % (lid, k)
+                while pid in used:
+                    pid += "_"
+                used.add(pid)
+                rec.append({"line_id": pid, "text": p["text"], "ok": p["ok"]})
+                if p["ok"]:
+                    n = dict(it)
+                    n.update(line_id=pid, text=p["text"], dose=None, daily_dose=None, dose_unit=None, split_from=lid)
+                    out.append(n)
+                else:
+                    req.setdefault("split_unresolved", []).append(
+                        {"line_id": pid, "text": p["text"], "reason": self.SPLIT_REASON, "part_of_line": True, "did_you_mean": []})
+            req.setdefault("split_notes", []).append(
+                {"line_id": lid, "text": text[:200], "parts": [{"line_id": r["line_id"], "text": r["text"][:200]} for r in rec],
+                 "note": "line %s names %d medicines on one line; it was read as separate lines (%s), so a pair between them is checked, "
+                         "and a dose written on the line was not attributed to any of them.%s" % (
+                             lid, len(rec), ", ".join(r["line_id"] for r in rec),
+                             "" if all(r["ok"] for r in rec) else " Not resolved, and listed in unresolved: %s." % ", ".join(
+                                 r["line_id"] for r in rec if not r["ok"]))})
+        if req.get("split_notes"):
+            req.setdefault("pre_notes", []).extend(s["note"] for s in req["split_notes"])
+        return out
+
     def _v6_groups(self, it, r, ings, req, named):
         """ (V6 path): two different medicines named on one line are two lines, never one merged line. A line whose name fields disagree
         (generic against brand, catalog against brand), or whose free text names a medicine its name fields do not, is split into one line per
@@ -699,7 +777,7 @@ class Service:
         items, min_grade = req["items"], req["min_grade"]
         info.update(client_ref=req["client_ref"], context_present=req["context_present"], n_items=len(items))
         with v6n.active(req["v6"]):  # the name rescue is a V6-path change only
-            return self._check_body(req, items, min_grade, t0, info)
+            return self._check_body(req, self._split_lines(req, items), min_grade, t0, info)
 
     def _check_body(self, req, items, min_grade, t0, info):
         try:
@@ -719,6 +797,8 @@ class Service:
                     r = dict(self.resolver.resolve(it["text"], code=it["code"],
                                                    form=it["form"], route=it["route"]))
                 r["line_id"] = it["line_id"]
+                if it.get("split_from"):
+                    r["split_from"] = it["split_from"]
                 # echoed untouched, no effect on the check (reserved for v2). `status` is the resolver's own key
                 # (resolved/unresolved), so the item's status is echoed as `item_status`.
                 r["item_status"], r["start"], r["stop"] = it["status"], it["start"], it["stop"]
@@ -781,6 +861,9 @@ class Service:
                         unrecognised.extend((it.get(k) or "").split(" | ", 1)[0] for k in _NAME_FIELDS)
                     else:
                         unrecognised.append(it["text"])
+            unresolved.extend(req.get("split_unresolved") or [])
+            for u in req.get("split_unresolved") or []:
+                unrecognised.append(u["text"])
             res = self.engine.check(lines)
             info_by_line = {d.get("line_id"): d for d in (res.get("lines") or [])}
             for r in resolved:
@@ -811,6 +894,8 @@ class Service:
                         "pairs_checked": res.get("pairs_checked", 0)})
             if req["client_ref"] is not None:
                 out["client_ref"] = req["client_ref"]
+            if req.get("split_notes"):
+                out["split_lines"] = req["split_notes"]
             say_listing(out["alerts"] + out["information"] + out["minor_withheld_pairs"] + out["ungraded_pairs"]
                         + out["suppressed_pairs"], resolved)
             nrp = self._no_row_pairs(lines, all_alerts, res.get("suppressed_pairs") or [])

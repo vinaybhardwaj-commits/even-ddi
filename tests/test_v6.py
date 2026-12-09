@@ -893,6 +893,39 @@ class TimingScope(Base):
         i = self.has(v, "timing", ["fluoxetine", "linezolid"])
         self.assertEqual(i["label_days"], 35)
 
+    def _persist(self, drug, other, days, planned=False):
+        import datetime
+        stop = (datetime.date(2026, 12, 9) - datetime.timedelta(days=days)).isoformat() if days is not None else None
+        a = {"text": drug, "status": "stopped"}
+        if stop:
+            a["stop"] = stop
+        v = self.v6([a, Pl(other) if planned else other], {"as_of": "2026-12-09"})
+        return [i for i in v["timing"]["items"] if i["drugs"] == [drug.split()[0], other.split()[0]]]
+
+    def test_clarithromycin_stopped_persists_with_simvastatin(self):
+        for d in (1, 7):
+            its = self._persist("clarithromycin 500 mg", "simvastatin 40 mg", d)
+            self.assertEqual(len(its), 1, d)
+            self.assertEqual(its[0]["grade"], "major")  # one step under the base contraindicated
+            self.assertIn("possibly still active: clarithromycin was stopped %d days ago" % d, its[0]["why"])
+            self.assertIn("confirm the stop date", its[0]["needs"])
+        self.assertEqual(self._persist("clarithromycin 500 mg", "simvastatin 40 mg", 20), [])
+        its = self._persist("clarithromycin 500 mg", "simvastatin 40 mg", None)
+        self.assertEqual(len(its), 1)
+        self.assertIsNone(its[0]["grade"])
+        self.assertTrue(any("stop date" in n for n in its[0]["needs"]))
+
+    def test_linezolid_stopped_day_1_with_sertraline(self):
+        its = self._persist("linezolid 600 mg", "sertraline 50 mg", 1)
+        self.assertEqual(len(its), 1)
+        self.assertEqual(its[0]["grade"], "major")
+
+    def test_label_wait_item_not_duplicated(self):
+        v = self.v6([S("fluoxetine", "2026-11-19"), Pl("phenelzine", "2026-12-10")], {"as_of": "2026-12-09"})  # day 20
+        its = [i for i in v["timing"]["items"] if i["drugs"] == ["fluoxetine", "phenelzine"]]
+        self.assertEqual(len(its), 1)
+        self.assertEqual(its[0]["label_days"], 35)
+
     def test_a_monitor_wait_stays_monitor(self):
         v = self.v6([S("amitriptyline", "2026-12-01"), Pl("linezolid")], {"as_of": "2026-12-06"})
         for i in self.flat(v):

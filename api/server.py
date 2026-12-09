@@ -162,6 +162,8 @@ def make_handler(service, keys, limiter, reqlog, fail_limiter=None, read_timeout
                 self._drain()
                 return self._send(404, service.error("not found"), close=True)
             want, needs_key, name = route
+            if method == "HEAD" and name in ("health", "version"):
+                method = want                  # HEAD of a GET route: the same status and headers, no body (_send)
             if method != want:
                 self._drain()
                 return self._send(405, service.error("use %s for %s" % (want, path)), close=True,
@@ -236,7 +238,10 @@ def make_handler(service, keys, limiter, reqlog, fail_limiter=None, read_timeout
 
         def do_PUT(self):
             self._handle("PUT")
-        do_DELETE = do_PATCH = do_HEAD = do_OPTIONS = do_PUT
+        do_DELETE = do_PATCH = do_OPTIONS = do_PUT
+
+        def do_HEAD(self):
+            self._handle("HEAD")
 
     return Handler
 

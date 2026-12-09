@@ -199,6 +199,8 @@ not checked: [] []
 ```
 
 That is one `major` alert, and no line left unchecked.
+
+Send one medicine on each line. A line that names several (`Warfarin, Aspirin`, joined by `,` `+` `;` `&` ` and ` or ` with `) is read as separate lines (`L0.1`, `L0.2`, listed in `split_lines`) when each part is a different medicine and the line is not a known combination product such as `amoxicillin + clavulanic acid`. A part that cannot be read is listed in `unresolved` with the reason `more than one medicine on one line; send one medicine per line`. A line that is only a class word (`insulin`, `statin`, `antibiotic`) is not checked: `which insulin? name the product`. `HEAD /v1/health` answers `200` with no body. See `docs/API.md`.
 An empty list of alerts is only reassuring when both "not checked" lists are empty too.
 
 To stop the service, press Ctrl+C in the first terminal.

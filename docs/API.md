@@ -400,6 +400,7 @@ From version 1.0.1 an item may also carry `generic_name` and `brand_name` ([sepa
 | `minor_withheld_pairs` | In the next version. Names every `minor` pair left out only because `include_minor` is not set: `line_a`, `line_b`, `mol_a`, `mol_b`, `name_a`, `name_b`, `grade` (`minor`), `alert_id`, and `withheld_by: "include_minor"`. `[]` when `include_minor` is `true`. Its length equals `minor_withheld`. |
 | `duplications` | The same ingredient on two lines, and one other case. See [Duplicates](#duplicates). |
 | `unresolved` | Lines, or parts of lines, that were **not checked**. |
+| `split_lines` | Only when a line named more than one medicine and was read as several lines. See [One medicine per line](#one-medicine-per-line). Absent otherwise. |
 | `no_interaction_data` | Drugs the service knows but has no interaction rows for. **Not checked.** |
 | `suppressed_pairs` | Pairs seen but not alerted, each with a reason. **For a pharmacist. Never show them as "no interaction".** |
 | `suppressed` | Counts of the pairs not alerted. `same_line` counts pairs inside one combination product; these are only counted. |
@@ -658,12 +659,23 @@ alerts: 0 pairs checked: 0
 | `brand_without_ingredients` | A known brand with no listed ingredients. |
 | `name_only_no_pairs` | A known name with no interaction rows. |
 | `combination_component_unresolved` | A combination product whose parts could not all be read. |
+| `more than one medicine on one line; send one medicine per line` | A part of a line that names several medicines could not be read. Always `part_of_line`. See [One medicine per line](#one-medicine-per-line). |
+| `which <class>? name the product` | The line is only a class word: `insulin`, `statin`, `antibiotic` and the like (for example `which insulin? name the product`). No medicine is guessed. Send the product. |
 | `not_checkable_component` | One part of a combination could not be checked. |
 | `sources_disagree` | In the next version (v1.0.1): the code and a name sent with it point to different drugs. Neither is checked. |
 | `not_in_every_product` | In the next version (v1.0.1): an ingredient that only some of the products this name could mean contain; pairs with it were not checked. Always `part_of_line`. |
 | `strength_without_ingredient` | The line, or the full name of the product, states more strengths than ingredients were read. Always `part_of_line`. |
 | `combination_name_ingredient_missing` | The product name promises more ingredients (`Trio`) than were read. Always `part_of_line`. |
 | `variant_ingredient_not_recorded` | A variant name (such as `D`) holds nothing the plain brand does not: what it adds is not recorded. Always `part_of_line`. |
+
+### One medicine per line
+
+Send one medicine on each line. If a free-text line (`text` with no `code` and no name field) names two or more medicines joined by `,`, `+`, `;`, `&`, ` and ` or ` with `, the service reads it as separate lines, so a pair between them is checked. The `/` is not a separator (`sacubitril/valsartan` is one product).
+
+- The line is split when every part that names something resolves to a different medicine, and the whole line is not a known combination product (a formulary item, a brand or a catalog entry that holds exactly those ingredients, for example `amoxicillin + clavulanic acid`, `losartan + hydrochlorothiazide`, `paracetamol and caffeine`). Those stay one product, as before. A part that holds no name (a strength, `1 tab`, `twice daily`) is not a medicine. A line with only one medicine in it is not split. A product listing is not split either: a line with a `|`, a line that names a form (`Capsule`, `Spray`, `Lotion`) on a part that does not resolve, and `<Product> Capsule with a, b & c`.
+- Each part gets the line's `line_id` with a suffix: `L3` becomes `L3.1`, `L3.2`. Each appears in `resolved` with `"split_from": "L3"`. A dose written on the line is not given to any part.
+- The answer says so, in `split_lines` (absent when nothing was split): one entry per split line, `{"line_id": "L3", "text": "<the line>", "parts": [{"line_id": "L3.1", "text": "..."}, ...], "note": "..."}`. With the V6 option the same note is in `v6.notes`.
+- A part that does not resolve is never dropped. It is listed in `unresolved` with its suffixed `line_id`, `"reason": "more than one medicine on one line; send one medicine per line"` and `"part_of_line": true`; the parts that do resolve are still checked. A line where only one part resolves is not split: it is read and listed as before.
 
 A partly checked line appears in `resolved` for the parts read, and in `unresolved` with `"part_of_line": true` for each part not read. Show it as "Not fully checked".
 
@@ -680,7 +692,7 @@ The service sets a pair aside for a local line **only when both are true**:
 1. It **knows** the product is local: from a formulary code or exact formulary item, from a `form` or `route` you sent, or from a clear word such as "eye drops", "cream" or "ointment".
 2. **Every ingredient** of the product acts locally.
 
-Otherwise the alert stays. The word "gel" on a generic name is not enough; a brand read as a skin product is described under "Skin products" below. Some local products keep their alert on purpose, such as timolol eye drops with verapamil.
+Otherwise the alert stays. The word "gel" on a generic name is not enough, with one exception: a generic NSAID name with the word gel (diclofenac, ketoprofen, piroxicam, aceclofenac, ibuprofen, naproxen) is read as a skin product, as the same name with "cream" is. A brand read as a skin product is described under "Skin products" below. Some local products keep their alert on purpose, such as timolol eye drops with verapamil.
 
 This command shows the three cases:
 
@@ -844,7 +856,7 @@ Environment=DDI_UNRECOGNISED_LOG=/var/lib/ddi-checker/unrecognised.tsv
 
 ### GET /v1/health (no key)
 
-Use it to watch that the service is up. `loaded_at` will differ for you.
+Use it to watch that the service is up. `loaded_at` will differ for you. `HEAD /v1/health` (and `HEAD /v1/version`) answers `200` with the same headers and no body, for load balancers that probe with `HEAD`.
 
 ```bash
 curl -s "$DDI_URL/v1/health"; echo
@@ -917,7 +929,7 @@ An error answer holds `error`, a message, and the four common fields. The messag
 | 400 | The request is wrong: not JSON, no `items` list, more than 200 items, an item without `text` or `code` (in the next version, v1.0.1: without any of `text`, `code`, `generic_name`, `brand_name`), a repeated or too long `line_id`, an unknown field, a bad value, JSON nested more than 32 levels, or a chunked body. |
 | 401 | Missing or wrong key. |
 | 404 | Unknown path. |
-| 405 | Wrong kind of request for the path. |
+| 405 | Wrong kind of request for the path (`HEAD` is allowed only on `/v1/health`, `/health` and `/v1/version`). |
 | 408 | The body did not arrive in time. |
 | 411 | No `Content-Length`. |
 | 413 | Body over 256 KB (262,144 bytes). |
