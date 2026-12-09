@@ -81,3 +81,9 @@ Table v1.1.4b reports `refuted: false`. The field is written when the table is b
 ## When this file is empty
 
 Table fixes for sections B and F, and the confirmed names in section A, are planned for later tables. When a release with such a table has passed testing, this file is emptied and live prescribing can be considered.
+
+## Added in 6.0.1 fix3
+- A DR product name is read only for an exact name (or an exact stem on which every DR product agrees). A brand written with a spelling slip is not matched to DR (fuzzy matching against DR names belongs to V7). Full DR brand coverage belongs to V7.
+- A line of marketing text with `|`, `with`, `,` (a product listing) is split into parts; the parts that name no medicine are listed as unresolved.
+- Aspirin and clopidogrel written as bare generic names in one line ("aspirin, clopidogrel") are still read as the fixed-dose product; with a strength or a brand on each part they are two products.
+- A line that reads as several molecules of a skin, eye, ear or nose product is not split (no systemic pair is checked on it).

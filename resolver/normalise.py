@@ -43,6 +43,7 @@ FORM_TOKENS = {
     "tab": "tablet", "tabs": "tablet", "tablet": "tablet", "tablets": "tablet", "tabl": "tablet",
     "cap": "capsule", "caps": "capsule", "capsule": "capsule", "capsules": "capsule",
     "caplet": "caplet", "caplets": "caplet",
+    "softgel": "capsule", "softgels": "capsule", "gelcap": "capsule", "gelcaps": "capsule", "liquigel": "capsule", "liquigels": "capsule", "liqui": "capsule", "emulgel": "gel",
     "dispersible": "dispersible", "chewable": "chewable", "chew": "chewable",
     "syp": "syrup", "syrup": "syrup", "syr": "syrup",
     "susp": "suspension", "suspension": "suspension",

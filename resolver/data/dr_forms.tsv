@@ -1,0 +1,198 @@
+form	class	n_products
+tablet	oral	209788
+injection	injection	44732
+syrup	oral	20944
+capsule	oral	20530
+capsule sr	oral	10388
+oral suspension	oral	9977
+tablet sr	oral	9765
+cream	topical	7937
+dry syrup	oral	7700
+tablet dt	oral	6096
+eye drop	ophthalmic	4329
+tablet er	oral	4275
+suspension	oral	2916
+gel	topical	2911
+tablet md	oral	2806
+ointment	topical	2503
+tablet pr	oral	2482
+soft gelatin capsule	oral	2318
+liquid	oral	2144
+oral drop	oral	1634
+drop	oral	1511
+lotion	topical	1481
+powder for injection	injection	1289
+infusion	injection	1243
+tablet cr	oral	1129
+capsule pr	oral	929
+soap	topical	922
+solution	oral	830
+oral solution	oral	755
+powder	oral	556
+tablet mr	oral	527
+nasal spray	nasal	526
+ophthalmic solution	ophthalmic	464
+shampoo	topical	407
+tablet xl	oral	321
+respule	inhaled	319
+mouth wash	topical	307
+tablet xr	oral	285
+kit	oral	281
+inhaler	inhaled	252
+ophthalmic suspension	ophthalmic	225
+sachet	oral	201
+chewable tablet	oral	199
+spray	topical	196
+ear drop	otic	190
+vaginal capsule	vaginal	147
+capsule dr	oral	144
+granule	oral	144
+capsule er	oral	126
+eye ear drop	ophthalmic	115
+vaccine	injection	112
+bottle	other	107
+tablet dr	oral	106
+capsule ir	oral	99
+suppository	rectal	85
+tablet vt	oral	78
+effervescent tablet	oral	76
+transdermal patch	topical	72
+rotacap	inhaled	71
+disintegrating strip	oral	68
+tablet combikit	oral	65
+powder for inhalation	inhaled	64
+vaginal suppository	vaginal	63
+tablet ir	oral	59
+solution for injection	injection	57
+solution for infusion	injection	47
+capsule mr	oral	45
+chewing gum	oral	39
+suspension for injection	injection	38
+mdi	inhaled	36
+paste	topical	36
+patch	topical	36
+toothpaste	topical	36
+nasal solution	nasal	35
+expectorant	oral	33
+lozenge	topical	33
+nasal drop	nasal	33
+solution for inhalation	inhaled	33
+oral liquid	oral	31
+capsule xr	oral	29
+respicap	inhaled	29
+capsule cr	oral	28
+sublingual tablet	oral	27
+capsule tr	oral	26
+oral gel	oral	24
+strip	oral	24
+transcap	inhaled	24
+prefilled syringe	injection	23
+gargle	topical	21
+transhaler	inhaled	20
+pessary	vaginal	19
+pre filled pen injection	injection	18
+scrub	topical	17
+jelly	topical	16
+pre filled pen	injection	16
+face wash	topical	15
+dental gel	topical	13
+eye ointment	ophthalmic	13
+oil	topical	13
+capsule combipack	oral	12
+cartridge	injection	12
+combo pack	oral	12
+powder for infusion	injection	12
+tablet ec	oral	12
+vaginal gel	vaginal	12
+gum	topical	11
+tablet tr	oral	11
+transpule	inhaled	11
+bar	topical	10
+mouth paint	topical	10
+tablet combipack	oral	10
+capsule xl	oral	9
+nail lacquer	topical	9
+nebuliser	inhaled	9
+tube	other	9
+dusting powder	topical	8
+ophthalmic emulsion	ophthalmic	8
+tabcap	oral	8
+gum paint	topical	7
+vegicap	oral	7
+liniment	topical	6
+pellet	oral	6
+redicap	oral	6
+unit	other	6
+autohaler	inhaled	5
+cartridge injection	injection	5
+eye capsule	ophthalmic	5
+eye gel	ophthalmic	5
+instacap	oral	5
+ophthalmic gel	ophthalmic	5
+paint	topical	5
+pouch	other	5
+ampule	injection	4
+emulsion	topical	4
+mouth spray	topical	4
+nexcap	oral	4
+particle	oral	4
+pastille	topical	4
+pen	injection	4
+powder for oral suspension	oral	4
+rheocap	oral	4
+vaginal spray	vaginal	4
+n a	other	3
+caplet	oral	3
+captab	oral	3
+cartridge inhaler	injection	3
+elixir	oral	3
+foam	topical	3
+jar	other	3
+oxycap	inhaled	3
+powder for oral solution	oral	3
+pre filled pen	injection	3
+synchrobreath	inhaled	3
+alicap	oral	2
+device	other	2
+enema	rectal	2
+film	topical	2
+grain	oral	2
+gummy	oral	2
+husk	oral	2
+linctus	oral	2
+multihaler	inhaled	2
+opticops	ophthalmic	2
+oral emulsion	oral	2
+oxipule	inhaled	2
+pack	other	2
+soft gelatine capsule	oral	2
+softule	oral	2
+solvent for injection	injection	2
+tablet fc	oral	2
+tablet ops	oral	2
+vaginal cream	vaginal	2
+various	other	2
+aerosol	other	1
+aerosphere	inhaled	1
+ampoule injection	injection	1
+aquanase	nasal	1
+bio adhesive	other	1
+box	other	1
+conditioner	topical	1
+diskette	inhaled	1
+disposable pen	injection	1
+evohaler	inhaled	1
+gelatin coated tablet	oral	1
+injection vaccine	injection	1
+intranasal spray	nasal	1
+intrauterine system	other	1
+nexhaler	inhaled	1
+oral paste	oral	1
+rectal cream	rectal	1
+rectal gel	rectal	1
+serum	topical	1
+sublingual spray	topical	1
+toothbrush	topical	1
+vial	injection	1
+vial injection	injection	1
+wipe	topical	1

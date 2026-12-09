@@ -1,4 +1,4 @@
 """DDI API: stdlib HTTP front for resolver + engine. No model, no network."""
-__version__ = "6.0.1"
+__version__ = "6.0.2"
 SERVICE_VERSION = "ddi-api-" + __version__
 API_VERSION = "v1"

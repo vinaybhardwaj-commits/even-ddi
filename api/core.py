@@ -49,7 +49,8 @@ _NAME_FIELDS = ("generic_name", "brand_name")  # the two name fields of an EMR l
 
 MAX_DEPTH = 32
 
-_SPLIT_HINT = re.compile(r"[+&,;]|\s(?:and|with)\s", re.I)
+_SPLIT_HINT = re.compile(r"[+\uff0b&,;|\uff5c/\uff0f\r\n]|\s-\s|\s(?:and|with|plus)\s|"
+                         r"(?:^|\W)(?:tab|tabs|tablet|cap|caps|capsule|inj|injection|syp|syrup|susp|[tc]\.)\s*[a-z].*\s(?:tab|tabs|tablet|cap|caps|capsule|inj|injection|syp|syrup|susp|[tc]\.)\s*[a-z]", re.I)
 _CATALOG = []
 _CATCOMBO = []
 
@@ -295,6 +296,42 @@ class BadRequest(Exception):
 def alert_sort_key(a):
     return (GRADE_RANK.get(a.get("grade"), 99), a.get("mol_a"), a.get("mol_b"),
             str(a.get("line_a")), str(a.get("line_b")))
+
+
+def _collapse_same_molecule(alerts, split_notes=()):
+    """fix4: ONE written line that names the same molecule twice ("warfarin 5 mg, warfarin 1 mg, fluconazole", "aspirin and aspirin",
+    "Volini gel + Voveran 50") is read as parts L1.1, L1.2, and each part gives the same alert against the same partner.  Alerts that
+    are identical except for their line ids, where the lines that differ are parts of the same written line, collapse to the first;
+    the other parts are listed in `also_lines`.  Two separate lines the caller wrote ("warfarin", "aspirin", "warfarin") keep one row
+    each, as before (the 6.0.0 answer format).  An alert that differs in any other field stays; a differing form_note is joined."""
+    src = {}
+    for sn in split_notes:
+        for p in sn.get("parts") or ():
+            src[p.get("line_id")] = sn.get("line_id")
+    if not src:
+        return alerts
+
+    def origin(line):
+        return src.get(line, line)
+    seen, out = {}, []
+    for a in alerts:
+        if origin(a.get("line_a")) == a.get("line_a") and origin(a.get("line_b")) == a.get("line_b"):
+            out.append(a)                                   # neither line is a part of a split line
+            continue
+        k = json.dumps({f: v for f, v in a.items() if f not in ("line_a", "line_b", "alert_id", "also_lines", "form_note")}
+                       | {"o": sorted((str(origin(a.get("line_a"))), str(origin(a.get("line_b")))))}, sort_keys=True, default=str)
+        first = seen.get(k)
+        if first is None:
+            seen[k] = a
+            out.append(a)
+        else:
+            if a.get("form_note") and a.get("form_note") != first.get("form_note"):
+                first["form_note"] = " | ".join(x for x in (first.get("form_note"), a["form_note"]) if x)    # both lines' notes stay
+            extra = first.setdefault("also_lines", [])
+            for ln in (a.get("line_a"), a.get("line_b")):
+                if ln not in (first.get("line_a"), first.get("line_b")) and ln not in extra:
+                    extra.append(ln)
+    return out
 
 
 def _count_table(table_dir):
@@ -609,12 +646,6 @@ class Service:
                 parts = None
             if not parts:
                 out.append(it)
-                try:
-                    if getattr(self.resolver, "multi_unknown", None) and self.resolver.multi_unknown(text, known):
-                        req.setdefault("split_unresolved", []).append(
-                            {"line_id": it["line_id"], "text": text, "reason": self.SPLIT_REASON, "part_of_line": True, "did_you_mean": []})
-                except Exception:
-                    pass
                 continue
             lid, rec, k = it["line_id"], [], 0
             for p in parts:
@@ -629,8 +660,16 @@ class Service:
                     n.update(line_id=pid, text=p["text"], dose=None, daily_dose=None, dose_unit=None, split_from=lid)
                     out.append(n)
                 else:
+                    reason, dym = self.SPLIT_REASON, []
+                    try:
+                        rr = dict(self.resolver.resolve(p["text"]))
+                        dym = self._did_you_mean(rr, "no_match", [p["text"]], [SPELLING_LOOKUPS_MAX])
+                        if str(rr.get("unresolved_reason") or "").startswith("which ") or rr.get("unresolved_reason") == "non_drug":
+                            reason = rr["unresolved_reason"]          # a class word ("which statin? name the product") or a non-drug word says so
+                    except Exception:
+                        pass
                     req.setdefault("split_unresolved", []).append(
-                        {"line_id": pid, "text": p["text"], "reason": self.SPLIT_REASON, "part_of_line": True, "did_you_mean": []})
+                        {"line_id": pid, "text": p["text"], "reason": reason, "part_of_line": True, "did_you_mean": dym})
             req.setdefault("split_notes", []).append(
                 {"line_id": lid, "text": text[:200], "parts": [{"line_id": r["line_id"], "text": r["text"][:200]} for r in rec],
                  "note": "line %s names %d medicines on one line; it was read as separate lines (%s), so a pair between them is checked, "
@@ -640,6 +679,37 @@ class Service:
                                  r["line_id"] for r in rec if not r["ok"]))})
         if req.get("split_notes"):
             req.setdefault("pre_notes", []).extend(s["note"] for s in req["split_notes"])
+        return out
+
+    def _several_medicines(self, it, r, ings, groups, req, unresolved):
+        """fix3 (B2): a text line that read as two or more distinct molecules and is not ONE known combination product (a set the
+        table or catalog names, or the name of a known combination whose own ingredients these are) is several medicines,
+        whatever the separator: each molecule is a line of its own so every pair among them is checked (never dropped as the
+        same line), and the line is listed in `unresolved` with the reason. -> the groups."""
+        fn = getattr(self.resolver, "one_product", None)
+        mols = {int(i["mol_id"]) for i in ings}
+        if fn is None or len(mols) < 2:
+            return groups
+        try:
+            if fn(it.get("text") or "", mols, _catalog_combinations()):
+                return groups
+            if self._classify is not None:
+                f_form, f_route, _src = self.line_form_fields(r, it)
+                if self._classify(f_form, f_route, ())["local"]:
+                    return groups        # a skin / eye / ear / nose product listing: no systemic pair is ever checked on it
+        except Exception:
+            return groups
+        unresolved.append({"line_id": it["line_id"], "text": it.get("text") or "", "reason": self.SPLIT_REASON, "part_of_line": True,
+                           "did_you_mean": []})
+        seen, out = set(), []
+        for i in ings:
+            if int(i["mol_id"]) not in seen:
+                seen.add(int(i["mol_id"]))
+                out.append([i])
+        req.setdefault("pre_notes", []).append(
+            "line %s reads as %d different medicines on one line (%s) and is not one known combination product; every pair among them "
+            "was checked, and a dose written on the line was not attributed to any of them." % (
+                it["line_id"], len(out), " + ".join(str(g[0].get("name")) for g in out)))
         return out
 
     def _v6_groups(self, it, r, ings, req, named):
@@ -815,6 +885,8 @@ class Service:
                         req.setdefault("pre_notes", []).append("line %s: the generic %r was not used: the catalog id names %s (the catalog id is read first)." % (
                             it["line_id"], it["generic_not_used"], " + ".join(i.get("name") or "?" for i in ings)))
                     groups = self._v6_groups(it, r, ings, req, named) if req["v6"] else [ings]
+                    if len(groups) == 1 and not named and not (it.get("code") or "").strip():
+                        groups = self._several_medicines(it, r, ings, groups, req, unresolved)
                     for gi, gings in enumerate(groups):
                         lines.append({"line_id": it["line_id"] if gi == 0 else "%s~%d" % (it["line_id"], gi + 1), "ingredients": gings,
                                       "form": f_form, "route": f_route, "form_source": f_src,
@@ -870,7 +942,7 @@ class Service:
                 d = info_by_line.get(r["line_id"])
                 if d is not None:
                     r["form_known"], r["local_kind"] = d.get("form_known"), d.get("local_kind")  # the engine's own value
-            all_alerts = sorted(res.get("alerts") or [], key=alert_sort_key)
+            all_alerts = _collapse_same_molecule(sorted(res.get("alerts") or [], key=alert_sort_key), req.get("split_notes") or [])
             minor = [a for a in all_alerts if a.get("grade") == "minor"]
             alerts = [a for a in all_alerts if a.get("grade") != "minor"]  # minor is information, never an alert
             for a in all_alerts:

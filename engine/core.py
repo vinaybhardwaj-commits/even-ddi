@@ -49,6 +49,14 @@ GRADE_VOCAB = ALERT_GRADES | {"insufficient", "none"}
 COND_VOCAB = frozenset({"", "solid_oral_only", "oral_only", "systemic_only", "iv_only"})
 ACTION_VOCAB = frozenset({"", "avoid", "change_dose", "cap_dose", "separate_timing", "monitor", "none", "review"})
 FORM_NOTE = "form unknown: alerted fail-safe"
+# fix4 (D-220, clinical ruling): acenocoumarol (Acitrom and other brands) is a vitamin K antagonist like warfarin and inherits
+# every warfarin row. Done in code; the table pack is frozen.
+VKA_CLASS_NOTE = "applied from warfarin (same class, vitamin K antagonist)"
+_VKA_SOURCE, _VKA_HEIR = "warfarin", "acenocoumarol"
+# True: an own acenocoumarol row that grades a pair lower than warfarin's is replaced by the warfarin row (the brief's acceptance examples:
+# fluconazole, amiodarone ... "equals the warfarin grade"). False: every own row stays (the brief's literal "keep it"): 44 pairs less.
+VKA_RAISE_OWN_ROWS = True
+_VKA_ORDER = {"contraindicated": 0, "major": 1, "moderate": 2, "minor": 3, "insufficient": 4, "none": 5}
 LOCAL_KINDS = ("skin", "eye", "ear", "nose", "mouth_throat", "vaginal", "wound")  # closed
 LOCAL_ROUTES = frozenset(LOCAL_KINDS)
 UNKNOWN = "unknown"
@@ -781,11 +789,47 @@ class Engine:
         self.class_expanded = self._expand_class_rules(mols, rules)
         self.local_rules, self.local_rules_source = self._load_local_rules(table_dir, mols)
         self.merged = self._load_merged_ids(table_dir)
+        self.vka_inherited = self._inherit_vka()
         self.predicted = predicted.load()  # signed limits for predicted facts (none are compiled yet)
         self.signed_set = [
             {"mol_a": int(r["mol_a"]), "mol_b": int(r["mol_b"]), "signed_grade": r["signed_grade"]}
             for r in _read(table_dir, "signed_set.csv", False)]
         self.load_ms = (time.perf_counter() - t0) * 1000.0
+
+    def _inherit_vka(self):
+        """fix4 (D-220): acenocoumarol inherits every warfarin pair row, at the same grade with the same action text and evidence,
+        for each partner where the table holds no acenocoumarol row of its own.  A row of its own is kept when it is as grave as
+        warfarin's or graver (aspirin: contraindicated against warfarin's major); one that grades the pair LOWER than warfarin's
+        (fluconazole moderate against major, clopidogrel minor against major) is replaced by the warfarin row, because the ruling
+        is that the two drugs are graded alike.  An explicit 'none' row is a reviewed statement and is kept.
+        -> {pair key: (partner mol_id, 'added' | 'raised')}."""
+        by_name = {n.strip().lower(): m for m, n in self.mol_names.items()}
+        src, heir = by_name.get(_VKA_SOURCE), by_name.get(_VKA_HEIR)
+        out = {}
+        if src is None or heir is None:
+            return out
+        for k in sorted(self._pairs):
+            if src not in k:
+                continue
+            partner = k[0] if k[1] == src else k[1]
+            if partner == heir:
+                continue
+            nk = (partner, heir) if partner < heir else (heir, partner)
+            row = self._pairs[k]
+            own = self._pairs.get(nk)
+            how = "added"
+            if own is not None:
+                if (not VKA_RAISE_OWN_ROWS or _VKA_ORDER.get(own["grade"], 9) <= _VKA_ORDER.get(row["grade"], 9)
+                        or own["grade"] == "none"):
+                    continue
+                how = "raised"
+            nr = dict(row)
+            if "mol_a" in nr:
+                nr["mol_a"], nr["mol_b"] = str(nk[0]), str(nk[1])
+            nr["name_a"], nr["name_b"] = self.mol_names.get(nk[0], ""), self.mol_names.get(nk[1], "")
+            self._pairs[nk] = nr
+            out[nk] = (partner, how)
+        return out
 
     def _resolve_spec(self, spec, mols, ctx="", allow_any=False, strict=True):
         """'1;2;class:maoi;atc:C07' -> frozenset of mol_ids, or None for 'any'/'*'. STRICT: an empty
@@ -1391,6 +1435,9 @@ class Engine:
                             act = None
                         if absorbed:
                             kept.add((k, la, lb))
+                        if k in self.vka_inherited:
+                            note = VKA_CLASS_NOTE if note is None else note + "; " + VKA_CLASS_NOTE
+                            cf = dict(cf, inherited_from=_VKA_SOURCE)
                         alerts.append({
                             "id": "%d-%d" % k, "line_a": la, "line_b": lb, "mol_a": k[0], "mol_b": k[1],
                             "name_a": p["name_a"] or na, "name_b": p["name_b"] or nb, "grade": g,

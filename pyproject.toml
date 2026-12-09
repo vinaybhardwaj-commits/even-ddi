@@ -18,6 +18,7 @@ build-backend = "setuptools.build_meta"
 packages = ["resolver", "engine", "api", "canary", "ddipack", "ddi_checker", "ddi_checker.demo", "ddi_checker.demo.v2rules", "shadow"]
 
 [tool.setuptools.package-data]
+"resolver" = ["data/*.tsv"]
 "canary" = ["golden.json"]
 "engine" = ["dose_limits.csv", "data/pulse_vocab.csv", "dosing_rules.json", "predicted_policy.json", "predicted_matrix.json", "predicted_modifiers.json"]
 "ddi_checker.demo" = ["examples.json", "v2examples.json", "static/*"]
