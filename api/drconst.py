@@ -18,6 +18,8 @@ import re
 import sqlite3
 import threading
 
+from . import drname
+
 SOURCE = "Data Requisite Oct 2026"
 NO_PHARM = "homeopathic potency: no pharmacological interaction expected"
 _STRIP = frozenset("tablet tablets tab tabs capsule capsules cap caps syrup suspension injection inj cream gel ointment lotion drops drop "
@@ -124,10 +126,6 @@ class DRConst:
         rec.pop("_nn", None)
         rec["variants"] = len(group)
         rec["all_forms"], rec["full_name"] = all_forms, full_name
-        if rec.get("kind") == "otc":
-            # 7.0.0 release (D-216 removal after the final gate, B2): OTC product constituents are not used in 7.0.0. DR often lists only
-            # excipients for supplements whose name states the active, which gave clean answers. OTC lines keep the 6.0.2 reading.
-            return None, "none"
         return rec, None
 
     def split(self, text):
@@ -218,6 +216,95 @@ def _amount(c):
     return "%s%s" % (("%g" % v), c.get("amount_unit") or "")
 
 
+_CHECKABLE = ("molecule", "v5_substance", "v5_remedy", "homeopathic")
+
+
+def _is_checkable(c):
+    return c.get("kind") in _CHECKABLE and bool(c.get("target_id") or c.get("name"))
+
+
+def otc_constituents(svc, rec):
+    """7.0.1: the constituents to plan for an OTC product -> (list, info). The active the product NAME states is read (api/drname.py) and set
+    against DR's list: name and DR agree -> union; DR lacks the named active -> it is added (source product_name); DR's checkable actives share
+    nothing with the name's stated actives -> the name only. Fillers (excipient-like molecules) are recorded, never checked, unless the name states them."""
+    cons = [dict(c) for c in rec["constituents"]]
+    info = {"name_read": [], "contradiction": None}
+    try:
+        rd = drname.reader(svc)
+        named = rd.read(rec.get("name") or "")
+    except Exception:
+        return cons, info
+    name_ids = set()
+    for n in named:
+        name_ids |= rd.ident(n)
+    for c in cons:
+        if c["kind"] == "molecule" and drname.is_filler(c["name"]) and not (rd.ident(c) & name_ids):
+            c["filler_mol"] = int(c["target_id"])   # fix round 1: a filler that holds table rows is listed as not assessed (never a silent hidden pair)
+            c["kind"], c["target_id"], c["note"] = "excipient", "", None
+    dr_ch = [c for c in cons if _is_checkable(c)]
+    dr_ids = set()
+    for c in dr_ch:
+        dr_ids |= rd.ident(c)
+    # fix round 1 (gate B2): union, never replace: DR's actives are kept and the actives the name states are added
+    for n in named:
+        # fix round 1 (B2): a named table molecule is covered only by the same molecule (or the same substance read from DR), never by a shared
+        # word or a shared V5 substance: "Potassium Citrate" is not covered by DR's "Potassium"
+        if n["kind"] == "molecule":
+            covered = ("m", int(n["target_id"])) in dr_ids
+        else:
+            covered = bool(rd.ident(n) & dr_ids)
+        if not covered:
+            cons.append(n)
+            info["name_read"].append(n["name"])
+            dr_ids |= rd.ident(n)
+    return cons, info
+
+
+def name_contradicts(svc, rec):
+    """7.0.1: a DR DRUG product whose NAME states a table molecule that none of DR's own constituents carries ("Ross Zinc 25mg Tablet" = hydroxyzine).
+    Same test as for an OTC product, for the molecules and aliases the name states as whole words. -> True when the base reading must stand."""
+    try:
+        rd = drname.reader(svc)
+        named = [n for n in rd.read(rec.get("name") or "") if n["kind"] == "molecule"]
+        dr_ch = [c for c in rec["constituents"] if _is_checkable(c)]
+        if not named or not dr_ch:
+            return False
+        nid, did = set(), set()
+        for n in named:
+            nid |= rd.ident(n)
+        for c in dr_ch:
+            did |= rd.ident(c)
+        return not (nid & did)
+    except Exception:
+        return False
+
+
+def _typed_reaches(svc, res, rec, c, mol):
+    """fix round 1 (B1): would the words that state this active, typed alone, resolve to the table molecule? The words are the phrase the product
+    NAME reads it from when it does (milk thistle), else DR's own raw text."""
+    try:
+        texts = []
+        try:
+            rd = drname.reader(svc)
+            cid = rd.ident(c)
+            for n in rd.read(rec.get("name") or ""):
+                if (n["kind"] == "molecule" and int(n["target_id"]) == int(mol)) or (rd.ident(n) & cid):
+                    texts.append(n["raw"])
+        except Exception:
+            pass
+        if not texts:
+            texts = [c.get("raw"), c.get("name")]
+        for t in texts:
+            if not t:
+                continue
+            rr = res.resolve(t)
+            if rr.get("status") == "resolved" and any(int(i["mol_id"]) == int(mol) for i in rr.get("ingredients") or ()):
+                return True
+        return False
+    except Exception:
+        return True
+
+
 def apply(svc, it, r, rec, items, vcount):
     """it: the parsed item; r: the base resolver answer; rec: the DR record. Returns (r2, virtual_items, plan).
     r2 replaces r (same line_id): status resolved, ingredients = the table molecules among the constituents (plus the base ones when the
@@ -231,11 +318,14 @@ def apply(svc, it, r, rec, items, vcount):
     ings, seen, plan, virt = [], set(), [], []
     lid = it["line_id"]
     n = 0
-    for c in rec["constituents"]:
+    cons, otc_info = (otc_constituents(svc, rec) if rec.get("kind") == "otc" else (rec["constituents"], None))
+    for c in cons:
         p = {"name": c["name"], "kind": c["kind"], "target_id": c["target_id"], "amount": _amount(c), "potency": None,
              "match_method": c["match_method"], "confidence": c["confidence"], "raw": c["raw"], "checked": None, "note": None}
         if c.get("potency_scale"):
             p["potency"] = "%s%s" % (("%g" % c["potency_value"]) if c.get("potency_value") is not None else "", c["potency_scale"])
+        if c.get("source"):
+            p["source"] = c["source"]
         kind, tid = c["kind"], c["target_id"]
         mol = None
         extra_mol = None
@@ -279,6 +369,8 @@ def apply(svc, it, r, rec, items, vcount):
                 c = dict(c, kind="v5_substance", target_id=word)
         elif kind in ("excipient", "food", "fragrance"):
             p["checked"], p["note"] = "recorded_not_checked", None
+            if c.get("filler_mol") is not None:
+                p["filler_mol"] = c["filler_mol"]
         elif kind == "unknown":
             p["checked"], p["note"] = "not_assessed", "ingredient not assessed for interactions: %s" % c["name"]
         elif kind == "v5_substance":
@@ -289,6 +381,8 @@ def apply(svc, it, r, rec, items, vcount):
                 ings.append({"mol_id": mol, "name": names.get(mol, c["name"]), "match": "dr_constituent", "has_pairs": res.has_pairs(mol),
                              "mol_status": getattr(res, "status", {}).get(mol, ""), "dr_amount": _amount(c)})
             p["checked"] = "table_molecule"
+            if rec.get("kind") == "otc" and not _typed_reaches(svc, res, rec, c, mol):
+                p["unreached"] = mol   # fix round 1 (B1): the typed words of this active do not resolve to the molecule: no alert against the partners = a gap
             if not res.has_pairs(mol):
                 nk = svc.products.substance_keys(names.get(mol, c["name"])) if svc.products is not None else set()
                 if not (nk & facts):
@@ -341,11 +435,24 @@ def apply(svc, it, r, rec, items, vcount):
         r2["dr"]["kept_from_base_read"] = kb  # molecules the base resolver read from the words of the line, kept so no alert is lost
     if not ings:
         r2["dr_nomol"] = True
+    if otc_info is not None:
+        if otc_info["name_read"]:
+            r2["dr"]["name_read"] = otc_info["name_read"]
+        if otc_info["contradiction"]:
+            r2["dr"]["name_contradiction"] = otc_info["contradiction"]
+        # a product with no checkable active stays as the base read it (unresolved, as in 6.0.2); the caller reads this flag
+        r2["dr_checkable"] = (any(i.get("has_pairs") or i.get("dr_kept_base") for i in ings)
+                              or any(q["checked"] == "table_molecule" and not q.get("note") for q in plan)
+                              or any(q["checked"] == "v5_pending" and (q.get("substance_key") in facts or q["kind"] in ("homeopathic", "v5_remedy")) for q in plan)
+                              or any(q["checked"] == "no_pharmacological_interaction_expected" for q in plan))
     return r2, virt, plan
 
 
 _SKIN_FORM = re.compile(r"\b(?:soap|face ?wash|body ?wash|shampoo|conditioner|cleanser|scrub|sunscreen|serum|toner|moisturi[sz]er|lotion|cream|gel|ointment|"
                         r"balm|mask|face pack|talc|hair oil|massage oil|wipes?|roll ?on|deodorant|lip)\b")
+
+
+_ORAL_NAME = re.compile(r"\b(?:gelly|jelly|liquid|suspension|syrup|mps|tablet|tablets|tab|capsule|capsules|cap|oral|sachet|granules|chewable|lozenge)\b")
 
 
 def _dr_form(svc, r2, rec):
@@ -354,11 +461,12 @@ def _dr_form(svc, r2, rec):
     ointment, eye drop ... or an OTC skin-care form). A bare brand ("Zocon", "Recoflam") that fits a Gel as well as a Tablet or Injection, or
     only a brand's skin product while its tablets sit under other names, stays formless: the line is then checked as a systemic medicine
     (fix1, B1; the form is never guessed). The base local rule still decides as always."""
-    return  # 7.0.0 release (D-216 removal after the final gate, B1): DR product forms are never copied onto a line; the line is read as written.
     if r2.get("form") or r2.get("route") or getattr(svc, "_classify", None) is None:
         return
     if not rec.get("full_name"):
         return
+    if _ORAL_NAME.search(light(rec.get("name"))):
+        return   # 7.0.1 guard (gate B1): a name with an oral or systemic word never takes a DR local form (oral jellies and antacid liquids are filed as Gel)
     forms = rec.get("all_forms") or []
     if not forms or any(not (f or "").strip() for f in forms):
         return
@@ -371,6 +479,34 @@ def _dr_form(svc, r2, rec):
         r2["form"], r2["form_source"] = pf.lower(), "formulary_exact"
     elif rec.get("kind") == "otc" and all(_SKIN_FORM.search(light(f)) for f in forms):
         r2["route"], r2["form_source"] = "topical", "formulary_exact"
+
+
+_OWN = re.compile(r"^(.*)\.[ct]\d+_*$")
+
+
+def _facts_vs_partners(svc, p, lines):
+    """fix round 1 (B1): does the V5 pack hold a fact for this constituent's substance against a molecule on another line of the request?
+    True when it cannot tell (stub layers)."""
+    try:
+        facts = getattr(svc.products, "facts", None)
+        if not isinstance(facts, dict):
+            return True
+        key = p.get("substance_key")
+        fl = facts.get(key)
+        if not fl:
+            return False
+        m = _OWN.match(p.get("line_id") or "")
+        own = m.group(1) if m else None
+        others = set()
+        for lid, ln in lines.items():
+            if own is not None and (lid == own or str(lid).startswith(own + ".")):
+                continue
+            for ing in ln.get("ingredients") or ():
+                for mm in ing.get("mols") or ():
+                    others.add(int(mm["mol_id"]))
+        return any(set(f.get("partner_mols") or ()) & others for f in fl)
+    except Exception:
+        return True
 
 
 def fill(plan, v5, requested, svc):
@@ -390,7 +526,12 @@ def fill(plan, v5, requested, svc):
             p["note"] = "ingredient not assessed for interactions: %s (the supplement layer was not requested; send options.v5)" % p["name"]
             continue
         cov = [x.get("coverage") for x in ln.get("ingredients") or ()]
-        if any(c in ("checked", "checked_facts_only") for c in cov):
+        if "checked" not in cov and "checked_facts_only" in cov and p.get("table_mol") is None and not _facts_vs_partners(svc, p, lines):
+            # fix round 1 (B1): a supplement read only as a V5 substance with no fact against any partner present is as silent as the typed
+            # generic would be: the gap is listed, never a clean answer
+            p["checked"] = "not_assessed"
+            p["note"] = "ingredient not assessed for interactions: %s" % p["name"]
+        elif any(c in ("checked", "checked_facts_only") for c in cov):
             p["checked"] = "v5_substance"
         elif p.get("table_mol") is not None:
             p["checked"] = "table_molecule"
@@ -404,7 +545,7 @@ def fill(plan, v5, requested, svc):
 def public_plan(plan):
     out = []
     for p in plan:
-        q = {k: p[k] for k in ("name", "kind", "target_id", "amount", "potency", "match_method", "confidence", "raw", "checked", "note") if k in p}
+        q = {k: p[k] for k in ("name", "kind", "target_id", "amount", "potency", "match_method", "confidence", "raw", "checked", "note", "source") if k in p}
         if p.get("line_id"):
             q["line_id"] = p["line_id"]
         out.append(q)
@@ -444,11 +585,30 @@ def virtual_r(it):
             "start": it.get("start"), "stop": it.get("stop"), "form_known": None, "local_kind": None, "dr_virtual": it["dr_virtual"]}
 
 
+_POT_TXT = re.compile(r"^(\d+(?:\.\d+)?)([A-Z]+)$")
+
+
+def _dilution_above_6x(plan):
+    """True when the product's checkable content is homeopathic only and every potency is above 6X / 3C (M and LM too)"""
+    homeo = [p for p in plan if p.get("kind") == "homeopathic"]
+    if not homeo or any(p.get("kind") in ("molecule", "v5_substance", "v5_remedy") and p.get("checked") not in ("recorded_not_checked",) for p in plan):
+        return False
+    for p in homeo:
+        m = _POT_TXT.match(p.get("potency") or "")
+        if not m:
+            return False
+        v, sc = float(m.group(1)), m.group(2)
+        if not ((sc == "X" and v > 6) or (sc == "C" and v > 3) or sc in ("M", "LM")):
+            return False
+    return True
+
+
 def finish(svc, out, resolved, items, req, nodata, alerts):
     """After every layer ran. Settles the V5-read constituents, lists the honest gaps, adds dr_lines and moves within-product pairs."""
     conts = [r for r in resolved if r.get("dr")]
     for r in resolved:
         r.pop("dr_nomol", None)
+        r.pop("dr_checkable", None)
     if not conts:
         return alerts
     groups, dr_lines = {}, []
@@ -467,6 +627,36 @@ def finish(svc, out, resolved, items, req, nodata, alerts):
                     continue
                 nodata.append({"line_id": r["line_id"], "text": d["product_name"], "mol_id": int(p["target_id"]) if p["kind"] == "molecule" else None,
                                "name": p["name"], "reason": p["note"], "source": SOURCE})
+        if d.get("product_kind") == "otc" and _dilution_above_6x(plan):
+            # 7.0.1: a homeopathic dilution above 6X / 3C gives no ethanol warning (the V5 layer reads the product's own words as a second line)
+            shadow = {v["line_id"] for v in items if v.get("dr_virtual") == r["line_id"] and ".t" in v["line_id"]} | {r["line_id"]}
+            v5 = out.get("v5")
+            if shadow and isinstance(v5, dict) and v5.get("alcohol"):
+                kept = [x for x in v5["alcohol"] if x.get("line_id") not in shadow]
+                if len(kept) != len(v5["alcohol"]):
+                    v5["alcohol"] = kept
+                    d["ethanol_note"] = "homeopathic dilution above 6X / 3C: no ethanol warning is given"
+        hit = set()
+        for a in alerts or ():
+            for k in ("mol_a", "mol_b"):
+                if a.get(k) is not None:
+                    hit.add(int(a[k]))
+        for p in plan:
+            if p.get("unreached") is not None and p["checked"] == "table_molecule" and not p.get("note") and int(p["unreached"]) not in hit:
+                p["note"] = "ingredient not assessed for interactions: %s (no interaction fact against the other medicines on the request)" % p["name"]
+                nodata.append({"line_id": r["line_id"], "text": d["product_name"], "mol_id": int(p["unreached"]), "name": p["name"], "reason": p["note"],
+                               "source": SOURCE})
+        if len(resolved) > 1 or len(items) > 1:
+            for p in plan:
+                fm = p.get("filler_mol")
+                try:
+                    has = fm is not None and svc.resolver.has_pairs(fm)
+                except Exception:
+                    has = False
+                if has and not any(x.get("line_id") == r["line_id"] and x.get("name") == p["name"] for x in nodata):
+                    nodata.append({"line_id": r["line_id"], "text": d["product_name"], "mol_id": int(fm), "name": p["name"],
+                                   "reason": "ingredient not assessed for interactions: %s (listed as a filler; the table holds interaction rows for it)" % p["name"],
+                                   "source": SOURCE})
         d["constituents"] = public_plan(plan)
         left = [p["name"] for p in plan if p["checked"] == "not_assessed"]
         d["n_constituents"] = len(plan)

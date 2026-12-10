@@ -838,8 +838,12 @@ class Service:
             bad = drconst.name_mismatch(rec, self._dr_nametokens(), getattr(self.resolver, "names", None))
             if bad:
                 return r   # fix1 (B3): DR's composition contradicts its own product name: the base reading (or 'unresolved') stands
+            # fix round 1 (gate B1): a DR drug product is read from DR as in 7.0.0; the name never drops or replaces its composition
+                return r   # 7.0.1: DR's composition contradicts the active its own product name states: the base reading stands
             split = self._base_would_split(it, r)
             r2, virt, plan = drconst.apply(self, it, r, rec, items, {"used": used})
+            if rec.get("kind") == "otc" and not r2.get("dr_checkable", True):
+                return r   # 7.0.1: nothing checkable in the name or in DR's list: the line stays as 6.0.2 read it (unresolved), never resolved on nothing
             if split:   # the base reading split this line into several medicines and checked every pair among them: those alerts stay (no alert is lost)
                 r2["dr"]["pairs_among_constituents_kept"] = ("the base reading took this line for several medicines and checked every pair among them; "
                                                               "those pairs stay in the alerts")

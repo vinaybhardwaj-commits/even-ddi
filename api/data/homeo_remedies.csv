@@ -1,0 +1,1526 @@
+remedy,source_substance,v5_remedy,target_pack,target_id,confidence
+arnica montana,Arnica montana,remedy:arnica montana,,,medium
+rhus toxicodendron,Rhus toxicodendron,remedy:rhus tox,,,medium
+calcarea fluorica,calcium fluoride,remedy:calc fluor,table_v1.1.9z2,6038,high
+calcarea phosphorica,tricalcium phosphate,remedy:calc phos,table_v1.1.9z2,1220,high
+carbo vegetabilis,activated charcoal,,table_v1.1.9z2,18,high
+cantharis,spanish fly,remedy:cantharis,,,medium
+conium maculatum,Conium maculatum,remedy:conium,,,medium
+belladonna,deadly nightshade,remedy:belladonna,,,medium
+colocynthis,Citrullus colocynthis,remedy:colocynthis,table_v1.1.9z2,5962,medium
+cina,wormseed (cina),,,,medium
+silicea,silicon dioxide,remedy:silicea,table_v1.1.9z2,699,high
+nux vomica,nux vomica,remedy:nux vomica,,,high
+aconitum napellus,monkshood,remedy:aconite,,,medium
+chamomilla,Matricaria chamomilla,remedy:chamomilla,table_v1.1.9z2,1626,medium
+agnus castus,chaste tree preparation,,table_v1.1.9z2,1536,high
+abrotanum,Artemisia abrotanum flowering top extract,,table_v1.1.9z2,3247,high
+cimicifuga racemosa,Actaea racemosa,,supp_v5,black_cohosh,medium
+sulphur,sulfur,remedy:sulphur,table_v1.1.9z2,731,high
+ruta graveolens,Ruta graveolens,remedy:ruta graveolens,,,medium
+graphites,natural graphite,,table_v1.1.9z2,1392,high
+natrum sulphuricum,sodium sulfate,remedy:nat sulph,table_v1.1.9z2,1123,high
+bryonia alba,Bryonia alba,remedy:bryonia,,,medium
+calcarea carbonica,calcium carbonate,,table_v1.1.9z2,121,high
+gelsemium sempervirens,gelsemium (yellow jasmine),,,,medium
+borax,boric acid,,table_v1.1.9z2,101,high
+apis mellifica,Apis mellifera,remedy:apis mellifica,,,medium
+acidum nitricum,nitric acid,,table_v1.1.9z2,2926,high
+allium cepa,onion,,,,medium
+ipecacuanha,ipecac,remedy:ipecacuanha,table_v1.1.9z2,6102,high
+aethusa cynapium,Aethusa cynapium,,,,medium
+natrum muriaticum,sodium chloride,remedy:nat mur,table_v1.1.9z2,706,high
+caulophyllum thalictroides,Caulophyllum thalictroides,,,,medium
+baptisia tinctoria,Baptisia tinctoria,remedy:baptisia,,,medium
+aralia racemosa,american spikenard,,,,medium
+dulcamara,dulcamara (bittersweet nightshade),,,,medium
+kreosotum,creosote,,table_v1.1.9z2,213,high
+ignatia amara,Strychnos ignatii,remedy:ignatia amara,,,medium
+asafoetida,hing (asafoetida),,,,medium
+colchicum autumnale,Colchicum autumnale,remedy:colchicum,,,medium
+berberis vulgaris,Berberis vulgaris,remedy:berberis vulgaris,supp_v5,berberine,medium
+hepar sulphur,calcium sulfide,,,,medium
+plumbum metallicum,lead,remedy:plumbum,,,medium
+lycopodium clavatum,Lycopodium clavatum,remedy:lycopodium,,,medium
+calcarea sulphurica,calcium sulfate,remedy:calc sulph,table_v1.1.9z2,127,high
+phosphorus,phosphorus,,,,medium
+arsenicum album,arsenic trioxide,remedy:arsenicum,table_v1.1.9z2,851,high
+acidum phosphoricum,phosphoric acid,,table_v1.1.9z2,605,high
+causticum,causticum,,,,medium
+kali phosphoricum,potassium phosphate,remedy:kali phos,table_v1.1.9z2,1074,high
+chelidonium majus,Chelidonium majus,remedy:chelidonium,,,medium
+ferrum phosphoricum,ferrosoferric phosphate,remedy:ferrum phos,table_v1.1.9z2,2919,high
+sabina,savin,remedy:sabina,,,medium
+alfalfa,alfalfa,,,,medium
+petroleum,liquid petroleum,,table_v1.1.9z2,3948,high
+mercurius solubilis,mercury(I) oxide,remedy:mercurius,,,medium
+hamamelis virginica,witch hazel,,,,medium
+sepia,cuttlefish (sepia),remedy:sepia,,,medium
+drosera rotundifolia,Drosera rotundifolia,,,,medium
+hyoscyamus niger,henbane (khurasani ajwain),remedy:hyoscyamus niger,,,medium
+pulsatilla nigricans,pulsatilla (wind flower),remedy:pulsatilla,,,medium
+staphysagria,staphysagria (stavesacre),,,,medium
+thuja occidentalis,Thuja occidentalis,remedy:thuja occidentalis,,,medium
+magnesium phosphoricum,magnesium phosphate,,,,medium
+cactus grandiflorus,Cactus grandiflorus,remedy:cactus,,,medium
+ferrum metallicum,iron,,table_v1.1.9z2,1391,high
+abroma augusta,abroma (devil's cotton),,,,medium
+iodium,iodine,,table_v1.1.9z2,412,high
+kali muriaticum,potassium chloride,remedy:kali mur,table_v1.1.9z2,630,high
+stramonium,datura,,,,medium
+hypericum perforatum,st john's wort (homeopathic),remedy:hypericum,supp_v5,st_johns_wort,high
+sanguinaria canadensis,Sanguinaria canadensis,,,,medium
+absinthium,wormwood extract,,table_v1.1.9z2,2713,high
+argentum nitricum,silver nitrate,,table_v1.1.9z2,701,high
+dioscorea villosa,Dioscorea villosa,,,,medium
+natrum phosphoricum,"sodium phosphate, dibasic",remedy:nat phos,table_v1.1.9z2,1540,high
+aesculus hippocastanum,Aesculus hippocastanum,,,,medium
+camphora,camphor,,table_v1.1.9z2,128,high
+coffea cruda,Coffea arabica,,table_v1.1.9z2,5725,medium
+agaricus muscarius,Amanita muscaria,remedy:agaricus,,,medium
+kali bichromicum,potassium dichromate,,,,medium
+antimonium tartaricum,antimony potassium tartrate,,,,medium
+condurango,condurango,,,,medium
+acalypha indica,acalypha indica,,,,medium
+aloe socotrina,Aloe succotrina,,supp_v5,aloe,medium
+anacardium orientale,bhallataka (marking nut),,,,medium
+argentum metallicum,silver,,table_v1.1.9z2,5458,high
+mezereum,mezereum,,,,medium
+urtica urens,Urtica urens,,,,medium
+avena sativa,Avena sativa,,,,medium
+veratrum album,Veratrum album,remedy:veratrum,,,medium
+antimonium crudum,antimonium crudum,,,,medium
+abroma radix,abroma (devil's cotton),,,,medium
+abies nigra,Abies nigra,,,,medium
+sarsaparilla,sarsaparilla,,,,medium
+cholesterinum,cholesterol,,table_v1.1.9z2,176,high
+kali carbonicum,potassium carbonate,,table_v1.1.9z2,1070,high
+cocculus indicus,cocculus indicus,,,,medium
+chininum sulphuricum,quinine,,table_v1.1.9z2,677,high
+alumina,aluminum oxide,,table_v1.1.9z2,37,high
+damiana,damiana,,,,medium
+podophyllum peltatum,Podophyllum peltatum,,,,medium
+spongia tosta,roasted sponge,remedy:spongia tosta,,,medium
+apocynum cannabinum,Apocynum cannabinum,,,,medium
+crataegus oxyacantha,Crataegus oxyacantha,remedy:crataegus,,,medium
+eupatorium perfoliatum,boneset,,,,medium
+jaborandi,jaborandi,,,,medium
+plantago major,Plantago major,,,,medium
+baryta carbonica,barium carbonate,,,,medium
+ammonium carbonicum,ammonium carbonate,,table_v1.1.9z2,2838,high
+calcarea iodata,calcarea iodata,,,,medium
+cuprum metallicum,copper,,table_v1.1.9z2,205,high
+selenium,selenium,,table_v1.1.9z2,696,high
+cicuta virosa,Cicuta virosa,,,,medium
+collinsonia canadensis,Collinsonia canadensis,,,,medium
+symphytum officinale,Symphytum officinale,,,,medium
+zincum metallicum,zinc,,table_v1.1.9z2,816,high
+acidum sulphuricum,sulfuric acid,,table_v1.1.9z2,732,high
+acidum muriaticum,hydrochloric acid,,table_v1.1.9z2,385,high
+acidum benzoicum,benzoate,,table_v1.1.9z2,1321,high
+berberis aquifolium,Mahonia aquifolium,,supp_v5,berberine,medium
+acidum carbolicum,phenol,,table_v1.1.9z2,1059,high
+ammi visnaga,Visnaga daucoides,,,,medium
+cinchona officinalis,Cinchona officinalis,remedy:cinchona officinalis,,,medium
+digitalis purpurea,foxglove,,,,medium
+echinacea angustifolia,Echinacea angustifolia,,supp_v5,echinacea,medium
+stannum metallicum,tin,,,,medium
+sabal serrulata,Serenoa repens,,supp_v5,saw_palmetto,medium
+carduus marianus,Silybum marianum,,supp_v5,milk_thistle,medium
+acidum picricum,picric acid,,,,medium
+acidum aceticum,acetic acid,,table_v1.1.9z2,13,high
+lachesis,lachesis (bushmaster venom),,,,medium
+natrum carbonicum,sodium carbonate,,table_v1.1.9z2,1117,high
+ammonium muriaticum,ammonium chloride,,table_v1.1.9z2,49,high
+euphrasia officinalis,Euphrasia officinalis,,,,medium
+ledum palustre,Ledum palustre,,,,medium
+millefolium,Achillea millefolium,,table_v1.1.9z2,3747,medium
+hydrastis canadensis,goldenseal,,,,medium
+aegle folia,bael,,,,medium
+viscum album,Viscum album,,,,medium
+cephalandra indica,kundru,,,,medium
+actaea spicata,baneberry,,,,medium
+allium sativum,garlic,,supp_v5,garlic,high
+justicia adhatoda,vasaka,,,,medium
+sabadilla,sabadilla,,,,medium
+mercurius corrosivus,mercuric chloride,,,,medium
+calendula officinalis,Calendula officinalis,remedy:calendula,,,medium
+aurum muriaticum,gold chloride,,,,medium
+caladium seguinum,Dieffenbachia seguine,,,,medium
+baryta muriatica,barium chloride,,,,medium
+abies canadensis,Abies canadensis,,,,medium
+bromium,bromine,,,,medium
+secale cornutum,Secale cornutum,remedy:secale cornutum,,,medium
+pothos foetidus,Symplocarpus foetidus,,,,medium
+baryta phosphorica,barium phosphate,,,,medium
+viburnum opulus,Viburnum opulus,,,,medium
+arsenicum iodatum,arsenic triiodide,,,,medium
+helonias dioica,Chamaelirium luteum,,,,medium
+kali sulphuricum,potassium sulfate,remedy:kali sulph,table_v1.1.9z2,1075,high
+phytolacca berry,pokeweed,,,,medium
+kalmia latifolia,Kalmia latifolia,,,,medium
+magnesia carbonica,magnesium carbonate,,table_v1.1.9z2,1005,high
+curcuma longa,haridra (turmeric),,supp_v5,turmeric,high
+aletris farinosa,Aletris farinosa,,,,medium
+azadirachta indica,neem,,supp_v5,neem,high
+kali iodatum,potassium iodide,,table_v1.1.9z2,631,high
+guaiacum,guaiac,,table_v1.1.9z2,3765,high
+glonoinum,nitroglycerin,,table_v1.1.9z2,363,high
+acidum tannicum,tannic acid,,table_v1.1.9z2,737,high
+chimaphila umbellata,Chimaphila umbellata,,,,medium
+cineraria maritima,Cineraria maritima,,,,medium
+daphne indica,Daphne indica,,,,medium
+iris versicolor,Iris versicolor,,,,medium
+rumex crispus,yellow dock,,,,medium
+adonis vernalis,Adonis vernalis,,,,medium
+calcarea arsenicosa,calcium arsenite,,,,medium
+calcarea hypophosphorosa,calcarea hypophosphorosa,,,,medium
+fucus vesiculosus,Fucus vesiculosus extract,,table_v1.1.9z2,3245,high
+uranium nitricum,uranium nitrate,,,,medium
+lobelia inflata,Lobelia inflata,,,,medium
+cuprum arsenicosum,copper arsenite,,,,medium
+psorinum,nosode,,,,medium
+terebinthinae oleum,turpentine oil,,,,medium
+ceanothus americanus,Ceanothus americanus,,,,medium
+syzygium jambolanum,Syzygium cumini,,,,medium
+sambucus nigra,Sambucus nigra,,,,medium
+yohimbinum,yohimbine,,table_v1.1.9z2,1499,high
+amoora rohituka,rohitaka,,,,medium
+ginseng,ginseng preparation,,table_v1.1.9z2,1680,high
+hydrocotyle asiatica,Hydrocotyle asiatica,,,,medium
+ranunculus bulbosus,Ranunculus bulbosus,,,,medium
+lemna minor,Lemna minor,,,,medium
+croton tiglium,croton tiglium,,,,high
+bufo rana,toad,,,,medium
+pareira brava,patha,,,,medium
+passiflora incarnata,Passiflora incarnata,remedy:passiflora incarnata,,,medium
+acidum lacticum,DL-lactic acid,,table_v1.1.9z2,3204,high
+agave americana,Agave americana,,,,medium
+aurum metallicum,gold,,,,medium
+lilium tigrinum,Lilium lancifolium,,,,medium
+vinca minor,Vinca minor,,,,medium
+ferrum iodatum,ferrous iodide,,,,medium
+jalapa,jalap,,,,medium
+magnesia muriatica,magnesium chloride,,table_v1.1.9z2,461,high
+platinum metallicum,platinum,,,,medium
+acidum salicylicum,salicylic acid,,table_v1.1.9z2,691,high
+amygdalus amara,Prunus amygdalus,,,,medium
+carica papaya,papaya,,,,high
+ratanhia,rhatany,,,,medium
+ocimum sanctum,tulsi,,supp_v5,tulsi,high
+cascara sagrada,Frangula purshiana,,table_v1.1.9z2,3256,medium
+nux moschata,nutmeg allergenic extract,,table_v1.1.9z2,2076,high
+paeonia officinalis,Paeonia officinalis,,,,medium
+tabacum,tobacco leaf allergenic extract,,table_v1.1.9z2,1909,high
+ginkgo biloba,ginkgo2,,supp_v5,ginkgo,high
+salix nigra,Salix nigra,,,,medium
+ammonium aceticum,ammonium acetate,,table_v1.1.9z2,3363,high
+ocimum canum,ocimum canum,,,,medium
+oleander,Nerium oleander,,table_v1.1.9z2,2816,medium
+thiosinaminum,allylthiourea,,,,medium
+uva ursi,bearberry (uva ursi),,,,high
+viola tricolor,Viola tricolor,,,,medium
+adrenalinum,epinephrine,,table_v1.1.9z2,285,high
+bellis perennis,Bellis perennis,,,,medium
+valeriana officinalis,Valeriana officinalis,,supp_v5,valerian,medium
+naphthalinum,naphthalinum,,,,medium
+calcarea silicata,calcium silicate,,table_v1.1.9z2,2944,high
+senecio aureus,Senecio aureus,,,,medium
+alumen,"alum, potassium",,table_v1.1.9z2,1503,high
+lithium carbonicum,lithium carbonate,,table_v1.1.9z2,1188,high
+solidago virgaurea,Solidago virgaurea,,,,medium
+aegle marmelos,bael,,,,high
+helleborus niger,Helleborus niger,,,,medium
+cinnabaris,cinnabar,,,,medium
+antipyrinum,antipyrine,,,,medium
+chionanthus virginica,Chionanthus virginicus,,,,medium
+sticta pulmonaria,Lobaria pulmonaria,,,,medium
+gnaphalium polycephalum,Gnaphalium polycephalum,,,,medium
+chelone glabra,Chelone glabra,,,,medium
+bacillinum,nosode,,,,medium
+manganum aceticum,manganese acetate,,,,medium
+veratrum viride,Veratrum viride,,,,medium
+bismuthum metallicum,bismuth,,table_v1.1.9z2,99,high
+mercurius iodatus ruber,mercurius iodatus ruber,,,,medium
+phytolacca decandra,pokeweed,,,,medium
+achyranthes aspera,apamarga,,,,medium
+acidum citricum,citric acid,,table_v1.1.9z2,903,high
+acidum formicum,formic acid,,table_v1.1.9z2,343,high
+acidum boracicum,boric acid,,table_v1.1.9z2,101,high
+acetanilidum,acetanilide,,,,medium
+cedron,cedron,,,,medium
+spigelia,spigelia (pinkroot),,,,medium
+anagallis arvensis,Lysimachia arvensis,,,,medium
+gaultheria procumbens,Gaultheria procumbens,,,,medium
+psoralea corylifolia,bakuchi,,,,medium
+ricinus communis,castor,,,,high
+corallium rubrum,red coral,,,,medium
+anthracinum,nosode,,,,medium
+boerhaavia diffusa,punarnava,,,,medium
+acidum oxalicum,oxalic acid,,,,medium
+castanea vesca,Castanea vesca,,,,medium
+cinnamomum,cinnamon allergenic extract,,table_v1.1.9z2,2151,high
+gentiana lutea,Gentiana lutea,,,,medium
+verbascum thapsus,Verbascum thapsus,,,,medium
+yerba santa,yerba santa,,,,medium
+chrysarobinum,goa powder,,,,medium
+ficus indica,Ficus indica,,,,medium
+solanum nigrum,black nightshade (makoi),,,,medium
+formica rufa,formica rufa (red ant),,,,medium
+senega,senega (Seneca snakeroot),,,,medium
+gymnema sylvestre,gudmar (gymnema),,,,high
+aranea diadema,aranea diadema (garden spider),,,,medium
+grindelia robusta,Grindelia hirsutula,,,,medium
+juglans regia,Juglans regia,,,,medium
+capsicum annum,chilli,,,,medium
+glycerinum,glycerin,,table_v1.1.9z2,362,high
+eucalyptus globulus,eucalyptus,,,,high
+anilinum,aniline,,,,medium
+medorrhinum,nosode,,,,medium
+raphanus sativus,Raphanus sativus,,,,medium
+scrophularia nodosa,Scrophularia nodosa,,,,medium
+lapis albus,calcium silicofluoride,,,,medium
+myrica cerifera,Myrica cerifera,,,,medium
+opium,opium,,table_v1.1.9z2,557,high
+tellurium,tellurium,,,,medium
+kali bromatum,potassium bromide,,,,medium
+agraphis nutans,Hyacinthoides non-scripta,,,,medium
+ammonium causticum,ammonia,,table_v1.1.9z2,2353,high
+capsicum annuum,chilli,,,,medium
+prunus spinosa,Prunus spinosa,,,,medium
+andrographis paniculata,kalmegh,remedy:kalmegh,supp_v5,andrographis,medium
+cardiospermum halicacabum,Cardiospermum halicacabum,,,,medium
+brahmi,brahmi (Bacopa),,,,medium
+badiaga,spongilla (freshwater sponge),,,,medium
+gossypium herbaceum,Gossypium herbaceum,,,,medium
+tinospora cordifolia,giloy (guduchi),,,,high
+gambogia,gamboge,,supp_v5,garcinia,medium
+tribulus terrestris,gokhru (Tribulus),,supp_v5,tribulus,high
+alstonia scholaris,Alstonia scholaris,,,,medium
+asterias rubens,asterias rubens (starfish),,,,medium
+chenopodium anthelminticum,epazote,,,,medium
+coca,coca,,,,medium
+convallaria majalis,Convallaria majalis,,,,medium
+embelia ribes,vidanga,,,,medium
+fraxinus americana,Fraxinus americana,,,,medium
+granatum,Punica granatum,,table_v1.1.9z2,3264,high
+aurum muriaticum natronatum,aurum muriaticum natronatum,,,,medium
+ammonium benzoicum,ammonium benzoicum,,,,medium
+apium graveolens,Apium graveolens,,,,medium
+argentum iodatum,silver iodide,,,,medium
+cistus canadensis,Cistus canadensis,,,,medium
+nuphar lutea,Nuphar lutea,,,,medium
+santoninum,santonin,,,,medium
+zingiber officinale,dry ginger,,supp_v5,ginger,high
+artemisia vulgaris,Artemisia vulgaris,,,,medium
+crotalus horridus,Crotalus horridus,,,,medium
+janosia ashoka,ashoka,,,,medium
+kalium iodatum,potassium iodide,,table_v1.1.9z2,631,high
+calcarea bromata,calcarea bromata,,,,medium
+hydrangea arborescens,Hydrangea arborescens,,,,medium
+strophanthus hispidus,Strophanthus hispidus,,,,medium
+thea chinensis,Camellia sinensis,,supp_v5,green_tea,medium
+calcarea renalis,calcium oxalate,,,,medium
+mangifera indica,mango,,,,high
+phytolacca,pokeweed,,,,medium
+cyclamen europaeum,Cyclamen europaeum,,,,medium
+terminalia arjuna,arjuna,,,,high
+acidum tartaricum,acidum tartaricum,,,,medium
+calcarea oxalica,calcarea oxalica,,,,medium
+geranium maculatum,Geranium maculatum,,,,medium
+glycyrrhiza glabra,mulethi (licorice),,supp_v5,licorice,high
+swertia chirata,chirayata,,,,medium
+tuberculinum,purified protein derivative of tuberculin,,table_v1.1.9z2,666,high
+acidum sulphurosum,sulfurous acid,,,,medium
+ammonium phosphoricum,ammonium phosphate,,,,medium
+arsenicum sulphuratum flavum,arsenicum sulphuratum flavum,,,,medium
+alstonia constricta,quinine bush,,,,medium
+arum triphyllum,Arum triphyllum,,,,medium
+thymolum,thymol,,table_v1.1.9z2,756,high
+amyl nitrosum,amyl nitrite,,table_v1.1.9z2,56,high
+desmodium gangeticum,shalaparni,,,,medium
+rauvolfia serpentina,sarpagandha,,,,high
+acidum sarcolacticum,lactate,,table_v1.1.9z2,1411,high
+balsamum peruvianum,Peruvian balsam,,table_v1.1.9z2,1057,high
+citrus vulgaris,citrus (bitter orange),,,,medium
+clematis erecta,Clematis recta,,,,medium
+cobaltum metallicum,cobalt,,,,medium
+ferrum magneticum,ferrosoferric oxide,,table_v1.1.9z2,2891,high
+ammonium nitricum,ammonium nitrate,,,,medium
+areca catechu,areca,,,,medium
+coffea tosta,"Coffea arabica seed, roasted, extract",,table_v1.1.9z2,2835,high
+causticum hahnemanni,potassium hydroxide,,table_v1.1.9z2,1071,high
+aluminium metallicum,aluminum,,table_v1.1.9z2,2937,high
+calcarea ova testa,calcium carbonate,,table_v1.1.9z2,121,high
+coleus aromaticus,Coleus amboinicus,,,,medium
+filix mas,male fern,,,,medium
+calcarea picrata,calcarea picrata,,,,medium
+cobaltum nitricum,cobalt nitrate,,,,medium
+magnesium metallicum,magnesium,,table_v1.1.9z2,460,high
+kali arsenicosum,potassium arsenite,,,,medium
+arnica montana radix,Arnica montana,,,,medium
+asclepias tuberosa,Asclepias tuberosa,,,,medium
+caffeinum,caffeine,,table_v1.1.9z2,117,high
+carboneum oxygenisatum,carbon monoxide,,,,medium
+cuprum sulphuricum,copper sulfate,,table_v1.1.9z2,912,high
+iberis amara,Iberis amara,,,,medium
+scutellaria,Scutellaria lateriflora top extract,,table_v1.1.9z2,2998,high
+triticum repens,Triticum repens,,,,medium
+chininum arsenicosum,quinine arsenite,,,,medium
+viburnum prunifolium,Viburnum prunifolium,,,,medium
+calotropis gigantea,Calotropis gigantea,,,,medium
+cotyledon umbilicus,navelwort,,,,medium
+foeniculum vulgare,fennel,,,,high
+rhododendron chrysanthum,Rhododendron aureum,,,,medium
+acidum nitro muriaticum,nitrohydrochloric acid,,,,medium
+acidum uricum,uric acid,,,,medium
+cucurbita pepo,Cucurbita pepo,,,,medium
+guarana,guarana preparation,,table_v1.1.9z2,1547,high
+senna,"sennosides, USP",,table_v1.1.9z2,1109,high
+anatherum muricatum,Chrysopogon zizanioides,,,,medium
+amloki,amla (Indian gooseberry),,,,high
+liatris spicata,Liatris spicata,,,,medium
+acidum gallicum,gallic acid,,,,medium
+ammonium iodatum,ammonium iodide,,,,medium
+calcarea muriatica,calcium chloride,,table_v1.1.9z2,122,high
+muira puama,muira puama,,,,medium
+petroselinum sativum,Petroselinum sativum,,,,medium
+acidum butyricum,butyric acid,,,,medium
+stellaria media,Stellaria media,,,,medium
+ammonium picricum,ammonium picricum,,,,medium
+angustura,angostura,,,,medium
+aqua marina,sodium chloride,,table_v1.1.9z2,706,high
+caesalpinia bonducella,Guilandina bonduc,,,,medium
+carcinosinum,carcinosinum,,,,medium
+cassia sophora,Cassia sophora,,,,medium
+holarrhena antidysenterica,kutaj (kurchi),,,,medium
+bismuthum oxydatum,bismuth oxide,,,,medium
+arjuna,arjuna,,,,high
+withania somnifera,ashwagandha,,supp_v5,ashwagandha,high
+aconitum ferox,vatsanabh (aconite),,,,medium
+allium ursinum,Allium ursinum,,,,medium
+acidum hippuricum,hippuric acid,,,,medium
+galium aparine,Galium aparine,,,,medium
+lycopersicum esculentum,Lycopersicum esculentum,,,,medium
+pinus lambertiana,Pinus lambertiana,,,,medium
+pulsatilla,pulsatilla (wind flower),remedy:pulsatilla,,,medium
+arsenicum metallicum,arsenic,,,,medium
+cocainum muriaticum,cocaine,,table_v1.1.9z2,198,high
+piper nigrum,black pepper,,,,high
+strontium carbonicum,strontium carbonate,,,,medium
+acidum hydrocyanicum,hydrocyanic acid,,,,medium
+clerodendron infortunatum,clerodendrum infortunatum,,,,medium
+abrus precatorius,gunja,,,,high
+viola odorata,Viola odorata,,,,medium
+aesculus glabra,Aesculus glabra,,,,medium
+cassia fistula,amaltas (Indian laburnum),,,,high
+lycopus virginicus,Lycopus virginicus,,,,medium
+chininum arsenicicum,quinine arsenate,,,,medium
+erigeron canadense,Erigeron canadensis,,,,medium
+mercurius cyanatus,mercurius cyanatus,,,,medium
+ustilago maydis,Ustilago maydis,,,,medium
+acorus calamus,vacha (sweet flag),,,,high
+mercurius dulcis,mercurous chloride,,,,medium
+nyctanthes arbortristis,Nyctanthes arbor-tristis,,,,medium
+acetalinidum antifebrinum,acetanilide,,,,medium
+pancreatinum,pancreatin,,table_v1.1.9z2,572,high
+borago officinalis,Borago officinalis,,,,medium
+mentha piperita,Mentha piperita,,supp_v5,peppermint,medium
+lupulus,hops extract,,table_v1.1.9z2,1570,high
+physostigma venenosum,Physostigma venenosum,,,,medium
+pyrogenium,nosode,,,,medium
+salvia officinalis,sage,,,,medium
+agaricus campestris,Agaricus campestris,,,,medium
+antimonium muriaticum,antimony chloride,,,,medium
+apomorphinum muriaticum,apomorphine,,table_v1.1.9z2,61,high
+argemone mexicana,Argemone mexicana,,,,medium
+bacopa monnieri,brahmi (Bacopa),,,,medium
+cubeba officinalis,Piper cubeba,,,,medium
+ferrum sulphuricum,ferrous sulfate,,table_v1.1.9z2,956,high
+ficus religiosa,peepal,,,,medium
+influenzinum,influenzinum,,,,medium
+mercurius iodatus flavus,mercurius iodatus flavus,,,,medium
+natrum salicylicum,salicylic acid,,table_v1.1.9z2,691,high
+oenanthe crocata,Oenanthe crocata,,,,medium
+parotidinum,parotidinum,,,,medium
+piper methysticum,Piper methysticum,,,,medium
+streptococcinum,streptococcinum,,,,medium
+allium sativa,garlic,,supp_v5,garlic,medium
+echinacea purpurea,Echinacea purpurea,,supp_v5,echinacea,medium
+laurocerasus,cherry laurel,,,,medium
+magnesia phosphoricum,magnesium phosphate,,,,medium
+crocus sativus,saffron,,,,high
+cynodon dactylon,bermuda grass,,,,medium
+emblica officinalis,amla (Indian gooseberry),,,,high
+equisetum hyemale,Equisetum hyemale,,,,medium
+datura arborea,Datura arborea,,,,medium
+diptherinum,diptherinum,,,,medium
+hedera helix,Hedera helix,,,,medium
+iris tenax,Iris tenax,,,,medium
+kali chloricum,potassium chlorate,,table_v1.1.9z2,1276,high
+populus candicans,Populus candicans,,,,medium
+sanguinaria nitricum,sanguinarine nitrate,,,,medium
+syphilinum,syphilinum,,,,medium
+alnus serrulata,Alnus serrulata,,,,medium
+chaparro amargoso,chaparro amargoso,,,,medium
+pix liquida,pine tar,,table_v1.1.9z2,613,high
+quercus glandium spiritus,quercus (oak acorn),,,,medium
+filipendula ulmaria,Filipendula ulmaria,,,,medium
+robinia pseudacacia,Robinia pseudoacacia,,,,medium
+arsenicum bromatum,arsenic tribromide,,,,medium
+bothrops lanceolatus,Bothrops lanceolatus,,,,medium
+fagopyrum esculentum,Fagopyrum esculentum,,,,medium
+ferrum aceticum,"ferric acetate, basic",,table_v1.1.9z2,4443,high
+onosmodium virginianum,Lithospermum virginianum,,,,medium
+polygonum punctatum,Polygonum punctatum,,,,medium
+quassia amara,Quassia amara,,,,medium
+lecithin,lecithin,,table_v1.1.9z2,604,high
+pertussinum,pertussinum,,,,medium
+thalapsi bursa pastoris,shepherd's purse (variant spelling),,,,medium
+ambrosia artemisiaefoliia,Ambrosia artemisiaefolia,,,,medium
+cadimum bromatum,cadmium bromide,,,,medium
+cadimum sulphuratum,cadmium sulfide,,,,medium
+emetinum,emetine,,,,medium
+teucrium marum verum,teucrium marum,,,,medium
+fragaria vesca,Fragaria vesca,,,,medium
+mercurius sulphuricus,mercurius sulphuricus,,,,medium
+paraffinum,paraffin,,table_v1.1.9z2,577,high
+boldo,Peumus boldus,,table_v1.1.9z2,2823,medium
+eschscholtzia californica,Eschscholzia californica,,,,medium
+spigelia marilandica,Spigelia marilandica,,,,medium
+ampelopsis quinquefolia,Parthenocissus quinquefolia,,,,medium
+cadimum sulphuricum,cadmium sulfate,,,,medium
+anacardium occidentale,Anacardium occidentale,,,,medium
+eupatorium purpureum,Eupatorium purpureum,,,,medium
+lappa major,Arctium lappa,,,,medium
+prunus virginiana,Prunus virginiana,,,,medium
+solanum xanthocarpum,kantakari,,,,medium
+squilla,sea squill,,,,medium
+stigmata maydis,maize silk,,,,medium
+sumbul,sumbul,,,,medium
+actea spicata,Actaea spicata,,,,medium
+iridium metallicum,iridium metallicum,,,,medium
+lathyrus sativus,Lathyrus sativus,,,,medium
+insulin,"insulin, regular, human",,table_v1.1.9z2,1560,high
+ranunculus sceleratus,Ranunculus sceleratus,,,,medium
+sinapis alba,Sinapis alba,,,,medium
+taxus baccata,Taxus baccata,,,,medium
+trillium pendulum,Trillium erectum,,,,medium
+abelmoschus esculantus,Abelmoschus esculentus,,,,medium
+allanthus glandulosus,tree of heaven,,,,medium
+badiage,spongilla (freshwater sponge),,,,medium
+carbonicum hydrogenisatum,methane,,,,medium
+carbonicum sulphuratum,carbon disulfide,,,,medium
+carduus benidictus,Centaurea benedicta,,,,medium
+cheirianthus cheiri,Erysimum cheiri,,,,medium
+cimex lectularis,Cimex lectularius,,,,medium
+clematis eracta,Clematis recta,,,,medium
+collainsonia canadensis,Collinsonia canadensis,,,,medium
+cortisonum,cortisone,,table_v1.1.9z2,208,high
+cuprum oxydatum nig,cupric oxide,,table_v1.1.9z2,915,high
+euphrasia offcinalis,Euphrasia officinalis,,,,medium
+cajuputum,cajuput oil,,table_v1.1.9z2,2668,high
+myristica sebifera,Myristica sebifera,,,,medium
+coriandrum sativum,coriander,,,,high
+ferrum lacticum,ferrum lacticum,,,,medium
+sinapis nigra,Sinapis nigra,,,,medium
+yucca filamentosa,Yucca filamentosa,,,,medium
+baryta iodata,baryta iodata,,,,medium
+bismuthum subnitricum,bismuth subnitrate,,,,medium
+origanum majorana,Origanum majorana,,,,medium
+vespa crabro,Vespa crabro,,,,medium
+fumaria officinalis,Fumaria officinalis,,,,medium
+pepsinum,pepsin A,,table_v1.1.9z2,587,high
+urtica dioica,Urtica dioica,,,,medium
+acarea arsenicosa,calcium arsenite,,,,medium
+juniperus communis,Juniperus communis,,,,medium
+phaseolus,kidney bean allergenic extract,,table_v1.1.9z2,2073,high
+plumbum carbonicum,lead carbonate,,,,medium
+sambucus canadensis,Sambucus canadensis,,,,medium
+variolinum,variolinum,,,,medium
+mercurius vivus,mercurius vivus,,,,medium
+teucrium marum virum,teucrium marum,,,,medium
+elaps corallinus,coral snake,,,,medium
+hydrophobinum,hydrophobinum,,,,medium
+melilotus alba,Melilotus officinalis,,,,medium
+plumbum chromicum,lead chromate,,,,medium
+pimpinella anisum,Pimpinella anisum,,,,high
+resorcinum,resorcinol,,table_v1.1.9z2,1090,high
+kali nitricum,potassium nitrate,,table_v1.1.9z2,1073,high
+asparagus officinalis,Asparagus officinalis,,,,medium
+cheiranthus cheiri,Erysimum cheiri,,,,medium
+lachnanthes tinctoria,Lachnanthes caroliniana,,,,medium
+rhus venenata,Toxicodendron vernix,,,,medium
+titanium,titanium,,table_v1.1.9z2,2363,high
+barium carbonicum,barium carbonate,,,,medium
+baryta carb,baryta carb,,,,medium
+china,china,,,,medium
+lecithinum,lecithinum,,,,medium
+barosma crenata,Agathosma crenulata,,,,medium
+galega officinalis,Galega officinalis,,,,medium
+verbena officinalis,Verbena officinalis,,,,medium
+ulmus fulva,Ulmus rubra,,,,medium
+eryngium aquaticum,Eryngium aquaticum,,,,medium
+terminalia chebula,haritaki,,,,high
+ferrum picricum,ferrum picricum,,,,medium
+melilotus officinalis,Melilotus officinalis,,,,medium
+rhus aromatica,Rhus aromatica,,,,medium
+sulphur iodatum,sulfur iodide,,,,medium
+tilia europaea,Tilia europaea,,,,medium
+tylophora indica,Vincetoxicum indicum,,,,medium
+vernonia anthelmintica,Baccharoides anthelmintica,,,,medium
+zincum muriaticum,zinc chloride,,table_v1.1.9z2,1165,high
+sanicula europaea,Sanicula europaea,,,,medium
+arbus precatorius,Abrus precatorius,,,,medium
+borago officnialis,Borago officinalis,,,,medium
+anthemis nobilis,Chamaemelum nobile,,,,medium
+gratiola officinalis,Gratiola officinalis,,,,medium
+luffa bindal,Luffa echinata,,,,medium
+mitchella repens,Mitchella repens,,,,medium
+natrum mur,natrum mur,remedy:nat mur,,,medium
+oleum santali,sandalwood oil,,table_v1.1.9z2,2677,high
+penicillinum,penicillin G,,table_v1.1.9z2,580,high
+pinus sylvestris,Pinus sylvestris,,,,medium
+rosmarinus officinalis,rosemary,,,,medium
+saccharum officinale,Saccharum officinarum,,,,medium
+sarracenia purpurea,Sarracenia purpurea,,,,medium
+thlaspi bursa pastoris,shepherd's purse,,,,medium
+equisetum hymale,Equisetum hyemale,,,,medium
+morbillinum,morbillinum,,,,medium
+oleum ricini,castor oil,,table_v1.1.9z2,146,high
+origanum vulgare,Origanum vulgare,,,,medium
+latrodectus mactans,Latrodectus mactans,,,,medium
+zincum sulphuricum,zinc sulfate,,table_v1.1.9z2,1167,high
+magnesia phosphorica,"magnesium phosphate, dibasic trihydrate",remedy:mag phos,table_v1.1.9z2,6200,high
+beta vulgaris,Beta vulgaris,,,,medium
+illicium anisatum,Illicium anisatum,,,,medium
+boericke s glycerinum,boericke s glycerinum,,,,medium
+kalmegh,kalmegh,remedy:kalmegh,supp_v5,andrographis,medium
+althaea officinalis,Althaea officinalis,,,,high
+chloroformum,chloroform,,table_v1.1.9z2,3347,high
+copaiba officinalis,Copaifera officinalis,,,,medium
+diphtherinum,diphtherinum,,,,medium
+epigaea repens,Epigaea repens,,,,medium
+paris quadrifolia,Paris quadrifolia,,,,medium
+tamus communis,Dioscorea communis,,,,medium
+taraxacum,dandelion root extract,,table_v1.1.9z2,1579,high
+aletris farinose,Aletris farinosa,,,,medium
+anagallus arvensis,Lysimachia arvensis,,,,medium
+rubia tinctorum,Rubia tinctorum,,,,medium
+taxus baccatta,Taxus baccata,,,,medium
+usnea barbata,Usnea barbata,,,,medium
+astacus fluviatilis,Astacus astacus,,,,medium
+manganum metallicum,manganese,,table_v1.1.9z2,466,high
+niccolum sulphuricum,nickel sulfate,,,,medium
+phellandrium aquaticum,Oenanthe aquatica,,,,medium
+rhamnus frangula,Frangula alnus,,,,medium
+trifolium pratense,Trifolium pratense,,,,medium
+vipera torva,Vipera berus,,,,medium
+zincum aceticum,zinc acetate,,table_v1.1.9z2,1270,high
+methylene blue,methylene blue,,table_v1.1.9z2,500,high
+spigelia anthelmia,spigelia (pinkroot),,,,medium
+aesculus hipocastanum,Aesculus hippocastanum,,,,medium
+digitalis,foxglove,,,,medium
+ailanthus glandulosus,tree of heaven,,,,medium
+angelica archangelica,Angelica archangelica,,,,medium
+cadmium sulphuratum,cadmium sulfide,,,,medium
+cannabis indica,indian hemp (cannabis),,,,medium
+cassia sophera,Senna sophera,,supp_v5,senna,medium
+chloralum,chloral hydrate,,table_v1.1.9z2,5955,high
+kalium nitricum,potassium nitrate,,table_v1.1.9z2,1073,high
+lac defloratum,skim milk,,table_v1.1.9z2,2878,high
+macrotinum,black cohosh extract,,table_v1.1.9z2,1537,high
+morphinum muriaticum,morphinum muriaticum,,,,medium
+niccolum metallicum,nickel,,,,medium
+thymus vulgaris,Thymus vulgaris,,,,medium
+tussilago farfara,Tussilago farfara,,,,medium
+zincum bromatum,zinc bromide,,,,medium
+nymphaea odorata,Nymphaea odorata,,,,medium
+calcarea sulphuricum,calcium sulfate,,table_v1.1.9z2,127,high
+dolichos pruriens,Mucuna pruriens,,,,medium
+hepar sulph,calcium sulfide,,,,medium
+ambrosia artemisiaefolia,Ambrosia artemisiaefolia,,,,medium
+baryta acetica,baryta acetica,,,,medium
+cadmium sulphuricum,cadmium sulfate,,,,medium
+calcarea caustica,calcium hydroxide,,table_v1.1.9z2,125,high
+cydonia vulgaris,Cydonia vulgaris,,,,medium
+hygrophilla spinosa,Hygrophila auriculata,,,,medium
+niccolum carbonicum,nickel carbonate,,,,medium
+euonymus atropurpurea,Euonymus atropurpureus,,,,medium
+euonymus europaeus,Euonymus europaeus,,,,medium
+gentiana cruciata,Gentiana cruciata,,,,medium
+natrum iodatum,sodium iodide,,table_v1.1.9z2,709,high
+natrum nitricum,sodium nitrate,,,,medium
+quercus robur,quercus (oak acorn),,,,medium
+wiesbaden,water,,table_v1.1.9z2,811,high
+physalis alkekengi,Physalis alkekengi,,,,medium
+bryonia alb,Bryonia alba,,,,medium
+kalium bromatum,potassium bromide,,,,medium
+cochlearia armoracia,Cochlearia armoracia,,,,medium
+cortisone,cortisone,,table_v1.1.9z2,208,high
+indigo,indigo,,table_v1.1.9z2,3963,high
+lac vaccinum,cow milk allergenic extract,,table_v1.1.9z2,2113,high
+luffa amara,Luffa amara,,,,medium
+menyanthes trifoliata,Menyanthes trifoliata,,,,medium
+mephitis putorius,Spilogale putorius,,,,medium
+osmium metallicum,osmium metallicum,,,,medium
+ptelea trifoliata,Ptelea trifoliata,,,,medium
+jatropha curcas,Jatropha curcas,,,,medium
+sedum acre,Sedum acre,,,,medium
+taraxacum officinale,Taraxacum officinale,,,,medium
+rauwolfia serpentina,Rauvolfia serpentina,,,,medium
+antimonium iodatum,antimony iodide,,,,medium
+arum maculatum,Arum maculatum,,,,medium
+carum carvi,Carum carvi,,,,medium
+cupressus lawsoniana,Chamaecyparis lawsoniana,,,,medium
+cuprum aceticum,copper acetate,,,,medium
+euphorbia corollata,Euphorbia corollata,,,,medium
+lactuca virosa,Lactuca virosa,,,,medium
+nicotinum,nicotine,,table_v1.1.9z2,538,high
+plumbum iodatum,lead iodide,,,,medium
+magnesium sulphuricum,magnesium sulfate,,table_v1.1.9z2,464,high
+oleum morrhuae,cod liver oil,,table_v1.1.9z2,199,high
+ashwagandha,Withania somnifera,,table_v1.1.9z2,2704,high
+cimex lectularius,Cimex lectularius,,,,medium
+gelsemium,gelsemium (yellow jasmine),,,,medium
+alnus glutinosa,Alnus glutinosa,,,,medium
+arsenicum sulphuratum rubrum,arsenic sulfide,,,,medium
+cadmium metallicum,cadmium,,,,medium
+calcarea acetica,calcium acetate,,table_v1.1.9z2,1486,high
+cannabis sativa,indian hemp (cannabis),,,,medium
+citrus limonum,Citrus limon,,,,medium
+cola acuminata,Cola acuminata,,,,medium
+comocladia dentata,Comocladia dentata,,,,medium
+kali oxalicum,potassium oxalate,,,,medium
+magnesia sulphurica,magnesium sulfate heptahydrate,,table_v1.1.9z2,1541,high
+sterculia acuminata,Cola acuminata,,,,medium
+zincum oxydatum,zinc oxide,,table_v1.1.9z2,817,high
+ornithogalum umbellatum,Ornithogalum umbellatum,,,,medium
+echinacea,Echinacea preparation,,table_v1.1.9z2,1508,high
+kali cyanatum,potassium cyanide,,,,medium
+amygdalus persica,Prunus persica,,,,medium
+apocynum androsaemifolium,Apocynum androsaemifolium,,,,medium
+beryllium metallicum,beryllium metallicum,,,,medium
+carcinosin,carcinosin,,,,medium
+helianthus annuus,sunflower,,,,medium
+ilex aquifolium,Ilex aquifolium,,,,medium
+juncus effusus,Juncus effusus,,,,medium
+kali chromicum,potassium chromate,,,,medium
+mentholum,menthol,,table_v1.1.9z2,481,high
+natrum bromatum,sodium bromide,,,,medium
+penthorum sedoides,Penthorum sedoides,,,,medium
+beta vulgarius,Beta vulgaris,,,,medium
+brassica oleracea,Brassica oleracea,,,,medium
+enterococcinum,enterococcinum,,,,medium
+latrodectus mactan,Latrodectus mactans,,,,medium
+potentilla anserina,Argentina anserina,,,,medium
+piscidia erythrina,Piscidia piscipula,,,,medium
+pure cane sugar,sucrose,,table_v1.1.9z2,724,high
+calcarea phosphoricum,calcium phosphate,,table_v1.1.9z2,126,high
+arnica,Arnica montana,remedy:arnica montana,table_v1.1.9z2,2445,medium
+arundo mauritanica,Arundo mauritanica,,,,medium
+carboneum sulphuratum,carbon sulfide,,,,medium
+ferrum met,ferrum met,,,,medium
+hydrastis can,goldenseal,,,,medium
+argentum muriaticum,silver chloride,,,,medium
+argentum oxydatum,disilver oxide,,table_v1.1.9z2,3651,high
+crotalus cascavella,Crotalus durissus,,,,medium
+cuprum nitricum,copper nitrate,,,,medium
+heliotropium peruvianum,Heliotropium arborescens,,,,medium
+indium metallicum,indium metallicum,,,,medium
+mercurialis perennis,Mercurialis perennis,,,,medium
+natrum fluoricum,sodium fluoride,,table_v1.1.9z2,707,high
+natrum hypochlorosum,hypochlorite,,table_v1.1.9z2,4116,high
+ononis spinosa,Ononis spinosa,,,,medium
+pertussin,pertussin,,,,medium
+rumex acetosa,Rumex acetosa,,,,medium
+ammoniacum gummi,gum ammoniacum,,,,medium
+myrtus communis,Myrtus communis,,,,medium
+populus tremuloides,Populus tremuloides,,,,medium
+ammonium bromatum,ammonium bromide,,,,medium
+argentum phosphoricum,silver phosphate,,,,medium
+asarum europaeum,Asarum europaeum,,,,medium
+colchicinum,colchicine,,table_v1.1.9z2,201,high
+cuprum carbonicum,copper carbonate,,,,medium
+kalium aceticum,potassium acetate,,table_v1.1.9z2,1254,high
+kalium muriaticum,potassium chloride,,table_v1.1.9z2,630,high
+kalium sulphuricum,potassium sulfate,,table_v1.1.9z2,1075,high
+lamium album,Lamium album,,,,medium
+lithium benzoicum,lithium benzoicum,,,,medium
+luffa operculata,Luffa operculata,,,,medium
+manganum muriaticum,manganese chloride,,table_v1.1.9z2,1009,high
+phytolacca berries,pokeweed,,,,medium
+pimpinella saxifraga,Pimpinella saxifraga,,,,medium
+sempervivum tectorum,Sempervivum tectorum,,,,medium
+symphoricarpus racemosus,Symphoricarpos albus,,,,medium
+thymus serpyllum,Thymus serpyllum,,,,medium
+vanadium,vanadium,,table_v1.1.9z2,795,high
+querus robua,quercus (oak acorn),,,,medium
+zincum iodatum,zinc iodide,,,,medium
+acid nitricum,nitric acid,,table_v1.1.9z2,2926,high
+calcarea fluor,calcarea fluor,remedy:calc fluor,,,medium
+andrographis paniculata kalmegh,andrographis,,supp_v5,andrographis,high
+argentum cyanatum,silver cyanide,,,,medium
+cereus bonplandii,Harrisia bonplandii,,,,medium
+chininum muriaticum,chininum muriaticum,,,,medium
+cornus circinata,Cornus rugosa,,,,medium
+ferrum muriaticum,iron chloride,,,,medium
+placenta,human placental tissue,,table_v1.1.9z2,6079,high
+rhamnus californica,Frangula californica,,,,medium
+rosa damascena,rose,,,,medium
+wyethia helenoides,Wyethia helenioides,,,,medium
+ocimum gratissimum,Ocimum gratissimum,,,,medium
+trifolium repens,Trifolium repens,,,,medium
+vipera berus,Vipera berus,,,,medium
+lolium temulentum,Lolium temulentum,,,,medium
+manganum carbonicum,manganese carbonate,,,,medium
+paullinia pinnata,Paullinia pinnata,,,,medium
+pilocarpinum muriaticum,pilocarpine,,table_v1.1.9z2,610,high
+prunus padus,Prunus padus,,,,medium
+vaccininum,vaccininum,,,,medium
+acid uricum,uric acid,,,,medium
+argentum nit,argentum nit,,,,medium
+aurum met,aurum met,,,,medium
+cocculus indica,Cocculus indicus,,,,medium
+anethum graveolens,dill,,,,high
+caltha palustris,Caltha palustris,,,,medium
+chininum purum,quinine,,table_v1.1.9z2,677,high
+cicuta maculata,Cicuta maculata,,,,medium
+ferrum bromatum,iron bromide,,,,medium
+gymnocladus canadensis,Gymnocladus dioicus,,,,medium
+malaria officinalis,malaria officinalis,,,,medium
+mercurius nitricus,mercurius nitricus,,,,medium
+mica,mica,,table_v1.1.9z2,3370,high
+polygonum sagittatum,Polygonum sagittatum,,,,medium
+quillaya saponaria,Quillaja saponaria,,,,medium
+robinia pseudocacia,Robinia pseudoacacia,,,,medium
+succinum,amber,,table_v1.1.9z2,2927,high
+kali ferrocyanatum,kali ferrocyanatum,,,,medium
+eriodictyon glutinosum,Eriodictyon californicum,,,,medium
+tanacetum vulgare,Tanacetum vulgare,,,,medium
+zincum valerianicum,valerian,,supp_v5,valerian,high
+cinchona officinali,Cinchona officinalis,,,,medium
+chininum sulph,quinine,,table_v1.1.9z2,677,high
+cuprum met,cuprum met,,,,medium
+natrum silicicum,sodium silicate,,table_v1.1.9z2,3468,high
+ammonium valerianicum,valerian,,supp_v5,valerian,high
+oxydendrum arboreum,Oxydendrum arboreum,,,,medium
+ferrum carbonicum,iron carbonate,,,,medium
+hippomane mancinella,Hippomane mancinella,,,,medium
+hura brasiliensis,Hura crepitans,,,,medium
+lithium bromatum,lithium bromide,,,,medium
+plumbago littoralis,Plumbago zeylanica,,,,medium
+stannum iodatum,tin iodide,,,,medium
+sterculia accuminata,Cola acuminata,,,,medium
+thaspium aureum,Thaspium trifoliatum,,,,medium
+withania somnifera ashvagandha,ashwagandha,,supp_v5,ashwagandha,high
+ferrum arsenicicum,iron arsenate,,,,medium
+saponaria officinalis,Saponaria officinalis,,,,medium
+urea,urea,,table_v1.1.9z2,792,high
+calcarea fluoricum,calcium fluoride,remedy:calc fluor,table_v1.1.9z2,6038,high
+antimonium tart,antimony potassium tartrate,,,,medium
+zincum met,zincum met,,,,medium
+anantherum muricatum,Chrysopogon zizanioides,,,,medium
+atropinum,atropine,,table_v1.1.9z2,72,high
+eserinum,physostigmine,,table_v1.1.9z2,606,high
+hedeoma pulegioides,Hedeoma pulegioides,,,,medium
+hemidesmus indica,Hemidesmus indicus,,,,medium
+juglans cinerea,Juglans cinerea,,,,medium
+kali picricum,kali picricum,,,,medium
+mephitis mephitica,Mephitis mephitis,,,,medium
+mercurius aceticus,mercurius aceticus,,,,medium
+polyporus pinicola,Fomitopsis pinicola,,,,medium
+pulmonaria vulgaris,Pulmonaria vulgaris,,,,medium
+carduus benedictus,Centaurea benedicta,,,,medium
+trichosanthes dioica,pointed gourd (patola),,,,medium
+berberis vul,berberine,,supp_v5,berberine,high
+caulophyllum,Caulophyllum thalictroides,,table_v1.1.9z2,3250,medium
+hydrocotyle asiat,Hydrocotyle asiatica,,,,medium
+lithium carb,lithium carb,,,,medium
+titanium met,titanium met,,,,medium
+chlorinum,chlorine,,table_v1.1.9z2,2834,high
+gnaphalium uliginosum,Gnaphalium uliginosum,,,,medium
+kaolinum,kaolin,,table_v1.1.9z2,429,high
+mercurius praecipitatus ruber,mercurius praecipitatus ruber,,,,medium
+pulex irritans,Pulex irritans,,,,medium
+rhamnus catharticus,Rhamnus cathartica,,,,medium
+wyethia helenoidet,Wyethia helenioides,,,,medium
+zincum cyanatum,zinc cyanide,,,,medium
+echinacea ang,echinacea,,supp_v5,echinacea,high
+hypericum,St. John's wort extract,remedy:hypericum,table_v1.1.9z2,1566,high
+kalium arsenicosum,potassium arsenite,,,,medium
+merc sol,mercury(I) oxide,remedy:mercurius,,,medium
+plumbum met,plumbum met,remedy:plumbum,,,medium
+thallium met,thallium metallicum,,,,medium
+aristolochia clematitis,Aristolochia clematitis,,,,medium
+benzoinum,benzoin resin,,table_v1.1.9z2,88,high
+cadmium phosphoricum,cadmium phosphate,,,,medium
+hydrastininum muriaticum,hydrastininum muriaticum,,,,medium
+kalium bichromicum,potassium dichromate,,,,medium
+kalium carbonicum,potassium carbonate,,table_v1.1.9z2,1070,high
+kalium phosphoricum,potassium phosphate,,table_v1.1.9z2,1074,high
+manganum oxydatum nigrum,manganese oxide,,,,medium
+rhus glabra,Rhus glabra,,,,medium
+stillingia silvatica,Stillingia sylvatica,,,,medium
+phylanthus nirurs,bhumi amla,,,,medium
+folliculinum,estrone,,table_v1.1.9z2,6017,high
+vanadium metallicum,vanadium,,table_v1.1.9z2,795,high
+magnesium muriaticum,magnesium chloride,,table_v1.1.9z2,461,high
+ashoka,ashoka,,,,medium
+erigeron canadensis,Erigeron canadensis,,,,medium
+acid formicum,formic acid,,table_v1.1.9z2,343,high
+acid oxalicum,oxalic acid,,,,medium
+myristica,myristica,,,,medium
+tellurium metallicum,tellurium,,,,medium
+antimonium oxydatum,antimony oxide,,,,medium
+arum triphllum,Arum triphyllum,,,,medium
+chaparro amargosa,chaparro amargoso,,,,medium
+desmodium ganeticum,Desmodium gangeticum,,,,medium
+nardostachys jatamansi,jatamansi (spikenard),,,,high
+glycyrrhiza galbra,Glycyrrhiza glabra,,supp_v5,licorice,high
+lupulus humulus,Humulus lupulus,,,,medium
+robina pseudacacia,Robinia pseudoacacia,,,,medium
+strychninum valerianicum,valerian,,supp_v5,valerian,high
+candida albicans,Candida albicans,,,,medium
+aristolochia serpentaria,Endodeca serpentaria,,,,medium
+calcarea iodatum,calcium iodide,,,,medium
+magnesium carbonicum,magnesium carbonate,,table_v1.1.9z2,1005,high
+magnolia grandiflora,Magnolia grandiflora,,,,medium
+primula veris,Primula veris,,,,medium
+zincum phosphoricum,zinc phosphate,,table_v1.1.9z2,4382,high
+acid lacticum,lactate,,table_v1.1.9z2,1411,high
+arctium lappa,Arctium lappa,,,,medium
+cistus can,Cistus canus,,,,medium
+kali brom,kali brom,,,,medium
+guatteria gaumeri,Mosannona depressa,,,,medium
+chrysanthemum parthenium,Tanacetum parthenium,,,,medium
+hemidesmus indicus,anantmool (Indian sarsaparilla),,,,high
+jacaranda caroba,Jacaranda caroba,,,,medium
+saccharum lactis,lactose,,table_v1.1.9z2,436,high
+antimonium sulphuratum aureum,antimonium sulphuratum aureum,,,,medium
+eupatorium purpurium,Eupatorium purpureum,,,,medium
+natrum sulphurosum,sodium sulfite,,table_v1.1.9z2,1124,high
+polyporus officinalis,Fomitopsis officinalis,,,,medium
+acid aceticum,acetic acid,,table_v1.1.9z2,13,high
+acid gallicum,gallic acid,,,,medium
+chelidonium maj,Chelidonium majus,,,,medium
+calcarea sulph,calcarea sulph,,,,medium
+angustura v,angostura,,,,medium
+berberis aqui,berberine,,supp_v5,berberine,high
+acidum chromicum,chromic acid,,,,medium
+ammonium sulphuricum,ammonium sulfate,,table_v1.1.9z2,3345,high
+antimonium sulphuratum,antimony sulfide,,,,medium
+atropinum sulphuricum,atropine,,table_v1.1.9z2,72,high
+cantharidinum,cantharidin,,table_v1.1.9z2,129,high
+chicken pox,chicken pox,,,,medium
+cypripedium pebescens,Cypripedium parviflorum,,,,medium
+gaertner,gaertner,,,,medium
+glonoinum nitroglycerine,glonoinum nitroglycerine,,,,medium
+lacerta agilis,Lacerta agilis,,,,medium
+negundo aceroides,Acer negundo,,,,medium
+saussurea lappa,kuth (costus),,,,high
+sycotic co,sycotic co,,,,medium
+vaccinium myrtillus,Vaccinium myrtillus,,,,medium
+zincum arsenicicum,zinc arsenate,,,,medium
+angustura galipea off,angustura galipea off,,,,medium
+azadirachta indica neem,neem,,supp_v5,neem,high
+chocolate,cocoa,,,,medium
+wyethia helenioides,Wyethia helenioides,,,,medium
+aurum sulphuratum,gold sulfide,,,,medium
+leucas aspera,Leucas aspera,,,,medium
+ocimum basilicum,sweet basil,,,,medium
+opuntia vulgaris,Opuntia vulgaris,,,,medium
+cimicifuga r,black_cohosh,,supp_v5,black_cohosh,high
+embelica officinalis,amla (Indian gooseberry),,,,medium
+acalypha ind,acalypha indica,,,,medium
+aloe soc,aloe,,supp_v5,aloe,high
+asterias rub,asterias rubens (starfish),,,,medium
+bismuthum met,bismuth,,table_v1.1.9z2,99,high
+hyoscyamus nig,henbane (khurasani ajwain),,,,medium
+kali bich,kali bich,,,,medium
+squilla maritima,Drimia maritima,,,,medium
+leonurus cardiaca,Leonurus cardiaca,,,,medium
+antimonium arsenicicum,antimony arsenate,,,,medium
+asclepias syriaca,Asclepias syriaca,,,,medium
+baryta muriaticum,barium chloride,,,,medium
+cornus florida,Cornus florida,,,,medium
+genista tinctoria,Genista tinctoria,,,,medium
+harpagophytum procumbens,Harpagophytum procumbens,,,,medium
+spilanthes oleracea,Acmella oleracea,,,,medium
+avena sat,oat allergenic extract,,table_v1.1.9z2,2220,high
+acid hydrocyanicum,hydrocyanic acid,,,,medium
+cajanus indicus,Cajanus cajan,,,,medium
+uncaria tomentosa,Uncaria tomentosa,,,,medium
+aspidosperma quebracho,Aspidosperma quebracho-blanco,,,,medium
+asarum canadense,Asarum canadense,,,,medium
+cypripedium pubescens,Cypripedium parviflorum,,,,medium
+ferrum pernitricum,ferrum pernitricum,,,,medium
+haematoxylon campechianum,Haematoxylum campechianum,,,,medium
+kali aceticum,potassium acetate,,table_v1.1.9z2,1254,high
+kali causticum,potassium hydroxide,,table_v1.1.9z2,1071,high
+mercurius sublimatus corrosivus,mercuric chloride,,,,medium
+natrum aceticum,sodium acetate,,table_v1.1.9z2,1259,high
+natrum causticum,sodium hydroxide,,table_v1.1.9z2,708,high
+salix purpurea,Salix purpurea,,,,medium
+staphylococcinum,staphylococcinum,,,,medium
+zincum carbonicum,zinc carbonate,,table_v1.1.9z2,1164,high
+stillingia sylvatica,Stillingia sylvatica,,,,medium
+erigeron can,Erigeron canus,,,,medium
+antim tart,antimony potassium tartrate,,,,medium
+arsenicum iod,arsenic triiodide,,,,medium
+ocimum can,Ocimum americanum,,,,medium
+phytolacca d,pokeweed,,,,medium
+cuprum oxydatum nigrum,copper oxide,,,,medium
+magnesia oxydata,magnesium oxide,,table_v1.1.9z2,463,high
+lycopus europaeus,Lycopus europaeus,,,,medium
+agaricus emeticus,Russula emetica,,,,medium
+equisetum arvense,Equisetum arvense,,,,medium
+helianthus annus,sunflower,,,,medium
+juniperus virginiana,Juniperus virginiana,,,,medium
+lobelia syphilitica,Lobelia siphilitica,,,,medium
+myosotis arvensis,Myosotis arvensis,,,,medium
+natrum bicarbonicum,sodium bicarbonate,,table_v1.1.9z2,1115,high
+parthenium hysterophorus,Parthenium hysterophorus,,,,medium
+spiranthes autumnalis,Spiranthes spiralis,,,,medium
+solanum lycopersicum,Solanum lycopersicum,,,,medium
+baryta carbonicum,barium carbonate,,,,medium
+dulacamara,dulcamara (bittersweet nightshade),,,,medium
+veratrum alb,Veratrum album,remedy:veratrum,,,medium
+ceanonthus americanus,Ceanothus americanus,,,,medium
+typhoidinum,typhoidinum,,,,medium
+acid benzoicum,benzoate,,table_v1.1.9z2,1321,high
+acid picricum,picric acid,,,,medium
+prednisone,prednisone,,table_v1.1.9z2,638,high
+teucrium marum,teucrium marum,,,,medium
+adrenocorticotrophin,corticotropin,,table_v1.1.9z2,22,high
+vipera aspis,Vipera aspis,,,,medium
+ferrum,iron,,table_v1.1.9z2,1391,high
+heloderma horridus,Heloderma horridum,,,,medium
+natrum chloratum,sodium chloride,,table_v1.1.9z2,706,high
+phenolphthalein,phenolphthalein,,table_v1.1.9z2,6197,high
+pilocarpinum,pilocarpine,,table_v1.1.9z2,610,high
+staphylococcin,staphylococcin,,,,medium
+a mloki,amla (Indian gooseberry),,,,medium
+pyrethrum parthenium,Tanacetum parthenium,,,,medium
+robinia pseudoacacia,Robinia pseudoacacia,,,,medium
+aesculus hippocastan,Aesculus hippocastanum,,,,medium
+kali tartaricum,potassium tartrate,,,,medium
+linaria vulgaris,Linaria vulgaris,,,,medium
+lobelia cardinalis,Lobelia cardinalis,,,,medium
+phaseolus vulgaris,Phaseolus vulgaris,,,,medium
+kali permanganicum,potassium permanganate,,,,medium
+oldenlandia herbacea,Oldenlandia herbacea,,,,medium
+aranea diad,aranea diadema (garden spider),,,,medium
+clematis erec,Clematis recta,,,,medium
+corallium rub,red coral,,,,medium
+sulfur iod,sulfur iodide,,,,medium
+terebinthiniae oleum,turpentine oil,,,,medium
+viola odor,Viola odorata,,,,medium
+vipera asp,Vipera aspis,,,,medium
+babchi,bakuchi,,,,medium
+kurchi,kutaj (kurchi),,,,medium
+pinus lambbertiana,Pinus lambertiana,,,,medium
+lathyrus sativa,Lathyrus sativus,,,,medium
+castela texana,chaparro amargoso,,,,medium
+boerhavia diffusa,punarnava,,,,medium
+crotalus horrdus,Crotalus horridus,,,,medium
+polygonum hydropiperoides,Polygonum hydropiperoides,,,,medium
+urtica dioca,Urtica dioica,,,,medium
+vernonia anthelmentica,Baccharoides anthelmintica,,,,medium
+oxalis acetosella,Oxalis acetosella,,,,medium
+palladium metallicum,palladium metallicum,,,,medium
+petasites hybridus,Petasites hybridus,,,,medium
+acid muriaticum,hydrochloric acid,,table_v1.1.9z2,385,high
+berberis vulg,berberine,,supp_v5,berberine,high
+kali carb,kali carb,,,,medium
+bach flower crab apple,bach flower crab apple,,,,medium
+bach flower mustard,bach flower mustard,,,,medium
+bach flower rock water,bach flower rock water,,,,medium
+bach flower walnut,bach flower walnut,,,,medium
+bach flower water violet,bach flower water violet,,,,medium
+arnica montana ext,Arnica montana,,,,medium
+salol,phenyl salicylate,,table_v1.1.9z2,1105,high
+eugenia jambosa,Syzygium jambos,,,,medium
+negundium americana,Acer negundo,,,,medium
+spartium scoparium,Spartium scoparium,,,,medium
+aluminium muriaticum,aluminium chloride,,,,medium
+antimonium chloridum,antimony chloride,,,,medium
+aurum bromatum,gold bromide,,,,medium
+balsam peru,Peruvian balsam,,table_v1.1.9z2,1057,high
+histaminum hydrochloricum,histamine,,table_v1.1.9z2,381,high
+hyoscyaminum,hyoscyamine,,table_v1.1.9z2,1458,high
+ichthyolum,ichthammol,,table_v1.1.9z2,398,high
+narcissus pseudonaricissus,Narcissus pseudonarcissus,,,,medium
+strontium iodatum,strontium iodide,,,,medium
+tussilago petasites,Tussilago petasites,,,,medium
+actaea racemosa,Actaea racemosa,,supp_v5,black_cohosh,medium
+angustura vera,angostura,,,,medium
+bismuth metallicum,bismuth metallicum,,,,medium
+hamamelis virginiana,witch hazel,,,,high
+helonias dioca,Chamaelirium luteum,,,,medium
+symphytum officinalis,Symphytum officinale,,,,medium
+natrum sulph,natrum sulph,remedy:nat sulph,,,medium
+acid salicylicum,salicylic acid,,table_v1.1.9z2,691,high
+althea officinalis,Althaea officinalis,,,,high
+ananassa,pineapple extract,,table_v1.1.9z2,4168,high
+bacopa munnieri,brahmi (Bacopa),,,,medium
+convalaria majalis,Convallaria majalis,,,,medium
+spongia,roasted sponge,remedy:spongia tosta,,,medium
+bach flower olive,bach flower olive,,,,medium
+bach flower wild oat,bach flower wild oat,,,,medium
+apis mellifica ext,Apis mellifera,,,,medium
+asclepias syriac,Asclepias syriaca,,,,medium
+cantharis ext,spanish fly,,,,medium
+echinacea angustifolia ext,Echinacea angustifolia,,supp_v5,echinacea,medium
+hedra helix,Hedera helix,,,,medium
+homarus gammarus,Homarus gammarus,,,,medium
+prednisolone,prednisolone,,table_v1.1.9z2,637,high
+psoralea corylifolia ext,bakuchi,,,,medium
+vaccinium myrtilluss,Vaccinium myrtillus,,,,medium
+zincum valerianum,valerian,,supp_v5,valerian,high
+garcinia cambogia,Garcinia cambogia,,supp_v5,garcinia,medium
+hepar sulphuris calcareum,hepar sulphuris calcareum,,,,medium
+argemone mexcana,Argemone mexicana,,,,medium
+rosemarinus officinalis,Salvia rosmarinus,,,,medium
+aloe socotrina aloe sokotrina,aloe,,supp_v5,aloe,high
+berberis vulgaris berberis,berberine,,supp_v5,berberine,high
+agrimonia eupatoria,Agrimonia eupatoria,,,,medium
+asperula odorata,Galium odoratum,,,,medium
+blatta americana,Periplaneta americana,,,,medium
+buxus sempervirens,Buxus sempervirens,,,,medium
+cacao,chocolate cacao bean allergenic extract,,table_v1.1.9z2,4951,high
+calluna vulgaris,Calluna vulgaris,,,,medium
+catalpa bignonioides,Catalpa bignonioides,,,,medium
+centaurium erythraea,Centaurium erythraea,,,,medium
+cetraria islandica,Cetraria islandica,,,,medium
+cichorium intybus,chicory (kasni),,,,medium
+clematis vitalba,Clematis vitalba,,,,medium
+cynara scolymus,Cynara scolymus,,,,medium
+datura metel,datura,,,,medium
+dictamnus albus,Dictamnus albus,,,,medium
+duboisia myoporoides,Duboisia myoporoides,,,,medium
+eugenia caryophyllata,Syzygium aromaticum,,,,high
+euphorbia cyparissias,Euphorbia cyparissias,,,,medium
+euphorbia lathyris,Euphorbia lathyris,,,,medium
+hepatica triloba,Hepatica nobilis,,,,medium
+ilex paraguayensis,Ilex paraguariensis,,,,medium
+iris foetidissima,Iris foetidissima,,,,medium
+iris germanica,Iris germanica,,,,medium
+knautia arvensis,Knautia arvensis,,,,medium
+laburnum anagyroides,Laburnum anagyroides,,,,medium
+lavandula angustifolia,lavender,,,,high
+linum usitatissimum,flaxseed,,supp_v5,flaxseed,high
+manganum sulphuricum,manganese sulfate,,table_v1.1.9z2,1010,high
+marrubium vulgare,Marrubium vulgare,,,,medium
+melissa,Melissa officinalis,,table_v1.1.9z2,2629,medium
+menispermum canadense,Menispermum canadense,,,,medium
+mentha viridis,Mentha spicata,,,,medium
+natrum arsenicosum,sodium arsenite,,,,medium
+olibanum,frankincense extract,,table_v1.1.9z2,2930,high
+primula obconica,Primula obconica,,,,medium
+rosa canina,rose hip,,,,medium
+rumex obtusifolius,Rumex obtusifolius,,,,medium
+salix alba,Salix alba,,,,high
+stachys officinalis,Stachys officinalis,,,,medium
+tropaeolum majus,Tropaeolum majus,,,,medium
+verbena hastata,Verbena hastata,,,,medium
+veronica officinalis,Veronica officinalis,,,,medium
+ammi visinaga,Visnaga daucoides,,,,medium
+apocynum canabinum,Apocynum cannabinum,,,,medium
+asparagus officialis,Asparagus officinalis,,,,medium
+ficus religious,Ficus religiosa,,,,medium
+helionias dioica,Chamaelirium luteum,,,,medium
+syzygium aromaticum,clove,,,,high
+tecurium marum verum,teucrium marum,,,,medium
+sterculia,karaya gum extract,,table_v1.1.9z2,1985,high
+alnus rubra,Alnus rubra,,,,medium
+cinnaberis,cinnabar,,,,medium
+phytolacca decendra,pokeweed,,,,medium
+dioscorea,Dioscorea villosa tuber extract,,table_v1.1.9z2,2787,high
+eucalypt globolus,eucalyptus,,,,medium
+ferrum phosphorica,iron phosphate,,,,medium
+mercurius iodatus,mercurous iodide,,,,medium
+palladium met,palladium metallicum,,,,medium
+kali sulphurica,potassium sulfate,,table_v1.1.9z2,1075,high
+acer negundo,Acer negundo,,,,medium
+acid sulphuricum,sulfuric acid,,table_v1.1.9z2,732,high
+aristrolochia serpentaria,Endodeca serpentaria,,,,medium
+caesalpinia bounducella,Guilandina bonduc,,,,medium
+cineraria mariatima,Cineraria maritima,,,,medium
+copaiva officinalis,Copaifera officinalis,,,,medium
+guarea trichilodies,Guarea guidonia,,,,medium
+juniperus virginian,Juniperus virginiana,,,,medium
+leonuorus cardica,Leonurus cardiaca,,,,medium
+magnesia carbonicum,magnesium carbonate,,table_v1.1.9z2,1005,high
+oxytropis campestris,Oxytropis campestris,,,,medium
+penthorum sedodies,Penthorum sedoides,,,,medium
+persicaria acris,Persicaria acris,,,,medium
+phellandrinum aquaticum,Oenanthe aquatica,,,,medium
+plantanus occidentalis,Platanus occidentalis,,,,medium
+sanguisuga officinalis,Hirudo verbana,,,,medium
+senecio aurantiacus,Senecio aurantiacus,,,,medium
+solanum xanthocarpus,kantakari,,,,medium
+spigelia marylandica,Spigelia marilandica,,,,medium
+stillngia sylvatica,Stillingia sylvatica,,,,medium
+ustilago mayadis,Ustilago maydis,,,,medium
+veleriana officinalis,Valeriana officinalis,,supp_v5,valerian,medium
+withania s ashwagandha,ashwagandha,,supp_v5,ashwagandha,high
+xerophyllum asphodelodies,Xerophyllum asphodeloides,,,,medium
+agricus mus,Agrilus mus,,,,medium
+gelsimium sempervirens,Gelsemium sempervirens,,,,medium
+epigea repens,Epigaea repens,,,,medium
+iodum,iodine,,table_v1.1.9z2,412,high
+nat carb,sodium carbonate,,table_v1.1.9z2,1117,high
+sanguinaria nit,sanguinarine nitrate,,,,medium
+terebinthinia,turpentine oil,,,,medium
+viscum alb,Viscum album,,,,medium
+ferr phos,iron phosphate,,,,medium
+belladonna ext,deadly nightshade,,,,medium
+cyclohexane,cyclohexane,,table_v1.1.9z2,3576,high
+kreosotum ext,creosote,,table_v1.1.9z2,213,high
+acidum fluoricum,hydrofluoric acid,,table_v1.1.9z2,389,high
+spigelia anthlemia,Spigelia anthelmia,,,,medium
+coccus indicus,Dactylopius ceylonicus,,,,medium
+herbal hair color,herbal hair color,,,,medium
+adlumia fungosa,Adlumia fungosa,,,,medium
+agaricus phallodes,Amanita phalloides,,,,medium
+agrostemma githago,Agrostemma githago,,,,medium
+ailanthus glandulos,Ailanthus altissima,,,,medium
+alisma plantago,Alisma plantago-aquatica,,,,medium
+ammonium tartaricum,ammonium tartrate,,,,medium
+anchusa officinalis,Anchusa officinalis,,,,medium
+anemone nemorosa,Anemone nemorosa,,,,medium
+anhalonium lewinii,Lophophora williamsii,,,,medium
+arbutinum,arbutin,,table_v1.1.9z2,3575,high
+armoracia sativa,Armoracia rusticana,,,,medium
+arum dracontium,Arum dracontium,,,,medium
+arum dracunculus,Arum dracunculus,,,,medium
+arundo donax,Arundo donax,,,,medium
+asclepias curassavica,Asclepias curassavica,,,,medium
+asclepias incarnata,Asclepias incarnata,,,,medium
+barium sulphuratum,barium sulfide,,,,medium
+bismuthum nitricum,bismuth nitrate,,,,medium
+carya alba,Carya alba,,,,medium
+cereus serpentinus,Peniocereus serpentinus,,,,medium
+chenopodium glaucum,Oxybasis glauca,,,,medium
+chimaphila maculata,Chimaphila maculata,,,,medium
+chromium oxydatum,chromium oxide,,table_v1.1.9z2,3396,high
+convolvulus arvensis,Convolvulus arvensis,,,,medium
+cuprum muriaticum,cupric chloride,,table_v1.1.9z2,914,high
+datisca cannabina,Datisca cannabina,,,,medium
+digitoxinum,digitoxin,,table_v1.1.9z2,5992,high
+eichhornia crassipes,Pontederia crassipes,,,,medium
+elaeis guinensis,Elaeis guineensis,,,,medium
+epilobium palustre,Epilobium palustre,,,,medium
+erigeron canadenses,Erigeron canadensis,,,,medium
+eryngium maritimum,Eryngium maritimum,,,,medium
+eupatorium aromaticum,Eupatorium aromaticum,,,,medium
+eupatorium cannabinum,Eupatorium cannabinum,,,,medium
+euphorbia amygdaloides,Euphorbia amygdaloides,,,,medium
+franciscea uniflora,Brunfelsia uniflora,,,,medium
+frasera caroliniensis,Frasera caroliniensis,,,,medium
+fraxinus excelsior,Fraxinus excelsior,,,,medium
+galanthus nivalis,Galanthus nivalis,,,,medium
+galphimia glauca,Galphimia glauca,,,,medium
+geranium robertianum,Geranium robertianum,,,,medium
+geum rivale,Geum rivale,,,,medium
+glechoma hederacea,Glechoma hederacea,,,,medium
+gnaphalium leontopodium,Gnaphalium leontopodium,,,,medium
+grindela squarrosa,Grindelia squarrosa,,,,medium
+haplopappus baylahuen,Haplopappus baylahuen,,,,medium
+harungana madagascariensis,Harungana madagascariensis,,,,medium
+helleborus foetidus,Helleborus foetidus,,,,medium
+helleborus viridis,Helleborus viridis,,,,medium
+herniaria glabra,Herniaria glabra,,,,medium
+jasminum officinale,jasmine,,,,medium
+kali citricum,potassium citrate,,table_v1.1.9z2,1255,high
+lespedeza capitata,Lespedeza capitata,,,,medium
+lespedeza sieboldii,Lespedeza thunbergii,,,,medium
+linum catharticum,Linum catharticum,,,,medium
+lithium citricum,lithium citrate,,table_v1.1.9z2,1237,high
+lithium muriaticum,lithium chloride,,,,medium
+lithospermum officinale,Lithospermum officinale,,,,medium
+lobelia erinus,Lobelia erinus,,,,medium
+lonicera caprifolium,Lonicera caprifolium,,,,medium
+lonicera xylosteum,Lonicera xylosteum,,,,medium
+lophophytum leandri,Lophophytum pyramidale,,,,medium
+lupulinum,hops extract,,table_v1.1.9z2,1570,high
+magnesium oxydatum,magnesium oxide,,table_v1.1.9z2,463,high
+magnolia glauca,Magnolia glauca,,,,medium
+mandragora officinarum,Mandragora officinarum,,,,medium
+manganum oxydatum,manganese oxide,,,,medium
+mentha pulegium,Mentha pulegium,,,,medium
+mimosa pudica,mimosa pudica,,,,medium
+momordica balsamina,Momordica balsamina,,supp_v5,bitter_melon,medium
+monotropa uniflora,Monotropa uniflora,,,,medium
+myrrha,myrrh extract,,table_v1.1.9z2,1298,high
+myrrhis odorata,Myrrhis odorata,,,,medium
+myrtillocactus geometrizans,Myrtillocactus geometrizans,,,,medium
+narcissus poeticus,Narcissus poeticus,,,,medium
+nasturtium officinale,Nasturtium officinale,,,,medium
+natrum bichromicum,sodium dichromate,,,,medium
+natrum lacticum,lactate,,table_v1.1.9z2,1411,high
+natrum nitrosum,sodium nitrite,,table_v1.1.9z2,710,high
+natrum oxalicum,sodium oxalate,,,,medium
+oenothera biennis,Oenothera biennis,,supp_v5,evening_primrose,medium
+olea europaea flos,Olea europaea,,,,medium
+ornithogalum umbellat,Ornithogalum umbellatum,,,,medium
+papaver rhoeas,Papaver rhoeas,,,,medium
+perilla frutescens,Perilla frutescens,,,,medium
+persea americana,avocado,,,,medium
+piperazinum,piperazine,,table_v1.1.9z2,615,high
+plectranthus frutic,Plectranthus fruticosus,,,,medium
+potentilla erecta,Potentilla erecta,,,,medium
+prednisolonum,prednisolone,,table_v1.1.9z2,637,high
+ranunculus acris,Ranunculus acris,,,,medium
+ranunculus repens,Ranunculus repens,,,,medium
+rhus radicans,Toxicodendron radicans,,,,medium
+rubidium muriaticum,rubidium muriaticum,,,,medium
+saccharinum,saccharin,,table_v1.1.9z2,686,high
+santalum album,sandalwood,,,,high
+senecio jacobaea,Senecio jacobaea,,,,medium
+solanum tuberosum a,Solanum tuberosum,,,,medium
+strontium bromatum,strontium bromide,,,,medium
+teucrium scorodonia,Teucrium scorodonia,,,,medium
+vincetoxicum hiru,vincetoxicum hiru,,,,medium
+vitis vinifera,grape (raisin / draksha),,,,medium
+ficus indiica,Ficus indica,,,,medium
+gymmnema sylvestre,Gymnema sylvestre,,,,medium
+hydrocotyle aisatica,Hydrocotyle asiatica,,,,medium
+hygrophila spinosa,kokilaksha,,,,medium
+malva silvestris,Malva sylvestris,,,,medium
+nabalus serpentaria,Nabalus serpentarius,,,,medium
+solanum carolinense,Solanum carolinense,,,,medium
+helleborus nig,Helleborus niger,,,,medium
+cynadon dactylon,Cynodon dactylon,,,,medium
+mucuna,Mucuna pruriens,,table_v1.1.9z2,4986,medium
+ranunculas bulbosus,Ranunculus bulbosus,,,,medium
+staphysgaria,staphysagria (stavesacre),,,,medium
+vertarum album,Veratrum album,,,,medium
+vertarum viride,Veratrum viride,,,,medium
+viburnum prunifol,Viburnum prunifolium,,,,medium
+vinica minor,Vinca minor,,,,medium
+zincum picricum,zincum picricum,,,,medium
+ipecac,ipecac,remedy:ipecacuanha,table_v1.1.9z2,6102,high
+acidum acetylsalicylicum,aspirin,,table_v1.1.9z2,69,high
+acidum ascorbicum,ascorbic acid,,table_v1.1.9z2,65,high
+aluminium phosphoricum,aluminum phosphate,,table_v1.1.9z2,846,high
+aluminium sulphuricum,aluminum sulfate,,table_v1.1.9z2,847,high
+ascaris lumbricoides,Ascaris lumbricoides,,,,medium
+cadmium fluoratum,cadmium fluoratum,,,,medium
+cadmium iodatum,cadmium iodide,,,,medium
+calcarea arsenicica,calcarea arsenicica,,,,medium
+caltha paustris,Caltha palustris,,,,medium
+chaparo amargoso,chaparro amargoso,,,,medium
+chlorpromazine,chlorpromazine,,table_v1.1.9z2,172,high
+codeinum,codeine,,table_v1.1.9z2,200,high
+culex pipiens,Culex pipiens,,,,medium
+cuprum sulphuratum,copper sulfide,,,,medium
+ferrum oxydatum,ferric oxide,,table_v1.1.9z2,2867,high
+homarus gammerus,Homarus gammarus,,,,medium
+hydrocortisone,hydrocortisone,,table_v1.1.9z2,388,high
+luesinum,luesinum,,,,medium
+magnesia muriaticum,magnesium chloride,,table_v1.1.9z2,461,high
+natrum sulphurica,sodium sulfate,,table_v1.1.9z2,1123,high
+strontium hydroxide,strontium,,table_v1.1.9z2,721,high
+thallium metallicum,thallium metallicum,,,,medium
+thymol,thymol,,table_v1.1.9z2,756,high
+uranium muriaticum,uranium chloride,,,,medium
+vinca major,Vinca major,,,,medium
+vincetoxicum officinalis,Vincetoxicum hirundinaria,,,,medium
+andrographis panicu,andrographis,,supp_v5,andrographis,high
+mangifiera indica,Mangifera indica,,,,medium
+prunus virginian,Prunus virginiana,,,,medium
+ptelea trifolia,Ptelea trifoliata,,,,medium
+bakshi s bakson s homeopathy hair reviver with free 2 sachet of sunny herbal shampoo,bakshi s bakson s homeopathy hair reviver with free 2 sachet of sunny herbal shampoo,,,,medium
+acidium uricum,uric acid,,,,medium
+aaradhya sugar,aaradhya sugar,,,,medium
+berberis aq,berberine,,supp_v5,berberine,high
+cimicifuga,black cohosh extract,,table_v1.1.9z2,1537,high
+hydrocotyle,Centella asiatica,,table_v1.1.9z2,2836,high
+merc vivus,mercurius vivus,,,,medium
+passiflora inc,Passiflora inca,,,,medium
+selenium metallicum,selenium,,table_v1.1.9z2,696,high
+valeriana,valerian,,supp_v5,valerian,high
+bakson dr bakshi s bach flower centaury,bakson dr bakshi s bach flower centaury,,,,medium
+bakson dr bakshi s bach flower cerato,bakson dr bakshi s bach flower cerato,,,,medium
+bakson dr bakshi s bach flower cherry plum,bakson dr bakshi s bach flower cherry plum,,,,medium
+bakson dr bakshi s bach flower chestnut bud,bakson dr bakshi s bach flower chestnut bud,,,,medium
+bakson dr bakshi s bach flower chicory,bakson dr bakshi s bach flower chicory,,,,medium
+bakson dr bakshi s bach flower elm,bakson dr bakshi s bach flower elm,,,,medium
+dr bakshi s bach flower crab apple,dr bakshi s bach flower crab apple,,,,medium
+dr bakshi s bach flower mustard,dr bakshi s bach flower mustard,,,,medium
+brassica alba,Brassica alba,,,,medium
+dr bakshi s flower remedies agrimony 30,dr bakshi s flower remedies agrimony 30,,,,medium
+euphrasia officinalis ext,Euphrasia officinalis,,,,medium
+plantago major ext,Plantago major,,,,medium
+pulsatilla n,pulsatilla (wind flower),,,,medium
+thuja occidentalis ext,Thuja occidentalis,,,,medium
+omeo echinacea,echinacea,,supp_v5,echinacea,high
+ignatia amara single dose approx 200 microgranules,ignatia amara single dose approx 200 microgranules,,,,medium
+calcarea carbonicum,calcium carbonate,,table_v1.1.9z2,121,high
+catechu,khadira (catechu),,,,medium
+cornus alternifolia,Cornus alternifolia,,,,medium
+cresol,cresol,,table_v1.1.9z2,1290,high
+doryphora decemlineata,Leptinotarsa decemlineata,,,,medium
+erodium cicutarium,Erodium cicutarium,,,,medium
+euphorbia pilulifera,Euphorbia pilulifera,,,,medium
+guarea trichiloides,Guarea guidonia,,,,medium
+levisticum officinale,Levisticum officinale,,,,medium
+podophyllinum,podophyllin,,table_v1.1.9z2,619,high
+reserpine,reserpine,,table_v1.1.9z2,679,high
+secale cereale,Secale cereale,,,,medium
+triosteum perfoliatum,Triosteum perfoliatum,,,,medium
+veronica beccabunga,Veronica beccabunga,,,,medium
+zincum arsenicosum,zinc arsenite,,,,medium
+melissa officinalis,Melissa officinalis,,,,medium
+mercurius sulphuricum,mercury sulfate,,,,medium
+tanacetum vulgares,Tanacetum vulgare,,,,medium
+terminaliachebula,haritaki,,,,medium
+syzygium jamb,Syzygium jambos,,,,medium
+ferrumax iron tonic orange,ferrumax iron tonic orange,,,,medium
+aloe socotrima,aloe,,supp_v5,aloe,high
+anagellis arvensis,Lysimachia arvensis,,,,medium
+andrographis p,andrographis,,supp_v5,andrographis,high
+baryta iodatum,barium iodide,,,,medium
+chirata,chirayata,,,,medium
+copaiva offcinalis,Copaifera officinalis,,,,medium
+eucalyptus globolus,Eucalyptus globulus,,,,high
+hydrocotyle asiatic,Hydrocotyle asiatica,,,,medium
+ocimum sanc,tulsi,,supp_v5,tulsi,medium
+phytolacca b,pokeweed,,,,medium
+ranunculas sceleratus,Ranunculus sceleratus,,,,medium
+sambucus cananadensis,Sambucus canadensis,,,,medium
+secal cornutum,Secale cornutum,,,,medium
+squillia,sea squill,,,,medium
+xerophylum asphodeloides,Xerophyllum asphodeloides,,,,medium
+zingiber officinalis,dry ginger,,supp_v5,ginger,medium
+terebinthinae ole,turpentine oil,,,,medium
+medilife alfalfa health tonic sugar free,medilife alfalfa health tonic sugar free,,,,medium
+medilife astha guard,medilife astha guard,,,,medium
+moringa oleifera,moringa,,,,high
+apocynum cannabi,Apocynum cannabinum,,,,medium
+berberis aquifoli,Mahonia aquifolium,,supp_v5,berberine,medium
+euphrasia officina,Euphrasia officinalis,,,,medium
+nitric acid,nitric acid,,table_v1.1.9z2,2926,high
+rosmarinus officina,Salvia rosmarinus,,,,medium
+strontium carb,strontium carbonate,,,,medium
+ustilago mayadiis,Ustilago maydis,,,,medium
+withania somni,ashwagandha,,supp_v5,ashwagandha,high
+aquilegaia vulgaris,Aquilegia vulgaris,,,,medium
+benzocainum,benzocaine,,table_v1.1.9z2,87,high
+podophyllin,podophyllin,,table_v1.1.9z2,619,high
+rubia tinctor,Rubia tinctorum,,,,medium
+mephtitis putorius,Spilogale putorius,,,,medium
+rhododendron chrysanphum,Rhododendron aureum,,,,medium
+sticta plumonaria,Lobaria pulmonaria,,,,medium
+terebinthin,turpentine oil,,,,medium
+achyranthes asp,apamarga,,,,medium
+alumina phosphorica,aluminum phosphate,,table_v1.1.9z2,846,high
+angelica atropurpurea,Angelica atropurpurea,,,,medium
+chaparoo amargosa,chaparro amargoso,,,,medium
+chenopodium anthelmintium,epazote,,,,medium
+epigaea repnes,Epigaea repens,,,,medium
+equisteum hyemale,Equisetum hyemale,,,,medium
+ficus bangalensis,Ficus benghalensis,,,,medium
+ficus religeosa,Ficus religiosa,,,,medium
+heliotropium indicum,Heliotropium indicum,,,,medium
+hydrocotyle aseatica,Hydrocotyle asiatica,,,,medium
+hygrophilla spin,kokilaksha,,,,medium
+lappa arctium,Arctium lappa,,,,medium
+lobellia inflata,Lobelia inflata,,,,medium
+onosmodium virinianum,Lithospermum virginianum,,,,medium
+phytolacca americana,Phytolacca americana,,,,medium
+pinus lambertia,Pinus lambertiana,,,,medium
+piscida erythrina,Piscidia piscipula,,,,medium
+platinum,platinum,,,,medium
+polyporus officianalis,Fomitopsis officinalis,,,,medium
+pyroginium,nosode,,,,medium
+sambucus candensis,Sambucus canadensis,,,,medium
+sanguinaria candensis,Sanguinaria canadensis,,,,medium
+saraca indica,ashoka,,,,medium
+saussrea lappa,kuth (costus),,,,medium
+saw palmetto,saw palmetto extract,,table_v1.1.9z2,1532,high
+scilla maritima,sea squill,,,,medium
+scutellaria lateriflora,Scutellaria lateriflora,,,,medium
+arg nit,silver nitrate,,table_v1.1.9z2,701,high
+capsicum,Capsicum extract,,table_v1.1.9z2,1668,high
+cina maritima,wormseed (cina),,,,medium
+crataegus,hawthorn leaf with flower extract,remedy:crataegus,table_v1.1.9z2,2797,high
+digitalis p,foxglove,,,,medium
+leptandra virginica,Veronicastrum virginicum,,,,medium
+oxytropis lamberti,Oxytropis lambertii,,,,medium
+tribulus terr,tribulus,,supp_v5,tribulus,high
+echinacea angus,echinacea,,supp_v5,echinacea,high
+phytolacca decamdra,pokeweed,,,,medium
+piscidia,Piscidia piscipula,,table_v1.1.9z2,2710,medium
+vitamin d,vitamin complex,,,,medium
+arsenicum album 30,arsenicum album 30,,,,medium
+aqua sanicula,aqua sanicula,,,,medium
+omeo arthritis sugar free,omeo arthritis sugar free,,,,medium
+aconitum napellus single dose approx 200 microgranules,aconitum napellus single dose approx 200 microgranules,,,,medium
+arnica montana single dose approx 200 microgranules,arnica montana single dose approx 200 microgranules,,,,medium
+baryta carbonica single dose approx 200 microgranules,baryta carbonica single dose approx 200 microgranules,,,,medium
+berberis vulgaris multi dose approx 80,berberine,,supp_v5,berberine,high
+hepar sulphur single dose approx 200 microgranules,hepar sulphur single dose approx 200 microgranules,,,,medium
+lycopodium clavatum single dose approx 200 microgranules,lycopodium clavatum single dose approx 200 microgranules,,,,medium
+symphytum officinale single dose approx 200 microgranules,symphytum officinale single dose approx 200 microgranules,,,,medium
+thuja occidentalis single dose approx 200 microgranules,thuja occidentalis single dose approx 200 microgranules,,,,medium
+sanguinaria canadenis,Sanguinaria canadensis,,,,medium
+cadmium bromatum,cadmium bromide,,,,medium
+dirca palustris,Dirca palustris,,,,medium
+ferrum sulphuratum,iron sulfide,,,,medium
+ferrum tartaricum,iron tartrate,,,,medium
+mimosa humilis,Mimosa dormiens,,,,medium
+scarlatinum,scarlatinum,,,,medium
+silphium laciniatum,Silphium laciniatum,,,,medium
+spinacea oleracea,Spinacia oleracea,,,,medium
+strophanthus kombe,Strophanthus kombe,,,,medium
+tradescantia diuretica,Callisia diuretica,,,,medium
+adoins vernalis,Adonis vernalis,,,,medium
+amoora rohika,Aphanamixis polystachya,,,,medium
+antimonium oxidatum,antimony oxide,,,,medium
+baptisia confusa,Baptisia confusa,,,,medium
+berberis auifolium,Mahonia aquifolium,,supp_v5,berberine,medium
+bixa orellana,Bixa orellana,,,,medium
+bryophylum calycinum,Kalanchoe pinnata,,,,medium
+duboisia myoporides,Duboisia myoporoides,,,,medium
+iiex aquifolium,Ilex aquifolium,,,,medium
+irisversicolor,irisversicolor,,,,medium
+jugulans cinerea,Juglans cinerea,,,,medium
+leucus aspera,Leucas aspera,,,,medium
+neem,neem,,supp_v5,neem,high
+energy malt general tonic chocolate,energy malt general tonic chocolate,,,,medium
+caesalpinia bond,Guilandina bonduc,,,,medium
+collinsonia canandensis,Collinsonia canadensis,,,,medium
+muira pumma,muira puama,,,,medium
+secale corantum,Secale cornutum,,,,medium
+solidiago virgaurea,Solidago virgaurea,,,,medium
+taraxacum officinalis,Taraxacum officinale,,,,medium
+ailanthus glandulosa,tree of heaven,,,,medium
+natural infusions zero hair zero dandruff shampoo,natural infusions zero hair zero dandruff shampoo,,,,medium
+cephalandra ind,kundru,,,,medium
+cineraria maritina,Cineraria maritima,,,,medium
+equisetum hyemal,Equisetum hyemale,,,,medium
+hydrastis canaden,Hydrastis canadensis,,,,medium
+myristica sebifetra,Myristica sebifera,,,,medium
+sanguinaria,Sanguinaria canadensis,remedy:sanguinaria,table_v1.1.9z2,1799,medium
+nitricum acidum,nitric acid,,table_v1.1.9z2,2926,high
+phosphoricum acidum,phosphoric acid,,table_v1.1.9z2,605,high
+acid carbolicum,phenol,,table_v1.1.9z2,1059,high
+antimonium arsenicosum,antimony arsenite,,,,medium
+orthomuv,orthomuv,,,,medium
+phaseolus nanus,Phaseolus vulgaris,,,,medium
+silk n stay aloe vera,aloe,,supp_v5,aloe,high
+nigella sativa,black cumin (kalonji),,,,high
+pancreatin,pancreatin,,table_v1.1.9z2,572,high
+alfavena malt,alfavena malt,,,,medium
+aswagandh,ashwagandha,,supp_v5,ashwagandha,medium
+gynocardia odorata,Gynocardia odorata,,,,medium
+holarrhena antioysenterica,kutaj (kurchi),,,,medium
+humulus lupulus,Humulus lupulus,,,,medium
+omeo calendula gentle cleansing face wash with neem for clear healthy skin,omeo calendula gentle cleansing face wash with neem for clear healthy skin,,,,medium
+corrigo homeopathy orthocor,corrigo homeopathy orthocor,,,,medium
+bio combination no 27 lack of vitality debility,bio combination no 27 lack of vitality debility,,,,medium
+bio combination no 06 cough cold and catarrh,bio combination no 06 cough cold and catarrh,,,,medium
+bio combination no 24 tonic for nerves brain,bio combination no 24 tonic for nerves brain,,,,medium

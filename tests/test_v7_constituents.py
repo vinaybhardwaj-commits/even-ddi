@@ -43,6 +43,15 @@ FIX = {
     "DR4": ("otc", "Soap Bar", "Bar", [cons("fragrance", "", "fragrance"), cons("excipient", "", "glycerine")]),
     "DR5": ("otc", "Arnica 2X", "Dilution", [cons("homeopathic", "mol:1628", "arnica montana", pv=2, ps="X", mm="homeo")]),
     "DR6": ("otc", "Unknown Pot", "Dilution", [cons("homeopathic", "", "cina", mm="homeo")]),
+    # 7.0.1: the active the product name states
+    "DRN1": ("otc", "Acme Zinc 25mg Tablet", "Tablet", [cons("excipient", "", "magnesium stearate")]),
+    "DRN2": ("otc", "Acme Zinc Plus Tablet", "Tablet", [cons("molecule", "12", "ibuprofen", 100, "mg")]),                  # DR contradicts the name
+    "DRN3": ("otc", "Acme Zinc Vitamin B12 Tablet", "Tablet", [cons("molecule", "804", "vitamin B12"), cons("molecule", "11", "acetaminophen")]),
+    "DRN4": ("otc", "Mystery Tonic", "Tablet", [cons("molecule", "811", "water"), cons("excipient", "", "sugar")]),         # only fillers, no active in the name
+    "DRN5": ("otc", "Acme Bromelain Capsule", "Capsule", [cons("excipient", "", "cellulose")]),
+    "DRN6": ("otc", "Acme Hydroxyzine Syrup", "Syrup", [cons("excipient", "", "sugar")]),                                  # hydroxyzine is not zinc
+    "DRN7": ("otc", "Arnica Montana Dilution 30C", "Liquid", [cons("excipient", "", "sugar")]),
+    "DRN8": ("otc", "Acme Linseed Oil", "Oil", [cons("v5_substance", "saw_palmetto", "saw_palmetto")]),                    # DR reads saw palmetto
 }
 
 
@@ -170,16 +179,22 @@ class TestMatch(Fixture):
 
 class Res:
     """the part of the resolver that drconst.apply uses"""
-    names = {11: "acetaminophen", 12: "ibuprofen", 1628: "Arnica montana extract"}
+    names = {11: "acetaminophen", 12: "ibuprofen", 1628: "Arnica montana extract", 816: "zinc", 804: "vitamin B12", 811: "water", 396: "hydroxyzine",
+             449: "linseed oil"}
     status = {}
+    alias = {"zinc": ((816,), "exact_alias"), "vitamin b12": ((804,), "exact_alias"), "hydroxyzine": ((396,), "exact_alias"),
+             "linseed oil": ((449,), "exact_alias")}
 
     @staticmethod
     def has_pairs(m):
-        return m in (11, 12)
+        return m in (11, 12, 816, 804, 396, 449)
 
 
 class Prod:
-    facts = {"milk_thistle": [1], "arnica montana": [1]}
+    import re as _re
+    facts = {"milk_thistle": [1], "arnica montana": [1], "bromelain": [1], "saw_palmetto": [1]}
+    substances = [("bromelain", [_re.compile("bromelain")]), ("saw_palmetto", [_re.compile("saw palmetto")])]
+    remedies = {}
 
     @staticmethod
     def substance_keys(*n):
@@ -225,8 +240,6 @@ class TestApply(Fixture):
         self.run_apply("Dolo 650", base=base)
         self.assertEqual(self.shadow, [])
 
-    @unittest.skip("7.0.0: OTC product constituents are not used (removed after the final gate, D-216); returns in 7.0.1")
-
     def test_herb_product_gives_virtual_line_and_a_gap(self):
         r2, virt, plan = self.run_apply("Liv Herbal")
         self.assertTrue(r2.get("dr_nomol"))
@@ -238,8 +251,6 @@ class TestApply(Fixture):
         self.assertEqual(kinds["capparis spinosa"], "not_assessed")
         self.assertIn("ingredient not assessed for interactions: capparis spinosa", [p["note"] for p in plan if p["checked"] == "not_assessed"])
 
-    @unittest.skip("7.0.0: OTC product constituents are not used (removed after the final gate, D-216); returns in 7.0.1")
-
     def test_high_potency_is_never_pair_checked(self):
         r2, virt, plan = self.run_apply("Arnica 30C")
         self.assertEqual(virt, [])
@@ -247,28 +258,20 @@ class TestApply(Fixture):
         self.assertEqual(plan[0]["checked"], "no_pharmacological_interaction_expected")
         self.assertEqual(plan[0]["note"], "homeopathic potency: no pharmacological interaction expected")
 
-    @unittest.skip("7.0.0: OTC product constituents are not used (removed after the final gate, D-216); returns in 7.0.1")
-
     def test_mother_tincture_is_read_as_the_source(self):
         r2, virt, plan = self.run_apply("Arnica Q")
         self.assertEqual(len(virt), 1)
         self.assertEqual(virt[0]["text"], "arnica montana mother tincture")
         self.assertEqual(plan[0]["checked"], "v5_pending")
 
-    @unittest.skip("7.0.0: OTC product constituents are not used (removed after the final gate, D-216); returns in 7.0.1")
-
     def test_low_potency_with_a_table_source_goes_to_the_line(self):
         r2, virt, plan = self.run_apply("Arnica 2X")
         self.assertEqual([i["mol_id"] for i in r2["ingredients"]], [1628])
         self.assertEqual(virt, [])
 
-    @unittest.skip("7.0.0: OTC product constituents are not used (removed after the final gate, D-216); returns in 7.0.1")
-
     def test_unstated_potency_is_a_gap_not_silence(self):
         r2, virt, plan = self.run_apply("Unknown Pot")
         self.assertEqual(plan[0]["checked"], "not_assessed")
-
-    @unittest.skip("7.0.0: OTC product constituents are not used (removed after the final gate, D-216); returns in 7.0.1")
 
     def test_excipients_and_fragrance_are_recorded_never_checked(self):
         r2, virt, plan = self.run_apply("Soap Bar")
@@ -281,8 +284,6 @@ class TestApply(Fixture):
         r2, virt, plan = self.run_apply("Dolo 650", base=base)
         self.assertEqual(sorted(i["mol_id"] for i in r2["ingredients"]), [11, 12])
 
-    @unittest.skip("7.0.0: OTC product constituents are not used (removed after the final gate, D-216); returns in 7.0.1")
-
     def test_fill_settles_v5_pending_from_what_v5_did(self):
         r2, virt, plan = self.run_apply("Liv Herbal")
         v5 = {"status": "checked", "lines": [{"line_id": "L0.c1", "ingredients": [{"coverage": "checked_facts_only"}]}]}
@@ -294,6 +295,112 @@ class TestApply(Fixture):
         r2, virt, plan = self.run_apply("Liv Herbal")
         drconst.fill(plan, None, False, Svc())            # v5 not asked: said so, not silent
         self.assertIn("send options.v5", plan[1]["note"])
+
+
+def sources(plan):
+    return {p["name"]: p.get("source") for p in plan}
+
+
+class TestNameActive(Fixture):
+    """7.0.1: OTC products read the active from the product NAME"""
+    run_apply = TestApply.run_apply
+
+    def test_named_active_the_dr_list_lacks_is_added_with_its_source(self):
+        r2, virt, plan = self.run_apply("Acme Zinc 25mg Tablet")
+        self.assertEqual([i["mol_id"] for i in r2["ingredients"]], [816])
+        self.assertEqual(sources(plan)["zinc"], "product_name")
+        self.assertTrue(r2["dr_checkable"])
+        self.assertEqual(r2["dr"]["name_read"], ["zinc"])
+
+    def test_dr_list_that_differs_from_the_name_is_kept_and_the_name_is_added(self):
+        # fix round 1 (gate B2): union, never replace
+        r2, virt, plan = self.run_apply("Acme Zinc Plus Tablet")
+        self.assertEqual(sorted(i["mol_id"] for i in r2["ingredients"]), [12, 816])
+        self.assertIn("ibuprofen", [p["name"] for p in plan])
+        self.assertNotIn("name_contradiction", r2["dr"])
+
+    def test_agreeing_name_and_list_give_the_union_and_extra_dr_actives_stay(self):
+        r2, virt, plan = self.run_apply("Acme Zinc Vitamin B12 Tablet")
+        self.assertEqual(sorted(i["mol_id"] for i in r2["ingredients"]), [11, 804, 816])
+        self.assertEqual(sources(plan)["vitamin B12"], None)                   # DR's own entry is kept as DR's
+        self.assertEqual(sources(plan)["zinc"], "product_name")
+        self.assertNotIn("name_contradiction", r2["dr"])
+
+    def test_fillers_only_and_no_named_active_is_not_checkable(self):
+        r2, virt, plan = self.run_apply("Mystery Tonic")
+        self.assertFalse(r2["dr_checkable"])                                   # the caller keeps the base reading (unresolved)
+        self.assertEqual([p["checked"] for p in plan], ["recorded_not_checked"] * 2)
+
+    def test_named_supplement_goes_to_the_supplement_layer(self):
+        r2, virt, plan = self.run_apply("Acme Bromelain Capsule")
+        self.assertEqual([v["text"] for v in virt], ["bromelain"])
+        self.assertTrue(r2["dr_checkable"])
+
+    def test_whole_words_only_hydroxyzine_is_not_zinc(self):
+        r2, virt, plan = self.run_apply("Acme Hydroxyzine Syrup")
+        self.assertEqual([i["mol_id"] for i in r2["ingredients"]], [396])
+        self.assertNotIn(816, [i["mol_id"] for i in r2["ingredients"]])
+
+    def test_reader_never_matches_inside_a_word(self):
+        rd = drconst.drname.NameReader(Svc())
+        self.assertEqual(rd.read("Hydroxyzine 10mg Tablet")[0]["target_id"], "396")
+        self.assertEqual([c for c in rd.read("Zincovit Tablet") if c["target_id"] == "816"], [])
+        self.assertEqual([c["name"] for c in rd.read("Sugar Free Tablet")], [])
+
+    def test_dr_supplement_is_kept_and_the_name_is_added(self):
+        r2, virt, plan = self.run_apply("Acme Linseed Oil")
+        self.assertEqual([i["mol_id"] for i in r2["ingredients"]], [449])
+        self.assertEqual([v["text"] for v in virt], ["saw palmetto"])           # union: DR's saw palmetto stays
+        self.assertNotIn("name_contradiction", r2["dr"])
+
+    def test_homeopathic_name_with_potency_is_read_as_the_remedy(self):
+        rd = drconst.drname.NameReader(Svc())
+        rd.remedy["arnica montana"] = {"remedy": "arnica montana", "v5": "remedy:arnica montana", "mol": None, "substance": "arnica montana"}
+        rd._cache.clear()
+        c = rd.read("Arnica Montana Dilution 30C")
+        self.assertEqual([(x["kind"], x["potency_value"], x["potency_scale"]) for x in c], [("homeopathic", 30.0, "C")])
+        self.assertEqual(drconst.drname.parse_potency("Arnica 200 CH"), (200.0, "C"))
+        self.assertEqual(drconst.drname.parse_potency("Arnica 3D"), (3.0, "X"))
+        self.assertEqual(drconst.drname.parse_potency("Arnica Mother Tincture"), (0.0, "Q"))
+
+    def test_dilution_above_6x_gives_no_ethanol_warning(self):
+        P = lambda pot: [{"kind": "homeopathic", "potency": pot, "checked": "no_pharmacological_interaction_expected"}]
+        self.assertTrue(drconst._dilution_above_6x(P("30C")))
+        self.assertTrue(drconst._dilution_above_6x(P("10M")))
+        self.assertTrue(drconst._dilution_above_6x(P("7X")))
+        self.assertFalse(drconst._dilution_above_6x(P("6X")))
+        self.assertFalse(drconst._dilution_above_6x(P("3C")))
+        self.assertFalse(drconst._dilution_above_6x(P("Q")))
+        self.assertFalse(drconst._dilution_above_6x([{"kind": "molecule", "checked": "table_molecule"}] + P("30C")))
+
+
+class TestFormGuard(unittest.TestCase):
+    """7.0.1: a DR local form (Gel) is copied only when the name has no oral or systemic word"""
+    class S:
+        @staticmethod
+        def _classify(f, route, x):
+            return {"local": f.lower() in ("gel", "cream")}
+
+    def run_form(self, name, form="Gel"):
+        rec = {"name": name, "product_form": form, "full_name": True, "all_forms": [form], "kind": "drug"}
+        r2 = {}
+        drconst._dr_form(self.S(), r2, rec)
+        return r2
+
+    def test_a_real_gel_still_takes_the_form(self):
+        self.assertEqual(self.run_form("Soothe Gel").get("form"), "gel")
+
+    def test_oral_words_block_the_copy(self):
+        for n in ("Pedaflu-PDS Gelly Strawberry", "Culicold-DP 250 Gelly", "Allugel MPS Liquid Mint", "Gelumon MPS Liquid Mint Sugar Free", "Acme Jelly",
+                  "Acme Suspension", "Acme Syrup", "Acme Tablet", "Acme Tab", "Acme Capsule", "Acme Cap", "Acme Oral Gel", "Acme Sachet", "Acme Granules",
+                  "Acme Chewable", "Acme Lozenge"):
+            self.assertEqual(self.run_form(n), {}, n)
+
+    def test_partial_name_is_still_not_copied(self):
+        rec = {"name": "Soothe Gel", "product_form": "Gel", "full_name": False, "all_forms": ["Gel"], "kind": "drug"}
+        r2 = {}
+        drconst._dr_form(self.S(), r2, rec)
+        self.assertEqual(r2, {})
 
 
 class TestWithin(unittest.TestCase):

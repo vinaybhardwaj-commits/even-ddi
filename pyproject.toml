@@ -1,6 +1,6 @@
 [project]
 name = "ddi-checker"
-version = "7.0.0"
+version = "7.0.1"
 description = "Standalone drug-drug interaction checker: resolver, engine and HTTP API over one versioned table file. Python standard library only."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -19,6 +19,7 @@ packages = ["resolver", "engine", "api", "canary", "ddipack", "ddi_checker", "dd
 
 [tool.setuptools.package-data]
 "resolver" = ["data/*.tsv"]
+"api" = ["data/*.csv"]
 "canary" = ["golden.json"]
 "engine" = ["dose_limits.csv", "data/pulse_vocab.csv", "dosing_rules.json", "predicted_policy.json", "predicted_matrix.json", "predicted_modifiers.json"]
 "ddi_checker.demo" = ["examples.json", "v2examples.json", "static/*"]

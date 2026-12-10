@@ -1,0 +1,4279 @@
+token,kind,target_pack,target_id,confidence
+amla,herb,,,high
+fragrance,fragrance,,,medium
+glycerine,excipient,,,medium
+minerals,group,,,medium
+shatavari,herb,,,high
+brahmi,herb,,,medium
+whey protein concentrate,food,,,medium
+giloy,herb,,,high
+perfume,fragrance,,,medium
+haritaki,herb,,,high
+emblica officinalis,herb,,,high
+pippali,herb,,,high
+bhringraj,herb,,,medium
+punarnava,herb,,,medium
+tinospora cordifolia,herb,,,high
+cocoa powder,food,,,medium
+safed musli,herb,,,medium
+magnesium stearate,excipient,,,medium
+piper longum,herb,,,high
+ins 955,excipient,,,medium
+piper nigrum,herb,,,high
+whey protein isolate,food,,,medium
+sweetener,noise,,,medium
+triphala,formulation,formulations_v2,triphala,high
+lemon,food,,,medium
+guduchi,herb,,,high
+acidity regulator,excipient,,,medium
+excipients q s,excipient,,,medium
+dalchini,herb,supp_v5,cinnamon,high
+black pepper,herb,,,high
+phosphorus,mineral,,,medium
+iii,noise,,,medium
+oil,noise,,,medium
+asparagus racemosus,herb,,,high
+ins 551,excipient,,,medium
+ins 330,excipient,,,medium
+amalaki,herb,,,high
+excipients,excipient,,,medium
+almonds,food,,,medium
+preservative,excipient,,,medium
+emulsifier,excipient,,,medium
+skimmed milk powder,food,,,medium
+haridra,herb,supp_v5,turmeric,high
+gokhru,herb,supp_v5,tribulus,high
+jatamansi,herb,,,high
+harad,herb,,,high
+ii,noise,,,medium
+sonth,herb,supp_v5,ginger,high
+ajwain,herb,,,medium
+jaiphal,herb,,,high
+natural,noise,,,medium
+parfum,fragrance,,,medium
+whey protein,food,,,medium
+protein,food,,,medium
+saffron,herb,,,high
+kesar,herb,,,high
+nagarmotha,herb,,,medium
+kali mirch,herb,,,medium
+baheda,herb,,,medium
+manjistha,herb,,,medium
+rt,noise,,,medium
+cardamom,herb,,,high
+shikakai,herb,,,medium
+sunthi,herb,supp_v5,ginger,high
+foeniculum vulgare,herb,,,high
+eclipta alba,herb,,,medium
+antioxidants,group,,,medium
+kutki,herb,,,high
+fr,noise,,,medium
+anticaking agent,excipient,,,medium
+sesamum indicum,herb,,,high
+lodhra,herb,,,high
+ins 415,excipient,,,medium
+arjuna,herb,,,high
+creatine monohydrate,drug,table_v1.1.9z2,211,high
+stabilizer,excipient,,,medium
+b2,vitamin,table_v1.1.9z2,681,medium
+preservatives,excipient,,,medium
+rubia cordifolia,herb,,,medium
+seed oil,noise,,,medium
+anti caking agent,excipient,,,medium
+fruit extract,noise,,,medium
+rice,food,,,medium
+sodium pca,excipient,,,medium
+bala,herb,,,medium
+coconut,food,,,medium
+swarna bhasma,mineral,,,medium
+saunf,herb,,,high
+powder,noise,,,medium
+karela,herb,supp_v5,bitter_melon,high
+rosemary,herb,,,medium
+moringa,herb,,,high
+lavender,herb,,,high
+cyperus rotundus,herb,,,medium
+abhrak bhasma,mineral,,,medium
+pumpkin seeds,food,,,medium
+linalool,fragrance,,,medium
+nirgundi,herb,,,high
+terminalia bellirica,herb,,,medium
+kaunch beej,herb,,,medium
+sd,noise,,,medium
+rose,herb,,,medium
+antioxidant,group,,,medium
+elettaria cardamomum,herb,,,high
+fruit,noise,,,medium
+chamomile,herb,,,high
+ins 211,excipient,,,medium
+rz,noise,,,medium
+vitamin b9,vitamin,supp_v5,folate,medium
+myristica fragrans,herb,,,high
+sunflower,food,,,medium
+trikatu,formulation,formulations_v2,trikatu,high
+embelia ribes,herb,,,medium
+phyllanthus emblica,herb,,,high
+boerhavia diffusa,herb,,,medium
+terminalia arjuna,herb,,,high
+limonene,fragrance,,,medium
+rasna,herb,,,medium
+amla extract,herb,,,medium
+root,noise,,,medium
+colour,excipient,,,medium
+vacha,herb,,,medium
+stevia,food,,,medium
+sandalwood,herb,,,high
+ins 464,excipient,,,medium
+akarkara,herb,,,high
+syzygium aromaticum,herb,,,high
+ins 460,excipient,,,medium
+jamun,herb,,,medium
+hibiscus,herb,,,medium
+butyrospermum parkii,herb,,,medium
+shankhpushpi,herb,,,medium
+santalum album,herb,,,high
+chitrak,herb,,,medium
+olea europaea,food,,,medium
+cinnamomum camphora,herb,,,high
+aegle marmelos,herb,,,high
+leaf extract,noise,,,medium
+dm water,excipient,,,medium
+onion,food,,,medium
+b1,vitamin,table_v1.1.9z2,748,medium
+butter,food,,,medium
+ins 470,excipient,,,medium
+soft,noise,,,medium
+kapoor,herb,,,medium
+trachyspermum ammi,herb,,,medium
+pudina,herb,,,medium
+olive,food,,,medium
+lf,noise,,,medium
+javitri,herb,,,medium
+jaggery,food,,,medium
+magnesium phosphoricum,mineral,,,medium
+shunthi,herb,supp_v5,ginger,high
+plumbago zeylanica,herb,,,medium
+henna,herb,,,high
+chia seeds,food,,,medium
+basil,herb,,,medium
+root extract,noise,,,medium
+gymnema sylvestre,herb,,,high
+cedrus deodara,herb,,,medium
+vidarikand,herb,,,medium
+sunflower seeds,food,,,medium
+nardostachys jatamansi,herb,,,high
+boerhaavia diffusa,herb,,,medium
+protein blend,food,,,medium
+thickener,excipient,,,medium
+wheatgerm oil,food,,,medium
+jeera,herb,,,high
+acrylates c10 30 alkyl acrylate crosspolymer,excipient,,,medium
+polyquaternium 10,excipient,,,medium
+dhatriloha,mineral,supp_v5,iron,high
+vitex negundo,herb,,,high
+flavour,excipient,,,medium
+extra neutral alcohol,excipient,,,medium
+papaya,herb,,,high
+bibhitaki,herb,,,medium
+reetha,herb,,,medium
+picrorhiza kurroa,herb,,,high
+ins 553,excipient,,,medium
+pipal,herb,,,medium
+seeds,noise,,,medium
+loh bhasma,mineral,supp_v5,iron,high
+moringa oleifera,herb,,,high
+cuminum cyminum,herb,,,high
+guggul,herb,,,medium
+diluent,excipient,,,medium
+vidanga,herb,,,medium
+shea,herb,,,medium
+elaichi,herb,,,medium
+phyllanthus niruri,herb,,,medium
+bcaa,drug,table_v1.1.9z2,439,high
+leaf,noise,,,medium
+nature identical flavouring substances,excipient,,,medium
+dimethiconol,excipient,,,medium
+cocoa,food,,,medium
+musta,herb,,,medium
+ins 322,excipient,,,medium
+til oil,herb,,,medium
+dates,food,,,medium
+draksha,food,,,medium
+vasa,herb,,,medium
+nagkesar,herb,,,medium
+st,noise,,,medium
+foenieulum vulgare,herb,,,medium
+citrus limon,herb,,,medium
+kantakari,herb,,,medium
+guggulu,herb,,,medium
+mesua ferrea,herb,,,medium
+roasted peanuts,food,,,medium
+ela,herb,,,high
+rose petals,herb,,,medium
+fennel,herb,,,high
+adhatoda vasica,herb,,,medium
+sida cordifolia,herb,,,medium
+tamra bhasma,mineral,,,medium
+glidant,excipient,,,medium
+maricha,herb,,,high
+ashoka,herb,,,medium
+cetrimonium chloride,excipient,,,medium
+rolled oats,food,,,medium
+hemidesmus indicus,herb,,,high
+milk protein,food,,,medium
+ins 950,excipient,,,medium
+anacyclus pyrethrum,herb,,,high
+chavya,herb,,,medium
+solanum nigrum,herb,,,medium
+exparagus adscenns,herb,,,medium
+chandan,herb,,,high
+cocoa solids,food,,,medium
+calcium d pantothenate,vitamin,table_v1.1.9z2,574,medium
+bahera,herb,,,medium
+cinnamomum tamala,herb,,,high
+black salt,mineral,,,medium
+kokum butter,herb,supp_v5,garcinia,medium
+acrylates copolymer,excipient,,,medium
+eucalyptus globulus,herb,,,high
+women,noise,,,medium
+ins 1201,excipient,,,medium
+vang bhasma,mineral,,,medium
+cellulase,group,,,medium
+fructo oligosaccharides,food,,,medium
+fructooligosaccharides,food,,,medium
+laung,herb,,,high
+terminalia belerica,herb,,,medium
+guar hydroxypropyltrimonium chloride,excipient,,,medium
+comfort,noise,,,medium
+ghee,food,,,medium
+rock salt,mineral,,,medium
+vitamins a,vitamin,supp_v5,vitamin_a,medium
+loha bhasma,mineral,supp_v5,iron,high
+devdaru,herb,,,medium
+b3,vitamin,supp_v5,niacin,medium
+digestive enzymes,group,,,medium
+symplocos racemosa,herb,,,high
+pueraria tuberosa,herb,,,medium
+marich,herb,,,high
+acacia concinna,herb,,,medium
+rose water,herb,,,medium
+dry place,noise,,,medium
+multiminerals,group,,,medium
+prunus amygdalus dulcis,food,,,medium
+bilva,herb,,,high
+binding agent,excipient,,,medium
+knee,noise,,,medium
+vanilla,food,,,medium
+gudmar,herb,,,medium
+tejpatra,herb,,,high
+seed,noise,,,medium
+pumpkin,food,,,medium
+nimba,herb,supp_v5,neem,high
+commiphora mukul,herb,,,medium
+tagar,herb,supp_v5,valerian,medium
+cassia fistula,herb,,,high
+each film coated tablet contains,noise,,,medium
+kali musli,herb,,,medium
+anantmool,herb,,,high
+eucalyptus,herb,,,high
+asparagus adscendens,herb,,,medium
+hydroxyethylcellulose,excipient,,,medium
+satavari,herb,,,medium
+gelsemium sempervirens,herb,,,medium
+refer to the label,noise,,,medium
+disintegrant,excipient,,,medium
+soya protein isolate,food,,,medium
+multivitamin,group,,,medium
+b5,vitamin,table_v1.1.9z2,574,medium
+emulsifying wax,excipient,,,medium
+rhizome,noise,,,medium
+arjun,herb,,,high
+raisins,food,,,medium
+saunth,herb,supp_v5,ginger,medium
+dulcamara,herb,,,medium
+xl,noise,,,medium
+humectant,excipient,,,medium
+seed extract,noise,,,medium
+amodimethicone,excipient,,,medium
+ortho,noise,,,medium
+gambhari,herb,,,high
+acidum nitricum,mineral,table_v1.1.9z2,2926,high
+manjishtha,herb,,,medium
+ins 960,excipient,,,medium
+sodium cocoyl isethionate,excipient,,,medium
+edible vegetable oil,excipient,,,medium
+kasni,herb,,,medium
+capsule,noise,,,medium
+kalonji,herb,,,high
+vidang,herb,,,medium
+ragi,food,,,medium
+hpmc,excipient,,,medium
+corn,food,,,medium
+rosa centifolia,herb,,,medium
+sweet almond,food,,,medium
+prunus amygdalus,food,,,medium
+rosmarinus officinalis,herb,,,medium
+comfortable,noise,,,medium
+kala namak,mineral,,,medium
+solanum xanthocarpum,herb,,,medium
+watermelon seeds,food,,,medium
+octocrylene,excipient,,,medium
+ins 420,excipient,,,medium
+apple,food,,,medium
+nigella sativa,herb,,,high
+ins 500,excipient,,,medium
+yastimadhu,herb,supp_v5,licorice,high
+bhumi amla,herb,,,medium
+shuddha gandhak,mineral,,,medium
+drosera rotundifolia,herb,,,medium
+ins 110,excipient,,,medium
+fruit oil,noise,,,medium
+madhu,food,,,medium
+gokshur,herb,supp_v5,tribulus,high
+nagkeshar,herb,,,medium
+jowar,food,,,medium
+sodium lauryl ether sulphate,excipient,,,medium
+kumari,herb,supp_v5,aloe,medium
+black pepper extract,herb,,,medium
+ins 171,excipient,,,medium
+stabiliser,excipient,,,medium
+cumin,herb,,,high
+support,noise,,,medium
+pro vitamin b5,vitamin,table_v1.1.9z2,574,medium
+acacia catechu,herb,,,medium
+bulking agent,excipient,,,medium
+ins 422,excipient,,,medium
+high oleic sunflower oil,food,,,medium
+shallaki,herb,supp_v5,boswellia,high
+carbohydrates,noise,,,medium
+vitamin,group,,,medium
+flower extract,noise,,,medium
+nature identical flavour,excipient,,,medium
+calcarea carbonica,mineral,table_v1.1.9z2,121,high
+hamamelis virginica,herb,,,medium
+artificial flavours,excipient,,,medium
+mulberry extract,herb,,,medium
+melaleuca alternifolia,herb,,,medium
+ledum palustre,herb,,,medium
+stem,noise,,,medium
+jasmine,herb,,,medium
+vanga bhasma,mineral,,,medium
+devadaru,herb,,,medium
+glazing agent,excipient,,,medium
+base q s,excipient,,,medium
+ins 320,excipient,,,medium
+chocolate,food,,,medium
+the key ingredients are as mentioned in the variants,noise,,,medium
+amaltas,herb,,,high
+dhania,herb,,,high
+beetroot,food,,,medium
+acidity regulators,excipient,,,medium
+jaborandi,herb,,,medium
+coating agent,excipient,,,medium
+multimineral,group,,,medium
+sodium methyl cocoyl taurate,excipient,,,medium
+abroma augusta,herb,,,medium
+nuts,noise,,,medium
+digezyme,group,,,medium
+palmitic acid,excipient,,,medium
+vasaka,herb,,,medium
+long pepper,herb,,,high
+convolvulus pluricaulis,herb,,,medium
+binder,excipient,,,medium
+spices,noise,,,medium
+pea protein isolate,food,,,medium
+sodium ascorbyl phosphate,vitamin,supp_v5,vitamin_c,medium
+behentrimonium chloride,excipient,,,medium
+papaya extract,herb,,,medium
+sarsaparilla,herb,,,medium
+gaultheria fragrantissima,herb,,,medium
+gokharu,herb,supp_v5,tribulus,high
+brahmi extract,herb,,,medium
+pea protein,food,,,medium
+pulp,noise,,,medium
+ins 341,excipient,,,medium
+vegetable oil,excipient,,,medium
+chitraka,herb,,,medium
+jivanti,herb,,,medium
+nature identical flavouring substance,excipient,,,medium
+justicia adhatoda,herb,,,medium
+aloevera extract,herb,supp_v5,aloe,medium
+micellar casein,food,,,medium
+sendha namak,mineral,,,medium
+homeopathic medicine avoid any strong smell in the mouth while taking medicine e g camphor,noise,,,medium
+iodised salt,food,,,medium
+dhataki,herb,,,high
+leaves,noise,,,medium
+chlorophytum borivilianum,herb,,,medium
+coffee powder,herb,table_v1.1.9z2,2083,high
+bark,noise,,,medium
+branched chain amino acids,drug,table_v1.1.9z2,439,high
+dashmool,formulation,formulations_v2,dashmool,high
+vibhitaki,herb,,,medium
+sodium polyacrylate,excipient,,,medium
+natural flavours,excipient,,,medium
+operculina turpethum,herb,,,medium
+malt extract,herb,table_v1.1.9z2,2042,high
+sweeteners,excipient,,,medium
+bacteria,group,,,medium
+bees wax,excipient,,,medium
+psoralea corylifolia,herb,,,medium
+dl methionine,drug,table_v1.1.9z2,493,high
+hadjod,herb,,,medium
+aswagandha,herb,supp_v5,ashwagandha,high
+vegetable source,food,,,medium
+sounth,herb,supp_v5,ginger,medium
+syzygium cumini,herb,,,medium
+oat,food,,,medium
+milk protein concentrate,food,,,medium
+d3,vitamin,supp_v5,vitamin_d,medium
+mangifera indica,herb,,,high
+lavanga,herb,,,high
+ocimum basilicum,herb,,,medium
+rosa damascena,herb,,,medium
+pipali,herb,,,high
+holarrhena antidysenterica,herb,,,medium
+anacardium orientale,herb,,,medium
+ins 440,excipient,,,medium
+bcaas,drug,table_v1.1.9z2,439,high
+vijaysar,herb,,,medium
+lawsonia inermis,herb,,,high
+lauric acid,excipient,,,medium
+large,noise,,,medium
+l taurine,drug,table_v1.1.9z2,738,high
+himalayan pink salt,mineral,,,medium
+lavender essential oil,herb,,,medium
+phosphorous,mineral,,,medium
+medium,noise,,,medium
+sodium palmate,excipient,,,medium
+ins 172,excipient,,,medium
+swertia chirata,herb,,,medium
+quinoa,food,,,medium
+vegetable glycerin,excipient,,,medium
+abhraka bhasma,mineral,,,medium
+sodium palm kernelate,excipient,,,medium
+ethyl ascorbic acid,vitamin,supp_v5,vitamin_c,medium
+pl,noise,,,medium
+msm,drug,table_v1.1.9z2,936,high
+konch beej,herb,,,medium
+acacia arabica,herb,,,medium
+castor,herb,,,high
+flavours,excipient,,,medium
+bharangi,herb,,,high
+spearmint,herb,,,medium
+euphrasia officinalis,herb,,,medium
+urtica urens,herb,,,medium
+patala,herb,,,medium
+virgin coconut oil,food,,,medium
+tephrosia purpurea,herb,,,medium
+class ii preservatives,noise,,,medium
+e330,excipient,,,medium
+sariva,herb,,,high
+cashew nuts,food,,,medium
+woodfordia fruticosa,herb,,,high
+nishoth,herb,,,medium
+ext,noise,,,medium
+green coffee bean extract,food,,,medium
+durable,noise,,,medium
+chirayata,herb,,,medium
+elemental selenium,mineral,supp_v5,selenium,high
+causticum,mineral,,,medium
+abies nigra,herb,,,medium
+kalium muriaticum,mineral,table_v1.1.9z2,630,high
+bhringaraj,herb,,,medium
+leg,noise,,,medium
+gulab,herb,,,medium
+eupatorium perfoliatum,herb,,,medium
+sodium molybdate,mineral,table_v1.1.9z2,521,high
+antimonium crudum,mineral,,,medium
+damiana,herb,,,medium
+a flexible sole for better walking comfort,noise,,,medium
+shunti,herb,supp_v5,ginger,high
+herbs,group,,,medium
+gmelina arborea,herb,,,high
+munakka,food,,,medium
+solanum indicum,herb,,,medium
+pluchea lanceolata,herb,,,medium
+kaunch,herb,,,medium
+hydrogenated vegetable oil,excipient,,,medium
+commiphora wightii,herb,,,medium
+vetiveria zizanioides,herb,,,high
+wheatgrass,food,,,medium
+artificial flavour,excipient,,,medium
+whey protein hydrolysate,food,,,medium
+agnimantha,herb,,,medium
+lightweight,noise,,,medium
+rose extract,herb,,,medium
+indian gooseberry,herb,,,high
+butylated hydroxy toluene,excipient,,,medium
+shuddha parad,mineral,,,medium
+nature identical,excipient,,,medium
+capsule shell,noise,,,medium
+amount per serving,noise,,,medium
+lauha bhasma,mineral,supp_v5,iron,high
+ras sindoor,mineral,,,medium
+terminalia bellerica,herb,,,medium
+aethusa cynapium,herb,,,medium
+saussurea lappa,herb,,,high
+watermelon,food,,,medium
+dry ginger,herb,supp_v5,ginger,medium
+fructo oligosaccharide,food,,,medium
+juglans regia,herb,,,medium
+triticum vulgare,food,,,medium
+tvak,herb,supp_v5,cinnamon,medium
+nilgiri oil,herb,,,medium
+lachesis,animal,,,medium
+kutaki,herb,,,high
+myristic acid,excipient,,,medium
+amlaki,herb,,,medium
+desmodium gangeticum,herb,,,medium
+l carnitine l tartrate,drug,table_v1.1.9z2,1201,high
+hibiscus rosa sinensis,herb,,,medium
+borago officinalis,herb,,,medium
+aralia racemosa,herb,,,medium
+kalimirch,herb,,,high
+lauh bhasma,mineral,supp_v5,iron,high
+lubricant,excipient,,,medium
+makardhwaj,mineral,,,medium
+harar,herb,,,high
+lemon grass,herb,,,medium
+ins 124,excipient,,,medium
+kali bichromicum,mineral,,,medium
+soyabean oil,food,,,medium
+kajjali,mineral,,,medium
+vach,herb,,,medium
+sesame seeds,herb,,,high
+polyvinylpyrrolidone,excipient,,,medium
+tulasi,herb,supp_v5,tulsi,high
+pistachios,food,,,medium
+butyrospermum parkii butter,herb,,,medium
+zinc pca,mineral,supp_v5,zinc,high
+emulsifiers,excipient,,,medium
+each contains,noise,,,medium
+chitrakmool,herb,,,medium
+varuna,herb,,,medium
+alpha amylase,group,,,medium
+antimonium tartaricum,mineral,,,medium
+shatavar,herb,,,high
+gurmar,herb,,,high
+natural identical flavour,excipient,,,medium
+pterocarpus santalinus,herb,,,medium
+shankha bhasma,animal,,,medium
+bellis perennis,herb,,,medium
+abroma radix,herb,,,medium
+bhringraj extract,herb,,,medium
+sarpagandha,herb,,,high
+n acetyl l cysteine,drug,supp_v5,acetylcysteine,high
+bakuchi,herb,,,medium
+o ethyl ascorbic acid,vitamin,supp_v5,vitamin_c,medium
+foot ankle discomfort,noise,,,medium
+makoy,herb,,,medium
+celastrus paniculatus,herb,,,high
+mezereum,herb,,,medium
+orange extract,herb,table_v1.1.9z2,2101,high
+processed,noise,,,medium
+condiments,noise,,,medium
+sea buckthorn,herb,,,medium
+soybean,food,,,medium
+apium graveolens,herb,,,medium
+purified water q s,excipient,,,medium
+pippal,herb,,,high
+kapur,herb,,,high
+karpura,herb,,,high
+l tartrate,drug,table_v1.1.9z2,1133,high
+piper cubeba,herb,,,high
+shatavari extract,herb,,,medium
+ins 462,excipient,,,medium
+manjishta,herb,,,medium
+patha,herb,,,medium
+vaividang,herb,,,medium
+darchini,herb,supp_v5,cinnamon,high
+ip,noise,,,medium
+inula racemosa,herb,,,high
+purified,noise,,,medium
+witch hazel extract,herb,,,medium
+capsules,noise,,,medium
+phenoxy ethanol,excipient,,,medium
+amla powder,herb,,,medium
+pterocarpus marsupium,herb,,,high
+badam,food,,,medium
+brihati,herb,,,medium
+disodium cocoamphodiacetate,excipient,,,medium
+di calcium phosphate,mineral,table_v1.1.9z2,120,high
+natural flavour,excipient,,,medium
+capsicum annum,herb,,,medium
+portable,noise,,,medium
+wheat gluten,food,,,medium
+kachur,herb,supp_v5,turmeric,medium
+swarn bhasma,mineral,,,medium
+rosemary essential oil,herb,,,medium
+saraca indica,herb,,,medium
+d2,vitamin,supp_v5,vitamin_d,medium
+per serving,noise,,,medium
+cyperus scariosus,herb,,,medium
+as ascorbic acid,vitamin,table_v1.1.9z2,65,high
+fennel seeds,herb,,,high
+added flavour,excipient,,,medium
+apamarg,herb,,,medium
+gelling agent,excipient,,,medium
+artificial sweetener,excipient,,,medium
+safed musli extract,herb,,,medium
+yoho lifestyle ortho soft comfortable,noise,,,medium
+shuddha guggulu,herb,,,medium
+keratin,excipient,,,medium
+coriander,herb,,,high
+helonias dioica,herb,,,medium
+caladium seguinum,herb,,,medium
+kalium sulphuricum,mineral,table_v1.1.9z2,1075,high
+condurango,herb,,,medium
+hibiscus extract,herb,,,medium
+makhana,food,,,medium
+w w,noise,,,medium
+calcarea hypophosphorosa,mineral,,,medium
+hing use under medical supervision,herb,,,medium
+sodium acrylates copolymer,excipient,,,medium
+oroxylum indicum,herb,,,medium
+yashad bhasma,mineral,supp_v5,zinc,high
+acidum muriaticum,mineral,table_v1.1.9z2,385,high
+exd,noise,,,medium
+embelica officinalis,herb,,,medium
+chitrak mool,herb,,,medium
+dry,noise,,,medium
+mishri,food,,,medium
+green coffee,food,,,medium
+sunth,herb,supp_v5,ginger,high
+black seed oil,herb,,,high
+nimbu,food,,,medium
+talmakhana,food,,,medium
+vitamin b,group,,,medium
+alcohol content,excipient,,,medium
+ins 217,excipient,,,medium
+green coffee extract,food,,,medium
+gold,mineral,,,medium
+pea,noise,,,medium
+citrus aurantium dulcis,food,,,medium
+argania spinosa,herb,,,medium
+bael,herb,,,high
+gum acacia,excipient,,,medium
+ins 407,excipient,,,medium
+diethylamino hydroxybenzoyl hexyl benzoate,excipient,,,medium
+kalmia latifolia,herb,,,medium
+beetroot powder,food,,,medium
+polyisobutene,excipient,,,medium
+ins 219,excipient,,,medium
+ins 1521,excipient,,,medium
+nature identical flavours,excipient,,,medium
+elemental copper,mineral,table_v1.1.9z2,205,high
+calcarea iodata,mineral,,,medium
+curry leaves,herb,,,high
+senega,herb,,,medium
+baryta carbonica,mineral,,,medium
+ins 421,excipient,,,medium
+praval pishti,animal,,,medium
+clematis erecta,herb,,,medium
+cross carmellose sodium,excipient,,,medium
+lodine,drug,supp_v5,iodine,high
+safety,noise,,,medium
+khadir,herb,,,medium
+as cyanocobalamin,vitamin,table_v1.1.9z2,804,medium
+rosehip oil,herb,,,medium
+pink salt,mineral,,,medium
+steviol glycosides,food,,,medium
+dietary fiber,noise,,,medium
+persea gratissima,food,,,medium
+ghritkumari,herb,supp_v5,aloe,medium
+ficus religiosa,herb,,,medium
+sodium peg 7 olive oil carboxylate,excipient,,,medium
+ins 1202,excipient,,,medium
+color,excipient,,,medium
+bajra,food,,,medium
+breathable,noise,,,medium
+bis ethylhexyloxyphenol methoxyphenyl triazine,excipient,,,medium
+back pain,noise,,,medium
+vidari kand,herb,,,medium
+prebiotics,group,,,medium
+patchouli,herb,,,medium
+digestive enzyme blend,group,,,medium
+energy,noise,,,medium
+citrus medica,food,,,medium
+xxl,noise,,,medium
+ceto stearyl alcohol,excipient,,,medium
+whey powder,food,,,medium
+stramonium,herb,,,medium
+colours,excipient,,,medium
+priyangu,herb,,,medium
+ajmod,herb,,,medium
+pashanbhed,herb,,,medium
+achyranthes aspera,herb,,,medium
+ins 218,excipient,,,medium
+hydrolyzed wheat protein,food,,,medium
+dhatri loha,mineral,supp_v5,iron,high
+dust,noise,,,medium
+tea,noise,,,medium
+triticum sativum,food,,,medium
+di sodium edta,drug,table_v1.1.9z2,281,high
+root powder,noise,,,medium
+as mentioned on the label,noise,,,medium
+stannum metallicum,mineral,,,medium
+crataeva nurvala,herb,,,medium
+geranium,herb,,,medium
+alpinia galanga,herb,,,high
+dark chocolate,food,,,medium
+hydroxy propyl methyl cellulose,excipient,,,medium
+hydrogenated lecithin,excipient,,,medium
+bk,noise,,,medium
+glycine soja,herb,supp_v5,soy,medium
+fat,noise,,,medium
+dhaniya,herb,,,high
+ins 331,excipient,,,medium
+leaf oil,noise,,,medium
+extra virgin olive oil,food,,,medium
+mercurius corrosivus,mineral,,,medium
+soya,food,,,medium
+hydrolyzed collagen,food,,,medium
+as potassium iodide,mineral,supp_v5,iodine,high
+coconut milk powder,food,,,medium
+sweetening agent,excipient,,,medium
+chopchini,herb,,,medium
+lemon essential oil,food,,,medium
+soy protein,food,,,medium
+adonis vernalis,herb,,,medium
+prunus dulcis,food,,,medium
+zanjabeel,herb,supp_v5,ginger,high
+n pteroyl l glutamic acid,vitamin,supp_v5,folate,medium
+soy oil,drug,supp_v5,soy,high
+pushkarmool,herb,,,medium
+neck,noise,,,medium
+staphysagria,herb,,,medium
+pudina satva,herb,,,medium
+polyacrylate 13,excipient,,,medium
+hydrogenated polydecene,excipient,,,medium
+chicken fat,food,,,medium
+safed chandan,herb,,,high
+stevia leaves,food,,,medium
+ena,noise,,,medium
+flower,noise,,,medium
+acidum tannicum,mineral,table_v1.1.9z2,737,high
+sodium cocoamphoacetate,excipient,,,medium
+aerosil,excipient,,,medium
+bibhitaka,herb,,,medium
+plantago major,herb,,,medium
+mango butter,herb,,,medium
+abrus precatorius,herb,,,high
+black raisins,food,,,medium
+heart rate,noise,,,medium
+alkali,noise,,,medium
+plantar fasciitis,noise,,,medium
+carum copticum,herb,,,medium
+katuki,herb,,,high
+caramel,excipient,,,medium
+actaea spicata,herb,,,medium
+acrylate copolymer,excipient,,,medium
+precision,noise,,,medium
+tablet,noise,,,medium
+hibiscus flower,herb,,,medium
+vegetable oils,excipient,,,medium
+foxtail millet,food,,,medium
+babool,herb,,,medium
+ins 296,excipient,,,medium
+elemental manganese,mineral,table_v1.1.9z2,466,high
+collinsonia canadensis,herb,,,medium
+aurum metallicum,mineral,,,medium
+karanja,herb,,,high
+symphytum officinale,herb,,,medium
+suvarna bhasma,mineral,,,medium
+varun,herb,,,medium
+mustard oil,herb,,,medium
+wheat grass,food,,,medium
+flax,herb,supp_v5,flaxseed,high
+dietary fibre,noise,,,medium
+gaultheria procumbens,herb,,,medium
+onion oil,food,,,medium
+zafran,herb,,,high
+synthetic food colour,excipient,,,medium
+godanti bhasma,mineral,,,medium
+shankhapushpi,herb,,,medium
+makoi,herb,,,medium
+bauhinia variegata,herb,,,medium
+coffea arabica,herb,,,medium
+sodium lauryl sarcosinate,excipient,,,medium
+redensyl,excipient,,,medium
+twak,herb,supp_v5,cinnamon,medium
+seed butter,food,,,medium
+kojic acid dipalmitate,excipient,,,medium
+m aminophenol,excipient,,,medium
+vitamins c,vitamin,supp_v5,vitamin_c,medium
+leptadenia reticulata,herb,,,medium
+ceramide,excipient,,,medium
+shigru,herb,,,medium
+pareira brava,herb,,,medium
+asteracantha longifolia,herb,,,medium
+sapindus mukorossi,herb,,,medium
+raphanus sativus,herb,,,medium
+eranda,herb,,,high
+purified sulphur,mineral,,,medium
+gum blend,excipient,,,medium
+rosehip,herb,,,medium
+sage,herb,,,medium
+hedychium spicatum,herb,,,high
+abies canadensis,herb,,,medium
+ht wd,noise,,,medium
+olive oil peg 7 esters,excipient,,,medium
+cineraria maritima,herb,,,medium
+pepper,herb,,,high
+keshar,herb,,,high
+ipomoea turpethum,herb,,,medium
+green coffee beans,food,,,medium
+pistacia integerrima,herb,,,medium
+baryta muriatica,mineral,,,medium
+paeonia officinalis,herb,,,medium
+mk 7,vitamin,supp_v5,vitamin_k,medium
+areca catechu,herb,,,medium
+kutaj,herb,,,medium
+lactic acid bacillus,group,,,medium
+acidum carbolicum,mineral,table_v1.1.9z2,1059,high
+cuprum arsenicosum,mineral,,,medium
+raw honey,food,,,medium
+suranjan,herb,,,medium
+base,noise,,,medium
+ins 321,excipient,,,medium
+lime,food,,,medium
+whey protein blend,food,,,medium
+ghrita kumari,herb,supp_v5,aloe,medium
+mochras,herb,,,medium
+cocos nucifera oil,food,,,medium
+pearl millet,food,,,medium
+giloy extract,herb,,,medium
+citrus sinensis,food,,,medium
+chimaphila umbellata,herb,,,medium
+cicuta virosa,herb,,,medium
+contains permitted synthetic food colour,noise,,,medium
+organic honey,food,,,medium
+ala,noise,,,medium
+arch pain,noise,,,medium
+angus castus,herb,supp_v5,chasteberry,medium
+calcarea arsenicosa,mineral,,,medium
+nurses,noise,,,medium
+flexibility,noise,,,medium
+spirulina powder,drug,table_v1.1.9z2,1752,high
+coconut milk,food,,,medium
+cera alba,excipient,,,medium
+ushira,herb,,,high
+bang bhasma,mineral,,,medium
+zingiber officinalis,herb,supp_v5,ginger,medium
+kantkari,herb,,,medium
+peanut butter,food,,,medium
+ativisha,herb,,,high
+musli,herb,,,medium
+warmth,noise,,,medium
+away from sunlightkeep out of reach of children,noise,,,medium
+ocimum canum,herb,,,medium
+wp,noise,,,medium
+acalypha indica,herb,,,medium
+carum carvi,herb,,,medium
+natural colour,excipient,,,medium
+shudha gandhak,mineral,,,medium
+jatiphala,herb,,,high
+tea tree essential oil,herb,,,medium
+sodium cocoyl glycinate,excipient,,,medium
+moroccan argan oil,herb,,,medium
+phytolacca berry,herb,,,medium
+sabadilla,herb,,,medium
+daucus carota,herb,,,medium
+soya protein,food,,,medium
+l glycine,drug,table_v1.1.9z2,364,high
+arjun chhal,herb,,,medium
+beetroot extract,food,,,medium
+prunus amygdalus dulcis oil,food,,,medium
+acidum sulphuricum,mineral,table_v1.1.9z2,732,high
+cynodon dactylon,herb,,,medium
+dhatura,herb,,,medium
+phytolacca decandra,herb,,,medium
+brown sugar,food,,,medium
+hydrolyzed keratin,excipient,,,medium
+vegetable cellulose,excipient,,,medium
+probiotic blend,group,,,medium
+vehicle,noise,,,medium
+jyotishmati,herb,,,high
+solidago virgaurea,herb,,,medium
+badiaga,animal,,,medium
+natrum causticum,mineral,table_v1.1.9z2,708,high
+kernel oil,noise,,,medium
+cm,noise,,,medium
+colostrum,food,,,medium
+ins 133,excipient,,,medium
+pdr,noise,,,medium
+chandana,herb,,,high
+viola odorata,herb,,,medium
+enzyme blend,group,,,medium
+probiotic,group,,,medium
+common salt,food,,,medium
+fruit powder,noise,,,medium
+sesbania grandiflora,herb,,,medium
+sorghum,food,,,medium
+grindelia robusta,herb,,,medium
+sugar of milk,food,,,medium
+vegetable glycerine,excipient,,,medium
+hydrolyzed soy protein,food,,,medium
+ins 1405,excipient,,,medium
+gorakhmundi,herb,,,medium
+wheat flakes,food,,,medium
+pipli,herb,,,medium
+ins 216,excipient,,,medium
+oils,noise,,,medium
+myrica cerifera,herb,,,medium
+ghrit kumari,herb,supp_v5,aloe,medium
+qand safaid,food,,,medium
+vidhara,herb,,,medium
+hepar sulphur,mineral,,,medium
+psorinum,nosode,,,medium
+sodium lauroyl lactylate,excipient,,,medium
+leaf juice,noise,,,medium
+kaolin clay,excipient,,,medium
+wh pl,noise,,,medium
+as zinc sulphate,mineral,supp_v5,zinc,high
+baryta phosphorica,mineral,,,medium
+trisodium ethylenediamine disuccinate,excipient,,,medium
+stereospermum suaveolens,herb,,,medium
+dried ginger,herb,supp_v5,ginger,high
+karanj,herb,,,high
+karpoor,herb,,,medium
+aconitum heterophyllum,herb,,,high
+cocculus indicus,herb,,,medium
+ingredient name not visible on label,noise,,,medium
+vidari,herb,,,medium
+rajat bhasma,mineral,,,medium
+iris versicolor,excipient,,,medium
+extracts of european wind flowering plant,herb,,,medium
+mimosa pudica,herb,,,medium
+butea monosperma,herb,,,high
+resilience,noise,,,medium
+shuddha guggul,herb,,,medium
+polyacrylamide,excipient,,,medium
+sodium c14 16 olefin sulfonate,excipient,,,medium
+tetrasodium pyrophosphate,excipient,,,medium
+shyonaka,herb,,,medium
+safed musali,herb,,,medium
+artificial flavors,excipient,,,medium
+swelling,noise,,,medium
+onion powder,food,,,medium
+edible common salt,food,,,medium
+strains,group,,,medium
+millets,food,,,medium
+saraca asoca,herb,,,medium
+amla extracts,herb,,,medium
+eclipta prostrata,herb,,,medium
+punarnava extract,herb,,,medium
+calotropis gigantea,herb,,,medium
+maltodextrine,excipient,,,medium
+ins 428,excipient,,,medium
+probiotic bacteria culture,group,,,medium
+ajmoda,herb,,,medium
+mustak,herb,,,medium
+sorbic acid,excipient,,,medium
+glyceryl glucoside,excipient,,,medium
+aquilaria agallocha,herb,,,medium
+ferrum iodatum,mineral,,,medium
+bengal gram,food,,,medium
+uraria picta,herb,,,medium
+sharkara,food,,,medium
+kamal,herb,,,high
+amalki,herb,,,medium
+chamomilla recutita,herb,,,high
+khadira,herb,,,medium
+amoora rohituka,herb,,,medium
+comfortable bottom for heel comfort they are suitable for diabetics,noise,,,medium
+madhuka,herb,supp_v5,licorice,high
+trivrit,herb,,,medium
+harde,herb,,,high
+adusa,herb,,,medium
+cow ghee,food,,,medium
+anardana,herb,supp_v5,pomegranate,high
+cephalandra indica,herb,,,medium
+digitalis purpurea,herb,,,medium
+acidum formicum,mineral,table_v1.1.9z2,343,high
+natural lemon flavour,excipient,,,medium
+bounce back technology orthopaedic,noise,,,medium
+dhanyaka,herb,,,high
+choti elaichi,herb,,,medium
+talispatra,herb,,,medium
+skin,noise,,,medium
+fibre,noise,,,medium
+bhringaraja,herb,,,medium
+amomum subulatum,herb,,,high
+sticta pulmonaria,herb,,,medium
+flavor,excipient,,,medium
+p phenylenediamine,excipient,,,medium
+heena,herb,,,medium
+sea buckthorn oil,herb,,,medium
+palash,herb,,,high
+arthritis,noise,,,medium
+glyceryl mono stearate,excipient,,,medium
+shatawari,herb,,,medium
+flavour enhancer,excipient,,,medium
+non gmo,noise,,,medium
+corallium rubrum,animal,,,medium
+ethylhexyl triazone,excipient,,,medium
+guggal,herb,,,medium
+soap base,noise,,,medium
+danti,herb,,,medium
+barley grass,food,,,medium
+bhui amla,herb,,,medium
+corn flakes,food,,,medium
+vit e,vitamin,supp_v5,vitamin_e,medium
+skimmed milk,food,,,medium
+prebiotic,group,,,medium
+excipients qs,excipient,,,medium
+nagar motha,herb,,,medium
+stabilizers,excipient,,,medium
+ins 471,excipient,,,medium
+kushta,herb,,,medium
+daru haridra,herb,supp_v5,berberine,medium
+baryta carb,mineral,,,medium
+demineralised water,excipient,,,medium
+kakadu plum,herb,,,medium
+gluten free,noise,,,medium
+purified mercury,mineral,,,medium
+ras sindur,mineral,,,medium
+coffee extract,herb,table_v1.1.9z2,2083,high
+wheat protein,food,,,medium
+bhasma,mineral,,,medium
+every step ideal for home,noise,,,medium
+errands,noise,,,medium
+or casual strolls,noise,,,medium
+relaxed feet,noise,,,medium
+providing consistent comfort,noise,,,medium
+these slippers ensure lasting comfort for happy,noise,,,medium
+support the cushioned footbed maintains its shape,noise,,,medium
+patola,herb,,,medium
+cinnabaris,mineral,,,medium
+gossypium herbaceum,herb,,,medium
+mastagi,herb,,,high
+rauwolfia serpentina,herb,,,medium
+mineral,group,,,medium
+trichosanthes dioica,herb,,,medium
+mucuna prurita,herb,,,medium
+orthopaedic needs it has a soft insole,noise,,,medium
+pyrus malus,herb,,,medium
+green gram,food,,,medium
+amla oil,herb,,,medium
+bhringraj oil,herb,,,medium
+little millet,food,,,medium
+orange essential oil,herb,table_v1.1.9z2,2101,high
+adrak,herb,supp_v5,ginger,high
+fumaria officinalis,herb,,,medium
+cistus canadensis,herb,,,medium
+berries of coffea arabica plant,herb,,,medium
+platinum metallicum,mineral,,,medium
+coco amido propyl betaine,excipient,,,medium
+whole wheat flour,food,,,medium
+mandukaparni,herb,supp_v5,centella,high
+grapefruit,food,,,medium
+shudh gandhak,mineral,,,medium
+gingko biloba,herb,supp_v5,ginkgo,high
+prunus armeniaca,herb,,,medium
+alstonia scholaris,herb,,,medium
+anethum sowa,herb,,,high
+colchicum luteum,herb,,,medium
+permitted colour,noise,,,medium
+agave americana,herb,,,medium
+bacillinum,nosode,,,medium
+kasani,herb,,,medium
+saindhava lavana,mineral,,,medium
+b complex,group,,,medium
+hygiene,noise,,,medium
+rajata bhasma,mineral,,,medium
+milk protein isolate,food,,,medium
+methylene bis benzotriazolyl tetramethylbutylphenol,excipient,,,medium
+peepal,herb,,,medium
+kachnar,herb,,,medium
+ashok chhal,herb,,,medium
+kokilaksha,herb,,,medium
+smilax china,herb,,,medium
+ajamoda,herb,,,medium
+nilgiri,herb,,,high
+black,noise,,,medium
+stevia leaf extract,food,,,medium
+vanilla extract,food,,,medium
+added flavours,excipient,,,medium
+sprains,noise,,,medium
+artificial,noise,,,medium
+vegetarian capsule,noise,,,medium
+pollution,noise,,,medium
+cymbopogon citratus,herb,,,medium
+other ingredients microcrystalline cellulose,excipient,,,medium
+yavakshar,mineral,,,medium
+ins 412,excipient,,,medium
+polymethylsilsesquioxane,excipient,,,medium
+arsenicum iod,mineral,,,medium
+pair,noise,,,medium
+pongamia pinnata,herb,,,high
+bach,herb,,,medium
+jalapa,herb,,,medium
+guduchi extract,herb,,,medium
+capb,noise,,,medium
+edible vegetable oils,excipient,,,medium
+cedarwood,herb,,,medium
+chhoti elaichi,herb,,,medium
+anthracinum,nosode,,,medium
+rda,noise,,,medium
+amygdalus amara,herb,,,medium
+cardiospermum halicacabum,herb,,,medium
+each tablet contains,noise,,,medium
+raspberry,food,,,medium
+cobalamin,vitamin,table_v1.1.9z2,804,medium
+mint leaves,herb,,,medium
+easy to use,noise,,,medium
+natural honey,food,,,medium
+rohitak,herb,,,medium
+triphala extract,formulation,formulations_v2,triphala,high
+khurasani ajwain,herb,,,medium
+karpur,herb,,,medium
+convallaria majalis,herb,,,medium
+ferrum picricum,mineral,,,medium
+alfalfa q,herb,,,medium
+matricaria,herb,,,high
+stability,noise,,,medium
+calcarea renalis,mineral,,,medium
+yavani,herb,,,medium
+triphala powder,formulation,formulations_v2,triphala,high
+inflammation,noise,,,medium
+bark extract,noise,,,medium
+nisoth,herb,,,medium
+unnab,herb,,,medium
+pvpk 30,excipient,,,medium
+chelone glabra,herb,,,medium
+ara,noise,,,medium
+marica,herb,,,high
+gud,food,,,medium
+chirayta,herb,,,medium
+anagallis arvensis,herb,,,medium
+munnaka,food,,,medium
+atta,food,,,medium
+chamomile flower,herb,,,high
+pisum sativum,herb,,,medium
+strychnos nux vomica,herb,,,high
+mg,noise,,,medium
+gandhak,mineral,,,medium
+ashok,herb,,,medium
+til,herb,,,high
+alsi,herb,supp_v5,flaxseed,high
+lajjalu,herb,,,medium
+enzymes,group,,,medium
+ins 901,excipient,,,medium
+chionanthus virginica,herb,,,medium
+viscum album,herb,,,medium
+chenopodium anthelminticum,herb,,,medium
+anti sticking agent,excipient,,,medium
+allergens,noise,,,medium
+shalparni,herb,,,medium
+khas,herb,,,medium
+acidum boracicum,mineral,table_v1.1.9z2,101,high
+indigofera tinctoria,herb,,,medium
+sounf,herb,,,medium
+magnesium muriaticum,mineral,table_v1.1.9z2,461,high
+sphingolipids,excipient,,,medium
+xanthum gum,excipient,,,medium
+mccp,noise,,,medium
+chia,food,,,medium
+long,noise,,,medium
+mgexcipients q s,excipient,,,medium
+satawar,herb,,,medium
+acacia gum,excipient,,,medium
+roots of collinsonia canadensis plant,herb,,,medium
+filfil siyah,herb,,,high
+ethylhexyl glycerin,excipient,,,medium
+shalaparni,herb,,,medium
+padmaka,herb,,,medium
+moringa leaves,herb,,,high
+majuphal,herb,,,medium
+natural herbs,noise,,,medium
+plant extract of indian hemp,herb,,,medium
+muira puama,herb,,,medium
+tellurium,mineral,,,medium
+bulb,noise,,,medium
+protection,noise,,,medium
+d m water,excipient,,,medium
+finger millet,food,,,medium
+sanay,herb,supp_v5,senna,medium
+injuries,noise,,,medium
+lemna minor,herb,,,medium
+ins415,excipient,,,medium
+kuth,herb,,,high
+durability,noise,,,medium
+syzygium jambolanum,herb,,,medium
+along,noise,,,medium
+hazelnuts,food,,,medium
+cumin seeds,herb,,,high
+pistacia lentiscus,herb,,,high
+green apple,food,,,medium
+mandukparni,herb,supp_v5,centella,high
+support designed,noise,,,medium
+cocoa mass,food,,,medium
+lemon powder,food,,,medium
+homosalate,excipient,,,medium
+ceanothus americanus,herb,,,medium
+herb,group,,,medium
+methylcobalamin ip,vitamin,table_v1.1.9z2,804,medium
+khus,herb,,,high
+ins 102,excipient,,,medium
+ocimum gratissimum,herb,,,medium
+edible oil,excipient,,,medium
+solanum surattense,herb,,,medium
+swarna makshik bhasma,mineral,,,medium
+sharpunkha,herb,,,medium
+clerodendrum serratum,herb,,,high
+chirata,herb,,,medium
+kokum,herb,supp_v5,garcinia,medium
+kulthi,food,,,medium
+acidum uricum,mineral,,,medium
+musali,herb,,,medium
+e211,excipient,,,medium
+i u,noise,,,medium
+croton tiglium,herb,,,high
+plant based,noise,,,medium
+gandhpura oil,herb,,,medium
+thickeners,excipient,,,medium
+aloevera ext,herb,supp_v5,aloe,medium
+pps,noise,,,medium
+strawberry flavour,excipient,,,medium
+eq to elemental calcium,mineral,supp_v5,calcium,high
+oats flour,food,,,medium
+natural flavouring substances,excipient,,,medium
+atibala,herb,,,medium
+bel,herb,,,high
+kalonji oil,herb,,,medium
+abies webbiana,herb,,,medium
+rauvolfia serpentina,herb,,,high
+disodium laureth sulfosuccinate,excipient,,,medium
+exudate,noise,,,medium
+arnica dilution,herb,table_v1.1.9z2,2445,medium
+acetyl l carnitine,drug,table_v1.1.9z2,1201,high
+khajoor,food,,,medium
+sodium caseinate,food,,,medium
+kernel extract,noise,,,medium
+anticaking agents,excipient,,,medium
+pravala bhasma,animal,,,medium
+foot ankle pain,noise,,,medium
+flexible sole for comfortable walking the slippers bottom is soft,noise,,,medium
+jeeraka,herb,,,high
+baking powder,excipient,,,medium
+pinus longifolia,herb,,,medium
+acid sulphuricum,mineral,table_v1.1.9z2,732,high
+formica rufa,animal,,,medium
+hordeum vulgare,food,,,medium
+wheatgrass powder,food,,,medium
+stevia extract,food,,,medium
+contains permitted natural food colour,noise,,,medium
+mps,noise,,,medium
+orthopaedic issues it has a soft insole,noise,,,medium
+supports feet,noise,,,medium
+supari,herb,,,medium
+lal chandan,herb,,,medium
+mentha piperata,herb,,,medium
+jaggery powder,food,,,medium
+ashvagandha,herb,supp_v5,ashwagandha,high
+humectants,excipient,,,medium
+skim milk powder,food,,,medium
+sodium hyaluronate crosspolymer,excipient,,,medium
+oxalic acid,excipient,,,medium
+acidum picricum,mineral,,,medium
+asterias rubens,animal,,,medium
+verbascum thapsus,herb,,,medium
+senecio aureus,herb,,,medium
+triticum aestivum,food,,,medium
+bombax malabaricum,herb,,,medium
+blue,noise,,,medium
+gelatin food grade,excipient,,,medium
+monounsaturated fatty acids,drug,supp_v5,omega3,high
+aqua water,excipient,,,medium
+sapindus mukurossi,herb,,,medium
+heel pain,noise,,,medium
+mineral blend,group,,,medium
+karela extract,herb,supp_v5,bitter_melon,medium
+as zinc oxide,mineral,supp_v5,zinc,high
+trace elements,group,,,medium
+ajwain oil,herb,,,medium
+emulsifier ins 322,excipient,,,medium
+brown rice protein isolate,food,,,medium
+extract of the plant monkshood,herb,,,medium
+lilium tigrinum,herb,,,medium
+bhumyamalaki,herb,,,medium
+spinacia oleracea,herb,,,medium
+ins322,excipient,,,medium
+jasminum officinale,herb,,,medium
+trivang bhasma,mineral,,,medium
+badiyan,herb,,,medium
+rumex crispus,herb,,,medium
+tankan bhasma,mineral,,,medium
+thickening agent,excipient,,,medium
+l carnitine tartrate,drug,table_v1.1.9z2,1201,high
+essential vitamins,group,,,medium
+grapes,food,,,medium
+class ii preservative,noise,,,medium
+chicken meat,food,,,medium
+aqua water eau,excipient,,,medium
+shati,herb,,,high
+ins 470 iii,excipient,,,medium
+erand,herb,,,high
+badi elaichi,herb,,,high
+cyclamen europaeum,herb,,,medium
+vinca minor,herb,,,medium
+kali arsenicosum,mineral,,,medium
+strawberry extract,herb,table_v1.1.9z2,2091,high
+approved colour,noise,,,medium
+polyquaternium 73,excipient,,,medium
+sodium levulinate,excipient,,,medium
+ifra certified allergen free fragrance,fragrance,,,medium
+arsenicum metallicum,mineral,,,medium
+flavouring substances,excipient,,,medium
+citrus reticulata,herb,,,medium
+mint oil,herb,,,medium
+oil base,noise,,,medium
+plant extract of medicago sativa,herb,,,medium
+ins 162,excipient,,,medium
+nag bhasma,mineral,,,medium
+as magnesium oxide,mineral,supp_v5,magnesium,high
+quercus infectoria,herb,,,medium
+moringa extract,herb,,,medium
+other ingredients starch,excipient,,,medium
+chrysarobinum,herb,,,medium
+acacia senegal gum,excipient,,,medium
+eucalyptus globules,herb,,,high
+e 211,excipient,,,medium
+coleus aromaticus,herb,,,medium
+peg 45m,excipient,,,medium
+isomaltulose,food,,,medium
+foot pain,noise,,,medium
+a solid heel pattern to further improve support to the feet,noise,,,medium
+anar,herb,supp_v5,pomegranate,high
+hydrastis can,herb,,,medium
+aletris farinosa,herb,,,medium
+kali bromatum,mineral,,,medium
+nagakesara,herb,,,medium
+preservatives sodium benzoate,excipient,,,medium
+fresh,noise,,,medium
+demineralized water,excipient,,,medium
+murraya koenigii,herb,,,high
+procapil,excipient,,,medium
+w v,noise,,,medium
+abhrak bhasm,mineral,,,medium
+mandur bhasma,mineral,supp_v5,iron,high
+naphthalinum,mineral,,,medium
+organic,noise,,,medium
+sandal oil,herb,,,medium
+walnut shell,food,,,medium
+maca root extract,herb,,,medium
+graphites trituration,mineral,table_v1.1.9z2,1392,high
+cfu,noise,,,medium
+designed to feel soft,noise,,,medium
+the right cosy fit it is very durable,noise,,,medium
+easy to wash the unisex scrub top has a total of 2 pockets,noise,,,medium
+elastic in the waist,noise,,,medium
+surgeons this scrub dress is available in s,noise,,,medium
+disodium cocoyl glutamate,excipient,,,medium
+juice,noise,,,medium
+shikakai extract,herb,,,medium
+juniperus communis,herb,,,medium
+gule surkh,herb,,,medium
+store in a cool,noise,,,medium
+avina sativa,herb,,,medium
+diaminophenoxyethanol hcl,excipient,,,medium
+they are suitable for both indoor,noise,,,medium
+stylish design makes them a versatile addition to casual attire,noise,,,medium
+ensuring you look great,noise,,,medium
+outdoor use their minimalist,noise,,,medium
+a lightweight yet durable material,noise,,,medium
+an ortho soft sole,noise,,,medium
+making them ideal for extended wear crafted,noise,,,medium
+these flip flops provide essential cushioning,noise,,,medium
+shuddha gandhaka,mineral,,,medium
+giloy satva,herb,,,medium
+prunus cerasoides,herb,,,medium
+kulanjan,herb,,,high
+oleic acid,excipient,,,medium
+citrulline malate,drug,table_v1.1.9z2,186,high
+bhuiamla,herb,,,medium
+asgand,herb,supp_v5,ashwagandha,high
+aurum muriaticum natronatum,mineral,,,medium
+natural ingredients,noise,,,medium
+demineral water,excipient,,,medium
+net quantity,noise,,,medium
+gandhapura oil,herb,,,medium
+diabetes,noise,,,medium
+natural sweetener,noise,,,medium
+tween 20,excipient,,,medium
+nucleotides,excipient,,,medium
+resin,noise,,,medium
+malkangni,herb,,,medium
+mixed spices,noise,,,medium
+polyquaternium 39,excipient,,,medium
+sprout extract,noise,,,medium
+each soft gelatin capsule contains,noise,,,medium
+which fits comfortably in your body,noise,,,medium
+walnut kernels,food,,,medium
+vidhari kand,herb,,,medium
+guda,food,,,medium
+abutilon indicum,herb,,,medium
+contains added flavour,excipient,,,medium
+pure honey,food,,,medium
+sphaeranthus indicus,herb,,,medium
+extracts from the conium maculatum plant,herb,,,medium
+denatured,noise,,,medium
+stiffness,noise,,,medium
+nyctanthes arbortristis,herb,,,medium
+portability,noise,,,medium
+safed jeera,herb,,,medium
+carum roxburghianum,herb,,,medium
+classical preparation,noise,,,medium
+aranea diadema,animal,,,medium
+ethylene diamine tetra acetic acid,excipient,,,medium
+sesame seed oil,herb,,,medium
+piper retrofractum,herb,,,medium
+seed powder,noise,,,medium
+apocynum cannabinum,herb,,,medium
+china,noise,,,medium
+calcarea picrata,mineral,,,medium
+yashti,herb,supp_v5,licorice,high
+rose petal,herb,,,high
+praval bhasma,animal,,,medium
+atis,herb,,,high
+vegetable magnesium stearate,excipient,,,medium
+katuka,herb,,,high
+red,noise,,,medium
+edible vegetable fat,excipient,,,medium
+made,noise,,,medium
+ins955,excipient,,,medium
+tablets,noise,,,medium
+callicarpa macrophylla,herb,,,medium
+ferula asafoetida,herb,,,medium
+tej patta,herb,,,medium
+methyl sulfonyl methane,drug,table_v1.1.9z2,936,high
+linolenic acid,drug,supp_v5,omega3,high
+salvia officinalis,herb,,,medium
+dry place away from direct sunlightkeep out of reach of children,noise,,,medium
+scrophularia nodosa,herb,,,medium
+gelsemium,herb,,,medium
+sarkara,food,,,medium
+vitamin premix,group,,,medium
+whey peptides,food,,,medium
+tomato powder,herb,table_v1.1.9z2,2092,high
+phenylbenzimidazole sulfonic acid,excipient,,,medium
+sodium stearate,excipient,,,medium
+sodium lauryl ether sulfate,excipient,,,medium
+glidant ins 553,excipient,,,medium
+comfortable period,noise,,,medium
+proteins,food,,,medium
+ranunculus bulbosus,herb,,,medium
+nuphar lutea,herb,,,medium
+robinia pseudocacia,herb,,,medium
+extract of spegelia plant,herb,,,medium
+moringa powder,herb,,,medium
+bilwa,herb,,,medium
+mudgaparni,herb,,,medium
+broccoli,food,,,medium
+lemongrass essential oil,herb,,,medium
+travel,noise,,,medium
+sandalwood extract,herb,,,medium
+brown rice protein,food,,,medium
+theobroma cacao seed butter,food,,,medium
+hydrogenated polyisobutene,excipient,,,medium
+barley malt extract,food,,,medium
+dates powder,food,,,medium
+mustaka,herb,,,medium
+tecomella undulata,herb,,,medium
+ins 414,excipient,,,medium
+smooth,noise,,,medium
+cocculus natural extracts,herb,,,medium
+ammonium bromatum,mineral,,,medium
+beet root extract,food,,,medium
+safe,noise,,,medium
+rheum emodi,herb,,,medium
+arsenicum sulphuratum flavum,mineral,,,medium
+thea chinensis,herb,supp_v5,green_tea,medium
+cereal extract,noise,,,medium
+cannabis sativa,herb,,,medium
+malted barley,food,,,medium
+natural flavouring substance,excipient,,,medium
+unrefined,noise,,,medium
+permitted food colour,noise,,,medium
+shudha parad,mineral,,,medium
+eugenia jambolana,herb,,,medium
+anjeer,food,,,medium
+vegetable capsule shell,noise,,,medium
+ghrit,food,,,medium
+manjistha extract,herb,,,medium
+jeevanti,herb,,,medium
+punernava,herb,,,medium
+natural minerals,group,,,medium
+seeds of staphysagria,herb,,,medium
+l citrulline dl malate,drug,table_v1.1.9z2,186,high
+uranium nitricum,mineral,,,medium
+brassica juncea,herb,,,medium
+alpha linolenic acid,drug,supp_v5,omega3,high
+adulsa,herb,,,medium
+amala,herb,,,high
+roots,noise,,,medium
+kabab chini,herb,,,high
+ammonium benzoicum,mineral,,,medium
+milk protein blend,food,,,medium
+alkaline water,excipient,,,medium
+mercury,mineral,,,medium
+mandoor bhasma,mineral,supp_v5,iron,high
+erand oil,herb,,,medium
+nurse,noise,,,medium
+tankan,mineral,,,medium
+collagen peptides,food,,,medium
+cadmium sulphuricum,mineral,,,medium
+plant extract of sambucus nigra,herb,,,medium
+key benefits,noise,,,medium
+pista,food,,,medium
+clean,noise,,,medium
+fruits,noise,,,medium
+joint pain,noise,,,medium
+walnut shell powder,food,,,medium
+kala jeera,herb,,,medium
+iso propyl myristate,excipient,,,medium
+reduced,noise,,,medium
+kodo millet,food,,,medium
+breathable fabric,noise,,,medium
+ayurvedic herbs,noise,,,medium
+hippophae rhamnoides,herb,,,medium
+nausadar,mineral,,,medium
+kutaja,herb,,,medium
+piper chaba,herb,,,medium
+raising agent,excipient,,,medium
+part,noise,,,medium
+arjuna extract,herb,,,medium
+hydroxypropyl methyl cellulose,excipient,,,medium
+aha,noise,,,medium
+papita,food,,,medium
+cobaltum metallicum,mineral,,,medium
+geranium maculatum,herb,,,medium
+teucrium marum verum,herb,,,medium
+aurum muriaticum,mineral,,,medium
+flavouring,excipient,,,medium
+rose essential oil,herb,,,medium
+ragi flour,food,,,medium
+swarn bhasm,mineral,,,medium
+phoenix dactylifera,herb,,,medium
+argentum iodatum,mineral,,,medium
+emulsifying,excipient,,,medium
+natural rubber latex,noise,,,medium
+sodium cocoyl glutamate,excipient,,,medium
+blood sugar related,noise,,,medium
+tracking features,noise,,,medium
+helping users understand body signals,noise,,,medium
+overall recovery built,noise,,,medium
+maintain a balanced lifestyle through personalised data,noise,,,medium
+oura ring 4 smart ring sleep tracking wearable heart rate fitness tracker is a wearable health tracking device designed to monitor key physiological parameters such as sleep patterns,noise,,,medium
+it provides continuous insights into daily wellness,noise,,,medium
+activity levels,noise,,,medium
+a lightweight titanium design,noise,,,medium
+protein digesting enzymes blend,group,,,medium
+pollutants,noise,,,medium
+apple extract,food,,,medium
+wheat bran,food,,,medium
+joints,noise,,,medium
+lotus,herb,,,high
+back,noise,,,medium
+preservative sodium benzoate,excipient,,,medium
+gum,noise,,,medium
+poison of toad,animal,,,medium
+gambogia,herb,supp_v5,garcinia,medium
+plant extract of the family boraginaceae,food,,,medium
+thiosinaminum,mineral,,,medium
+uva ursi,herb,,,high
+medorrhinum,nosode,,,medium
+coca,herb,,,medium
+read the label carefully before use,noise,,,medium
+sugandhit dravya,noise,,,medium
+brassica campestris,herb,,,medium
+acidum tartaricum,mineral,,,medium
+blend of homoeopathic mixtures,noise,,,medium
+light,noise,,,medium
+short distances it works well as a reading glass they are available in different power levels they do not work for distant viewing,noise,,,medium
+or healthcare professional,noise,,,medium
+the mdls life strong stethoscope is perfect for healthcare practitioners on the go elevate your practice,noise,,,medium
+this versatile stethoscope is an essential tool in your medical kit lightweight,noise,,,medium
+the mdls life strong stainless steel cardiology stethoscope crafted from premium stainless steel,noise,,,medium
+medical student,noise,,,medium
+this stethoscope offers exceptional comfort,noise,,,medium
+pollen,food,,,medium
+moringa oil,herb,,,medium
+allergies,noise,,,medium
+picrorrhiza kurroa,herb,,,medium
+ease,noise,,,medium
+cream base,noise,,,medium
+chickpeas,food,,,medium
+sambucus nigra,herb,,,medium
+daphne indica,herb,,,medium
+saturated fat,food,,,medium
+filix mas,herb,,,medium
+agaru,herb,,,medium
+blueberries,food,,,medium
+eq to elemental zinc,mineral,supp_v5,zinc,high
+whey isolate,food,,,medium
+sugar cane,food,,,medium
+irritation,noise,,,medium
+skin friendly,noise,,,medium
+peel oil,noise,,,medium
+green apple extract,food,,,medium
+hydrolyzed hyaluronic acid,excipient,,,medium
+peel extract,noise,,,medium
+orange fruit powder,herb,table_v1.1.9z2,2101,high
+smoke,noise,,,medium
+rakta chandan,herb,,,medium
+bhringraj powder,herb,,,medium
+kababchini,herb,,,high
+amla fruit,herb,,,high
+caesalpinia bonducella,herb,,,medium
+protein hydrolysate,food,,,medium
+amla juice,herb,,,medium
+cobaltum nitricum,mineral,,,medium
+extract of common boneset plant,herb,,,medium
+extracts of golden seal,herb,,,medium
+pumpkin seed,food,,,medium
+goksura,herb,supp_v5,tribulus,high
+brahmi powder,herb,,,medium
+ethylene glycol distearate,excipient,,,medium
+spinach powder,herb,table_v1.1.9z2,2177,high
+demineralised whey,food,,,medium
+gos,noise,,,medium
+etafilcon a,excipient,,,medium
+pink,noise,,,medium
+walnut oil,herb,table_v1.1.9z2,2080,high
+enzyme,group,,,medium
+chobchini,herb,,,medium
+e471,excipient,,,medium
+sequestrant,excipient,,,medium
+ethylenediaminetetraacetic acid,excipient,,,medium
+kalium iodatum,mineral,table_v1.1.9z2,631,high
+carrot powder,herb,table_v1.1.9z2,2089,high
+amla ext,herb,,,medium
+anti sticking agent ins 470,excipient,,,medium
+kanchnar,herb,,,medium
+hydroxyethyl,excipient,,,medium
+mace,herb,,,medium
+fr ext,noise,,,medium
+pippli,herb,,,medium
+cereals,noise,,,medium
+silicon oil,drug,table_v1.1.9z2,700,high
+babchi,herb,,,medium
+tamarind,food,,,medium
+gandhpura,herb,,,medium
+indrayava,herb,,,medium
+suhaga,mineral,,,medium
+antomonium tartaricum,mineral,,,medium
+hydrangea arborescens,herb,,,medium
+parfum fragrance,fragrance,,,medium
+karpoora,herb,,,medium
+arjuna bark,herb,,,high
+roasted peanut,food,,,medium
+infections,noise,,,medium
+eucalyptus essential oil,herb,,,high
+lavandula stoechas,herb,,,medium
+pimpinella anisum,herb,,,high
+calcarea oxalica,mineral,,,medium
+pothos foetidus,herb,,,medium
+l rhamnosus,group,,,medium
+hydrolyzed sodium hyaluronate,excipient,,,medium
+eq to elemental magnesium,mineral,supp_v5,magnesium,high
+organic soap base,noise,,,medium
+kombucha culture,group,,,medium
+ginceng,herb,supp_v5,ginseng,medium
+as zinc sulphate monohydrate,mineral,supp_v5,zinc,high
+til tail,herb,,,medium
+sudh gandhak,mineral,,,medium
+prishniparni,herb,,,medium
+green cardamom,herb,,,high
+convenient,noise,,,medium
+satavar,herb,,,high
+soap noodles,excipient,,,medium
+as palmitate,vitamin,supp_v5,vitamin_a,medium
+phosphorous dilution,mineral,,,medium
+barnyard millet,food,,,medium
+e955,excipient,,,medium
+polyunsaturated fatty acids,drug,supp_v5,omega3,high
+pongamia glabra,herb,,,medium
+citrus lemon,food,,,medium
+wrightia tinctoria,herb,,,medium
+diluents,excipient,,,medium
+dr fr,noise,,,medium
+shatavari powder,herb,,,medium
+ins330,excipient,,,medium
+acidum nitro muriaticum,mineral,,,medium
+musli safed,herb,,,medium
+baliospermum montanum,herb,,,medium
+fd,noise,,,medium
+whey,food,,,medium
+dehydrated chicken,food,,,medium
+a natural preservative,excipient,,,medium
+sulphur free cane sugar,food,,,medium
+cissampelos pareira,herb,,,medium
+hazelnut,food,,,medium
+blackberry,food,,,medium
+bhringraj ext,herb,,,medium
+methylcobalamine,vitamin,table_v1.1.9z2,804,medium
+damiana dilution,herb,,,medium
+pyrogenium,nosode,,,medium
+bromium,mineral,,,medium
+digestion,noise,,,medium
+stmn,noise,,,medium
+ceramides,excipient,,,medium
+terminalia ferdinandiana,herb,,,medium
+jatamanshi,herb,,,medium
+gulab phool,herb,,,medium
+acidum gallicum,mineral,,,medium
+calcarea ova testa,mineral,table_v1.1.9z2,121,high
+ammonium nitricum,mineral,,,medium
+esparagus adscenns,herb,,,medium
+it delivers superior acoustics,noise,,,medium
+a flexible tubing,noise,,,medium
+accurate sound transmission for confident diagnosis featuring soft ear tips,noise,,,medium
+the mdls life strong stainless steel cardiology stethoscope product dimensions 2 5 cm,noise,,,medium
+this stethoscope is built to withstand the rigours of daily clinical use designed specifically for cardiology professionals,noise,,,medium
+allowing you to focus on your patients without distractions whether you re a seasoned doctor,noise,,,medium
+crushed sugar,food,,,medium
+vitamins or other healthy ingredients via supplements these convenient packages enable reliable dosing,noise,,,medium
+patco pharma empty hard gelatin capsule size 0 clear are a solid oral dosage form for the delivery of life saving drugs,noise,,,medium
+high consumer compliance alternatives include more cumbersome liquid,noise,,,medium
+naga bhasma,mineral,,,medium
+lf ext,noise,,,medium
+chiraita,herb,,,medium
+haridra extract,herb,supp_v5,turmeric,high
+dal chini,herb,supp_v5,cinnamon,medium
+multi minerals,group,,,medium
+carboneum sulphuratum,mineral,,,medium
+strophanthus hispidus,herb,,,medium
+absolute alcohol,excipient,,,medium
+ferrum lacticum,mineral,,,medium
+propyl paraben sodium,excipient,,,medium
+kumkuma,herb,,,medium
+piperine 95,drug,table_v1.1.9z2,2903,high
+harda,herb,,,high
+bis,noise,,,medium
+black seed,herb,,,high
+mct oil,drug,table_v1.1.9z2,2871,high
+cadmium metallicum,mineral,,,medium
+sugar maple,food,,,medium
+polyquaternium 22,excipient,,,medium
+sodium stearoyl glutamate,excipient,,,medium
+iso propyl alcohol,excipient,,,medium
+dry mango powder,food,,,medium
+pea starch,excipient,,,medium
+sodium stannate,excipient,,,medium
+hareetaki,herb,,,medium
+lehsun,herb,supp_v5,garlic,high
+ins 300,excipient,,,medium
+vanilla flavour,food,,,medium
+apple juice concentrate,food,,,medium
+eco friendly,noise,,,medium
+pudina sat,herb,,,medium
+satawari,herb,,,medium
+picric acid,excipient,,,medium
+homeopathic formulation,noise,,,medium
+rhododendron chrysanthum,herb,,,medium
+durva,herb,,,medium
+qand safed,food,,,medium
+malkangani,herb,,,medium
+mehandi,herb,,,high
+usira,herb,,,medium
+tetrasodium etidronate,excipient,,,medium
+roasted almonds,food,,,medium
+sorbitol solution,excipient,,,medium
+dried blueberries,food,,,medium
+polyhydroxystearic acid,excipient,,,medium
+pine,noise,,,medium
+vang bhasm,mineral,,,medium
+cassia sophora,herb,,,medium
+sprain,noise,,,medium
+black pepper powder,herb,,,medium
+beet pulp,food,,,medium
+leucicne,drug,table_v1.1.9z2,439,high
+varun chhal,herb,,,medium
+gooseberry,herb,,,high
+carom seeds,herb,,,medium
+sandalwood powder,herb,,,medium
+safflower,herb,,,high
+endurance,noise,,,medium
+acalypha,herb,,,medium
+yellow dock root,herb,,,medium
+the saturated solution of sulphur,food,,,medium
+phaseolus trilobus,herb,,,medium
+l lysine hcl,drug,table_v1.1.9z2,458,high
+tamarindus indica,food,,,medium
+horse gram,food,,,medium
+gla,noise,,,medium
+chilli,herb,,,medium
+sahachara,herb,,,medium
+heeng,herb,,,medium
+clerodendrum phlomidis,herb,,,medium
+cyanocobalamine,vitamin,table_v1.1.9z2,804,medium
+gelling agents,excipient,,,medium
+equivalent to elemental calcium,mineral,supp_v5,calcium,high
+phoenix sylvestris,herb,,,medium
+vitamin b 3,vitamin,supp_v5,niacin,medium
+ushir,herb,,,medium
+korean ginseng,herb,supp_v5,ginseng,high
+psidium guajava,herb,,,medium
+quinoa seeds,food,,,medium
+vitamins b1,vitamin,table_v1.1.9z2,748,medium
+jaifal,herb,,,medium
+erandmool,herb,,,medium
+kuchla,herb,,,high
+comfortable fit,noise,,,medium
+shoulders,noise,,,medium
+hedera helix,herb,,,medium
+phosphate of ammonia,mineral,,,medium
+plant extract of chamomilla matricaria,herb,,,medium
+lepidium sativum,herb,,,medium
+sigru,herb,,,high
+dolichos biflorus,herb,,,medium
+sandal,herb,,,high
+suran,herb,,,medium
+sonamukhi,herb,supp_v5,senna,medium
+convenience,noise,,,medium
+as riboflavin,vitamin,table_v1.1.9z2,681,medium
+wheat amino acids,food,,,medium
+teeth,noise,,,medium
+children,noise,,,medium
+potassium sorbate q s,excipient,,,medium
+sap,noise,,,medium
+compact,noise,,,medium
+dry placekeep out of reach of children,noise,,,medium
+apple cider vinegar powder,drug,table_v1.1.9z2,1716,high
+visucm album,herb,,,medium
+basil extract,herb,,,medium
+minerals calcium,mineral,supp_v5,calcium,high
+boneless chicken,food,,,medium
+sardines,food,,,medium
+sarpgandha,herb,,,medium
+piperine extract,drug,table_v1.1.9z2,2903,high
+ferula foetida,herb,,,medium
+melilotus officinalis,herb,,,medium
+genuine powdered extracts from dried seeds of ignatia fruit,noise,,,medium
+ratanhia,herb,,,medium
+moringa leaf powder,herb,,,medium
+ethyl hexyl glycerin,excipient,,,medium
+methyl paraben sodium,excipient,,,medium
+coconut water,excipient,,,medium
+thymus vulgaris,herb,,,medium
+citrus vulgaris,herb,,,medium
+disodium lauryl sulfosuccinate,excipient,,,medium
+colour red oxide of iron,excipient,,,medium
+acidum hydrocyanicum,mineral,,,medium
+edelie men doctor slippers orthopedic,noise,,,medium
+herbal extracts,group,,,medium
+gandhaka,mineral,,,medium
+japa,herb,,,medium
+plant extracts from american spikenard,herb,,,medium
+shatawar,herb,,,medium
+amorphophallus campanulatus,herb,,,medium
+vegetable fat,excipient,,,medium
+carrot seed,herb,table_v1.1.9z2,2089,high
+teramnus labialis,herb,,,medium
+arsenicum iodatum,mineral,,,medium
+uranium nitrate,mineral,,,medium
+cumin powder,herb,,,medium
+as calcium d pantothenate,vitamin,table_v1.1.9z2,574,medium
+parabens,excipient,,,medium
+orthopaedic issues they help improve blood circulation,noise,,,medium
+have airmix sole that helps promote foot comfort it comes,noise,,,medium
+beetroot red,food,,,medium
+fumaria parviflora,herb,,,medium
+caryophyllus aromaticus,herb,,,high
+jatamasi,herb,,,medium
+tej patra,herb,,,medium
+yerba santa,herb,,,medium
+jamun seed,herb,,,medium
+hydrolysed keratin,excipient,,,medium
+each serving contains,noise,,,medium
+extra neutral alcohol 30 v v,excipient,,,medium
+magnesium ascorbyl phosphate,mineral,,,medium
+loh bhasam,mineral,supp_v5,iron,medium
+melia azedarach,herb,,,medium
+p aminophenol,excipient,,,medium
+isostearic acid,excipient,,,medium
+almond extract,herb,table_v1.1.9z2,2094,high
+propellant,excipient,,,medium
+has been ergonomically designed to support,noise,,,medium
+ajowan,herb,,,medium
+gunja,herb,,,high
+dry fruits,food,,,medium
+natural food colour,excipient,,,medium
+jatiphal,herb,,,high
+galium aparine,herb,,,medium
+iberis amara,herb,,,medium
+viburnum prunifolium,herb,,,medium
+pumpkin seed extract,food,,,medium
+bergenia ligulata,herb,,,medium
+nirgundi oil,herb,,,medium
+gnaphalium polycephalum,herb,,,medium
+lapis albus,mineral,,,medium
+preservatives q s,excipient,,,medium
+draksa,food,,,medium
+as niacinamide,vitamin,table_v1.1.9z2,537,high
+colour caramel,excipient,,,medium
+carcinosinum,nosode,,,medium
+myrtus caryophyllus,herb,,,medium
+ammoniacum gummi,herb,,,medium
+natural guar gum,drug,table_v1.1.9z2,976,high
+water content that exhibits excellent performance on the eye,noise,,,medium
+ashwgandha,herb,supp_v5,ashwagandha,medium
+helleborus niger,herb,,,medium
+bulb of the onion,food,,,medium
+asgandh,herb,supp_v5,ashwagandha,medium
+parad,mineral,,,medium
+terminalia ferdinandiana fruit extract,herb,,,medium
+dioscorea bulbifera,herb,,,medium
+vang bhasam,mineral,,,medium
+syrup base q s,excipient,,,medium
+synthetic wax,excipient,,,medium
+olive extract,food,,,medium
+ferrum magneticum,mineral,table_v1.1.9z2,2891,high
+robinia pseudoacacia,herb,,,medium
+sodium cetearyl sulfate,excipient,,,medium
+refined soya oil,food,,,medium
+vitis venifera,herb,supp_v5,grape_seed,medium
+e296,excipient,,,medium
+permitted natural food colour,noise,,,medium
+plant extract of aletris farinosa,herb,,,medium
+bismuthum oxydatum,mineral,,,medium
+natural sweetener stevia,excipient,,,medium
+the yoho bubbles women s ortho slippers offer unparalleled comfort,noise,,,medium
+lemon flavour,excipient,,,medium
+jeerak,herb,,,medium
+pulp of citrullus colocynthis,herb,,,medium
+lathyrus sativus,herb,,,medium
+mercurius dulcis,mineral,,,medium
+kaunch beej extract,herb,,,medium
+bottom uniform ideal is made up of wrinkle resistant poly cotton fabric,noise,,,medium
+commiphora myrrha,herb,,,medium
+parmelia perlata,herb,,,medium
+kapikacchu,herb,,,medium
+janosia ashoka,herb,,,medium
+natural vitamin e,vitamin,table_v1.1.9z2,807,high
+sapindus trifoliatus,herb,,,medium
+sallaki,herb,supp_v5,boswellia,medium
+as zinc citrate,mineral,table_v1.1.9z2,1546,high
+citric acid q s,excipient,,,medium
+majith,herb,,,medium
+carboneum oxygenisatum,mineral,,,medium
+reetha extract,herb,,,medium
+tamarind powder,food,,,medium
+peg 12 dimethicone ppg 20 crosspolymer,excipient,,,medium
+coriander powder,herb,,,medium
+leaf powder,noise,,,medium
+rest unisex hawaii chappal orthopedic comfort,noise,,,medium
+aims to give no leakage it is 100 free of allergens,noise,,,medium
+hibiscus powder,herb,,,medium
+dried fruits,food,,,medium
+contains permitted natural colour,noise,,,medium
+gram flour,food,,,medium
+polysorbate,excipient,,,medium
+extracts from the crataegus oxyacantha plant,herb,,,medium
+spigelia,herb,,,medium
+calcium sulphide,mineral,table_v1.1.9z2,120,high
+laurocerasus,herb,,,medium
+soyabean,food,,,medium
+brown rice syrup,food,,,medium
+rose petal powder,herb,,,medium
+pippali extract,herb,,,medium
+syonaka,herb,,,medium
+permitted preservatives,noise,,,medium
+dalchini oil,herb,supp_v5,cinnamon,medium
+permitted synthetic food colour,noise,,,medium
+sodium polyacryloyldimethyl taurate,excipient,,,medium
+mct powder,drug,table_v1.1.9z2,2871,high
+comfortable bottom for heel comfort it helps manage general foot pain,noise,,,medium
+but also extremely comfortable to wear now,noise,,,medium
+magnesium carbonicum,mineral,table_v1.1.9z2,1005,high
+organic jaggery,food,,,medium
+flower oil,noise,,,medium
+as manganese sulphate,mineral,table_v1.1.9z2,1010,high
+ragi flakes,food,,,medium
+ins 553 iii,excipient,,,medium
+hydroxypropyl starch phosphate,excipient,,,medium
+diethylhexyl butamido triazone,excipient,,,medium
+cedron,herb,,,medium
+sulphur iodatum,mineral,,,medium
+l citrulline malate,drug,table_v1.1.9z2,186,high
+sankhpushpi,herb,,,medium
+cumin seed,herb,,,medium
+citrus aurantium,herb,,,medium
+brahmi oil,herb,,,medium
+aloevera juice,herb,supp_v5,aloe,medium
+cellulose capsule,excipient,,,medium
+red sandalwood,herb,,,medium
+nagarmoth,herb,,,medium
+elemental sodium,mineral,table_v1.1.9z2,705,high
+carduus benedictus,herb,,,medium
+flexible sole for better walking comfort,noise,,,medium
+bromine,mineral,,,medium
+emblica officinalis fruit,herb,,,high
+blue pea flower,food,,,medium
+cedarwood essential oil,herb,,,medium
+niacinamide ip,vitamin,table_v1.1.9z2,537,high
+alkalized cocoa powder,food,,,medium
+babul,herb,,,medium
+naushadar,mineral,,,medium
+other ingredients gelatin,excipient,,,medium
+extracts of whole blooming hypericum plant,herb,supp_v5,st_johns_wort,medium
+phystolacca decandra,herb,,,medium
+green coffee bean,food,,,medium
+yasthimadhu,herb,supp_v5,licorice,medium
+gokhru extract,herb,supp_v5,tribulus,high
+kapikachhu,herb,,,medium
+in aqua destillata,excipient,,,medium
+hygrophila spinosa,herb,,,medium
+ipomoea digitata,herb,,,medium
+cetyl pg hydroxyethyl palmitamide,excipient,,,medium
+basil seeds,herb,,,medium
+wax,excipient,,,medium
+ficus glomerata,herb,,,medium
+fagopyrum esculentum,herb,,,medium
+ficus indica,herb,,,medium
+mercurius iodatus,mineral,,,medium
+chlorophytum arundinaceum,herb,,,medium
+virgin cold pressed coconut oil,food,,,medium
+date syrup,food,,,medium
+sugarcane,food,,,medium
+sarpunkha,herb,,,medium
+nettle leaves,herb,table_v1.1.9z2,1760,high
+extracts from the croton tiglium plant,herb,,,medium
+oenanthe crocata,herb,,,medium
+spirulina extract,drug,table_v1.1.9z2,1752,high
+jasad bhasma,mineral,supp_v5,zinc,high
+ins211,excipient,,,medium
+arsenicum bromatum,mineral,,,medium
+vidarikanda,herb,,,medium
+onosma bracteatum,herb,,,medium
+sahjan,herb,,,medium
+acidity regulator ins 330,excipient,,,medium
+eclipta prostata,herb,,,medium
+ananas comosus,herb,,,medium
+amrita,herb,,,high
+dried pumpkin,food,,,medium
+micro crystalline cellulose,excipient,,,medium
+veg capsule,excipient,,,medium
+acidum citirum,mineral,table_v1.1.9z2,903,high
+angustura vera commonly known as bark of galipea cusparia,noise,,,medium
+flip flop,noise,,,medium
+soft gel capsule,excipient,,,medium
+papal cross spider,animal,,,medium
+basil leaf,herb,,,medium
+hypercium perforatum,herb,supp_v5,st_johns_wort,medium
+til taila,herb,,,medium
+ins 967,excipient,,,medium
+cuprum aceticum,mineral,,,medium
+tinospora cardifolia,herb,,,medium
+jambu,herb,,,medium
+avena sativa q,herb,,,medium
+mucuna pruriens extract,herb,,,medium
+deodar,herb,,,medium
+dried cranberries,herb,table_v1.1.9z2,2153,high
+mustard,herb,,,medium
+hydrolyzed corn protein,excipient,,,medium
+designed,noise,,,medium
+barleria prionitis,herb,,,medium
+lodised salt,food,,,medium
+guggul extract,herb,,,medium
+sodium cocoyl apple amino acids,excipient,,,medium
+avocado extract,food,,,medium
+keep out of reach of children,noise,,,medium
+rice crispy,food,,,medium
+phytolacca,herb,,,medium
+creatine hcl,drug,table_v1.1.9z2,211,high
+soy nuggets,food,,,medium
+styrene acrylates copolymer,excipient,,,medium
+diamine sulfate,excipient,,,medium
+trans fat,food,,,medium
+stylish flip flop slippers for womenwith their enduring cushion,noise,,,medium
+dashamoola,formulation,formulations_v2,dashmool,high
+nelumbium speciosum,herb,,,medium
+rohitaka,herb,,,medium
+shikakai powder,herb,,,medium
+e551,excipient,,,medium
+orange flavour,excipient,,,medium
+sweetener ins 955,excipient,,,medium
+manganum aceticum,mineral,,,medium
+bothrops lanceolatus,animal,,,medium
+bisulphide of carbon,mineral,,,medium
+a half sleeved v neck pattern this scrub dress is designed to be the ideal scrub for doctors,noise,,,medium
+basil leaves,herb,,,medium
+kachoor,herb,supp_v5,turmeric,medium
+apamarga,herb,,,medium
+jatamansi extract,herb,,,medium
+rice flakes,food,,,medium
+carrier,excipient,,,medium
+joint,noise,,,medium
+palmitoylethanolamide,excipient,,,medium
+e 330,excipient,,,medium
+prunus spinosa,herb,,,medium
+triticum repens,herb,,,medium
+allium ursinum,herb,,,medium
+as zinc gluconate,mineral,table_v1.1.9z2,1271,high
+bulking agent ins 460,excipient,,,medium
+brahmi ext,herb,,,medium
+extracts of quinine bush or bitterbark,herb,,,medium
+antimonium muriaticum,mineral,,,medium
+colocynthisethanol,excipient,,,medium
+orchid mascula,herb,,,medium
+optify supersoft contact lens optify supersoft contact lens optical power is made through a novel polymerisation technique together,noise,,,medium
+using the high purity monomers to produce the poly macon range of fda approved soft contact lens material this results in a range of soft lens materials,noise,,,medium
+sodium carbomer,excipient,,,medium
+loh bhasm,mineral,supp_v5,iron,medium
+cassia occidentalis,herb,supp_v5,senna,medium
+gandhapura,herb,,,medium
+jyotismati,herb,,,medium
+agraphis nutans,herb,,,medium
+arsenite of lime,food,,,medium
+colchicum autumnale extracts,herb,,,medium
+neutral acetate of copper,mineral,,,medium
+elaps corallinus,animal,,,medium
+liatris spicata,herb,,,medium
+whey protein concentrate 80,food,,,medium
+geranium essential oil,herb,,,medium
+trikatu extract,formulation,formulations_v2,trikatu,high
+roasted pumpkin seeds,food,,,medium
+excipient q s,excipient,,,medium
+shankpushpi,herb,,,medium
+other ingredients,group,,,medium
+contains permitted class ii preservatives,noise,,,medium
+chocolate flavour,excipient,,,medium
+c12 c15 alkyl benzoate,excipient,,,medium
+citrus aurantifolia,herb,,,medium
+anti caking agent ins 551,excipient,,,medium
+aspartum,mineral,table_v1.1.9z2,2943,high
+asafoetid,herb,,,medium
+datura arborea,herb,,,medium
+acidum butyricum,mineral,,,medium
+contains milk,food,,,medium
+diabeticare suitable for people,noise,,,medium
+hydrolysed whey peptides,excipient,,,medium
+asparagus adsecendens,herb,,,medium
+shatavri,herb,,,medium
+undenatured collagen type ii,food,,,medium
+acer saccharum,herb,,,medium
+arsenite of quinine,mineral,,,medium
+sambucus canadensis,herb,,,medium
+tejpata,herb,,,medium
+watermelon extract,food,,,medium
+pavonia odorata,herb,,,medium
+khulanjan,herb,,,medium
+jowar flour,food,,,medium
+terebinthinae oleum,herb,,,medium
+shankapushpi,herb,,,medium
+ghrita,food,,,medium
+other ingredients refer to the label,noise,,,medium
+rice water,excipient,,,medium
+gokshru,herb,supp_v5,tribulus,medium
+argyreia speciosa,herb,,,medium
+jasmine essential oil,herb,,,medium
+cubeba officinalis,herb,,,medium
+salaparni,herb,,,medium
+arjun chaal,herb,,,medium
+p phenylenediamine sulfate,excipient,,,medium
+as sodium molybdate,mineral,table_v1.1.9z2,521,high
+pinus roxburghii,herb,,,medium
+calcium carbonica,mineral,table_v1.1.9z2,121,high
+agaricus campestris,herb,,,medium
+roasted coffee,food,,,medium
+safed moosali,herb,,,medium
+pueria tuberosa,herb,,,medium
+the yoho bubbles men s ortho slippers offer unparalleled comfort,noise,,,medium
+lilium polyphyllum,herb,,,medium
+laccifer lacca,animal,,,medium
+vernonia anthelmintica,herb,,,medium
+veratrum viride,herb,,,medium
+hydrolyzed pea protein,excipient,,,medium
+bran oil,drug,table_v1.1.9z2,1403,high
+collagen peptide type ii,food,,,medium
+natural identical flavouring substances,excipient,,,medium
+hydrastis canadensis q,herb,,,medium
+shatapushpa,herb,,,medium
+vetiveria zizanoides,herb,,,medium
+ethylhexyl glycerine,excipient,,,medium
+henna powder,herb,,,medium
+rose extracts,herb,,,medium
+reetha ext,herb,,,medium
+phytoceramides,excipient,,,medium
+bibhitak,herb,,,medium
+cuscuta reflexa,herb,,,medium
+nymphaea stellata,herb,,,medium
+easily the shape fits perfectly onto your baby s tongue,noise,,,medium
+elasticity so that your baby can latch on comfortably,noise,,,medium
+natural flavor,excipient,,,medium
+base qs,excipient,,,medium
+himalayan salt,food,,,medium
+alcohol content 30 v v,excipient,,,medium
+extracts from leaves of aegle folia,herb,,,medium
+aesculus glabra,herb,,,medium
+shudh guggul,herb,,,medium
+no added sugar,food,,,medium
+cardamom powder,herb,,,medium
+mango powder,herb,,,medium
+sodium benzotriazolyl butylphenol sulfonate,excipient,,,medium
+lepidium meyenii,herb,,,medium
+thlaspi bursa pastoris,herb,,,medium
+usnea barbata,herb,,,medium
+aspidosperma quebracho,herb,,,medium
+kali phosphorica,mineral,table_v1.1.9z2,1074,high
+spigelia marilandica,herb,,,medium
+hydrolysed wheat protein,excipient,,,medium
+aamla,herb,,,high
+cinchona officinalis q,herb,,,medium
+almond butter,food,,,medium
+ins 433,excipient,,,medium
+coating agents,excipient,,,medium
+moringa leaf,herb,,,high
+chamomilla recutita flower extract,herb,,,medium
+shankhpushpi extract,herb,,,medium
+sodium palmitate,excipient,,,medium
+syzgium aromaticum,herb,,,high
+chicken liver,food,,,medium
+bark powder,noise,,,medium
+as thiamine mononitrate,vitamin,table_v1.1.9z2,748,high
+bacopa monnieri extract,herb,,,medium
+steviol glycoside,food,,,medium
+high oleic sunflower oil powder,excipient,,,medium
+polyvinyl pyrrolidone,excipient,,,medium
+as cupric sulphate,mineral,table_v1.1.9z2,912,high
+fennel fruit,herb,,,high
+preservative q s,excipient,,,medium
+extract of rhubarb plant,drug,table_v1.1.9z2,1396,high
+cadmium bromatum,mineral,,,medium
+clerodendron infortunatum,herb,,,medium
+ins 122,excipient,,,medium
+tal makhana,food,,,medium
+strawberry powder,herb,table_v1.1.9z2,2091,high
+phyllanthus amarus,herb,,,medium
+allergen free fragrance,fragrance,,,medium
+causticum hahnemanni,mineral,table_v1.1.9z2,1071,high
+extracts from the crotalus horridus plant,animal,,,medium
+damiana q,herb,,,medium
+acacia nilotica,herb,,,medium
+lavang oil,herb,,,high
+silicone,excipient,,,medium
+e202,excipient,,,medium
+pelargonium graveolens,herb,,,medium
+frankincense essential oil,herb,table_v1.1.9z2,2930,high
+flavoured syrup base q s,excipient,,,medium
+daucus carota root extract,herb,,,medium
+silk protein,food,,,medium
+glazing agent ins 553,excipient,,,medium
+cucumis melo,herb,,,medium
+organic coconut oil,food,,,medium
+hippuricum acid,mineral,,,medium
+fraxinus americana,herb,,,medium
+arnica extract,herb,table_v1.1.9z2,2445,medium
+fat powder,food,,,medium
+as l ascorbic acid,vitamin,table_v1.1.9z2,65,high
+podophyllum peltatum extracts,drug,table_v1.1.9z2,1678,high
+fructo oligo saccharides,food,,,medium
+alnus serrulata,herb,,,medium
+emetinum,mineral,,,medium
+dehydrated poultry protein,food,,,medium
+datura metel,herb,,,medium
+erand mool,herb,,,high
+pashanbheda,herb,,,medium
+premna integrifolia,herb,,,medium
+chop chini,herb,,,medium
+moringa oliefera,herb,,,medium
+pudina oil,herb,,,medium
+bromide of potassium,mineral,,,medium
+proso millet,food,,,medium
+bufo rana,animal,,,medium
+chocolate paste,food,,,medium
+collagen type ii,food,,,medium
+desi ghee,food,,,medium
+solanum lycopersicum,herb,,,medium
+carrot seed extract,herb,table_v1.1.9z2,2089,high
+as methylcobalamin,vitamin,table_v1.1.9z2,1012,high
+nimbu satva,food,,,medium
+refined wheat flour,food,,,medium
+squilla,herb,,,medium
+quassia amara,herb,,,medium
+butea frondosa,herb,,,medium
+asparagus recemosus,herb,,,medium
+natural flavors,excipient,,,medium
+food colour,excipient,,,medium
+disodium etidronate,drug,table_v1.1.9z2,6022,high
+cushioning,noise,,,medium
+hydrolysed whey protein,excipient,,,medium
+hydrolysed collagen,excipient,,,medium
+glidants,excipient,,,medium
+sodium acrylate sodium acryloyldimethyl taurate copolymer,excipient,,,medium
+hydrolyzed milk protein,excipient,,,medium
+hydrogenated,excipient,,,medium
+cadmium sulphuratum,mineral,,,medium
+olivem 1000,food,,,medium
+pure cane sugar,drug,table_v1.1.9z2,724,high
+oat fibre,food,,,medium
+brown rice flakes,food,,,medium
+jowar flakes,food,,,medium
+indian madder,herb,,,medium
+yasad bhasma,mineral,supp_v5,zinc,medium
+manganum acetium,mineral,,,medium
+bin iodide of mercury,mineral,,,medium
+thlaspi bursa pasto,herb,,,medium
+sudh kuchla,herb,,,high
+verbena officinalis,herb,,,medium
+avena sat,herb,table_v1.1.9z2,2220,high
+other ingredients diluent,excipient,,,medium
+equivalent to elemental iron,mineral,table_v1.1.9z2,1391,high
+tropaeolum majus extract,herb,,,medium
+trapa bispinosa,herb,,,medium
+jasmine extract,herb,,,medium
+probiotics blend,group,,,medium
+whole wheat,food,,,medium
+streptococcinum,nosode,,,medium
+permitted colours,noise,,,medium
+ins 127,excipient,,,medium
+banana powder,herb,table_v1.1.9z2,2086,high
+arnica montana radix,herb,,,medium
+extracts from the cotyledon umbilicus plant,herb,,,medium
+labelia inflata,herb,,,medium
+ins 1401,excipient,,,medium
+mgother ingredients microcrystalline cellulose,excipient,,,medium
+nut grass,herb,,,medium
+talis patra,herb,,,medium
+spinach leaves,herb,table_v1.1.9z2,2177,high
+reetha powder,herb,,,medium
+goat milk powder,herb,table_v1.1.9z2,2044,high
+gum arabic,excipient,,,medium
+piper methysticum,herb,,,medium
+lachnanthes tinctoria,herb,,,medium
+iris tenax,herb,,,medium
+santoninum,mineral,,,medium
+lodh,herb,,,high
+hadjod extract,herb,,,medium
+orchis mascula,herb,,,medium
+sterculia acuminata,herb,,,medium
+elemental boron,mineral,table_v1.1.9z2,102,high
+punarnava mool,herb,,,medium
+almond powder,herb,table_v1.1.9z2,2094,high
+from milk,herb,table_v1.1.9z2,2113,high
+extra virgin coconut oil,food,,,medium
+green raisins,food,,,medium
+salai guggul,herb,supp_v5,boswellia,medium
+prsniparni,herb,,,medium
+nymphaea alba,herb,,,medium
+argemone mexicana,herb,,,medium
+bismuthum subnitricum,mineral,,,medium
+natural extracts of salvia,herb,table_v1.1.9z2,2261,high
+gul e surkh,herb,,,medium
+humulus lupulus,herb,,,medium
+dry dates,food,,,medium
+eschscholtzia californica,herb,,,medium
+hydrolyzed vegetable protein,excipient,,,medium
+l acidophilus,drug,table_v1.1.9z2,435,high
+crosspolymer,excipient,,,medium
+flavouring agent,excipient,,,medium
+aconitum ferox dilution,herb,,,medium
+ampelopsis quinquefolia,herb,,,medium
+cadimum sulphuratum,mineral,,,medium
+the key ingredients are as mentioned in the variants except in the cases of,noise,,,medium
+whey protein concentrates,food,,,medium
+low cut leg holes offer great flexibility,noise,,,medium
+make it a favoured choice for regular use wear them,noise,,,medium
+the waistband sits just below the navel the wider sides,noise,,,medium
+shyonak,herb,,,medium
+embilica officinalis,herb,,,medium
+as potassium chloride,mineral,table_v1.1.9z2,630,high
+chilli powder,herb,,,medium
+ptychotis ajowan,herb,,,medium
+epigaea repens,herb,,,medium
+coconut powder,food,,,medium
+cantharis q,animal,,,medium
+eq to elemental iron,mineral,table_v1.1.9z2,1391,high
+kurchi,herb,,,medium
+soy amino acids,drug,supp_v5,soy,high
+hydrogen dimethicone,drug,table_v1.1.9z2,1679,high
+henna extract,herb,,,medium
+kernel flour,food,,,medium
+milk solid,food,,,medium
+abhrak,mineral,,,medium
+aegle folia,herb,,,medium
+antipyrinum,mineral,,,medium
+artificial flavouring substances,excipient,,,medium
+white sesame seeds,food,,,medium
+cocoa seed butter,food,,,medium
+coconut water powder,excipient,,,medium
+platinum,mineral,,,medium
+disintegrants,excipient,,,medium
+plant extracts,group,,,medium
+allium sativa,herb,supp_v5,garlic,medium
+carbo vegetabilisalcohol,excipient,,,medium
+whether at home or on the go,noise,,,medium
+exparagus adscendens,herb,,,medium
+coconut flakes,food,,,medium
+millet flour,food,,,medium
+practical,noise,,,medium
+sea buckthorn extract,herb,,,medium
+gokhru powder,herb,supp_v5,tribulus,high
+rakt chandan,herb,,,medium
+pippali mool,herb,,,medium
+chebulic myrobalan,herb,,,high
+ins 170,excipient,,,medium
+barium carbonicum,mineral,,,medium
+arsenicum sulphuratum rubrum,mineral,,,medium
+myristica sebifera,excipient,,,medium
+natrum arsenicosum,mineral,,,medium
+physostigma venenosum,herb,,,medium
+sinapis nigra,herb,,,medium
+sarsaparilla q,herb,,,medium
+piper nigrum l,herb,,,medium
+piper betle,herb,,,medium
+shorea robusta,herb,,,medium
+indigo powder,drug,table_v1.1.9z2,3963,high
+yavakshara,mineral,,,medium
+tamarix gallica,herb,,,medium
+dashmoola,formulation,formulations_v2,dashmool,high
+gymnema,herb,,,high
+essential minerals,group,,,medium
+refined soyabean oil,food,,,medium
+jamun extract,herb,,,medium
+ins 417,excipient,,,medium
+equivalent to elemental zinc,mineral,table_v1.1.9z2,816,high
+rose hip,herb,,,medium
+salvia haematodes,herb,,,medium
+yavkshar,mineral,,,medium
+cochlearia armoracia,herb,,,medium
+sinapis alba,herb,,,medium
+vaccinium myrtillus,herb,,,medium
+anti caking agents,excipient,,,medium
+chamomilla matricaria,herb,,,medium
+nature identical flavoring substances,excipient,,,medium
+silicone oil,excipient,,,medium
+citrus limon fruit,herb,,,medium
+acetanilidium,mineral,,,medium
+chicory root fiber,food,,,medium
+colorant,excipient,,,medium
+mercurius sublimatus corrosivus,mineral,,,medium
+acarea arsenicosa,mineral,,,medium
+allanthus glandulosus,herb,,,medium
+ammi visnag,herb,,,medium
+ammonium iodatum,mineral,,,medium
+a chemical compound derived from aniline key information homeopathic dilution of anilinum,noise,,,medium
+a potency of it is prepared from anilinum,noise,,,medium
+is a homeopathic remedy available in a bottle,noise,,,medium
+formulated as per homeopathic principles to create a potentized dilutionliquid form for convenient administration,noise,,,medium
+50m is a homeopathic preparation of badiaga,noise,,,medium
+key features derived from a natural remedy,noise,,,medium
+a remedy derived from a freshwater sponge this dilution is formulated following the principles of homeopathy to harness the potential healing properties of badiaga key ingredient badiaga,noise,,,medium
+bromium dilution,mineral,,,medium
+bromine calcarea,mineral,,,medium
+carbonium hydrogenisatum,mineral,,,medium
+cheirianthus cheiri,herb,,,medium
+cimex lectularis,animal,,,medium
+cuprum oxydatum nig,mineral,table_v1.1.9z2,915,high
+desmodium gangeticum dilution,herb,,,medium
+foxglove,herb,,,medium
+every step the artificial leather upper material ensures durability,noise,,,medium
+an airmix sole for superior cushioning,noise,,,medium
+while the extra cushioning insole provides added support for enhanced comfort,noise,,,medium
+these slippers minimise strain on the heels,noise,,,medium
+a solid heel pattern offering stability,noise,,,medium
+ins 965,excipient,,,medium
+jeshthimadh,herb,supp_v5,licorice,medium
+tirbulus terrestris,herb,supp_v5,tribulus,high
+picrorihiza kurroa,herb,,,medium
+withenia somnifera,herb,supp_v5,ashwagandha,high
+each contains special ingredient l glutamine,noise,,,medium
+pollens,food,,,medium
+kuchala,herb,,,medium
+mustard seeds,herb,,,medium
+pushkar mool,herb,,,medium
+beet root powder,food,,,medium
+permitted natural colour,noise,,,medium
+tween 80,excipient,,,medium
+yashada bhasma,mineral,supp_v5,zinc,high
+hyssopus officinalis,herb,,,medium
+magnesia phosphoricum,mineral,,,medium
+erigeron canadenses,herb,,,medium
+rhus venenata,herb,,,medium
+bottom pockets,noise,,,medium
+stitched in an attractive morpitch colour this nurse uniform has a normal length half sleeved top,noise,,,medium
+two side pockets it is ideal for medical nurses students,noise,,,medium
+shuddha tankan,mineral,,,medium
+ficus bengalensis,herb,,,medium
+jojoba extract,herb,table_v1.1.9z2,3686,medium
+carica papaya q,herb,,,high
+lajwanti,herb,,,medium
+shudh kuchla,herb,,,high
+key ingredient in each essential oil is as suggested in the name of the product,noise,,,medium
+rasa sindura,mineral,,,medium
+picrorhiza kurrooa,herb,,,medium
+nettle leaf extract,herb,table_v1.1.9z2,1760,high
+raw pumpkin seeds,food,,,medium
+moringa pterygosperma,herb,,,medium
+dalchini powder,herb,supp_v5,cinnamon,medium
+fumaria indica,herb,,,medium
+feet,noise,,,medium
+diphtherinum,nosode,,,medium
+mercurius iodatus ruber,mineral,,,medium
+helianthus annus,food,,,medium
+minerals blend,group,,,medium
+tea tree leaf oil,herb,table_v1.1.9z2,2716,medium
+minimising air intake anti colic valves minimise swallowed air,noise,,,medium
+preventing gas milk is the most important,noise,,,medium
+it is designed to give your baby the most comfortable feeding experience,noise,,,medium
+as preservative,excipient,,,medium
+polyglyceryl 3 polyricinoleate,excipient,,,medium
+actea spicata,herb,,,medium
+origanum vulgare,herb,,,medium
+doctor extra soft d 16 orthopaedic,noise,,,medium
+rice protein,food,,,medium
+ethanolwater,excipient,,,medium
+aspargus racemosus,herb,,,medium
+chicken meal,food,,,medium
+moringa leaf extract,herb,,,medium
+flavoring,excipient,,,medium
+cashewnuts,food,,,medium
+silicone dioxide,excipient,,,medium
+common edible salt,food,,,medium
+puffy eyes,food,,,medium
+power levels they do not work for distant viewing,noise,,,medium
+short distances they are available in different colours,noise,,,medium
+instantised whey protein concentrate,food,,,medium
+dry sheet is a fabric mat that protects the bed from urine,noise,,,medium
+relieves heel pain it helps,noise,,,medium
+anantamool,herb,,,medium
+marine collagen,food,,,medium
+prishnaparni,herb,,,medium
+cassia auriculata,herb,supp_v5,senna,medium
+vitamin b12 ip,vitamin,table_v1.1.9z2,804,high
+cocus nucifera,herb,,,medium
+resistant maltodextrin,excipient,,,medium
+gudmar extract,herb,,,medium
+extracts from the avena sativa plant,herb,table_v1.1.9z2,2789,high
+mercurius vivus,mineral,,,medium
+e415,excipient,,,medium
+easy to clean,noise,,,medium
+sugar base,food,,,medium
+dalchini extract,herb,supp_v5,cinnamon,medium
+brassica oleracea,herb,,,medium
+cyanocobalamin ip,vitamin,table_v1.1.9z2,804,high
+jamun seeds,herb,,,medium
+kapikachu,herb,,,medium
+prebiotic fibre,food,,,medium
+raw chia seeds,food,,,medium
+stearate,excipient,,,medium
+lodized salt,food,,,medium
+unaqua sodium chloride,excipient,,,medium
+water q s,excipient,,,medium
+paederia foetida,herb,,,medium
+coriander seeds,herb,,,medium
+cheiranthus cheiri,herb,,,medium
+lycopus virginicus,herb,,,medium
+salmalia malabarica,herb,,,medium
+barley malt,food,,,medium
+natural strawberry flavour,excipient,,,medium
+shudha guggul,herb,,,medium
+argentum,mineral,table_v1.1.9z2,5458,high
+california almonds,food,,,medium
+sandalwood essential oil,herb,,,medium
+filfil siah,herb,,,medium
+ins471,excipient,,,medium
+quinoa flour,food,,,medium
+patchouli essential oil,herb,,,medium
+natural identical flavours,excipient,,,medium
+natural betaine,drug,table_v1.1.9z2,93,high
+ficus carica,herb,,,medium
+dried eggs,herb,table_v1.1.9z2,2196,high
+casein protein,food,,,medium
+ins960,excipient,,,medium
+hydrolysed animal proteins,excipient,,,medium
+sodium lauryl sulphate powder,excipient,,,medium
+stress tracking,noise,,,medium
+each contains l glutamine,noise,,,medium
+bambusa bambos,herb,,,medium
+as copper sulphate,mineral,table_v1.1.9z2,912,high
+soy protein concentrate,food,,,medium
+carica papaya extract,herb,,,medium
+zanthoxylum alatum,herb,,,medium
+semecarpus anacardium,herb,,,high
+extracts from vegetable of plant hyoscyamus niger,noise,,,medium
+sodium metabisulphate,excipient,,,medium
+saffron oil,herb,,,medium
+bhringraja,herb,,,medium
+crotalus horridus,animal,,,medium
+sarracenia purpurea,herb,,,medium
+ritha,herb,,,medium
+luffa bindal,herb,,,medium
+titanium dioxide ip,drug,table_v1.1.9z2,2363,high
+coconut sugar,food,,,medium
+gulvel,herb,,,high
+clarified butter,food,,,medium
+vegetable derived,food,,,medium
+the key ingredient in each variant is as mentioned in the name of the product,noise,,,medium
+acidity regulators ins 330,excipient,,,medium
+ins 631,excipient,,,medium
+kiwi extract,herb,table_v1.1.9z2,2253,high
+nagara,herb,supp_v5,ginger,high
+magnesium stearate ins 470,excipient,,,medium
+jamun seed powder,herb,,,medium
+guduci,herb,,,medium
+gokshuru,herb,supp_v5,tribulus,medium
+black raisin,food,,,medium
+zizyphus vulgaris,herb,,,medium
+sudha gandhak,mineral,,,medium
+permitted class ii preservatives,noise,,,medium
+alfalfa dilution,herb,,,medium
+cannabis indica,herb,,,medium
+influenzinum,nosode,,,medium
+easy to wear,noise,,,medium
+onion seed oil,food,,,medium
+jasminum grandiflorum,herb,,,medium
+polyquaternium,excipient,,,medium
+apple cider vinegar extract,drug,table_v1.1.9z2,1716,high
+karela powder,herb,supp_v5,bitter_melon,medium
+saxifraga sarmentosa extract,herb,,,medium
+hydrolysed whey protein isolate,excipient,,,medium
+each capsule contains,noise,,,medium
+contains permitted synthetic food colours,noise,,,medium
+fermented rice water,excipient,,,medium
+amorphophallus konjac ceramide,excipient,,,medium
+hydrolysed soy protein,excipient,,,medium
+as magnesium sulphate,mineral,table_v1.1.9z2,464,high
+cactus grandiflorus flowers,herb,,,medium
+bark of spurge laurel plantdirections for use as directed by the healthcare professionalsafety information read the label carefully before usestore in a cool,noise,,,medium
+olivem 300,food,,,medium
+acidity regulator citric acid,excipient,,,medium
+commiphora mukui,herb,,,medium
+organic cotton,herb,table_v1.1.9z2,2204,high
+chickpea flour,food,,,medium
+alcohol content 60 v v,excipient,,,medium
+lawsonia inermis leaf,herb,,,high
+sardine,food,,,medium
+comfortable to wear,noise,,,medium
+ins 322i,excipient,,,medium
+flavoured syrup base,excipient,,,medium
+cocos nucifera l,food,,,medium
+kalium bromatum,mineral,,,medium
+coconut oil derivative,food,,,medium
+roasted sunflower seeds,food,,,medium
+phyllanthus emblica l,herb,,,medium
+hibiscus abelmoschus,herb,,,medium
+vaccinium angustifolium,herb,,,medium
+mehendi,herb,,,medium
+lemon peel oil,food,,,medium
+guduchi satva,herb,,,medium
+galacto oligosaccharides,food,,,medium
+madhuca indica,herb,,,medium
+vidarikand extract,herb,,,medium
+cream base q s,excipient,,,medium
+citrus grandis,herb,,,medium
+eugenia caryophyllus,herb,,,high
+jaiphal oil,herb,,,medium
+triphala churna,formulation,formulations_v2,triphala,high
+giloy powder,herb,,,medium
+swerita chirata,herb,,,medium
+syphilinum,nosode,,,medium
+ethylhexylglycerine,excipient,,,medium
+alcohol inactive ingredient,excipient,,,medium
+natural extracts of yerba sant,herb,,,medium
+corn fever few,food,,,medium
+natural soy lecithin,drug,table_v1.1.9z2,1758,high
+as nicotinamide,vitamin,table_v1.1.9z2,537,high
+vaccinium corymbosum,herb,,,medium
+water eau,excipient,,,medium
+piper longum root,herb,,,medium
+chicken oil,herb,table_v1.1.9z2,2112,high
+helps promote blood circulation they are suitable for diabetics,noise,,,medium
+doctor extra soft d 5 women s slippers,noise,,,medium
+conium maculatum dilution,herb,,,medium
+ins 627,excipient,,,medium
+each hard gelatin capsule contains,noise,,,medium
+gum acacia 4,excipient,,,medium
+hing side effects none reported use under medical supervision,noise,,,medium
+jenna sleeping eye mask for insomnia,noise,,,medium
+myrtus communis leaf,herb,,,medium
+the convenience of a slipper,noise,,,medium
+these are designed to ensure excellent posture,noise,,,medium
+medical access without unnecessary movement or discomfort suitable for both men,noise,,,medium
+nag keshar,herb,,,medium
+kumkum,herb,,,medium
+cissus quadrangularis extract,herb,,,medium
+olea europea,food,,,medium
+nilgiri tail,herb,,,high
+nag kesar,herb,,,medium
+yashti madhu,herb,supp_v5,licorice,medium
+gel base q s,excipient,,,medium
+polyquaternium 6,excipient,,,medium
+cassia tora,herb,supp_v5,senna,medium
+barium muriaticum,mineral,,,medium
+chinonanthus virginica,herb,,,medium
+albizia lebbeck,herb,,,medium
+gular,herb,,,medium
+scindapsus officinalis,herb,,,medium
+strychnos nuxvomica,herb,,,medium
+onosmodium virginianum,herb,,,medium
+punarnava root,herb,,,medium
+purified aqua,excipient,,,medium
+calotropis procera,herb,,,medium
+shikakai ext,herb,,,medium
+elemental iodine,mineral,table_v1.1.9z2,412,high
+toxins,noise,,,medium
+sodium benzoate q s,excipient,,,medium
+shudh parad,mineral,,,medium
+centaurea behen,herb,,,medium
+red rice,food,,,medium
+hibiscus oil,herb,,,medium
+virgin olive oil,food,,,medium
+neutral alcohol,excipient,,,medium
+alsi oil,herb,supp_v5,flaxseed,medium
+pistacia vera,herb,,,medium
+aletris farinose,herb,,,medium
+hepar sulphuris,mineral,,,medium
+adhatoda,herb,,,medium
+edible starch,excipient,,,medium
+doctor extra soft d 17 orthopaedic,noise,,,medium
+oatmeal extract,drug,table_v1.1.9z2,1501,high
+approved colour used,noise,,,medium
+ziziphus joazeiro bark extract,herb,,,medium
+citrus bergamia,herb,,,medium
+olive oil methyl ester,food,,,medium
+protein isolate,food,,,medium
+deep sleep,noise,,,medium
+acidity regulators ins 331,excipient,,,medium
+hibiscus sinensis flower,herb,,,medium
+aquadisodium edtaglycerinpolysorbate 20polysorbate 80sodium hydroxidecitric acidpreservativefragrance,excipient,,,medium
+stylish flip flop slippers for menwith their enduring cushion,noise,,,medium
+vai vidang,herb,,,medium
+haritki,herb,,,medium
+from coconut,food,,,medium
+lemongrass extract,herb,,,medium
+chandraprabha vati,formulation,formulations_v2,chandraprabha,medium
+anantamul,herb,,,high
+strontium carbonicum,mineral,,,medium
+nagkesara,herb,,,medium
+teucrium marum virum,herb,,,medium
+cold pressed sesame oil,food,,,medium
+procedures it has a micro rough finish,noise,,,medium
+citrus paradisi,herb,,,medium
+cold pressed coconut oil,food,,,medium
+khair,herb,,,medium
+dactylorhiza hatagirea,herb,,,medium
+the key ingredient in each essential oil is the individual ingredient itself ylang ylang,noise,,,medium
+barley grass powder,food,,,medium
+kounch beej,herb,,,medium
+alfalfa powder,herb,,,medium
+contains permitted natural,noise,,,medium
+plumbago zeylanicum,herb,,,medium
+eupatorium purpureum,herb,,,medium
+barosma crenata,herb,,,medium
+brassica nigra,herb,,,medium
+cassia sophera,herb,supp_v5,senna,medium
+rice powder,food,,,medium
+hibiscus flowers,herb,,,medium
+extract of bael,herb,,,high
+beet root,food,,,medium
+nyctanthes arbortristis extracts,herb,,,medium
+herbal blend,group,,,medium
+natural flavouring,excipient,,,medium
+mytilus margaritiferus,animal,,,medium
+vegetable origin,food,,,medium
+doctor extra soft d 21 orthopaedic,noise,,,medium
+doctor extra soft d25 ortho care orthopedic,noise,,,medium
+waterdirections for use dosage should be prescribed by the physiciansafety information read the label carefullyself medication is not adviseddo not exceed the recommended dosekeep out of the reach of childrenavoid any kind of strong smell in the mouth while taking the dose,noise,,,medium
+maltodextrin powder,drug,table_v1.1.9z2,3399,high
+fat reduced cocoa powder,food,,,medium
+pea fibre,food,,,medium
+dry placekeep away from the direct sunlight,noise,,,medium
+ins 1101,excipient,,,medium
+pea protein concentrate,food,,,medium
+sheabutter,herb,,,medium
+aristha,herb,,,medium
+this remedy is a priceless remedy for types of bleeding disorders,noise,,,medium
+stabilisers,excipient,,,medium
+raktachandana,herb,,,medium
+as retinyl palmitate,excipient,,,medium
+manjith,herb,,,medium
+ashok chaal,herb,,,medium
+red onion,food,,,medium
+nature identical flavor,excipient,,,medium
+mango flavour,excipient,,,medium
+syzgium jambolanum,herb,,,medium
+luffa operculata,herb,,,medium
+senega q,herb,,,medium
+magnesium phosphate,mineral,table_v1.1.9z2,460,high
+capparis spinosa,herb,,,medium
+bryonia alb,herb,,,medium
+black tea leaves,herb,table_v1.1.9z2,2203,high
+making it suitable for individuals,noise,,,medium
+papaver somniferum,herb,,,medium
+moringa leaves powder,herb,,,medium
+hydrolyzed whey protein,excipient,,,medium
+contains permitted class ii preservative,noise,,,medium
+phyllanthus emblica extract,herb,,,medium
+ashoka extract,herb,,,medium
+devdar,herb,,,medium
+rock sugar,food,,,medium
+suddha guggulu,herb,,,medium
+kalium arsenicosum,mineral,,,medium
+aconitum ferox,herb,,,medium
+away from sunlight,noise,,,medium
+melilotus alba,herb,,,medium
+tilia europaea,herb,,,medium
+trillium pendulum,herb,,,medium
+anethum graveolens,herb,,,high
+the most nutritious form of food for all babies ensuring your child gets the right intake every time combining scientific knowledge,noise,,,medium
+keep clean beebaby comfort premium anti colic nipple encourages baby s natural tongue movement ultra soft silicone,noise,,,medium
+excipient,excipient,,,medium
+mehndi,herb,,,high
+commonly as marsh tea or wild rosemary,noise,,,medium
+dried apple,food,,,medium
+clove powder,herb,,,high
+disodium ethylenediaminetetraacetate,excipient,,,medium
+melts sticky sebum steam opens up your pores,noise,,,medium
+helps loosen any build up of dirt for a deeper cleanse it also softens blackheads,noise,,,medium
+doctor extra soft d 3 women s slippers,noise,,,medium
+doctor extra soft d 4 women s slippers,noise,,,medium
+thuja occidentalis bark extract,herb,,,medium
+corn gluten meal,food,,,medium
+as retinyl acetate,vitamin,table_v1.1.9z2,803,high
+ganoderma lucidum,herb,,,medium
+kalmegh extract,herb,supp_v5,andrographis,medium
+powdered cellulose,excipient,,,medium
+elastic,noise,,,medium
+lawsonialnermis leaf,herb,,,medium
+higher side cuts make it the ultimate choice for those looking for stylish yet comfortable underwear pair them,noise,,,medium
+a great outfit to look your trend setting best,noise,,,medium
+menthol crystal,excipient,,,medium
+fiber,food,,,medium
+glazing agents,excipient,,,medium
+ajwain sat,herb,,,medium
+hygrophila auriculata,herb,,,medium
+contains artificial sweetener,excipient,,,medium
+lecithinum,excipient,,,medium
+kali jeeri,herb,,,medium
+quercus robur,herb,,,medium
+hepar sulphuris calcareum,mineral,,,medium
+enicostemma littorale,herb,,,medium
+denatured alcohol,excipient,,,medium
+sugar q s,excipient,,,medium
+pink himalayan salt,food,,,medium
+pinus gerardiana,herb,,,medium
+pashan bhed,herb,,,medium
+haritaki extract,herb,,,high
+muskmelon seeds,herb,table_v1.1.9z2,3417,high
+tankana,mineral,,,medium
+erigeron canadense,herb,,,medium
+vipera torva,animal,,,medium
+yucca filamentosa,herb,,,medium
+amltas,herb,,,medium
+cover toilet seats easily to help prevent bacteria easy to use,noise,,,medium
+digitalis,herb,,,medium
+hibiscus sabdariffa,herb,,,medium
+golden raisins,food,,,medium
+blackheads steam helps to remove dead skin cells,noise,,,medium
+flexible insole for better walking comfort,noise,,,medium
+cushion,noise,,,medium
+nature identical flavoring substance,excipient,,,medium
+stevia reba,food,,,medium
+dried whole eggs,herb,table_v1.1.9z2,2196,high
+which makes this medicine safe as well as a great therapeutic drug,noise,,,medium
+this remedy is made from the powder of precipitated mercury,noise,,,medium
+eclipta alba leaf,herb,,,medium
+colourant,excipient,,,medium
+the quality of your sleep by taking into account key vital signs such as your body temperature,noise,,,medium
+activity tracking,noise,,,medium
+durable titanium,noise,,,medium
+personalized healthcare product dimensions width 7 9mmthickness 2 8mmweight 4 6 grams,noise,,,medium
+mindfulness practices aaboring determines the time spent in each sleep stage,noise,,,medium
+hrv through our new state of the art sleep algorithm it s time to enter your circle of health,noise,,,medium
+the aabo x1 smart ring crafted from lightweight,noise,,,medium
+advanced sleep monitoring,noise,,,medium
+rem sleep,noise,,,medium
+this smart ring is designed for 24 7 heart rate monitoring,noise,,,medium
+fitness tracking,noise,,,medium
+odoriferous alcoholic solution,excipient,,,medium
+denatured alcohol 96 v v,excipient,,,medium
+amla fruit extract,herb,,,medium
+danti mool,herb,,,medium
+agnimanth,herb,,,medium
+kachura,herb,supp_v5,turmeric,medium
+brahmi leaves,herb,,,medium
+alfalfa leaves,herb,,,medium
+nature identical flavouring,excipient,,,medium
+cordyceps militaris,herb,,,medium
+seabuckthorn,herb,,,medium
+white salt,food,,,medium
+cardamom oil,herb,,,medium
+cocamido propyl betaine,excipient,,,medium
+dry place away from direct sunlight,noise,,,medium
+nimbu sat,food,,,medium
+brown top millet,food,,,medium
+natrum bromatum,mineral,,,medium
+purified water q s to make 100 v v,noise,,,medium
+food colours,excipient,,,medium
+saindhav lavan,mineral,,,medium
+lauh bhasm,mineral,supp_v5,iron,medium
+daemonorops draco,herb,,,medium
+safed musli powder,herb,,,medium
+calcarea phosphoricum,mineral,table_v1.1.9z2,126,high
+alpha lipoic acid usp,drug,table_v1.1.9z2,1780,high
+saturated fatty acids,food,,,medium
+taxus baccata,herb,,,medium
+heel khurd,noise,,,medium
+ethyl hexyl glycerine,excipient,,,medium
+peach extract,herb,table_v1.1.9z2,2103,high
+bis aminopropyl dimethicone,excipient,,,medium
+nagakeshara,herb,,,medium
+cucurbita maxima,herb,,,medium
+hpmc e 15,excipient,,,medium
+rice crispies,food,,,medium
+isopropyl alcohol 70,excipient,,,medium
+anilinum,mineral,,,medium
+astacus fluviatilis,animal,,,medium
+carcinosin,nosode,,,medium
+iridium metallicum,mineral,,,medium
+origanum majorana,herb,,,medium
+quercus glandium,herb,,,medium
+methylcobalamin i p,vitamin,table_v1.1.9z2,804,medium
+stevia extracts,food,,,medium
+rubia tinctorum,herb,,,medium
+flavoured syrupy base q s,excipient,,,medium
+d aspartic acid,drug,table_v1.1.9z2,68,high
+fagonia cretica,herb,,,medium
+rhatany root,herb,,,medium
+cocoa processed,food,,,medium
+strain,group,,,medium
+diabetic super fit comfort doctor slipper,noise,,,medium
+doctor extra soft d28 orthopaedic,noise,,,medium
+modified starch,excipient,,,medium
+ultra filtered whey protein concentrate,food,,,medium
+eclipta prostrata extract,herb,,,medium
+vanilla planifolia extract,food,,,medium
+permitted sweetener,noise,,,medium
+invert sugar syrup,food,,,medium
+distilled coconut fatty acid,food,,,medium
+trachyspermum roxburghianum,herb,,,medium
+an extra dry layer to prevent bedwetting it prevents urine,noise,,,medium
+dries faster as the fabric layer promotes the removal of water vapour this mat is reusable,noise,,,medium
+more it is a comfortable fabric mat,noise,,,medium
+vegetable hypromellose,excipient,,,medium
+d pantothenate,vitamin,table_v1.1.9z2,1293,high
+tinospora cordifolia extract,herb,,,medium
+camphor powder,herb,,,medium
+these stockings are easy to care for,noise,,,medium
+latex free fabric,noise,,,medium
+heel for durability,noise,,,medium
+a skin friendly design ensuring all day comfort,noise,,,medium
+advanced 4 way stretch knitting for a secure,noise,,,medium
+vaccinium myrtillus fruit leaf extract,herb,,,medium
+shankh pushpi,herb,,,medium
+spigelia anthelmia,herb,,,medium
+kalium carbonicum,mineral,table_v1.1.9z2,1070,high
+gratiola officinalis,herb,,,medium
+eryngium aquaticum,herb,,,medium
+oleander extracts,herb,table_v1.1.9z2,2816,medium
+plant extract of sanguinaria canadensis,herb,table_v1.1.9z2,1799,medium
+robinia pseudacacia,herb,,,medium
+tellurium metallicum,mineral,,,medium
+other ingredients veg capsule,excipient,,,medium
+arnica montana q,herb,,,medium
+bhunimba,herb,supp_v5,andrographis,medium
+karanj oil,herb,,,medium
+harida,herb,supp_v5,turmeric,medium
+wheat grass powder,food,,,medium
+arjun bark,herb,,,medium
+hydroxy ethyl cellulose,excipient,,,medium
+alpinia calcarata,herb,,,medium
+silicone quaternium 16,excipient,,,medium
+l selenomethionine,drug,table_v1.1.9z2,697,high
+partially skimmed milk,food,,,medium
+cold pressed almond oil,food,,,medium
+emblica officinale,herb,,,medium
+polymethyl methacrylate,excipient,,,medium
+aam,herb,,,high
+flower water,excipient,,,medium
+wheat fibre,food,,,medium
+thymus serpyllum,herb,,,medium
+alcohol content v v,excipient,,,medium
+pinus lambertiana,herb,,,medium
+lemon extracts,food,,,medium
+refer to the label for ingredient list,noise,,,medium
+amalaki extract,herb,,,medium
+compresses the abdominal muscles for waist line reduction,noise,,,medium
+ins 552,excipient,,,medium
+crafted,noise,,,medium
+lysolecithin,excipient,,,medium
+gokhru ext,herb,supp_v5,tribulus,high
+bulking agents,excipient,,,medium
+agele marmelos,herb,,,medium
+anagallus arvensis,herb,,,medium
+argemone mexicana extract,herb,,,medium
+mercurius iodatus ruberdirections for use use as directed by the physiciansafety information read the product label carefully before usedo not exceed the recommended dosage,noise,,,medium
+extracts from the vegetable of the plant hyoscyamus niger,noise,,,medium
+mercurius sulphuricus,mineral,,,medium
+taxus baccatta,herb,,,medium
+vespa crabro,animal,,,medium
+artificial sweeteners,excipient,,,medium
+dha powder,drug,table_v1.1.9z2,2250,high
+jaborandi extract,herb,,,medium
+menthol ip,drug,table_v1.1.9z2,481,high
+ins 1404,excipient,,,medium
+nagarmotha extract,herb,,,medium
+anticaking agent ins 551,excipient,,,medium
+ceramide complex,excipient,,,medium
+sugar powder,drug,table_v1.1.9z2,724,high
+piper longum l,herb,,,medium
+glyceryl undecylenate,excipient,,,medium
+skimmed milk protein,food,,,medium
+flexible sole for better walking comfort extra soft,noise,,,medium
+soothe the skin as well as help in the removal of stubborn makeup,noise,,,medium
+leaf ortho diabetic,noise,,,medium
+vegetable protein isolate,food,,,medium
+stops bleeding natural herbs help in reducing pain associated,noise,,,medium
+pain in the cartilages of ears can also be relieved by its use key ingredient arnica dilution,noise,,,medium
+muscular cramps it is also an effective remedy for the treatment of mouth ulcers,noise,,,medium
+bleeding gums it also helps in reducing soreness,noise,,,medium
+sbl arnica montana is extremely useful in the treatment of post injury bruises that causes pain in the joints,noise,,,medium
+accompanying complaints symptoms may include irritability of temper,noise,,,medium
+it is used in homeopathy for spasmodic irritations in the chest,noise,,,medium
+commonly known as spurge olive,food,,,medium
+plant extract of nux vomica,herb,,,high
+lavender flower petals,herb,,,high
+bellodonna,herb,,,medium
+exhaustion caused due to exhausting diseases such as malaria it helps in relieving breathing difficulties caused due to heart affection it helps in preventing the loss of energy caused due to exhausting diseases based on the homoeopathic formulation,noise,,,medium
+wheezal chininum arsenicosum globules is a homoeopathic remedy which is useful in reducing general weakness,noise,,,medium
+has no side effects key ingredient arsenite of quinine,noise,,,medium
+convenience during the post operative recovery process made from soft,noise,,,medium
+this t shirt provides the perfect balance of style,noise,,,medium
+comfortable solution for post surgery care whether you are recovering at home or under medical supervision,noise,,,medium
+making it easier for caregivers or medical professionals to perform necessary checks,noise,,,medium
+shatavari root,herb,,,high
+red onion oil,food,,,medium
+tamalpatra,herb,,,high
+basil leaf extract,herb,,,medium
+ajowain,herb,,,medium
+stigmata maydis,herb,,,medium
+sempervivum tectorum,herb,,,medium
+renal calculi it also helps in reducing bubbling sensation,noise,,,medium
+provides much need relief from such pains it is also helpful in treating diarrhoea,noise,,,medium
+kali brom,mineral,,,medium
+kutki extract,herb,,,medium
+hepar sulph,mineral,,,medium
+ensuring a comfortable,noise,,,medium
+colour sunset yellow,excipient,,,medium
+butylated hydroxy anisole,noise,,,medium
+bakuchi oil,herb,,,medium
+raktachandan,herb,,,medium
+syzygium cuminii,herb,,,medium
+fruit juice,noise,,,medium
+gold powder,mineral,,,medium
+vegetable squalene,food,,,medium
+orange peel oil,herb,table_v1.1.9z2,2101,high
+vijaysaar,herb,,,medium
+rosemarinus officinalis,herb,,,medium
+white chocolate compound,food,,,medium
+datura,herb,,,medium
+milk cream,food,,,medium
+bambusa vulgaris,herb,,,medium
+lactuca sativa,herb,,,medium
+nutgrass,herb,,,medium
+eriodictyon glutinosum,herb,,,medium
+euphorbia corollata,herb,,,medium
+populus candicans,herb,,,medium
+stellaria media,herb,,,medium
+elachi,herb,,,medium
+lomb iconnect monthly disposable lenses are made of hydrogel material specially designed for youngsters suit both your pocket,noise,,,medium
+personality it has 59 water content for ultimate,noise,,,medium
+exceptional comfort this is a monthly disposable pack it also provides uv protection,noise,,,medium
+nettle leaf,herb,table_v1.1.9z2,1760,high
+collagen peptide type i,food,,,medium
+parotidinum,nosode,,,medium
+rose centifolia,herb,,,medium
+vitamin mix,group,,,medium
+sprouted ragi,food,,,medium
+soapnut,herb,,,medium
+whey concentrate,food,,,medium
+akarakara,herb,,,medium
+natural mint flavour,excipient,,,medium
+sodium benzoate ip,excipient,,,medium
+moisture protection so you can go about your day without fear,noise,,,medium
+whole grain oats,food,,,medium
+cereal,food,,,medium
+sage extract,herb,,,medium
+this pair of doctor sole footwear for men that have been skillfully crafted to provide optimum support to your feet it is lightweight,noise,,,medium
+you can keep your feet comfortable,noise,,,medium
+doctor extra soft d51 care orthopaedic,noise,,,medium
+glycol mono stearate,excipient,,,medium
+allopathic medicines safety information maintain half an hour gap between food drink any other medicines,noise,,,medium
+e407,excipient,,,medium
+dried brewers yeast,herb,table_v1.1.9z2,1702,high
+dried beet pulp,food,,,medium
+korean ginseng extract,herb,supp_v5,ginseng,medium
+e440,excipient,,,medium
+artificial flavouring substance,excipient,,,medium
+nature identical flavors,excipient,,,medium
+cocomono ethanolamide,excipient,,,medium
+dried plain beet pulp,food,,,medium
+sbl acidum carbolicum dilution is a homoeopathic preparation indicated for multiple health concerns it is used for conditions linked to fatigue,noise,,,medium
+abdominal disorders it is also considered beneficial in managing throat complaints,noise,,,medium
+this remedy shows favorable effects on the mind as well as on the various systems in the body dosage dose as prescribed by the physician can be taken along,noise,,,medium
+plant extract of sanguinaria canadensisethanolwater,excipient,,,medium
+whole plant of senecio aureus,herb,,,medium
+antimonium,mineral,,,medium
+rose flower petals,herb,,,high
+colour granules,excipient,,,medium
+no added preservatives,excipient,,,medium
+purified water q s alcohol content v v,noise,,,medium
+triphala kwath,formulation,formulations_v2,triphala,high
+nirgundi seeds,herb,,,high
+jowar sorghum,food,,,medium
+jamun juice,herb,,,medium
+gingko biloba extract,herb,supp_v5,ginkgo,medium
+chlorella powder,herb,table_v1.1.9z2,3715,medium
+arum maculatum,herb,,,medium
+angustura,herb,,,medium
+barium,mineral,,,medium
+kali muriatica,mineral,table_v1.1.9z2,630,high
+cydonia vulgaris,herb,,,medium
+a front open overlap tie type pattern,noise,,,medium
+stitched in an attractive blue colour it has the normal length to the knee,noise,,,medium
+half sleeves it is ideal for patients it is available in large,noise,,,medium
+dhanyak,herb,,,medium
+chamomile essential oil,herb,,,medium
+activated dimethicone,excipient,,,medium
+green coffee beans extract,food,,,medium
+belladonna q,herb,,,medium
+natrum iodatum,mineral,table_v1.1.9z2,709,high
+dulcamara q,herb,,,medium
+sweetener base,excipient,,,medium
+pulsatilla q,herb,,,medium
+cicer arietinum,herb,,,medium
+peg 10 dimethicone,excipient,,,medium
+medical grade silicone,excipient,,,medium
+gentiana cruciata,herb,,,medium
+guar hydroxypropyl trimonium chloride,excipient,,,medium
+ananas sativus,herb,,,medium
+pseudarthria viscida,herb,,,medium
+solanum anguivi,herb,,,medium
+sonth extract,herb,supp_v5,ginger,high
+ashwangandha,herb,supp_v5,ashwagandha,medium
+manjista,herb,,,medium
+vegetables,food,,,medium
+myristica fragrance,fragrance,,,medium
+kojic dipalmitate,excipient,,,medium
+caesalpinia sappan,herb,,,medium
+strawberries,food,,,medium
+other ingredients purified water,excipient,,,medium
+caseinate,food,,,medium
+rice extract,food,,,medium
+purified water q salcohol content 50 0 v v,noise,,,medium
+salparni,herb,,,medium
+sudha para,mineral,,,medium
+paraben free,excipient,,,medium
+rosewater,herb,,,medium
+acidum sulphurosum,mineral,,,medium
+ailanthus glandulosus,herb,,,medium
+baryta iodata,mineral,,,medium
+kalium nitricum,mineral,table_v1.1.9z2,1073,high
+pertussin,nosode,,,medium
+ranunculus sceleratus,herb,,,medium
+tamus communis,herb,,,medium
+zincum bromatum,mineral,,,medium
+latex,noise,,,medium
+natural cocoa powder,food,,,medium
+glycerol mono stearate,excipient,,,medium
+cicuta virose,herb,,,medium
+latrodectus mactan,animal,,,medium
+magnesium sulphuricum,mineral,table_v1.1.9z2,464,high
+orange powder,herb,table_v1.1.9z2,2101,high
+oats powder,herb,table_v1.1.9z2,2220,high
+butterfly pea flowers,food,,,medium
+nutrients,group,,,medium
+microcrystalline cellulose powder,excipient,,,medium
+salvia hispanica,food,,,medium
+boron proteinate,food,,,medium
+adathoda vasica,herb,,,medium
+sarson,herb,,,medium
+root oil,noise,,,medium
+saccharum spontaneum,herb,,,medium
+preservative sodium benzoate ip,excipient,,,medium
+choline hydrogen tartrate,drug,table_v1.1.9z2,178,high
+moringa oleifera extract,herb,,,medium
+these slippers are not only colourful,noise,,,medium
+chininum arsenicosum,mineral,,,medium
+ambra griseaalcohol,excipient,,,medium
+sugar base q s to make,excipient,,,medium
+bajra flakes,food,,,medium
+dark chocolate compound,food,,,medium
+fragrance oil,fragrance,,,medium
+quinoa seed extract,food,,,medium
+olea europaea l,food,,,medium
+added colours,excipient,,,medium
+ins 524,excipient,,,medium
+alkanna tinctoria,herb,,,medium
+aloevaera,herb,supp_v5,aloe,medium
+silicones,excipient,,,medium
+the key ingredient in each flavoured tea is as mentioned in the name of the tea,noise,,,medium
+brewers rice,food,,,medium
+chicken by product meal,food,,,medium
+vein health it is useful in managing varicose veins,noise,,,medium
+sbl calcarea fluorica is a homoeopathic preparation that supports bone,noise,,,medium
+certain skin concerns it also helps in reducing glandular swellings,noise,,,medium
+other allopathic medicines safety information side effects noneprecautions maintain half an hour gap between food drink any other medicines,noise,,,medium
+allopathic medicines safety information side effects none precautionsmaintain half an hour gap between food drink any other medicines,noise,,,medium
+works on the mucus membrane of the nose,noise,,,medium
+it is made from the cevadilla seeds,noise,,,medium
+maltodextrincocoa powderdigestive enzymessucralose,excipient,,,medium
+amino acidsglutaminewheyprotein,food,,,medium
+or even pyjamas if you re in search of comfort,noise,,,medium
+soch everyday undies should be your first choice,noise,,,medium
+fresh ginger,drug,supp_v5,ginger,high
+fresh lemon,food,,,medium
+fresh mint leaves,herb,,,medium
+fresh limes,herb,table_v1.1.9z2,2256,high
+haritaki powder,herb,,,high
+rakta chandana,herb,,,medium
+clove extract,herb,,,high
+aritha,herb,,,medium
+ins 500 ii,excipient,,,medium
+talamkhana,herb,,,medium
+camel milk powder,food,,,medium
+collagen peptide type 1,food,,,medium
+sorbitol ins 420,excipient,,,medium
+aristolochia clematitis,herb,,,medium
+mercurius cyanatus,mineral,,,medium
+caralluma fimbriata,herb,,,medium
+isolated wheat protein,food,,,medium
+natural caffeine,drug,table_v1.1.9z2,117,high
+food grade gelatin,excipient,,,medium
+nariyal,food,,,medium
+agarwals nurse uniform softn comfy pure viscose cotton is made from fine poly cotton fabric,noise,,,medium
+home health this nurse uniform is available in s,noise,,,medium
+artificial colours,excipient,,,medium
+tagetes erecta,herb,,,medium
+jojoba essential oil,herb,table_v1.1.9z2,3686,medium
+a nanofiber layer,food,,,medium
+anti pollution mask is tested by nelson labs usa to affirm maximum protection,noise,,,medium
+airflow the mask uses advanced nanotechnology to create a lightweight,noise,,,medium
+nux vomica q,herb,,,high
+chelidonium majus q,herb,,,medium
+bhrngaraja,herb,,,medium
+jaiphala,herb,,,high
+shudh guggulu,herb,,,medium
+bee wax,excipient,,,medium
+flour,food,,,medium
+brahmi q,herb,,,medium
+amalki extract,herb,,,medium
+dry ginger powder,herb,supp_v5,ginger,medium
+almond milk,food,,,medium
+red lentil,food,,,medium
+hareethaki,herb,,,medium
+preservative phenoxyethanol,excipient,,,medium
+raktchandan,herb,,,medium
+organic ginger,drug,supp_v5,ginger,high
+argyreia nervosa,herb,,,medium
+akarkara extract,herb,,,medium
+wood apple,food,,,medium
+lodhra chhal,herb,,,high
+kalium bichromicum,mineral,,,medium
+pimpinella saxifraga,herb,,,medium
+lycopersicum esculentum,herb,,,medium
+variolinum,nosode,,,medium
+ins 460i,excipient,,,medium
+bran extract,drug,table_v1.1.9z2,1403,high
+sodium lauryl glucose carboxylate,excipient,,,medium
+water proof,excipient,,,medium
+organic amla powder,herb,,,medium
+belladonna dilutionexcipients q s,excipient,,,medium
+a tincture of viola tricolour,excipient,,,medium
+edible iodised salt,food,,,medium
+as thiamine hydrochloride,vitamin,table_v1.1.9z2,748,high
+preservative ins 211,excipient,,,medium
+devil s claw extract,drug,table_v1.1.9z2,1531,high
+natural honey flavour,excipient,,,medium
+cyclea peltata,herb,,,medium
+artificial flavor,excipient,,,medium
+as vitamin a palmitate,excipient,,,medium
+zingiber zerumbet,herb,,,medium
+other ingredients excipients q s,excipient,,,medium
+pulses blend flour,food,,,medium
+lemon fruit extract,food,,,medium
+such as coffee,food,,,medium
+habenaria intermedia,herb,,,medium
+stretchable fabric,noise,,,medium
+jatropha curcas,herb,,,medium
+micronized titanium dioxide,noise,,,medium
+vitamin blend,group,,,medium
+vegetarian cellulose,excipient,,,medium
+hydrolysed vegetable protein,excipient,,,medium
+blepharis edulis,herb,,,medium
+pogostemon cablin,herb,,,medium
+tragia involucrata,food,,,medium
+vegetal glycerine,excipient,,,medium
+pain relief while promoting proper foot function,noise,,,medium
+foot conditions or orthopaedic issues they prioritise comfort,noise,,,medium
+alcohol content 91 4 v v,excipient,,,medium
+ins 420i,excipient,,,medium
+physical tiredness in traditional practice,noise,,,medium
+hydrogen peroxide 1 w w food grade,noise,,,medium
+shuddha vatsanabha,herb,,,medium
+drumstick,herb,,,high
+keratin protein,excipient,,,medium
+as selenomethionine,drug,table_v1.1.9z2,697,high
+perfume fragrance,fragrance,,,medium
+sedum acre,herb,,,medium
+ointment base q s,excipient,,,medium
+citraka,herb,,,medium
+actinidia chinensis,herb,,,medium
+organic amla,herb,,,high
+musa paradisiaca,herb,,,medium
+dalbergia sissoo,herb,,,medium
+polyquaternium 37,excipient,,,medium
+ingredients aqua,excipient,,,medium
+other ingredients magnesium stearate,excipient,,,medium
+dehydrated vegetable powder,food,,,medium
+calamine powder,drug,table_v1.1.9z2,1407,high
+ferula narthex,herb,,,medium
+chitrak bark,herb,,,medium
+milk extract,herb,table_v1.1.9z2,2113,high
+sodium isethionate,excipient,,,medium
+sudh parad,mineral,,,medium
+brhati,herb,,,medium
+celery seeds,herb,table_v1.1.9z2,2090,high
+acidum oxalicum,mineral,,,medium
+apocynum androsaemifolium,herb,,,medium
+kalium aceticum,mineral,table_v1.1.9z2,1254,high
+mitchella repens,herb,,,medium
+niccolum metallicum,mineral,,,medium
+niccolum sulphuricum,mineral,,,medium
+fragaria ananassa,herb,,,medium
+mulberry leaf extract,herb,,,medium
+argania spinosa kernel,herb,,,medium
+ptychopetalum olacoides,herb,,,medium
+butterfly pea flower,food,,,medium
+approved preservatives,excipient,,,medium
+plant,noise,,,medium
+disodium distyrylbiphenyl disulfonate,excipient,,,medium
+chickpea,food,,,medium
+oleic sunflower oil powder,excipient,,,medium
+aurum,mineral,,,medium
+coffee bean extract,herb,table_v1.1.9z2,2083,high
+brown rice protein concentrate,food,,,medium
+lemon peels,food,,,medium
+synthetic food colours,excipient,,,medium
+as sodium chloride,mineral,table_v1.1.9z2,706,high
+soya sauce powder,food,,,medium
+paraben,excipient,,,medium
+eclipta alba extract,herb,,,medium
+moringa oleifera seed extract,herb,,,medium
+e110,excipient,,,medium
+myrtus communis,herb,,,medium
+beet,food,,,medium
+binding agents,excipient,,,medium
+gokharu extract,herb,supp_v5,tribulus,high
+you can now keep your feet comfortable,noise,,,medium
+swelling feet,noise,,,medium
+patient slippers,noise,,,medium
+lawsonia inermis extract,herb,,,medium
+asarum europaeum,herb,,,medium
+carica papaya fruit extract,herb,,,medium
+flavour q s,excipient,,,medium
+whey protein concentrated,food,,,medium
+refined rice bran oil,food,,,medium
+ins 572,excipient,,,medium
+sweet orange essential oil,food,,,medium
+spearmint leaves,herb,,,medium
+trogonella foenum graecum,herb,supp_v5,fenugreek,medium
+sapindus emarginatus fruit,herb,,,medium
+magnesium stearate 470,excipient,,,medium
+peptides as primary source this whey protein formula supports recovery,noise,,,medium
+chocolate brownie,food,,,medium
+instantized whey protein concentrate,food,,,medium
+attractive blanket for your little one the blankets are good for swaddling,noise,,,medium
+maroon colours,excipient,,,medium
+light in weight it is available in peach,noise,,,medium
+saving parents the hassle of changing sheets very frequently it is made up of skin friendly,noise,,,medium
+polka tots new born baby mat bed protector waterproof sheet is specially designed to help protect the bed from getting wet,noise,,,medium
+any other period product like cloth pads,noise,,,medium
+stains during periods it must be used along,noise,,,medium
+class ii preservatives added,excipient,,,medium
+extract of the plant monkshoodethanolaconitum napellus,excipient,,,medium
+mesua ferra,herb,,,medium
+punarnava powder,herb,,,medium
+jumbo oats,food,,,medium
+nigella seeds,herb,,,high
+physalis alkekengi,herb,,,medium
+sweet orange,food,,,medium
+ins 341 ii,excipient,,,medium
+propylparaben ip,excipient,,,medium
+giloe,herb,,,high
+punarnava ext,herb,,,medium
+vayvidang,herb,,,medium
+cimex lectularius,animal,,,medium
+rhus aromatica,herb,,,medium
+stellaria media plant,herb,,,medium
+hydrastis can q,herb,,,medium
+each pair of forceps is specific to a particular tooth or set of teeth the ideal forceps choice depends on the tooth s location,noise,,,medium
+in the alveolar bone extraction forceps are among the most valuable tools in a dentist s arsenal,noise,,,medium
+agarwals tooth extraction forcep is a type of dental instrument used for the extraction of teeth from the dental alveolus,noise,,,medium
+sandal extract,herb,,,medium
+myrica nagi,herb,,,medium
+vipera berus,animal,,,medium
+protein powder,food,,,medium
+godanti bhasm,mineral,,,medium
+the key ingredient in each essential oil is as suggested in the name of the oil,noise,,,medium
+pvm ma copolymer,excipient,,,medium
+clitoria ternatea,herb,,,medium
+microcrystalline cellulose ins 460,excipient,,,medium
+pippali fruit,herb,,,high
+haritaki fruit,herb,,,high
+lavanga taila,herb,,,high
+hydrolyzed whey protein isolate,excipient,,,medium
+is intended for one time usage only,noise,,,medium
+phoenix dactylifera extract,herb,,,medium
+stains,group,,,medium
+strawberry extracts,herb,table_v1.1.9z2,2091,high
+olive squalane,food,,,medium
+isopropyl alcohol ip,drug,table_v1.1.9z2,1826,high
+apple cider,food,,,medium
+papaya leaves,herb,,,medium
+arjun chal,herb,,,medium
+asparagus racemosa,herb,,,medium
+phyllanthus fraternus,herb,,,medium
+laung oil,herb,,,high
+hibiscus flower extract,herb,,,medium
+myrica esculenta,herb,,,medium
+padmak,herb,,,medium
+ferrum muriaticum,mineral,,,medium
+alnus glutinosa,herb,,,medium
+cupressus lawsoniana,herb,,,medium
+latrodectus mactans,animal,,,medium
+plumbum chromicum,mineral,,,medium
+ptelea trifoliata,herb,,,medium
+menthol oil,drug,table_v1.1.9z2,481,high
+piper nigrum fr,herb,,,high
+piper longum fr,herb,,,high
+the sheets can be easily placed upon the seat as a barrier to germs extremely lightweight,noise,,,medium
+be safe forever disposable paper toilet seat cover is a hygienic revolution it allows you to use public restrooms,noise,,,medium
+vp eicosene copolymer,excipient,,,medium
+real chicken,food,,,medium
+copernicia cerifera,herb,,,medium
+lawsonia alba,herb,,,medium
+alcohol content 11 v v,excipient,,,medium
+macadamia nuts,food,,,medium
+protein concentrate,food,,,medium
+colostrum powder,food,,,medium
+xantham gum,excipient,,,medium
+dietary folate,food,,,medium
+malkangni oil,herb,,,medium
+soy crisps,food,,,medium
+rice crisps,food,,,medium
+methyl salicylate ip,drug,table_v1.1.9z2,1016,high
+polygonatum cirrhifolium,herb,,,medium
+whole grain rolled oats,food,,,medium
+ins162,excipient,,,medium
+a palmitate,excipient,,,medium
+palmitate,excipient,,,medium
+imperata cylindrica,herb,,,medium
+ficus benghalensis,herb,,,medium
+permitted natural,noise,,,medium
+malto dextrin,food,,,medium
+sodium propylparaben ip,excipient,,,medium
+bhuiamla extract,herb,,,medium
+heel discomfort,noise,,,medium
+ornithogalum umbellat,herb,,,medium
+extracts from sticta pulmoniaria plant,herb,,,medium
+organic sprouted ragi,food,,,medium
+solid heel pattern,noise,,,medium
+as dibasic calcium phosphate,drug,table_v1.1.9z2,1558,high
+solvent,excipient,,,medium
+almond meal,food,,,medium
+flavour enhancers,excipient,,,medium
+pine nuts,food,,,medium
+each effervescent tablet contains,noise,,,medium
+total fat,food,,,medium
+casein protein isolate,food,,,medium
+cardamom essential oil,herb,,,medium
+derived from guar gum,excipient,,,medium
+coconut derived acting as a natural preservative,noise,,,medium
+maize flour,food,,,medium
+moringa olieifera,herb,,,medium
+allopathic medicines safety information side effects nonemaintain half an hour gap between food drink any other medicines,noise,,,medium
+dm,noise,,,medium
+comfort safety information store in cool,noise,,,medium
+ins 1420,excipient,,,medium
+dicalcium phosphate fine powder,excipient,,,medium
+while the lightweight,noise,,,medium
+mushroom extract,herb,table_v1.1.9z2,2180,high
+swertia chirayita,herb,,,medium
+ashoka bark,herb,,,medium
+asvagandha,herb,supp_v5,ashwagandha,medium
+soya lecithin e322,excipient,,,medium
+natural vanilla flavouring,excipient,,,medium
+ins 1400,excipient,,,medium
+lodhra ext,herb,,,medium
+body fat,food,,,medium
+antimonium arsenicicum,mineral,,,medium
+wyethia helenioides,herb,,,medium
+badyan,herb,,,medium
+bringraj,herb,,,medium
+arogyavardhini vati,formulation,formulations_v2,arogyavardhini,medium
+carduus marianus q,herb,supp_v5,milk_thistle,medium
+trace minerals,group,,,medium
+dietary fibres,food,,,medium
+himalayan rock salt,food,,,medium
+latex free,noise,,,medium
+collagen hydrolysate,food,,,medium
+lotus extract,herb,,,medium
+ajwain extract,herb,,,medium
+as magnesium citrate,mineral,table_v1.1.9z2,1241,high
+celastrus paniculata,herb,,,medium
+ethylhexyglycerin,excipient,,,medium
+talc ins 553,excipient,,,medium
+caramel colour,excipient,,,medium
+kaunchbeej,herb,,,medium
+macrotyloma uniflorum,herb,,,medium
+mahayograj guggul,formulation,formulations_v2,yograj,high
+ajwain powder,herb,,,medium
+dry place away from direct sunlightkeep out of reach of the children,noise,,,medium
+trijat,formulation,formulations_v2,chaturjata,high
+arum triphyllum,herb,,,medium
+cola acuminata,herb,,,medium
+niccolum carbonicum,mineral,,,medium
+euonymus europaeus,herb,,,medium
+acetanilidum,mineral,,,medium
+leucas aspera,herb,,,medium
+zincum aceticum,mineral,table_v1.1.9z2,1270,high
+hydrolyzed adansonia digitata seed extract,excipient,,,medium
+ins466,excipient,,,medium
+polygonatum verticillatum,herb,,,medium
+bacopa monniera,herb,,,medium
+methyl methacrylate crosspolymer,excipient,,,medium
+trichosanthes cucumerina,herb,,,medium
+sulphate of calcium,excipient,,,medium
+consume three times a dayas prescribed by the physiciansafety information maintain a gap of 15 minutes before or after meals during medicationpregnant or breastfeeding women must consult a doctor before useavoid eating tobacco or drinking alcohol during the course,noise,,,medium
+potassium sulfatedirections for use take five drops in half cup of water,noise,,,medium
+deionised water,excipient,,,medium
+rosemary extracts,herb,,,medium
+whey protein isolate 90,food,,,medium
+water aqua,excipient,,,medium
+sodium methyl oleoyl taurate,excipient,,,medium
+nymphaea odorata,herb,,,medium
+hydrogenated vegetable fat,excipient,,,medium
+condensed milk,food,,,medium
+alovera,herb,supp_v5,aloe,medium
+zingiber officinal,herb,supp_v5,ginger,high
+from magnesium oxide,mineral,table_v1.1.9z2,460,high
+natural ginger flavour,drug,supp_v5,ginger,high
+acrylates,excipient,,,medium
+isocetyl stearoyl stearate,excipient,,,medium
+murumuru butter,food,,,medium
+almond kernels,food,,,medium
+zeera,herb,,,high
+kaunch beej ext,herb,,,medium
+coleus vettiveroides,herb,,,medium
+artificial food flavors,excipient,,,medium
+aragvadha,herb,,,high
+eq to elemental copper,mineral,table_v1.1.9z2,205,high
+bergamot essential oil,herb,table_v1.1.9z2,2385,high
+comfortable bottom for heel comfort they are suitable for people,noise,,,medium
+chicory root fibre,food,,,medium
+hibiscus rosasinensis,herb,,,medium
+edible salt,food,,,medium
+crafted to provide comfort,noise,,,medium
+these slippers are designed to facilitate unrestricted movement,noise,,,medium
+dried carrot,herb,table_v1.1.9z2,2089,high
+dried spinach,herb,table_v1.1.9z2,2177,high
+dehydrated herring protein,food,,,medium
+mel extract,drug,table_v1.1.9z2,1632,high
+soybean extract,food,,,medium
+muscles without restricting a healthy range of motion it corrects improper muscle function by providing neurosensory feedback during movement it relieves pain from both acute injuries,noise,,,medium
+raw whey protein,food,,,medium
+oleo gum resin,excipient,,,medium
+permitted food color,noise,,,medium
+bring blood to the surface of the skin,noise,,,medium
+revitalizing hand wash the fragrant of the ingredients are said to improve fine lines by plumping the skin this means that it can stimulate blood vessels,noise,,,medium
+glycerin 5,excipient,,,medium
+as well as blood flow in arteries,noise,,,medium
+derived from coconut,food,,,medium
+casein hydrolysate,food,,,medium
+carrageenan emulsifier,excipient,,,medium
+capsil lemon lime,food,,,medium
+a flexible waist band that adapts to baby s movements for a comfortable fit available in all sizes small diapers,noise,,,medium
+to keep your baby s skin protected newborn baby diapers containing lotion,noise,,,medium
+improved product design enables a comfortable fit,noise,,,medium
+maltodextrinedible vegetable oils,excipient,,,medium
+fragrance free as a super plus,fragrance,,,medium
+high oleic oil powder,excipient,,,medium
+adaptive clothing set crafted for individuals undergoing medical recovery or long term care made from soft,noise,,,medium
+perfect for sensitive skin as it heals the unique velcro tearaway feature allows for quick,noise,,,medium
+ideal for cooler environments or those who need extra comfort during recovery durable,noise,,,medium
+treatments without disturbing the patient the full sleeve design offers additional warmth,noise,,,medium
+making them suitable for overnight use,noise,,,medium
+polymerback sheet non woven breathable fabric,noise,,,medium
+polyethylene filmwaist band elastic spandexdisposable tape polypropyleneconstruction hot melt adhesive,noise,,,medium
+pedalium murex,herb,,,medium
+hydrolyzed quinoa,excipient,,,medium
+pippali powder,herb,,,medium
+cocamidopropyl betain,excipient,,,medium
+menyanthes trifoliata,herb,,,medium
+datura stramonium,herb,,,medium
+symphoricarpus racemosus,herb,,,medium
+collagen peptide type 2,food,,,medium
+desmostachya bipinnata,herb,,,medium
+jira,herb,,,high
+kadu,herb,,,high
+amloki,herb,,,high
+pudinah,herb,,,medium
+amaltash,food,,,medium
+gandhapura taila,herb,,,medium
+shatavari ext,herb,,,medium
+aragwadha,herb,,,medium
+munaka,food,,,medium
+babool chhal,herb,,,medium
+almond flour,food,,,medium
+the prevention of disease transmission it also aids in the reduction of dangerous poisonous gases it makes it simpler to breathe when walking or doing any type of demanding or stressful task the disposable anti pollution mask shields the face from contaminants,noise,,,medium
+while the disposable plastic gloves shield the hands from toxins,noise,,,medium
+vetiver essential oil,herb,,,medium
+kutki powder,herb,,,medium
+glyceryl,excipient,,,medium
+sankha bhasma,animal,,,medium
+black pepper fruit extract,herb,,,medium
+vateria indica,herb,,,medium
+tinospora cordifolia st,herb,,,medium
+soya beej,food,,,medium
+trikatu churna,formulation,formulations_v2,trikatu,high
+sugar syrup,food,,,medium
+salvadora persica,herb,,,medium
+amchur,food,,,medium
+edible gum,excipient,,,medium
+moringa gum,herb,,,high
+grains,food,,,medium
+vanilla oil,food,,,medium
+make sure you consult your homeopathic practitioner before use,noise,,,medium
+rasa sindoor,noise,,,medium
+gokhuru,herb,supp_v5,tribulus,medium
+eulophia campestris,herb,,,medium
+ferrum phosphorica,mineral,,,medium
+polygonum punctatum,herb,,,medium
+ferrum,mineral,table_v1.1.9z2,1391,high
+vegetable protein,food,,,medium
+undenatured type ii collagen,food,,,medium
+happy,noise,,,medium
+bcaa powder,drug,table_v1.1.9z2,439,high
+vijayasar,herb,,,medium
+sapindus mukurossi peel extract,herb,,,medium
+d limonene,fragrance,,,medium
+udumbara,herb,,,medium
+bang bhasam,mineral,,,medium
+salvia sclarea,herb,,,medium
+enterococcinum,nosode,,,medium
+pertussinum,nosode,,,medium
+kapoor oil,herb,,,medium
+kunduru,herb,,,medium
+foxtail millet flour,food,,,medium
+alcohol free,excipient,,,medium
+acidum fluoricum,mineral,table_v1.1.9z2,389,high
+cochlospermum religiosum,herb,,,medium
+as d calcium pantothenate,vitamin,table_v1.1.9z2,1293,high
+rasasindoor,noise,,,medium
+holarrhena pubescens,herb,,,medium
+relaxed,noise,,,medium
+relieve heel arch,noise,,,medium
+comfortable bottom for heel comfort it is highly recommended for general foot pain,noise,,,medium
+lilium tigrinum extract,herb,,,medium
+hydrolysed pea protein,excipient,,,medium
+diabetic are suitable for people,noise,,,medium
+organic oats,herb,table_v1.1.9z2,2220,high
+instant oats,food,,,medium
+key ingredient in each variant is an mentioned in the name of the product,noise,,,medium
+excipients q s to 1 tablet of,noise,,,medium
+cocoglucoside,excipient,,,medium
+dried sweet orange,food,,,medium
+phyllanthus nirurui,herb,,,medium
+as flavouring agent,excipient,,,medium
+whey blend,food,,,medium
+whey protein peptide,food,,,medium
+vegetable extract,food,,,medium
+unsweetened belgian cocoa,excipient,,,medium
+plant keratin,excipient,,,medium
+cicer arietinum seed extract,herb,,,medium
+other ingredients vegetable cellulose,excipient,,,medium
+sodium lauryl ethyl sulphate,excipient,,,medium
+sweet almond cold pressed oil,food,,,medium
+propanol ip,drug,table_v1.1.9z2,3354,high
+sodium polyglutamate,excipient,,,medium
+astragin,food,,,medium
+agmatine sulphate,excipient,,,medium
+contains added artificial flavouring substance,excipient,,,medium
+soluble fiber,food,,,medium
+oyo baby waterproof bed protector baby dry sheet is a completely organic cotton soft muslin swaddle this gots certified baby swaddle is ideal for baby s multiple uses like wrapping,noise,,,medium
+artisan orthodox tea,noise,,,medium
+relieving the individual from the feeling of wetness,noise,,,medium
+purecon uv filter soft contact lens optical power is a soft contact lens,noise,,,medium
+many unique features whether you are playing an outdoor game or sitting in front of the computer,noise,,,medium
+purecon uv filter is your best visual aid which gives additional protection from harmful uv radiations trials have shown that soft uv filter lenses further eliminate the disturbing effects of passing abruptly from bright ambient light into dark environments,noise,,,medium
+loop closures that adjust for the most comfortable,noise,,,medium
+contains non caloric sweetener,excipient,,,medium
+sleep analysis,noise,,,medium
+acupressure massage footbed super soft,noise,,,medium
+these slippers can be a go to solution for aching or sensitive feet,noise,,,medium
+rest l215 doctor orthopedic slippers for women anti skid health flip flops,noise,,,medium
+comfortable doctor chappal for pain relief red are designed for women seeking orthopedic support,noise,,,medium
+household wear,noise,,,medium
+comfortable design ideal for daily walking,noise,,,medium
+these anti skid flip flops combine therapeutic acupressure stimulation,noise,,,medium
+chaturjat,formulation,formulations_v2,chaturjata,high
+glycerin ip,drug,table_v1.1.9z2,362,high
+saffron ext,herb,,,medium
+bhumiamalaki,herb,,,medium
+date,food,,,medium
+nicotinamide ip,vitamin,table_v1.1.9z2,537,high
+creatine hydrochloride,drug,table_v1.1.9z2,211,high
+lactuca virosa,herb,,,medium
+populus tremuloides,herb,,,medium
+barium phosphate,mineral,,,medium
+ferrum met,mineral,,,medium
+sarapunkha,herb,,,medium
+bovine gelatin,excipient,,,medium
+chelidonium maj,herb,,,medium
+natrum chloratum,mineral,table_v1.1.9z2,706,high
+bryonia alba q,herb,,,medium
+acid phosphoricum,mineral,table_v1.1.9z2,605,high
+cynocobalamin,vitamin,table_v1.1.9z2,804,medium
+lab practitioners,noise,,,medium
+yestimadhu,herb,supp_v5,licorice,medium
+holoptelea integrifolia,herb,,,medium
+marsdenia tenacissima,herb,,,medium
+wheatgrass juice,food,,,medium
+yavani satva,herb,,,medium
+hydrocotyle asiatica q,herb,,,medium
+salai guggal,herb,supp_v5,boswellia,high
+nagakesar,herb,,,medium
+coconut oil powder,food,,,medium
+cinnamomum zeylanica,herb,supp_v5,cinnamon,medium
+butyrospermum parki,herb,,,medium
+natural identical flavouring substance,excipient,,,medium
+orange extracts,herb,table_v1.1.9z2,2101,high
+sugar candy,food,,,medium
+bala mool,herb,,,medium
+silicon dioxide ins 551,excipient,,,medium
+cows milk,food,,,medium
+asoka,herb,,,medium
+high oleic acid,excipient,,,medium
+ativisa,herb,,,medium
+alkalised cocoa powder,food,,,medium
+karela juice,herb,supp_v5,bitter_melon,medium
+kutaj chhal,herb,,,medium
+chandan oil,herb,,,medium
+copolymer,excipient,,,medium
+pyrus cydonia,herb,,,medium
+maju phal,herb,,,medium
+vatsanabha,herb,,,medium
+swarn makshik bhasma,mineral,,,medium
+anantmul,herb,,,medium
+acidum sarcolacticum,mineral,table_v1.1.9z2,1411,high
+ammonium picricum,mineral,,,medium
+argentum muriaticum,mineral,,,medium
+cuprum nitricum,mineral,,,medium
+heliotropium peruvianum,herb,,,medium
+illicium anisatum,herb,,,medium
+indium metallicum,mineral,,,medium
+mercurialis perennis,herb,,,medium
+mercurius iodatus flavus,mineral,,,medium
+penthorum sedoides,herb,,,medium
+phytolacca berries,herb,,,medium
+sumbul dilution,herb,,,medium
+essential amino acid,group,,,medium
+hydrogenated ethylhexyl olivate,excipient,,,medium
+glyceryl acrylate acrylic acid copolymer,excipient,,,medium
+coca powder,herb,,,medium
+elemental potassium,mineral,table_v1.1.9z2,628,high
+kakadu plum extract,herb,,,medium
+vigna mungo,herb,,,medium
+morbillinum,nosode,,,medium
+treated corn smut,food,,,medium
+capryloyl glycerin sebacic acid copolymer,excipient,,,medium
+a durable,noise,,,medium
+equivalent to elemental magnesium,mineral,table_v1.1.9z2,460,high
+as n pteroyl l glutamic acid,vitamin,supp_v5,folate,medium
+avocado butter,food,,,medium
+soy isolate,food,,,medium
+shudha vatsnabha,herb,,,medium
+cordia latifolia,herb,,,medium
+hydrolyzed rice protein,excipient,,,medium
+walnut scrub,noise,,,medium
+pvpk,excipient,,,medium
+martynia annua,herb,,,medium
+raising agents,excipient,,,medium
+fox nuts,food,,,medium
+hydrolyzed chicken protein,excipient,,,medium
+giloy ext,herb,,,medium
+diabetic mcr anti skid cushion comfort this slipper is comfortable to wear these have been skillfully crafted to provide support to your feet it supports feet,noise,,,medium
+artificial flavouring substances vanilla,excipient,,,medium
+source of mannan oligosaccharides,food,,,medium
+isolated soy protein,food,,,medium
+bacopa monieri,herb,,,medium
+sodium xylenesulfonate,excipient,,,medium
+vegetable extracts,food,,,medium
+high olic sunflower oil,food,,,medium
+ins 635,excipient,,,medium
+ceramide as,excipient,,,medium
+sorbitol liquid,excipient,,,medium
+divinyldimethicone dimethicone copolymer,excipient,,,medium
+dried rose petals,herb,,,high
+amla rosemary shampoopurified water,excipient,,,medium
+is used as a post operative or post delivery aid,noise,,,medium
+ceteostearyl alcohol,excipient,,,medium
+stevia rebaudiana extract,herb,table_v1.1.9z2,3089,medium
+mamypoko pants all night absorb new born offers up to 12 hours of protection,noise,,,medium
+repeated absorption for all night comfort available sizes newborn,noise,,,medium
+preventing leakage from heaviness the top sheet is made of non woven polypropylene,noise,,,medium
+elastic made of polyurethane these pocket friendly pant size diapers ensure wide,noise,,,medium
+made from naturally occurring essential elixir present in botanical plants,noise,,,medium
+colorant ingredients aqua,excipient,,,medium
+rest men slipper orthopedic super soft,noise,,,medium
+durable materials,noise,,,medium
+based on clinical studies in usa 2000 2019,noise,,,medium
+glyceryl caprylate mnt everest water antioxidants,excipient,,,medium
+aqua distillate q s,excipient,,,medium
+vegetable fibres,food,,,medium
+rustic art organic oil soap is formulated to aid in skin regeneration process the soap guards the skin against pollution,noise,,,medium
+allopathic medicines safety information side effects noneprecautions maintain half an hour gap between food drink any other medicines,noise,,,medium
+whole grains,food,,,medium
+compresses the abdominal muscles the product is used as a post operative aid by mothers after delivery,noise,,,medium
+net quantity 1 unit,noise,,,medium
+protein digesting enzymes blend 20 mgvitamins vitamin a,noise,,,medium
+anar dana,herb,supp_v5,pomegranate,medium
+mushali,herb,,,medium
+tankana bhasma,mineral,,,medium
+rohitak chhal,herb,,,medium
+as manganese chloride,mineral,table_v1.1.9z2,1009,high
+ethanol ip,drug,table_v1.1.9z2,28,high
+coriander leaves,herb,,,medium
+aerva lanata,herb,,,medium
+papain extract,drug,table_v1.1.9z2,575,high
+bavchi,herb,,,medium
+extracts of mugwort plant,herb,table_v1.1.9z2,4241,medium
+filix mas extract,herb,,,medium
+extracts from the gentian roots,herb,table_v1.1.9z2,2643,medium
+osmium metallicum,mineral,,,medium
+sodium citrate ip,mineral,table_v1.1.9z2,705,high
+e322,excipient,,,medium
+coriander seed,herb,,,medium
+vitex nigundo,herb,,,medium
+myristica fragrans houtt,excipient,,,medium
+boerhavia diffusa l,herb,,,medium
+ins341,excipient,,,medium
+manjistha powder,herb,,,medium
+abroma augusta q,herb,,,medium
+almond protein,food,,,medium
+lodhra bark,herb,,,high
+vanilla powder,food,,,medium
+phenoxyethanol ethylhexylglycerin,excipient,,,medium
+natural orange flavour,excipient,,,medium
+coco amidopropyl betaine,excipient,,,medium
+fragrance essential oils,fragrance,,,medium
+cellulose beads,excipient,,,medium
+each contains amla,noise,,,medium
+kanchanar,herb,,,medium
+makardwaj,mineral,,,medium
+gokshur extract,herb,supp_v5,tribulus,high
+organic wheatgrass powder,food,,,medium
+zizyphus jujuba,herb,,,medium
+alfalfa extract,herb,,,medium
+pastinaca sativa,herb,,,medium
+belgian chocolate,food,,,medium
+indrayav,herb,,,medium
+nag bhasm,mineral,,,medium
+dill,herb,,,high
+swarna makshika bhasma,mineral,,,medium
+antimonium iodatum,mineral,,,medium
+chininum muriaticum,mineral,,,medium
+excipients q s to 100,excipient,,,medium
+extracts from the cortisone plant,drug,table_v1.1.9z2,208,high
+hygrophilla spinosa,herb,,,medium
+euonymus atropurpurea,herb,,,medium
+hemidesmus indica,herb,,,medium
+morphinum muriaticum,mineral,,,medium
+natrum fluoricum,mineral,table_v1.1.9z2,707,high
+tussilago farfara,herb,,,medium
+soluble collagen,food,,,medium
+l lysine hci,drug,table_v1.1.9z2,458,medium
+di potassium hydrogen phosphate,mineral,table_v1.1.9z2,628,high
+bala extract,herb,,,medium
+malt dextrin,food,,,medium
+sodium coco sulfate,excipient,,,medium
+reetha fruit,herb,,,medium
+one can take 3 5 drops in half cup of water three times a day or as directed by the physician safety information read the label carefully before usekeep out of the reach of childrendo not exceed the recommended doseavoid alcohol consumptionif pregnant or breastfeeding,noise,,,medium
+beta vulgarius,herb,,,medium
+lycoersicum esculentum,herb,,,medium
+querus robua,herb,,,medium
+sertia chirata,herb,,,medium
+arjuna alcohol,excipient,,,medium
+flavors,excipient,,,medium
+vegetable charcoal,food,,,medium
+stylish,noise,,,medium
+vitamins premix,group,,,medium
+disodium ethylenediaminetetraacetic acid,excipient,,,medium
+excipient qs,excipient,,,medium
+e219,excipient,,,medium
+from potassium iodide,mineral,table_v1.1.9z2,628,high
+water for decoction,excipient,,,medium
+embella ribes,herb,,,medium
+vinegar powder,drug,table_v1.1.9z2,13,high
+coconut flour,food,,,medium
+rice protein isolate,food,,,medium
+triethanol amine,excipient,,,medium
+preservatives sodium methyl paraben,excipient,,,medium
+cold pressed extracted carrier oils,excipient,,,medium
+sweating of the feet,noise,,,medium
+comfortable bottom for heel comfort its eva has skin friendly,noise,,,medium
+relaxed slippers for men,noise,,,medium
+hydrolyzed oat protein,excipient,,,medium
+green pumpkin seeds,food,,,medium
+rice puffs,food,,,medium
+alkyl acrylate crosspolymer,excipient,,,medium
+as choline bitartrate,drug,table_v1.1.9z2,178,high
+water resistant,excipient,,,medium
+natural chocolate flavour,excipient,,,medium
+ins 332,excipient,,,medium
+food colour black carrot concentrate,excipient,,,medium
+apple fibre,food,,,medium
+support of a splint it allows normal flexion,noise,,,medium
+chamomile flower extract,herb,,,medium
+nardostachysjatamnsi rhizome,herb,,,medium
+matricharia chamomilla,herb,,,medium
+leaf ortho diabetic care slippers,noise,,,medium
+derived from coconut oil,food,,,medium
+cuminum cyminum l,herb,,,medium
+musclexp dr fitness,noise,,,medium
+cream coffee flavours,excipient,,,medium
+orange juice concentrate,food,,,medium
+synthetic colour,excipient,,,medium
+protein blend 93,food,,,medium
+corn starchsugaramino acids,excipient,,,medium
+high absorbency fabric layers,noise,,,medium
+hydrolysed yeast,excipient,,,medium
+hydrolysed cartilage,excipient,,,medium
+softness for enhanced protection safe o kid s special adhesive does not come off easily,noise,,,medium
+comfortable low rise style shows enough but not all,noise,,,medium
+the bikini style is the best design for the fashion savvy among us its narrow gusset,noise,,,medium
+sochgreen organic bikni everyday undies the sensual everyday bikini comes in organic cotton fabric that s super soft,noise,,,medium
+our hipster style panty comes in organic cotton fabric that s super soft,noise,,,medium
+comfortable latex free elastic waistband is super soft which leaves no marks on your skin the hipster style is the epitome of convenience,noise,,,medium
+menstrual cups or tampons the hipster style is the epitome of convenience,noise,,,medium
+making it india s 1st dry feel langot no more worrying about accidental leaks or a missed trip to the bathroom the product has a double loop,noise,,,medium
+the utmost comfort while avoiding any mess it has 3 layers of gots certified 100 organic cotton padding,noise,,,medium
+net quantity 10 n,noise,,,medium
+prodifi fiber,food,,,medium
+chlorophytum tuberosum,herb,,,medium
+erand tail,herb,,,high
+mentha sylvestris,herb,,,medium
+costus speciosus,herb,,,medium
+red onion extract,food,,,medium
+tea tree extracts,herb,table_v1.1.9z2,2716,medium
+black cumin oil,herb,table_v1.1.9z2,4645,medium
+evolvulus alsinoides,herb,,,medium
+calcium phosphoricum,mineral,table_v1.1.9z2,126,high
+ferrum arsenicicum,mineral,,,medium
+kali bich,mineral,,,medium
+watermelon seed,food,,,medium
+kalmegh q,herb,supp_v5,andrographis,medium
+magnesium phosphorica,mineral,,,medium
+approved flavour,excipient,,,medium
+veg collagen,food,,,medium
+agarwals half sleeves lab coat for hospitals,noise,,,medium
+healthcare staff is made up of wrinkle resistant poly cotton fabric,noise,,,medium
+a half sleeved v neck pattern agarwals scrub dress is designed to be the ideal scrub for doctors,noise,,,medium
+bran water,excipient,,,medium
+indian sarsaparilla,herb,,,high
+capsicum oil,herb,table_v1.1.9z2,1668,high
+cydonia oblonga,herb,,,medium
+sodium lauroyl glutamate,excipient,,,medium
+shatavari root extract,herb,,,medium
+safed musli ext,herb,,,medium
+outdoor use,noise,,,medium
+maricham,herb,,,medium
+alpinia galangal,herb,,,medium
+palasha,herb,,,medium
+angelica glauca,herb,,,medium
+prebiotic fiber,food,,,medium
+lycopene powder,drug,table_v1.1.9z2,1002,high
+plant protein blend,food,,,medium
+clove essential oil,herb,,,high
+glycine soja oil,herb,supp_v5,soy,medium
+chandan powder,herb,,,medium
+sesame seed,herb,,,high
+harithaki,herb,,,medium
+bhringraj juice,herb,,,medium
+sorbitol q s,excipient,,,medium
+maca root powder,herb,,,medium
+gelatin capsule,excipient,,,medium
+bhringraj leaves,herb,,,medium
+kulthi dal,food,,,medium
+ragi powder,food,,,medium
+bach flower extracts,herb,,,medium
+yava kshara,mineral,,,medium
+purified sulfur,mineral,,,medium
+cadmium sulfuratum,mineral,,,medium
+cereus bonplandii,herb,,,medium
+cornus circinata,herb,,,medium
+extracts from the cucurbita pepo plant,herb,table_v1.1.9z2,4233,medium
+ferrum bromatum,mineral,,,medium
+juglans cinerea,herb,,,medium
+ammonium phosphoricum,mineral,,,medium
+aqua sanicula,excipient,,,medium
+mimusops elengi,herb,,,medium
+hydroxypropyl cyclodextrin,excipient,,,medium
+nordostachys jatamansi,herb,,,medium
+ferula asafetida,herb,,,medium
+vegetable,food,,,medium
+citrus aurantium dulcis peel oil,food,,,medium
+hpmc capsule shell,excipient,,,medium
+saccharomyces boulardi,herb,,,medium
+protein blend whey protein concentrate,food,,,medium
+extracts,noise,,,medium
+rumex occidentalis extract,herb,,,medium
+organic olive oil,food,,,medium
+methylcoblamin,vitamin,table_v1.1.9z2,804,medium
+premna corymbosa,herb,,,medium
+acetalinidum antifebrinum,mineral,,,medium
+heavy water,excipient,,,medium
+sodium chloride nacl,excipient,,,medium
+nitro glycerine,excipient,,,medium
+manganese acetate,mineral,table_v1.1.9z2,466,high
+provide support in improving overall vitality key ingredient quercus glandium spiritus,noise,,,medium
+excessive alcohol intake,excipient,,,medium
+bjain quercus glandium spiritus dilution is a homoeopathic formulation prepared from the acorn of the oak tree,noise,,,medium
+it is primarily used in the management of conditions associated,noise,,,medium
+digestive disturbances it may also help reduce abnormal cravings,noise,,,medium
+natural citronella oil,herb,table_v1.1.9z2,2736,high
+sahjan extract,herb,,,medium
+gum resin,excipient,,,medium
+from zinc sulphate,mineral,table_v1.1.9z2,816,high
+secure fit a high density nanofibre layer is employed in the centre which provides excellent breathability while also filtering dust,noise,,,medium
+nose pin are tri folded masks that stretch down to cover the face from the nose to beneath the chin,noise,,,medium
+thiamin hydrochloride,vitamin,table_v1.1.9z2,748,high
+amino acidprotein,food,,,medium
+phytoceramide,excipient,,,medium
+walnut powder,herb,table_v1.1.9z2,2080,high
+black carrot concentrate,food,,,medium
+fragrance parfum,fragrance,,,medium
+titanium dioxide i p,noise,,,medium
+thickener ins 415,excipient,,,medium
+diluent ins 460,excipient,,,medium
+white water lily,excipient,,,medium
+zanthoxylum armatum,herb,,,medium
+cream base qs,excipient,,,medium
+santalum album extract,herb,,,medium
+khandsari sugar,food,,,medium
+hydroxy propyl methylcellulose,excipient,,,medium
+aristolochia serpentaria,herb,,,medium
+lolium temulentum,herb,,,medium
+brahmi oil extract,herb,,,medium
+cross flow microfiltered undenatured whey protein isolate,noise,,,medium
+ultrafiltrated low temperature processed high quality instanized whey protein concentrate,noise,,,medium
+which is gentle on the baby s skin it can get messy when there is a world to explore evelance baby wipes help moisturise as they clean keep a travel pack in all your handbags for those unexpected moments,noise,,,medium
+fresh skin it keeps the baby moisturised,noise,,,medium
+malt extract powder,herb,table_v1.1.9z2,2042,high
+sweet potato powder,herb,table_v1.1.9z2,2175,high
+ethylhexyl cocoate,excipient,,,medium
+dry nuts,food,,,medium
+multigrain puffs,food,,,medium
+palm sugar,food,,,medium
+cetyl hydroxyethylcellulose,excipient,,,medium
+pineapple fruit powder,herb,table_v1.1.9z2,4168,high
+unrefined cane sugar,food,,,medium
+coco butter,food,,,medium
+soy flour,food,,,medium
+dry dates powder,food,,,medium
+parts ecocert organic brandy to 1 part infusion of flowers in water,noise,,,medium
+rubio cordifolia,herb,,,medium
+butea frondosa flower extract,herb,,,medium
+heptyl glucoside,excipient,,,medium
+date powder,food,,,medium
+tea tree oil base q s,excipient,,,medium
+comfortlightweight construction for fatigue reductiondurability,noise,,,medium
+while these pointers give a quick overview,noise,,,medium
+stabilitystructured support for flat feet,noise,,,medium
+supporting fair labor practicesavailable sizeswide range of sizes to ensure a perfect fit for everyonecolor optionsavailable in multiple colors to match personal style preferencesremember,noise,,,medium
+rubber for flexibility,excipient,,,medium
+comfortinnovative design tailored for maximum comfortbreathable upper material to keep feet cool,noise,,,medium
+a wide toe box to alleviate pressure pointspromotes healthy blood circulation,noise,,,medium
+cushioned insoles for enhanced comfort during long periods of wearsupport,noise,,,medium
+it s always a good idea to check the specific product details or contact leaf ortho for the most accurate,noise,,,medium
+its non binding designmaterial compositionsole thermoplastic rubber,noise,,,medium
+up to date information,food,,,medium
+sustainable practices in mindethically sourced materials,noise,,,medium
+maintain for long lasting weardurable materials resist wear,noise,,,medium
+wellnessdiabetic friendly features to prevent foot complicationsextra depth,noise,,,medium
+aiding in proper foot alignmentsturdy outsoles for excellent ground stabilityadjustable straps,noise,,,medium
+maintenanceeasy to clean,noise,,,medium
+organic minerals,group,,,medium
+gelling agent pectin,excipient,,,medium
+e473,excipient,,,medium
+ins412,excipient,,,medium
+canned goat milk,food,,,medium
+bathroom rubber flip flops this slipper is comfy,noise,,,medium
+ortho cheer men s orthopedic,noise,,,medium
+pampers all round protection anti rash blanket new pampers complete skin comfort pants have anti rash lotion,noise,,,medium
+suitable foot length 2 5 2 75,noise,,,medium
+these underwear are designed to provide maximum breathability,noise,,,medium
+functioning properly the amount of discharge can vary from woman to woman,noise,,,medium
+daily discharge is normal it is a sign that your vagina is healthy,noise,,,medium
+but it is usually about 1 2 teaspoons per day the consistency of the discharge can also vary,noise,,,medium
+is usually odourless or has a mild odour mild discharge is often observed after menstruation,noise,,,medium
+comfort throughout the day the discharge feature ensures optimal moisture management,noise,,,medium
+is typically clear or whitish in colour it may be thin or slightly thick,noise,,,medium
+sochgreen organic hipster cotton discharge underwear,noise,,,medium
+before ovulation why is discharge important it is a normal part of a woman s reproductive system,noise,,,medium
+these underwear offer both style,noise,,,medium
+premium organic cotton,noise,,,medium
+sochgreen organic hipster cotton discharge underwear crafted,noise,,,medium
+coconut tegobetaine,excipient,,,medium
+ethanol based sanitizer,excipient,,,medium
+superbottoms dry feel langotis made to provide babies,noise,,,medium
+provides comfortable fitting the diapers are unisex,noise,,,medium
+clean they are designed,noise,,,medium
+a leak guard that prevents leaking from sideways,noise,,,medium
+a double layered absorbent gel core which provides maximum absorption,noise,,,medium
+amodimethicones,excipient,,,medium
+methyl s hydroxyethylamide developer ingredients aqua,excipient,,,medium
+madhura dravaya q s,excipient,,,medium
+vegetables glycerin,excipient,,,medium
+hydrolyzed chicken liver,excipient,,,medium
+desi cow ghee,food,,,medium
+as magnesium aspartate,mineral,table_v1.1.9z2,1456,high
+banga bhasma,mineral,,,medium
+vaividanga,herb,,,medium
+rice bran extract,drug,table_v1.1.9z2,3281,high
+organic ragi,food,,,medium
+strawberry crush,food,,,medium
+sprain strain or cartilage damage in the case of an injury,noise,,,medium
+plant fibre,food,,,medium
+extracts of sea onion herb,food,,,medium
+mgother ingredients veg capsule,excipient,,,medium
+justicia adhatoda q,herb,,,medium
+piper betel,herb,,,medium
+daru harida,herb,supp_v5,berberine,medium
+punarnawa,herb,,,medium
+collagen type 2,food,,,medium
+premium materials,noise,,,medium
+albumen powder,herb,table_v1.1.9z2,2107,high
+viburnum opulus q,herb,,,medium
+terminalia chebula q,herb,,,high
+guduchi stem,herb,,,high
+vanilla cocoa fragrance,fragrance,,,medium
+hartaki,herb,,,medium
+organic wheatgrass,food,,,medium
+malva sylvestris,herb,,,medium
+bhibhitaki,herb,,,medium
+prunus avium,herb,,,medium
+raw sunflower seeds,food,,,medium
+ifra certified fragrance,fragrance,,,medium
+coconut oil derived,food,,,medium
+sunflower extract,food,,,medium
+badam oil,food,,,medium
+gilo,herb,,,high
+walnut beads,food,,,medium
+ziziphus jujuba,herb,,,medium
+vijaysar powder,herb,,,medium
+shuddh guggul,herb,,,medium
+polypodium vulgare,herb,,,medium
+menthol crystals,excipient,,,medium
+kulanjan powder,herb,,,medium
+shankhapushpi powder,herb,,,medium
+sulphates,excipient,,,medium
+kalmegha,herb,supp_v5,andrographis,medium
+hydrolysed milk protein,excipient,,,medium
+whole wheat flakes,food,,,medium
+abhraka,mineral,,,medium
+ethylene diamine tetraacetic acid,excipient,,,medium
+calcarea bromata,mineral,,,medium
+caltha palustris,herb,,,medium
+cicuta maculata,herb,,,medium
+kali oxalicum,mineral,,,medium
+lupulus humulus,herb,,,medium
+mephitis putorius,animal,,,medium
+extract of tylophora indica,herb,,,medium
+woodfordia floribunda,herb,,,medium
+cutting edge diaper rash free system a complex of unique features that keep the baby s skin healthy it prevents the appearance of rashes,noise,,,medium
+bella baby happy diaper are featured,noise,,,medium
+ins551,excipient,,,medium
+ceramide ns,excipient,,,medium
+shikakai oil,herb,,,medium
+stevia flowers,food,,,medium
+malpighia emarginata,herb,,,medium
+brazil nuts,food,,,medium
+date paste,food,,,medium
+strawberry puree,food,,,medium
+cold pressed virgin coconut oil,food,,,medium
+veg collagen peptides,food,,,medium
+non nutritive sweetener,excipient,,,medium
+vidarkand,herb,,,medium
+e422,excipient,,,medium
+remove tape can be used in hospital,noise,,,medium
+organic sugar,drug,table_v1.1.9z2,724,high
+shudha guggulu,herb,,,medium
+talc 553,excipient,,,medium
+natural identical flavor,excipient,,,medium
+dashmul,formulation,formulations_v2,dashmool,high
+e433,excipient,,,medium
+roasted cashews,food,,,medium
+arjuna bark extract,herb,,,medium
+are also known as doctor slippers for men soft,noise,,,medium
+highly attractive to look at but also extremely comfortable to wear,noise,,,medium
+this slipper is not only colorful,noise,,,medium
+comfortable foot bed that enhances comfort to the feet,noise,,,medium
+doctor extra soft ortho care orthopaedic diabetic pregnancy comfort flat flipflops slippers for women this slipper comfortable to wear these have been skillfully crafted to provide support to your ailing feet it supports feet suffering from orthopaedic problems it has a soft insole,noise,,,medium
+helps promote blood circulation they are suitable for people,noise,,,medium
+natrum nitricum,mineral,,,medium
+aqua q s,excipient,,,medium
+rehmannia chinensis root extract,herb,,,medium
+manganum carbonicum,mineral,,,medium
+moringa oleifera leaf extract,herb,,,medium
+thermal spring water,excipient,,,medium
+is a lightweight,noise,,,medium
+cetosteryl alcohol,excipient,,,medium
+digestive enzymes blend,group,,,medium
+corn fat powder,food,,,medium
+after towel drying the wallet is dry to the touch the cambrelle pouch,noise,,,medium
+even in constant environmental temperature of 100 degrees fahrenheit 38 8 degrees celcius the feature of this product is that although it is activated by water,noise,,,medium
+can be used either continuously or intermittently,noise,,,medium
+a cooling wallet that increases the wallet s efficiency,noise,,,medium
+allows it to be carried safely in the pocket or bag as required the product is re useable,noise,,,medium
+olivem 400,food,,,medium
+enzymes blend,group,,,medium
+organic argan oil,herb,table_v1.1.9z2,4110,medium
+kalonji seeds,herb,,,high
+purified talc ins 553,excipient,,,medium
+fennel seed extract,herb,,,high
+natural antioxidant,excipient,,,medium
+ins 903,excipient,,,medium
+for chocolate variant only,food,,,medium
+giloy leaves,herb,,,medium
+sizes its unique adjustable straps are gentle,noise,,,medium
+special attention to preventing light from seeping in through the bottom of the mask while exerting minimal pressure on your nose,noise,,,medium
+making it suitable for all nose shapes,noise,,,medium
+hydroxy propyl methyl cellulose ins 464,excipient,,,medium
+green apple extracts,food,,,medium
+dry roasted peanuts,food,,,medium
+denatured alcoholhydrogen peroxideglycerol,excipient,,,medium
+preservatives methylparaben sodium,excipient,,,medium
+sweetener blend,excipient,,,medium
+soybean meal,food,,,medium
+trisodium citrate anhydrous,excipient,,,medium
+xanthan gum emulsifier,excipient,,,medium
+cellulose gum stabilizer,excipient,,,medium
+anti sticking agent magnesium stearate,excipient,,,medium
+pollutants from the air it has 3 layers of non woven fabric the first layer is water resistant,noise,,,medium
+spatter at high resistance it also provides protection against dust,noise,,,medium
+natural sea salt,drug,table_v1.1.9z2,2934,high
+immobilizing or adjusting the neck in the flexion,noise,,,medium
+for waist line reduction it also aims to provide less backache,noise,,,medium
+improved circulation in pelvic region also offers comfort during exercise,noise,,,medium
+witzion abdominal belt is designed to act as a stomach trimmer cum compression belt which gives support to the abdomen,noise,,,medium
+q s to make,excipient,,,medium
+denatured ethyl alcoholparfumaquapropylene glycoldiethyl phthalatealcohol,excipient,,,medium
+sweetener ins 960,excipient,,,medium
+indoors or outdoors built for low impact activities,noise,,,medium

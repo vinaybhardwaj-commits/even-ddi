@@ -1,5 +1,15 @@
 # Changelog
 
+## 7.0.1 (OTC, supplement, Ayurvedic and homeopathic products are read again, with a check against the product name)
+- `api/drname.py` (new): the active a DR OTC product NAME states is read with whole words and whole phrases only (never inside a word): table molecule names and aliases, V5 substances, the AYUSH synonym map (high and medium confidence, rows with a target) and the homeopathic remedy map (`api/data/*.csv`). A homeopathic remedy named with a potency or "dilution" is read as the remedy.
+- `api/drconst.py`: the OTC early return in `_match` is gone. For an OTC product the name's active is added when DR's list lacks it (`source: product_name`); name and DR list that agree give the union; DR actives the name does not mention stay; DR actives that share nothing with the name's stated actives are dropped and the name alone is used ("AOS Linseed Oil" read as saw palmetto, "Vitaruhe Vitamin B12" as bilberry). Excipient-like molecules in an OTC list (glycerin, mannitol, water, cellulose ...) are recorded, never checked, unless the name states them.
+- A product with no checkable active stays as 6.0.2 read it (unresolved): `core._dr_line` falls back to the base reading, never "resolved" on nothing.
+- A DR drug product whose name states a table molecule that none of its constituents carries ("Ross Zinc 25mg Tablet" = hydroxyzine) keeps the base reading.
+- `_dr_form` is back, with a guard: a DR local form is copied only when the 7.0.0 rule holds (full product name, every record local) AND the name has no oral or systemic word (gelly, jelly, liquid, suspension, syrup, MPS, tablet, tab, capsule, cap, oral, sachet, granules, chewable, lozenge).
+- A homeopathic dilution above 6X / 3C gives no ethanol warning from the V5 reading of the product's own words.
+- Tests: the 7 skipped OTC tests run again; new tests for each rule in `tests/test_v7_constituents.py`.
+- VERSION 7.0.1.
+
 ## 7.0.0 (V7 fix round 1: rebased onto 6.0.2 with fix3 + fix4, and the review/gate blockers fixed)
 - Rebased onto the current 6.0.2 code (fix4: acenocoumarol inherits warfarin rows, lithium, Toradol and Sintrom aliases, "|" and "/" splits, generic-phrase DR alias filter, Clopilet75). The V7 changes were re-applied by a three-way merge (`api/core.py`, `engine/core.py`, CHANGELOG) and a copy of the new files. The DR overlay is applied after `Engine._inherit_vka`: a pair fix4 already grades is never lowered or replaced by a DR row (14 overlay rows skip for that reason: 2 raise, 12 new).
 - `engine/public.py`: the `_REVIEW + "_r1": "second_review"` entry that a merge had put inside a comment is back.
