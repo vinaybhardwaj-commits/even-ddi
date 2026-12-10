@@ -118,7 +118,7 @@ class NameReader:
             for t in self.ayush.get(g, ()):
                 out.append(t)
             a = self.alias.get(g)
-            if a and a[0] and len(a[0]) == 1 and (len(words) > 1 or len(g) >= 5 or g in self.nm):   # fix round 1: a short single-word alias is not read unless it is a molecule name
+            if a and a[0] and len(a[0]) == 1 and (len(words) > 1 or len(g) >= 5 or g in self.nm or g in KEEP_SHORT):   # fix round 1: a short single-word alias is not read unless it is a molecule name
                 out.append(("m", int(a[0][0])))
             elif g in self.nm and len(self.nm[g]) == 1:
                 out.append(("m", next(iter(self.nm[g]))))
