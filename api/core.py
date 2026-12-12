@@ -372,6 +372,11 @@ def _count_table(table_dir):
     return pairs, signed
 
 
+_P702_FORM_WORD = re.compile(r"(?<![a-z])(?:tablets?|tabs?|capsules?|caps?|syrups?|suspensions?|liquids?|oral solutions?|solutions?|drops?|sachets?|"
+                             r"granules?|powders?|kits?|injections?|inj|strips?|lozenges?|gummies|gummy|chewables?|softgels?|effervescent|"
+                             r"inhalers?|respules?)(?![a-z])", re.I)
+
+
 class Service:
     def __init__(self, resolver, engine, table_dir=None, info=None, v4_data=None, v5_data=None, v6_data=None, dr_pack=None, overlay_data=None, client_cat=None):
         """info: optional dict engine_version, resolver_version, table_sha256, content_sha256, pack_format."""
@@ -922,6 +927,27 @@ class Service:
             r["client_catalogue_low_confidence"] = True
         return r
 
+    # fix 8 (R5): one substance written under two names counts once, by molecule id; the more specific name is kept (first in the tuple)
+    _P702_SAME = ((1551, 2328, 807),        # alpha tocopherol, tocopherol, vitamin E
+                  (1012, 804))              # mecobalamin, vitamin B12 (cyanocobalamin reads as vitamin B12)
+
+    def _p702_same_substance(self, r, keep=()):
+        """One substance under two names counts once: the most specific name stays. An ingredient whose mol id is in `keep` (what the checker
+        read) is never dropped: a row's duplicate of it is dropped instead."""
+        ings = list(r.get("ingredients") or ())
+        ids = [int(i["mol_id"]) for i in ings]
+        drop = set()
+        for grp in self._P702_SAME:
+            present = [m for m in grp if m in ids]
+            kept = [m for m in present if m in keep]
+            if kept:
+                drop.update(m for m in present if m not in kept)
+            else:
+                drop.update(present[1:])
+        if not drop:
+            return r
+        return dict(r, ingredients=[i for i in ings if int(i["mol_id"]) not in drop])
+
     def _p702_merge(self, it, r, packed):
         """fix 6: the checker reads first, the catalogue row only adds. -> (r, used) with used True when the row's ingredients are in the answer.
         R4 the checker read nothing: the row (low: partly_checked + client_catalogue_low_confidence). R2/R3 the checker read something: every
@@ -930,7 +956,7 @@ class Service:
         row = packed[0]
         high = row["confidence"] == "high"
         if not (r.get("status") == "resolved" and r.get("ingredients")):
-            rr = self._p702_row_read(it, packed, False)
+            rr = self._p702_row_read(it, packed, True)       # fix 8: the same excipient filter as R2/R3 (a row never reads "water")
             if rr is None:
                 return r, False
             if not high:
@@ -938,7 +964,7 @@ class Service:
                         "detail": "the client catalogue row for this product has low confidence"}
                 rr["partly_checked"] = True
                 rr["unchecked_parts"] = list(rr.get("unchecked_parts") or []) + [part]
-            return rr, True
+            return self._p702_same_substance(rr), True
         weak = bool(r.get("partly_checked") or r.get("unchecked_parts") or r.get("stem_retry") or r.get("sources_disagree")
                     or any(i.get("match") in self._P702_WEAK or i.get("match") == "token" for i in r["ingredients"]))
         meta = {k: row[k] for k in ("kind", "source", "evidence", "confidence")}
@@ -959,8 +985,14 @@ class Service:
             add.append(dict(i, match="client_catalogue_add"))
         if not add:
             return r, False
+        r0 = r
         r = dict(r, ingredients=list(r["ingredients"]) + add, client_catalogue=dict(meta, applied="client_catalogue_add", added=[i.get("name") for i in add]),
                  client_catalogue_add=True)
+        r = self._p702_same_substance(r, keep={int(i["mol_id"]) for i in r["ingredients"] if i.get("match") != "client_catalogue_add"})
+        add = [i for i in r["ingredients"] if i.get("match") == "client_catalogue_add"]
+        if not add:                     # every addition was the same substance as one the checker read
+            return r0, False
+        r["client_catalogue"]["added"] = [i.get("name") for i in add]
         parts = [p for p in (rr.get("unchecked_parts") or []) if not p702.is_excipient(p.get("text"))]
         if parts:       # a row ingredient that is not a checker substance: the line is partly checked
             r["partly_checked"] = True
@@ -1332,7 +1364,7 @@ class Service:
             # fix 3 (B4, B8): the text before the first "|" is read FIRST; the whole title only when the head is unread, so the whole-title
             # reading never drops an ingredient the head reads, and a title 7.0.1 read partly is still read partly
             tries = [dict(it0, **it0["bar_head"]), it0]
-        head_r, mark, low_nm, pend_nm = None, [len(items), len(items)], None, None
+        head_r, mark, low_nm, pend_nm, head_cat = None, [len(items), len(items)], None, None, None
         for n, it in enumerate(tries):
             last = n == len(tries) - 1
             named = any((it.get(k) or "").strip() for k in _NAME_FIELDS)
@@ -1344,7 +1376,10 @@ class Service:
                 if cat is not None and cat[0] == "not_medicine":
                     # fix 6B: a non_medicine row never labels a title that carries a medicated word or a checker substance name (head or whole)
                     txt = it0.get("text") or it0.get("brand_name") or it.get("text") or ""
-                    if not (self._p702_names_medicine(txt, False) or self._p702_names_medicine(it.get("text") or it.get("brand_name") or "", False)):
+                    # fix 8 (B2): and never a title with an oral or dose-form word (such a line stays unresolved)
+                    if _P702_FORM_WORD.search(txt) or _P702_FORM_WORD.search(it.get("text") or it.get("brand_name") or ""):
+                        pass
+                    elif not (self._p702_names_medicine(txt, False) or self._p702_names_medicine(it.get("text") or it.get("brand_name") or "", False)):
                         nm_hit = cat[1]
                     cat = None
             if named:  # a resolver without resolve_fields fails the request: a name field is never silently dropped
@@ -1373,8 +1408,13 @@ class Service:
                 if last:
                     return "not_medicine", dict(nm_hit, line_id=it0["line_id"], text=it0.get("text") or (it0.get("brand_name") or "").strip() or (it0.get("code") or ""))
                 pend_nm = nm_hit
-            if cat is not None:
-                r, cat_r = self._p702_merge(it, r, cat[1])
+            # fix 8 (B1): the catalogue row is merged ONLY on the reading finally kept for the line (after the head try, the whole-title try
+            # and the stem retry have all run); never on the head try of a "|" title
+            if cat is not None and not last:
+                head_cat = cat
+            use_cat = cat if cat is not None else head_cat
+            if use_cat is not None and last and head_r is None:
+                r, cat_r = self._p702_merge(it, r, use_cat[1])
                 cat_r = r if cat_r else None
             if r.get("status") == "resolved" and r.get("ingredients"):
                 if head_r is None and len(tries) == 2 and n == 0:
@@ -1383,10 +1423,16 @@ class Service:
                 if head_r is not None:
                     r = self._p702_two_readings(it0, head_r[0], r, items, mark)
                     named = head_r[1] if r is head_r[0] else named
+                    if use_cat is not None:
+                        r, cat_r = self._p702_merge(it, r, use_cat[1])
+                        cat_r = r if cat_r else None
                 break
             if head_r is not None:
                 r, named = head_r
                 del items[mark[1]:]
+                if use_cat is not None:
+                    r, cat_r = self._p702_merge(it, r, use_cat[1])
+                    cat_r = r if cat_r else None
                 break
             if last and cat_r is None and low_nm is None and p702.non_medicine_rule(it.get("text") or it.get("brand_name") or it.get("generic_name")) and not r.get("dr") \
                     and not self._p702_names_medicine(it.get("text") or it.get("brand_name") or it.get("generic_name")):

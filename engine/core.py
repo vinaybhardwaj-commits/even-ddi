@@ -65,6 +65,11 @@ _IRON_SOURCES = ("iron",)
 _IRON_HEIRS = ("ferrous fumarate", "ferrous gluconate", "ferrous ascorbate", "ferrous bisglycinate", "ferric pyrophosphate",
                "iron carbonyl", "iron succinyl milk protein complex", "fe heme polypeptide", "ferrous lactate",
                "ferrous asparto glycinate", "polysaccharide iron complex")
+# 7.0.2 fix 8 (B3): every calcium salt inherits the rows of `calcium` the same way (same grade, same display cap, never above calcium's).
+CALCIUM_CLASS_NOTE = "applied from calcium (same class, calcium salt)"
+_CALCIUM_SOURCES = ("calcium",)
+_CALCIUM_HEIRS = ("calcium carbonate", "calcium citrate", "calcium citrate malate", "calcium gluconate", "calcium lactate",
+                  "calcium phosphate", "calcium acetate", "calcium glycerophosphate", "calcium orotate", "calcium aspartate")
 LOCAL_KINDS = ("skin", "eye", "ear", "nose", "mouth_throat", "vaginal", "wound")  # closed
 LOCAL_ROUTES = frozenset(LOCAL_KINDS)
 UNKNOWN = "unknown"
@@ -799,6 +804,15 @@ class Engine:
         self.merged = self._load_merged_ids(table_dir)
         self.vka_inherited = self._inherit_vka()
         self.iron_inherited = self._inherit_iron()
+        self.calcium_inherited = self._inherit_iron(_CALCIUM_SOURCES, _CALCIUM_HEIRS, "calcium_capped")
+        # a calcium salt now holds the calcium rows: the iron salts take the iron row of a calcium salt where they have none (second pass)
+        self.iron_inherited.update(self._inherit_iron())
+        iron_id = {n.strip().lower(): m for m, n in self.mol_names.items()}.get("iron")
+        if iron_id is not None:         # an iron salt's pair mirrors iron's pair with a calcium salt, which is not capped where calcium's is not
+            for nk, partner in self.iron_inherited.items():
+                sk = (partner, iron_id) if partner < iron_id else (iron_id, partner)
+                if nk in self.iron_capped and sk in self.calcium_uncapped:
+                    self.iron_capped.discard(nk)
         self.predicted = predicted.load()  # signed limits for predicted facts (none are compiled yet)
         self.signed_set = [
             {"mol_a": int(r["mol_a"]), "mol_b": int(r["mol_b"]), "signed_grade": r["signed_grade"]}
@@ -840,17 +854,21 @@ class Engine:
             out[nk] = (partner, how)
         return out
 
-    def _inherit_iron(self):
+    def _inherit_iron(self, sources=None, heirs=None, capped_attr="iron_capped"):
         """7.0.2: each oral iron salt (_IRON_HEIRS) takes, for every partner where the table holds no row of its own, the row of
         `iron`, same grade, action text and evidence, and (fix 3) the same display cap: a pair that is capped for iron is capped
         for the heir (self.iron_capped). A row of its own is always kept, an explicit 'none' too. -> {pair key: partner mol_id}."""
         by_name = {n.strip().lower(): m for m, n in self.mol_names.items()}
-        srcs = [by_name[n] for n in _IRON_SOURCES if n in by_name]
+        srcs = [by_name[n] for n in (sources or _IRON_SOURCES) if n in by_name]
         out = {}
-        self.iron_capped = set()
+        capped = getattr(self, capped_attr, None) or set()
+        setattr(self, capped_attr, capped)
         if not srcs:
             return out
-        for hn in _IRON_HEIRS:
+        uncapped = set()
+        if sources:
+            self.calcium_uncapped = uncapped
+        for hn in (heirs or _IRON_HEIRS):
             heir = by_name.get(hn)
             if heir is None:
                 continue
@@ -868,6 +886,9 @@ class Engine:
             for partner, row in best.items():
                 nk = (partner, heir) if partner < heir else (heir, partner)
                 if nk in self._pairs:
+                    if sources and nk in caps.ABSORPTION_PAIRS and (((partner, srcs[0]) if partner < srcs[0] else (srcs[0], partner))
+                                                                     not in caps.ABSORPTION_PAIRS):
+                        uncapped.add(nk)    # fix 8 (B3): a calcium salt's own pair is not capped where calcium's pair is not (calcium carbonate + levothyroxine)
                     continue
                 nr = dict(row)
                 if "mol_a" in nr:
@@ -875,8 +896,9 @@ class Engine:
                 nr["name_a"], nr["name_b"] = self.mol_names.get(nk[0], ""), self.mol_names.get(nk[1], "")
                 self._pairs[nk] = nr
                 out[nk] = partner
-                if ((partner, srcs[0]) if partner < srcs[0] else (srcs[0], partner)) in caps.ABSORPTION_PAIRS:
-                    self.iron_capped.add(nk)
+                sk = (partner, srcs[0]) if partner < srcs[0] else (srcs[0], partner)
+                if sk in caps.ABSORPTION_PAIRS and sk not in getattr(self, "calcium_uncapped", ()):
+                    capped.add(nk)
         return out
 
     def _resolve_spec(self, spec, mols, ctx="", allow_any=False, strict=True):
@@ -1489,6 +1511,9 @@ class Engine:
                         elif k in self.iron_inherited:
                             note = IRON_CLASS_NOTE if note is None else note + "; " + IRON_CLASS_NOTE
                             cf = dict(cf, inherited_from="iron")
+                        elif k in self.calcium_inherited:
+                            note = CALCIUM_CLASS_NOTE if note is None else note + "; " + CALCIUM_CLASS_NOTE
+                            cf = dict(cf, inherited_from="calcium")
                         alerts.append({
                             "id": "%d-%d" % k, "line_a": la, "line_b": lb, "mol_a": k[0], "mol_b": k[1],
                             "name_a": p["name_a"] or na, "name_b": p["name_b"] or nb, "grade": g,
@@ -1564,7 +1589,7 @@ class Engine:
         if a["grade"] not in caps.ABOVE_MINOR:
             return a
         k = (a["mol_a"], a["mol_b"])
-        if k in caps.ABSORPTION_PAIRS or k in self.iron_capped:
+        if (k in caps.ABSORPTION_PAIRS and k not in self.calcium_uncapped) or k in self.iron_capped or k in self.calcium_capped:
             return caps.apply(a, "absorption")
         if not (a["line_a"] in topical or a["line_b"] in topical) or (k, a["line_a"], a["line_b"]) in kept:
             return a

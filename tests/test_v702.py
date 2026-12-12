@@ -693,6 +693,70 @@ class Real702(Real):
         active = dict(stopped, status="active")
         self.assertEqual({al["grade"] for al in go(active)}, {"major"})
 
+    # ---- fix 8: refutation round 4 (B1 row merged on the final reading, B2 form-word guard, B3 calcium salts, R5, R4 filter)
+    def _cat_items(self, rows, items, **opt):
+        with tempfile.TemporaryDirectory() as d:
+            raw = tsv(rows)
+            path = os.path.join(d, "c.tsv")
+            open(path, "wb").write(raw)
+            t, _ = real_table()
+            with open_checker(t, no_pin=True, client_catalogue_path=path, client_catalogue_expect_sha256=hashlib.sha256(raw).hexdigest()) as c:
+                st, o = c.check_status({"items": items, "options": dict({"v6": True}, **opt)})
+                self.assertEqual(st, 200, o)
+        return o
+
+    DIGENE = "Digene Antacid Antigas Gel | For Acidity, Gas, Heartburn & Bloated Stomach Relief | Flavour Mint"
+    APTAMIL = "Aptamil Gold Stage 3 Follow-up Formula with DHA, ARA & Folic Acid | Powder for Babies from 12 Months Onwards"
+
+    def test_fix8_b1_a_code_row_never_replaces_the_stem_read_of_a_bar_title(self):
+        rows = [("code", "IqRkTEXzdOmtTQTBcekd", "medicine", "magnesium hydroxide + simethicone", "topical", "", "u", "e", "high"),
+                ("code", "a7H3gU71aZkNQEr4O5os", "medicine", "folic acid", "", "", "u", "e", "high")]
+        o = self._cat_items(rows, [{"line_id": "d", "uid": "IqRkTEXzdOmtTQTBcekd", "text": self.DIGENE},
+                                   {"line_id": "c", "text": "ciprofloxacin 500"},
+                                   {"line_id": "a", "uid": "a7H3gU71aZkNQEr4O5os", "text": self.APTAMIL}])
+        got = {r["line_id"]: {i["name"] for i in r["ingredients"]} for r in o["resolved"]}
+        self.assertIn("aluminum hydroxide", got["d"])
+        self.assertTrue({"aluminum hydroxide", "ciprofloxacin"} in [{x["name_a"], x["name_b"]} for x in o["alerts"]], o["alerts"])
+        self.assertIn("doconexent", got["a"])
+        self.assertEqual(o["resolved"][0]["form"], "oral gel")
+
+    def test_fix8_b2_a_non_medicine_row_never_labels_a_title_with_a_dose_form_word(self):
+        nm = lambda t: ("text", t, "non_medicine", "", "", "", "u", "e", "high")
+        bad = ["Gelusil MPS Antacid & Antigas Original Liquid | Sugar-Free | Flavour Mint", "Arachitol Nano Bottle Oral Solution (5ml each)",
+               ". Trichospire F Hair Kit ( 1 * 1)", "Nexpro Hp Kit", "Fybogel Isabgol Husk Powder", "Sodicitra Granules", "Zorbex Oral Drops", "Glowy Chewable Gummies"]
+        out = self._cat_ask([nm(t) for t in bad] + [nm("Glowy Sun Gel SPF 50")], *(bad + ["Glowy Sun Gel SPF 50"]))
+        for t in bad:
+            self.assertEqual(out[t].get("not_medicine", []), [], t)
+        self.assertEqual(len(out["Glowy Sun Gel SPF 50"].get("not_medicine", [])), 1)
+
+    def test_fix8_b3_calcium_salts_inherit_calcium(self):
+        for a, b in (("calcium carbonate 500 mg", "levothyroxine 50"), ("calcium carbonate 500 mg", "ferrous ascorbate")):
+            with self.subTest(a=a, b=b):
+                al, _ = self.alerts_of(a, b)
+                self.assertEqual([x["grade"] for x in al.values()], ["moderate"], al)
+        ref = {x["grade"] for x in self.alerts_of("calcium 500 mg", "levothyroxine 50")[0].values()}
+        for salt in ("calcium carbonate", "calcium citrate", "calcium gluconate", "calcium lactate", "calcium phosphate"):
+            with self.subTest(salt=salt):
+                got = {x["grade"] for x in self.alerts_of(salt + " 500 mg", "levothyroxine 50")[0].values()}
+                self.assertLessEqual(got, ref | {"moderate"}, salt)
+                self.assertTrue(got, salt)
+        out = self.ask("Shelcal 500 Calcium+Vitamin D3 Tablet", "levothyroxine 50", "ferrous ascorbate")
+        pairs = {(x["name_a"], x["name_b"]): x["grade"] for x in out["alerts"]}
+        self.assertEqual(pairs.get(("calcium carbonate", "levothyroxine")), "moderate")
+        self.assertEqual(pairs.get(("calcium carbonate", "ferrous ascorbate")), "moderate")
+
+    def test_fix8_r5_one_substance_is_counted_once(self):
+        rows = [("text", "Evion Zed", "supplement", "vitamin E + tocopherol", "", "", "u", "e", "high"),
+                ("text", "Cobal Zed", "supplement", "vitamin B12 + mecobalamin + cyanocobalamin", "", "", "u", "e", "high")]
+        out = self._cat_ask(rows, "Evion Zed", "Cobal Zed")
+        self.assertEqual(sorted(self._onames(out["Evion Zed"])), ["tocopherol"])
+        self.assertEqual(sorted(self._onames(out["Cobal Zed"])), ["mecobalamin"])
+
+    def test_fix8_r4_a_row_read_drops_excipients(self):
+        rows = [("text", "Cetrilak Zed Solution X", "medicine", "water + isopropyl alcohol", "", "", "u", "e", "high")]
+        out = self._cat_ask(rows, "Cetrilak Zed Solution X")
+        self.assertNotIn("water", self._onames(out["Cetrilak Zed Solution X"]))
+
 
 if __name__ == "__main__":
     unittest.main()
