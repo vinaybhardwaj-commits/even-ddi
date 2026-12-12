@@ -128,6 +128,25 @@ class DRConst:
         rec["all_forms"], rec["full_name"] = all_forms, full_name
         return rec, None
 
+    def knows_word_as_medicine(self, word, medicated):
+        """fix 5B (M1'): True when DR itself treats `word` as a medicine brand: a product whose name starts with it holds a medicated word
+        (`medicated` is a regex; "Tetmosol Anti-Fungal Dusting Powder"), or DR lists a constituent whose name starts with it ("nizoral dimethicone")."""
+        w = light(word)
+        if len(w) < 3 or not w.isalpha():
+            return False
+        key = ("kw", w)
+        if key in self._cache:
+            return self._cache[key]
+        hit = False
+        for (n,) in self._q("select name from product where name_norm like ? limit 200", (w + " %",)):
+            if medicated.search(n or ""):
+                hit = True
+                break
+        if not hit:
+            hit = bool(self._q("select 1 from constituent where name like ? limit 1", (w + "%",)))
+        self._cache[key] = hit
+        return hit
+
     def split(self, text):
         """A line 'A + B' where at least one part exactly names a DR product -> [{'text','ok','dr'}], else None."""
         if not text or not _SEP.search(text):

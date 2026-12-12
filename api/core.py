@@ -886,10 +886,9 @@ class Service:
         shown = it.get("text") or (it.get("brand_name") or "").strip() or (it.get("code") or "")
         if row["kind"] == "non_medicine":
             if row["confidence"] != "high":
-                # fix 3 (M3): a low-confidence non_medicine row never hides a line: the line stays unresolved and visible, with the flag
-                return "low_non_medicine", {"input": shown, "status": "unresolved", "ingredients": [], "form": None, "route": None, "form_source": "none",
-                                            "unresolved_reason": "no_match", "candidate_sets": [], "client_catalogue_low_confidence": True,
-                                            "client_catalogue": {k: row[k] for k in ("kind", "source", "evidence", "confidence")}}
+                # fix 5B (M3'): a low-confidence non_medicine row never hides a line and never blocks it: the line falls through to the
+                # normal tiers (its own generic / brand / text) and carries client_catalogue_low_confidence: true
+                return "low_non_medicine", {k: row[k] for k in ("kind", "source", "evidence", "confidence")}
             return "not_medicine", {"line_id": it["line_id"], "text": shown, "kind": "non_medicine", "basis": p702.MATCH}
         ing = row["ingredients"].strip()
         if not ing:
@@ -1035,14 +1034,16 @@ class Service:
     _P702_NOISE = frozenset(("water", "air", "silicon", "aloe", "sulphate", "sulfate"))
 
     def _p702_names_medicine(self, text):
-        """fix 3 (M1): True when the text names a medicine, so the name rule (cosmetic, device) never hides the line: a medicated word or
-        brand (anti-dandruff, antifungal, lice, acne, a % strength ...), or a word that is exactly a table molecule name or alias that holds
-        table rows ("Clindamycin Face Wash", "... Salicylic & Azelaic Acid"). A word that states what the product lacks ("Sulphate Free") does not."""
+        """fix 5B (M1'): True when the text names a medicine, so the name rule (cosmetic, device) never hides the line: (a) the resolver calls the
+        title or its first word `ambiguous`, or knows the first word as a brand of a medicine (a device title is exempt: a brace has no brand);
+        (b) a medicated word anywhere in the title; (c) a word anywhere in the title that is exactly a table molecule name or alias that holds
+        table rows. A word that states what the product lacks ("Sulphate Free") does not count."""
         try:
+            if not isinstance(text, str):
+                return False
             if p702.names_medicated(text):
                 return True
-            t = p702.bar_cut(text) if isinstance(text, str) else ""
-            low = t.lower()
+            low = text.lower()
             cache = self.__dict__.setdefault("_p702_molword", {})
             for w in set(re.findall(r"[a-z][a-z0-9]{3,}", low)):
                 if w in self._P702_NOISE or re.search(r"(?<![a-z])" + w + r"[\s-]+free(?![a-z])", low):
@@ -1055,9 +1056,24 @@ class Service:
                     cache[w] = hit
                 if hit:
                     return True
+            if p702.is_device(text):
+                return False
+            head = p702.bar_cut(text)
+            words = re.findall(r"[a-z0-9]+", head.lower())
+            ckey = ("a", head.lower())
+            hit = cache.get(ckey)
+            if hit is None:
+                hit = self.resolver.resolve(head).get("unresolved_reason") == "ambiguous"
+                if not hit and words:
+                    rr = self.resolver.resolve(words[0])
+                    hit = rr.get("unresolved_reason") == "ambiguous" or (rr.get("status") == "resolved" and bool(rr.get("ingredients")) and all(
+                        i.get("match") in ("brand", "brand_name") and i.get("has_pairs") for i in rr["ingredients"]))
+                if not hit and words and self.drc is not None:
+                    hit = self.drc.knows_word_as_medicine(words[0], p702.MEDICATED)     # DR knows the first word as a medicated brand
+                cache[ckey] = hit
+            return bool(hit)
         except Exception:
             return True
-        return False
 
     _FORM_CLASS_OF_DR = (("T", ("gel", "cream", "ointment", "lotion", "external", "topical", "shampoo", "wash", "soap", "spray")),
                          ("I", ("inject", "infusion")), ("S", ("tablet", "capsule", "tab", "cap")), ("L", ("syrup", "suspension", "solution", "drops", "liquid")))
@@ -1090,47 +1106,139 @@ class Service:
             pass
         return set()
 
-    def _p702_two_readings(self, it0, rh, rw, items, mark):
-        """fix 4: a "|" title read two ways (the head, the whole title). 1. A reading whose product form class conflicts with a form word
-        written anywhere in the title is dropped (both dropped: the line is unresolved and visible). 2. Of those left, a superset of the
-        other is taken (the whole title when equal). 3. Neither: the UNION, marked partly_checked. `mark` = [items before head, items after head]."""
-        text = it0.get("text") or it0.get("brand_name") or ""
-        kws = {self._FORM_KLASS.get(self._FORM_CODE.get(p702.FORM_CANON[x])) for x in re.findall(r"[a-z]+", text.lower()) if x in p702.FORM_CANON} - {None}
+    _TITLE_VARIANTS = frozenset(("s", "d", "m", "ds", "xt", "ls", "plus", "forte", "kid", "kids", "junior", "sp", "cr", "sr", "od", "mr", "max"))
 
-        def ok(t, r):
-            ks = self._p702_cand_classes(t, r)
-            return not ks or not kws or any(k in ks or (k in ("L", "T") and ks & {"L", "T"}) for k in kws)
-        okh, okw = ok(p702.bar_cut(text), rh), ok(text, rw)
+    def _p702_product_variants(self, text, r):
+        """The variant words (S, Plus, Forte, DS, XT, LS, Kid, Junior ...) in the NAME of the product a reading names: a DR product by its name,
+        a brand read by the longest start of the text that is a brand on record. None when the product is not known."""
+        try:
+            if r.get("dr"):
+                name = str((r["dr"] or {}).get("product_name") or "")
+                return {w for w in re.findall(r"[a-z0-9]+", name.split("|")[0].lower()) if w in self._TITLE_VARIANTS}
+            from resolver.brandform import Line, _key
+            from resolver import normalise as N
+            idx = self.resolver._bf_index()
+            words = Line(N.fold(p702.bar_cut(text)), cut=False).words
+            for n in range(len(words), 0, -1):
+                if idx.get(_key(words[:n]), ()):
+                    return {w for w in (str(x).lower() for x in words[:n]) if w in self._TITLE_VARIANTS}
+        except Exception:
+            pass
+        return None
+
+    def _p702_two_readings(self, it0, rh, rw, items, mark):
+        """fix 4 + 5B: a "|" title read two ways (the head, the whole title). 1. A reading is dropped when (a) it is a specific DR product
+        whose own form class conflicts with a form word written in the title (a tablet product for a "Gel" title; a reading of a molecule, a
+        generic or a brand is never dropped by form), or (b) the product it names lacks a variant word the title head writes (S, Plus, Forte,
+        DS, XT, LS, Kid, Junior) or has one the title lacks. Both dropped: the line is unresolved. 2. Of those left, a superset of the other is
+        taken (the whole title when equal). 3. Neither: the UNION, marked partly_checked, but only of two exact product / brand readings: a
+        reading with a loose word match never joins a union. `mark` = [items before head, items after head]."""
+        text = it0.get("text") or it0.get("brand_name") or ""
+        head = p702.bar_cut(text)
+        kws = {self._FORM_KLASS.get(self._FORM_CODE.get(p702.FORM_CANON[x])) for x in re.findall(r"[a-z]+", text.lower()) if x in p702.FORM_CANON} - {None}
+        want_var = {w for w in re.findall(r"[a-z0-9]+", head.lower()) if w in self._TITLE_VARIANTS}
+
+        def form_ok(t, r):
+            if r.get("dr") and kws:
+                ks = self._p702_cand_classes(t, r)
+                if ks and not any(k in ks or (k in ("L", "T") and ks & {"L", "T"}) for k in kws):
+                    return False
+            return True
+
+        def var_ok(t, r):
+            have = self._p702_product_variants(t, r)
+            return have is None or have == want_var
         mh = {int(i["mol_id"]) for i in rh["ingredients"]}
         mw = {int(i["mol_id"]) for i in rw["ingredients"]}
-        if okh != okw and not (mh & mw):
-            okh = okw = True         # a conflicting reading that shares no molecule with the other is a second possible product, not a re-reading of it: union, never a silent loss
+        fh, fw = form_ok(head, rh), form_ok(text, rw)
+        if fh != fw and not (mh & mw):
+            fh = fw = True         # a form-conflicting reading that shares no molecule with the other is a second possible product: union, never a silent loss
+        okh, okw = fh and var_ok(head, rh), fw and var_ok(text, rw)
         if not okh and not okw:
             del items[mark[0]:]
             return {"input": rw.get("input") or text, "status": "unresolved", "ingredients": [], "form": None, "route": None, "form_source": "none",
                     "unresolved_reason": "no_match", "candidate_sets": []}
         if not okw:
             del items[mark[1]:]
-            return rh
+            return self._p702_keep_written(rh, rw, text)
         if not okh:
             del items[mark[0]:mark[1]]
-            return rw
-        weak = lambda x: all(i.get("match") in self._P702_WEAK for i in x["ingredients"])
-        if weak(rw) and not weak(rh) and not mh <= mw:
-            del items[mark[1]:]          # a whole title read only from loose word matches (claim words) never joins a reading from a product match
-            return rh
+            return self._p702_keep_written(rw, rh, text)
+        # a loose reading (a loose word match, or a read the resolver itself flags as two sources that disagree) never joins or beats an exact one
+        anyweak = lambda x: any(i.get("match") in self._P702_WEAK for i in x["ingredients"]) or bool(x.get("sources_disagree"))
+        if anyweak(rw) != anyweak(rh):
+            if anyweak(rw):
+                del items[mark[1]:]
+                return self._p702_keep_written(rh, rw, text)
+            del items[mark[0]:mark[1]]
+            return self._p702_keep_written(rw, rh, text)
         if mh <= mw:
             del items[mark[0]:mark[1]]
-            return rw
+            return self._p702_keep_written(rw, rh, text)
         if mw <= mh:
             del items[mark[1]:]
-            return rh
+            return self._p702_keep_written(rh, rw, text)
+        if anyweak(rw):                       # both loose: the whole title, as 7.0.1 read it
+            del items[mark[0]:mark[1]]
+            return rw
         r = dict(rh)
         r["ingredients"] = list(rh["ingredients"]) + [i for i in rw["ingredients"] if int(i["mol_id"]) not in mh]
         r["partly_checked"] = True
         r["detail"] = "two readings of this product title were combined"
         r["unchecked_parts"] = list(rh.get("unchecked_parts") or []) + [
             {"text": text, "reason": "partly_checked", "detail": r["detail"]}]
+        return r
+
+    def _p702_add_written(self, r, text):
+        """fix 5B: a DR product read of a shop title keeps a molecule that the plain resolver read from the title (what 7.0.1 read) AND that the
+        title writes explicitly as a word of its own ("with DHA, ARA & Folic Acid" -> DHA)."""
+        try:
+            have = {int(i["mol_id"]) for i in r["ingredients"]}
+            base = self.resolver.resolve(text)
+            if base.get("status") != "resolved":
+                return r
+            low = text.lower()
+            add = []
+            for i in base.get("ingredients") or ():
+                if int(i["mol_id"]) in have:
+                    continue
+                for w in set(re.findall(r"[a-z][a-z0-9]{2,}", low)):
+                    if re.search(r"(?<![a-z])" + w + r"[\s-]+free(?![a-z])", low) or w in self._P702_NOISE:
+                        continue
+                    rr = self.resolver.resolve(w)
+                    if rr.get("status") == "resolved" and any(int(x["mol_id"]) == int(i["mol_id"]) and x.get("match") in ("exact_alias", "exact", "confirmed_fix")
+                                                              for x in rr.get("ingredients") or ()):
+                        add.append(dict(i))
+                        have.add(int(i["mol_id"]))
+                        break
+            if add:
+                r = dict(r, ingredients=list(r["ingredients"]) + add)
+        except Exception:
+            pass
+        return r
+
+    def _p702_keep_written(self, r, other, text):
+        """fix 5B: an ingredient the title writes explicitly ("with DHA, ARA & Folic Acid") that the chosen reading lacks but the other reading
+        read is kept."""
+        try:
+            have = {int(i["mol_id"]) for i in r["ingredients"]}
+            low = text.lower()
+            add = []
+            for i in other["ingredients"]:
+                if int(i["mol_id"]) in have or i.get("match") in self._P702_WEAK:
+                    continue
+                for w in set(re.findall(r"[a-z][a-z0-9]{2,}", low)):
+                    if re.search(r"(?<![a-z])" + w + r"[\s-]+free(?![a-z])", low) or w in self._P702_NOISE:
+                        continue
+                    rr = self.resolver.resolve(w)
+                    if rr.get("status") == "resolved" and any(int(x["mol_id"]) == int(i["mol_id"]) and x.get("match") in ("exact_alias", "exact", "confirmed_fix")
+                                                              for x in rr.get("ingredients") or ()):
+                        add.append(i)
+                        break
+            if add:
+                r = dict(r, ingredients=list(r["ingredients"]) + add)
+        except Exception:
+            pass
         return r
 
     def _p702_line(self, req, it0, items, dr_used):
@@ -1142,7 +1250,7 @@ class Service:
             # fix 3 (B4, B8): the text before the first "|" is read FIRST; the whole title only when the head is unread, so the whole-title
             # reading never drops an ingredient the head reads, and a title 7.0.1 read partly is still read partly
             tries = [dict(it0, **it0["bar_head"]), it0]
-        head_r, mark = None, [len(items), len(items)]
+        head_r, mark, low_nm = None, [len(items), len(items)], None
         for n, it in enumerate(tries):
             last = n == len(tries) - 1
             named = any((it.get(k) or "").strip() for k in _NAME_FIELDS)
@@ -1150,7 +1258,7 @@ class Service:
             if self.client_cat is not None:  # 7.0.2: the client catalogue is read before the existing tiers
                 cat = self._p702_catalogue(it)
                 if cat is not None and cat[0] == "low_non_medicine":
-                    return "read", dict(cat[1]), False, named
+                    low_nm, cat = cat[1], None
                 if cat is not None and cat[0] == "not_medicine":
                     return "not_medicine", dict(cat[1], line_id=it0["line_id"], text=it0.get("text") or (it0.get("brand_name") or "").strip() or (it0.get("code") or ""))
                 cat_r = cat[1] if cat is not None else None
@@ -1189,10 +1297,14 @@ class Service:
                 r, named = head_r
                 del items[mark[1]:]
                 break
-            if last and cat_r is None and p702.non_medicine_rule(it.get("text") or it.get("brand_name") or it.get("generic_name")) and not r.get("dr") \
+            if last and cat_r is None and low_nm is None and p702.non_medicine_rule(it.get("text") or it.get("brand_name") or it.get("generic_name")) and not r.get("dr") \
                     and not self._p702_names_medicine(it.get("text") or it.get("brand_name") or it.get("generic_name")):
                 return "not_medicine", {"line_id": it0["line_id"], "text": it0.get("text") or (it0.get("brand_name") or "").strip(),
                                         "kind": "non_medicine", "basis": "name_rule"}
+        if it0.get("bar_title") and r.get("dr") and r.get("status") == "resolved":
+            r = self._p702_add_written(r, p702.bar_cut(it0.get("text") or ""))
+        if low_nm is not None:
+            r = dict(r, client_catalogue_low_confidence=True, client_catalogue=dict(low_nm, via="text"))
         return "read", r, cat_r is not None, named
 
     def _several_medicines(self, it, r, ings, groups, req, unresolved):
