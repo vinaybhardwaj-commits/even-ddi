@@ -757,6 +757,25 @@ class Real702(Real):
         out = self._cat_ask(rows, "Cetrilak Zed Solution X")
         self.assertNotIn("water", self._onames(out["Cetrilak Zed Solution X"]))
 
+    def test_fix9_a_uid_with_a_text_never_reads_less_than_the_text_alone(self):
+        texts = ["Budenoside+formoterol Inhaler 160mcg+4.5mcg Symbicort Turbuhaler", "Calcimax Forte+ Calcium with Magnesium, Zinc & Vitamin D3 | Tablet",
+                 "Moisturex Soft Paraffin & Light Liquid Paraffin Lotion | Paraben-Free"]
+        rows = [("code", "UROW", "medicine", "formoterol", "", "", "u", "e", "high")]
+        with tempfile.TemporaryDirectory() as d:
+            raw = tsv(rows)
+            path = os.path.join(d, "c.tsv")
+            open(path, "wb").write(raw)
+            t, _ = real_table()
+            with open_checker(t, no_pin=True, client_catalogue_path=path, client_catalogue_expect_sha256=hashlib.sha256(raw).hexdigest()) as c:
+                for x in texts:
+                    base = c.check_status({"items": [{"text": x}], "options": {"v6": True}})[1]
+                    want = self._onames(base)
+                    self.assertTrue(want, x)
+                    for uid in ("NOROW-1", "UROW"):
+                        with self.subTest(text=x, uid=uid):
+                            got = c.check_status({"items": [{"uid": uid, "text": x}], "options": {"v6": True}})[1]
+                            self.assertTrue(want <= self._onames(got), (want, self._onames(got), got.get("unresolved")))
+
 
 if __name__ == "__main__":
     unittest.main()

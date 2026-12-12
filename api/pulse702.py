@@ -101,6 +101,23 @@ class ClientCatalogue:
             raise CatalogueRefused("client catalogue %s has no key_type/key/kind/ingredients header" % os.path.basename(path))
         return cls(rd, sha, path)
 
+    def _with_text_row(self, row, it):
+        """fix 9: a uid can only help. When the line's text also names a row, that row's ingredients are added to the uid row's (the uid row
+        first), so a line sent with a uid and a text never reads less than the same text sent alone. A non-medicine row is never merged."""
+        if row["kind"] == "non_medicine":
+            return row
+        for k in ("text", "brand_name"):
+            v = it.get(k)
+            if isinstance(v, str) and v.strip():
+                t = self.by_text.get(norm_text(v)) or self.by_text.get(" ".join(v.lower().split()))
+                if t is not None and t is not row and t["kind"] != "non_medicine" and t["ingredients"].strip():
+                    have = [x.strip() for x in row["ingredients"].split("+") if x.strip()]
+                    seen = {x.lower() for x in have}
+                    add = [x.strip() for x in t["ingredients"].split("+") if x.strip() and x.strip().lower() not in seen]
+                    conf = "high" if "high" in (row["confidence"], t["confidence"]) else row["confidence"]
+                    return dict(row, ingredients=" + ".join(have + add), confidence=conf)
+        return row
+
     def lookup(self, it):
         """-> (row, via) for a request line, or (None, None). via: 'code' | 'text'."""
         for k in ("code", "uid", "drug_code"):
@@ -108,7 +125,7 @@ class ClientCatalogue:
             if isinstance(v, str) and v.strip() and v.strip() not in PLACEHOLDER_UIDS:
                 row = self.by_code.get(v.strip())
                 if row is not None:
-                    return row, "code"
+                    return self._with_text_row(row, it), "code"
         for k in ("text", "brand_name"):
             v = it.get(k)
             if isinstance(v, str) and v.strip():

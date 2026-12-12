@@ -700,7 +700,7 @@ class Service:
             text = it.get("text") or ""
             if not text or (it.get("code") or "").strip() or any(
                     isinstance(it.get(k), str) and it[k].strip()
-                    for k in _NAME_FIELDS + ("uid", "drug_code")) or not _SPLIT_HINT.search(text):
+                    for k in _NAME_FIELDS) or not _SPLIT_HINT.search(text):   # fix 9: a uid / drug_code never stops the split (the text alone would be split)
                 out.append(it)
                 continue
             try:
