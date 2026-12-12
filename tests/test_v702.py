@@ -458,10 +458,25 @@ class Real702(Real):
 
     def test_b4_the_head_of_a_bar_title_is_read_first(self):
         out = self.ask("Nizer Gel | For Quick Relief from Pain, Swelling & Inflammation")
-        self.assertIn("nimesulide", self.names_of(out))
-        self.assertNotIn("menthol", self.names_of(out))
+        # fix 4: the head (nimesulide) and the whole title (methyl salicylate + menthol) share no molecule: both readings, marked partly checked
+        self.assertEqual(self.names_of(out), {"nimesulide", "methyl salicylate", "menthol"})
+        self.assertTrue(any(u.get("reason") == "partly_checked" for u in out["unresolved"]))
         out = self.ask("Electral - Z+ | ORS + Zinc Ready to Drink | Flavour Liquid Delicious Orange")
         self.assertTrue({"glucose", "sodium chloride"} <= self.names_of(out), out["resolved"])
+
+    def test_fix4_two_readings_of_a_bar_title(self):
+        out = self.ask("Powergesic Plus Gel | For Pains, Sprains, Backache, Lumbago, Muscle Stiffness, Neck, Shoulder & Joint Pain")
+        n = self.names_of(out)
+        self.assertTrue({"diclofenac", "menthol", "methyl salicylate"} <= n and not {"acetaminophen", "chlorzoxazone"} & n, n)
+        out = self.ask("Supracal 2000 with Calcium, Vitamin D3, Methylcobalamin, Magnesium and Zinc | Tablet")
+        self.assertTrue({"calcitriol", "vitamin MK7"} <= self.names_of(out))
+        out = self.ask("Cetaphil Baby Daily Lotion | Nourishes Skin")
+        r = out["resolved"][0]
+        self.assertIs(r.get("partly_checked"), True)
+        self.assertIn("two readings of this product title were combined", json.dumps(out["unresolved"]))
+        out = self.ask("Movicol Paediatric Powder Sachet for Oral Solution | Eases Constipation")
+        self.assertTrue({"polyethylene glycol 3350", "sodium chloride", "sodium bicarbonate", "potassium chloride"} <= self.names_of(out))
+        self.assertTrue(any(u.get("reason") == "partly_checked" for u in out["unresolved"]))
 
     def test_b8_a_partly_read_bar_title_keeps_its_read(self):
         out = self.ask("Cremaffin Constipation Relief with Liquid Paraffin | Flavour Mint")

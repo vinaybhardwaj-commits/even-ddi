@@ -779,7 +779,8 @@ class Service:
                     cache = self.__dict__.setdefault("_p702_headl", {})
                     hl = cache.get(head)
                     if hl is None:
-                        hl = (not self._p702_tail_reads(head, split=False)) and self._p702_tail_reads(head)
+                        hl = (not self._p702_tail_reads(head, split=False)) and (not self._p702_tail_reads(v, split=False)) \
+                            and self._p702_tail_reads(head)
                         cache[head] = hl
                     listed = bool(hl)
                 except Exception:
@@ -1058,6 +1059,80 @@ class Service:
             return True
         return False
 
+    _FORM_CLASS_OF_DR = (("T", ("gel", "cream", "ointment", "lotion", "external", "topical", "shampoo", "wash", "soap", "spray")),
+                         ("I", ("inject", "infusion")), ("S", ("tablet", "capsule", "tab", "cap")), ("L", ("syrup", "suspension", "solution", "drops", "liquid")))
+
+    def _p702_cand_classes(self, text, r):
+        """The form classes of the product a reading names: a DR product by its own form or route, else the brand's products on record
+        (the longest start of the text that is a brand). Empty = unknown."""
+        try:
+            if r.get("dr"):
+                w = str((r.get("dr") or {}).get("product_name") or "").lower()      # the product's own name first ("Powergesic Plus Tablet"): the line's
+                try:
+                    rec, _why = self.drc.match(text if "|" not in text else p702.bar_cut(text), None)
+                    w += " " + " ".join(str(x) for x in (rec.get("all_forms") or [])).lower() if rec else ""
+                except Exception:
+                    pass
+                got = {k for k, ws in self._FORM_CLASS_OF_DR if any(x in w for x in ws)}        # form word was copied onto r["form"], so it says nothing
+                if got:
+                    return got
+                w = (str(r.get("form") or "") + " " + str(r.get("route") or "")).lower()
+                return {k for k, ws in self._FORM_CLASS_OF_DR if any(x in w for x in ws)}
+            from resolver.brandform import Line, _key
+            from resolver import normalise as N
+            idx = self.resolver._bf_index()
+            words = Line(N.fold(p702.bar_cut(text)), cut=False).words
+            for n in range(len(words), 0, -1):
+                rows = idx.get(_key(words[:n]), ())
+                if rows:
+                    return {self._FORM_KLASS.get(x[1]) for x in rows if x[1]} - {None}
+        except Exception:
+            pass
+        return set()
+
+    def _p702_two_readings(self, it0, rh, rw, items, mark):
+        """fix 4: a "|" title read two ways (the head, the whole title). 1. A reading whose product form class conflicts with a form word
+        written anywhere in the title is dropped (both dropped: the line is unresolved and visible). 2. Of those left, a superset of the
+        other is taken (the whole title when equal). 3. Neither: the UNION, marked partly_checked. `mark` = [items before head, items after head]."""
+        text = it0.get("text") or it0.get("brand_name") or ""
+        kws = {self._FORM_KLASS.get(self._FORM_CODE.get(p702.FORM_CANON[x])) for x in re.findall(r"[a-z]+", text.lower()) if x in p702.FORM_CANON} - {None}
+
+        def ok(t, r):
+            ks = self._p702_cand_classes(t, r)
+            return not ks or not kws or any(k in ks or (k in ("L", "T") and ks & {"L", "T"}) for k in kws)
+        okh, okw = ok(p702.bar_cut(text), rh), ok(text, rw)
+        mh = {int(i["mol_id"]) for i in rh["ingredients"]}
+        mw = {int(i["mol_id"]) for i in rw["ingredients"]}
+        if okh != okw and not (mh & mw):
+            okh = okw = True         # a conflicting reading that shares no molecule with the other is a second possible product, not a re-reading of it: union, never a silent loss
+        if not okh and not okw:
+            del items[mark[0]:]
+            return {"input": rw.get("input") or text, "status": "unresolved", "ingredients": [], "form": None, "route": None, "form_source": "none",
+                    "unresolved_reason": "no_match", "candidate_sets": []}
+        if not okw:
+            del items[mark[1]:]
+            return rh
+        if not okh:
+            del items[mark[0]:mark[1]]
+            return rw
+        weak = lambda x: all(i.get("match") in self._P702_WEAK for i in x["ingredients"])
+        if weak(rw) and not weak(rh) and not mh <= mw:
+            del items[mark[1]:]          # a whole title read only from loose word matches (claim words) never joins a reading from a product match
+            return rh
+        if mh <= mw:
+            del items[mark[0]:mark[1]]
+            return rw
+        if mw <= mh:
+            del items[mark[1]:]
+            return rh
+        r = dict(rh)
+        r["ingredients"] = list(rh["ingredients"]) + [i for i in rw["ingredients"] if int(i["mol_id"]) not in mh]
+        r["partly_checked"] = True
+        r["detail"] = "two readings of this product title were combined"
+        r["unchecked_parts"] = list(rh.get("unchecked_parts") or []) + [
+            {"text": text, "reason": "partly_checked", "detail": r["detail"]}]
+        return r
+
     def _p702_line(self, req, it0, items, dr_used):
         """One line -> ("not_medicine", entry) | ("read", r, from_catalogue, named, it_used). The client catalogue first, then the existing tiers,
         then the stem retry, the flavour rule and the name rule for a line nothing read. A shop title with a "|" is read by the text before
@@ -1094,7 +1169,7 @@ class Service:
             if self.drc is not None and cat_r is None:  # V7 integ hook: the line exactly names a DR product -> its constituents
                 r = self._dr_line(it, r, items, dr_used)
             if cat_r is None:
-                if last:
+                if last and head_r is None:      # (when the head read, the whole title is not stem-read: that would only re-read the head)
                     r = self._p702_stem(it, r, items, dr_used)      # 7.0.2: a line still no_match is retried on its stem
                 if not named and r.get("status") == "resolved" and not r.get("dr"):
                     r = self._p702_prefix(it, r)
@@ -1107,12 +1182,8 @@ class Service:
                     head_r, mark[1] = (r, named), len(items)          # the head reads: the whole title is read too, and wins only if it holds every molecule the head reads
                     continue
                 if head_r is not None:
-                    mh = {int(i["mol_id"]) for i in head_r[0]["ingredients"]}
-                    if not mh <= {int(i["mol_id"]) for i in r["ingredients"]}:
-                        r, named = head_r
-                        del items[mark[1]:]          # the whole title's constituent lines are dropped with its read
-                    else:
-                        del items[mark[0]:mark[1]]   # the head's are
+                    r = self._p702_two_readings(it0, head_r[0], r, items, mark)
+                    named = head_r[1] if r is head_r[0] else named
                 break
             if head_r is not None:
                 r, named = head_r
