@@ -122,7 +122,7 @@ class TestCatalogue(Base):
         self.assertNotEqual(out["resolved"][1]["ingredients"][0]["match"], "client_catalogue")
 
     def test_text_match_is_normalised(self):
-        for t in ("  ZORBEX   strong  10S ", "zorbex strong", "Zorbex Strong 10s (1 * 10)", "Zorbex Strong 10ml"):
+        for t in ("  ZORBEX   strong  10S ", "zorbex strong", "Zorbex Strong 10s (1 * 10)", "Zorbex Strong 55gm"):
             with self.subTest(t=t):
                 self.assertEqual(P.norm_text(t), "zorbex strong")
         out = self.check("ZORBEX  Strong")
@@ -138,6 +138,30 @@ class TestCatalogue(Base):
         self.assertEqual(r0["client_catalogue"]["kind"], "supplement")
         self.assertEqual(out["unresolved"], [])
         self.assertEqual(len(out["resolved"]), 2)
+
+    def test_strength_is_never_stripped_as_a_pack_size(self):          # fix 3 (m2)
+        for t in ("Ceftriaxone 2g", "Ceftriaxone 500mg", "Zorbex Strong 10ml", "Zorbex 5 mcg", "Zorbex 100 iu", "Zorbex 2%"):
+            with self.subTest(t=t):
+                self.assertNotEqual(P.norm_text(t), "ceftriaxone" if t.startswith("Ceft") else "zorbex", t)
+        self.assertEqual(P.norm_text("Ceftriaxone 1g 10s"), "ceftriaxone 1g")
+        self.assertNotEqual(P.norm_text("Ceftriaxone 2g"), P.norm_text("Ceftriaxone 1g"))
+
+    def test_blank_confidence_is_low(self):                            # fix 3 (m1)
+        raw = tsv([("code", "B-1", "medicine", "aspirin", "", "", "unit", "ev", "")])
+        path = os.path.join(self.tmp.name, "blank.tsv")
+        open(path, "wb").write(raw)
+        cat = P.ClientCatalogue.open(path, hashlib.sha256(raw).hexdigest())
+        self.assertEqual(cat.by_code["B-1"]["confidence"], "low")
+
+    def test_a_low_confidence_non_medicine_row_never_hides_a_line(self):   # fix 3 (M3)
+        self.cat_rows = ROWS + [("code", "PU-9", "non_medicine", "", "", "", "unit", "ev", "low"),
+                                ("code", "PU-8", "non_medicine", "", "", "", "unit", "ev", "")]
+        self.setUp()
+        out = self.check({"text": "x", "code": "PU-9"}, {"text": "y", "code": "PU-8"}, {"text": "z", "code": "PU-3"})
+        self.assertEqual([x["line_id"] for x in out.get("not_medicine", [])], ["L2"])
+        self.assertEqual([u["line_id"] for u in out["unresolved"]], ["L0", "L1"])
+        self.assertTrue(all(u.get("client_catalogue_low_confidence") is True for u in out["unresolved"]))
+        self.assertTrue(all(r["status"] == "unresolved" and r["client_catalogue_low_confidence"] is True for r in out["resolved"][:2]))
 
     def test_a_catalogue_line_is_one_product_and_checked(self):
         out = self.check({"text": "x", "code": "PU-2"}, "warfarin")
@@ -211,6 +235,15 @@ class TestNotMedicine(Base):
         for t in ("serum", "Vitamin C Serum 30ml", "Multivitamin Support", "Joint Support Tablet", "Hydrocortisone Lotion", "Tab Brufen"):
             self.assertIsNone(P.non_medicine_rule(t), t)
         self.assertEqual(P.non_medicine_rule("Vitamin C Face Serum"), "non_medicine")
+
+    def test_medicated_words_and_brands_are_named_medicines(self):     # fix 3 (M1)
+        for t in ("Scalpe+ Expert Anti Dandruff Shampoo", "Ketocip 2% Shampoo from Cipla for Antifungal Infections", "Lice Shampoo",
+                  "Meditek Permitek C Anti Scabies Soap (75gm Each)", "Nizoral Shampoo", "KZ Soap", "Tetmosol Soap", "Medicated Soap",
+                  "Dermadew Acne Soap", "Mintop Hair Serum"):
+            with self.subTest(t=t):
+                self.assertTrue(P.names_medicated(t), t)
+        for t in ("Knee Brace", "Triclenz Hair Cleanser | Sulphate Free", "Cetaphil Gentle Skin Cleanser"):
+            self.assertFalse(P.names_medicated(t), t)
 
 
 # ------------------------------------------------------------------ 3 stem retry, 5 no wrong reads
@@ -290,7 +323,7 @@ class TestBar(Base):
     def test_name_fields_are_cut_too(self):
         out = self.check({"brand_name": "Orbitol Syrup | Sugar Free", "text": ""})
         self.assertEqual(out["resolved"][0]["status"], "resolved")
-        self.assertNotIn("|", json.dumps(out["resolved"]))
+        self.assertEqual([i["name"] for i in out["resolved"][0]["ingredients"]], ["paracetamol"])
 
     def test_bar_helpers(self):
         self.assertEqual(P.bar_cut("A B | c | d"), "A B")
@@ -358,10 +391,15 @@ class Real702(Real):
         self.assertNotIn("split_lines", out)
 
     def test_bar_titles_and_not_medicine(self):
+        # with the deployment env (DR) this title is a DR product (a cosmetic with excipient-like molecules); without it, not a medicine.
+        # Either way "Sulphate Free" is a claim: sulfate ion is never an ingredient of it (fix 3).
         out = self.ask("Triclenz Hair Cleanser | Sulphate Free")
-        self.assertEqual(out["resolved"], [])
         self.assertEqual(out["unresolved"], [])
-        self.assertEqual(len(out.get("not_medicine", [])), 1)
+        if out["resolved"]:
+            self.assertNotIn("sulfate ion", {i["name"] for i in out["resolved"][0]["ingredients"]})
+            self.assertEqual(out.get("not_medicine", []), [])
+        else:
+            self.assertEqual(len(out.get("not_medicine", [])), 1)
 
     # ---- 1 with real molecule names
     def test_client_catalogue_with_real_names(self):
@@ -390,6 +428,93 @@ class Real702(Real):
     def alerts_of(self, a, b):
         out = self.ask(a, b)
         return {(x["name_a"], x["name_b"]): x for x in out["alerts"]}, out
+
+    # ---- fix round 3 (refutation B1-B8, M1, M2)
+    def names_of(self, out, lid=None):
+        return {i["name"] for r in out["resolved"] if lid is None or r["line_id"] == lid for i in r["ingredients"]}
+
+    def test_b1_a_second_medicine_on_a_prefixed_title_is_not_covered(self):
+        out = self.ask("Shelcal 500 Warfarin 5 Tablet", "aspirin 75")
+        self.assertIn("warfarin", self.names_of(out, "L0"))
+        self.assertIn(("aspirin", "warfarin"), {tuple(sorted((a["name_a"], a["name_b"]))) for a in out["alerts"]})
+        self.assertTrue([u for u in out["unresolved"] if u["line_id"] == "L0"])
+        out = self.ask("Shelcal 500 Calcium Doxycycline 100 Tablet")
+        self.assertIn("doxycycline", self.names_of(out))
+        out = self.ask("Shelcal 500 Atorvastatin 10 Tablet", "clarithromycin 500")
+        self.assertIn("major", {a["grade"] for a in out["alerts"]})
+
+    def test_b1_the_prefix_read_keeps_the_written_form(self):           # m5
+        for text in ("Gelusil Mint Tablet", "Shelcal 500 Calcium+Vitamin D3 Tablet"):
+            out, r = self.one(text)
+            self.assertEqual(r["status"], "resolved")
+            self.assertEqual(r["form"], "tablet", text)
+
+    def test_b2_b3_a_tail_that_reads_by_stem_or_prefix_makes_a_list(self):
+        out = self.ask("Doxycycline 100 | Digene Antacid Antigas Gel")
+        self.assertTrue(out["unresolved"], out["resolved"])        # 7.0.1: the line is unresolved and visible; never doxycycline alone
+        out = self.ask("Clopilet 75 | Shelcal 500 Calcium+Vitamin D3 Tablet", "doxycycline 100")
+        self.assertIn("calcium", self.names_of(out, "L0") | {i["name"] for r in out["resolved"] for i in r["ingredients"]})
+        self.assertIn("moderate", {a["grade"] for a in out["alerts"]})
+
+    def test_b4_the_head_of_a_bar_title_is_read_first(self):
+        out = self.ask("Nizer Gel | For Quick Relief from Pain, Swelling & Inflammation")
+        # fix 4: the head (nimesulide) and the whole title (methyl salicylate + menthol) share no molecule: both readings, marked partly checked
+        self.assertEqual(self.names_of(out), {"nimesulide", "methyl salicylate", "menthol"})
+        self.assertTrue(any(u.get("reason") == "partly_checked" for u in out["unresolved"]))
+        out = self.ask("Electral - Z+ | ORS + Zinc Ready to Drink | Flavour Liquid Delicious Orange")
+        self.assertTrue({"glucose", "sodium chloride"} <= self.names_of(out), out["resolved"])
+
+    def test_fix4_two_readings_of_a_bar_title(self):
+        out = self.ask("Powergesic Plus Gel | For Pains, Sprains, Backache, Lumbago, Muscle Stiffness, Neck, Shoulder & Joint Pain")
+        n = self.names_of(out)
+        self.assertTrue({"diclofenac", "menthol", "methyl salicylate"} <= n and not {"acetaminophen", "chlorzoxazone"} & n, n)
+        out = self.ask("Supracal 2000 with Calcium, Vitamin D3, Methylcobalamin, Magnesium and Zinc | Tablet")
+        self.assertTrue({"calcitriol", "vitamin MK7"} <= self.names_of(out))
+        out = self.ask("Cetaphil Baby Daily Lotion | Nourishes Skin")
+        r = out["resolved"][0]
+        self.assertIs(r.get("partly_checked"), True)
+        self.assertIn("two readings of this product title were combined", json.dumps(out["unresolved"]))
+        out = self.ask("Movicol Paediatric Powder Sachet for Oral Solution | Eases Constipation")
+        self.assertTrue({"polyethylene glycol 3350", "sodium chloride", "sodium bicarbonate", "potassium chloride"} <= self.names_of(out))
+        self.assertTrue(any(u.get("reason") == "partly_checked" for u in out["unresolved"]))
+
+    def test_b8_a_partly_read_bar_title_keeps_its_read(self):
+        out = self.ask("Cremaffin Constipation Relief with Liquid Paraffin | Flavour Mint")
+        self.assertTrue(self.names_of(out), out)
+
+    def test_b5_the_dr_lookup_runs_on_a_stem_read(self):
+        out = self.ask("Tricium Active Tablet", "doxycycline 100")
+        self.assertIn("calcium phosphate", self.names_of(out, "L0"))
+        self.assertTrue(out["alerts"])
+
+    def test_b6_b7_a_stem_read_of_another_form_class_or_a_loose_read_is_refused(self):
+        for text in ("Hairbless Tablet with Biotin, Niacinamide, Minerals & Amino Acids", "A to Z NS Tablet"):
+            with self.subTest(text=text):
+                out = self.ask(text)
+                self.assertEqual(self.names_of(out), set(), text)
+                self.assertEqual([u["line_id"] for u in out["unresolved"]], ["L0"])
+        out = self.ask("Betadine Pow", "Tendocare Forte Tab", "Calcity Forte Tab", "Digene Mint Gel")
+        self.assertEqual(out["unresolved"], [], out["unresolved"])
+
+    def test_m1_a_named_medicine_is_never_not_medicine(self):
+        for text in ("Nizoral Shampoo", "KZ Soap", "Ketocip 2% Shampoo from Cipla for Antifungal Infections", "Scalpe+ Expert Anti Dandruff Shampoo",
+                     "Clindamycin Face Wash", "Mintop Hair Serum", "Tugain Hair Serum", "Melacare Night Cream", "Tetmosol Soap", "Lice Shampoo",
+                     "Meditek Permitek C Anti Scabies Soap (75gm Each)",
+                     "Mandisa Foaming Face Wash with Mandelic, Salicylic & Azelaic Acid | For Oily to Normal Skin"):
+            with self.subTest(text=text):
+                out = self.ask(text)
+                self.assertEqual(out.get("not_medicine", []), [], text)
+                self.assertTrue(out["unresolved"] or self.names_of(out), text)
+        for text in ("Knee Brace", "Solar D Kids Sunscreen SPF 50"):
+            self.assertEqual(len(self.ask(text).get("not_medicine", [])), 1, text)
+
+    def test_m2_an_inherited_iron_salt_mirrors_iron_exactly(self):
+        for partner in ("alendronate 70", "magaldrate", "calcium carbonate 500", "doxycycline 100"):   # (levothyroxine: the heirs have rows of their own)
+            ref = sorted((a["grade"], a["name_a"], a["name_b"]) for a in self.ask(partner, "iron")["alerts"])
+            for salt in ("ferrous bisglycinate", "heme iron polypeptide", "iron polymaltose complex", "ferrous ascorbate"):
+                with self.subTest(partner=partner, salt=salt):
+                    got = sorted(a["grade"] for a in self.ask(partner, salt)["alerts"])
+                    self.assertEqual(got, [x[0] for x in ref], (partner, salt))
 
     def test_every_oral_iron_salt_inherits_the_iron_rows(self):
         base, _ = self.alerts_of("doxycycline 100", "ferrous sulfate 200")

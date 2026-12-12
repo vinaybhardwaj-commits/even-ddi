@@ -135,6 +135,11 @@ class NameReader:
         """-> list of constituent-shaped dicts (source product_name). Longest phrase first; matched words are consumed."""
         w = light(name).split()
         used = [False] * len(w)
+        # 7.0.2 fix 3: a claim word ("Sulphate Free", "Paraben-Free", "Sugar Free") states what the product does NOT hold: the word before
+        # "free" is never an ingredient read from the name
+        for i in range(len(w) - 1):
+            if w[i + 1] == "free":
+                used[i] = used[i + 1] = True
         found, seen, spans = [], set(), []
         pot = parse_potency(name)
         homeo_ctx = pot != (None, None) or bool(re.search(r"\b(?:homoeo\w*|homeo\w*|dilution|mother tincture|globules|biochemic)\b", light(name)))
