@@ -323,3 +323,23 @@ def drop_flavour_ingredients(r, text):
         return r, [str(i.get("name")) for i in drop]
     except Exception:
         return r, []
+
+
+# ---------------------------------------------------------------- fix 6: the catalogue never removes what the checker read
+_EXC_WORD = re.compile(r"\b(water|aqua|aloe|flavou?r\w*|fragrance|parfum|perfume|colou?r\w*|paraffin|flaxseed|linseed|vaseline|petrolatum|base)\b", re.I)
+_EXC_FRUIT = re.compile(r"\b(orange|lemon|lime|mango|strawberry|grape|apple|pineapple|banana|cherry|raspberry|peach|fruit|citrus)\b.*\b(extract|juice|pulp|peel|oil|flavou?r)\b"
+                        r"|\b(extract|juice|pulp|peel|oil|flavou?r)\b.*\b(orange|lemon|lime|mango|strawberry|grape|apple|pineapple|banana|cherry|raspberry|peach|fruit|citrus)\b", re.I)
+
+
+def is_excipient(name):
+    """True for an excipient / flavour / base / cosmetic word: water, aloe, a flavour or fruit extract, a paraffin base, a fragrance, a colour,
+    or a name the KB triage classed excipient_or_base / cosmetic_only. A catalogue row never ADDS such a name to a line the checker read."""
+    from . import p702_excipients
+    n = " ".join(str(name or "").lower().split())
+    if not n:
+        return True
+    return n in p702_excipients.NAMES or bool(_EXC_WORD.search(n) or _EXC_FRUIT.search(n))
+
+
+def row_parts(ingredients):
+    return [p.strip() for p in str(ingredients or "").split("+") if p.strip()]
