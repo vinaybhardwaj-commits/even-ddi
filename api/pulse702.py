@@ -26,11 +26,13 @@ class CatalogueRefused(Exception):
 
 # ---------------------------------------------------------------- text helpers
 _BAR = re.compile(r"[|｜]")
+# fix 3 (m2): only a pack count is stripped ("10s", "(1 * 10)"), and a net weight or volume in gm/gms/ltr/l; a number followed by mg, g, mcg, ml, iu or
+# % is a STRENGTH and is never taken for a pack size ("Ceftriaxone 2g" is not "Ceftriaxone 1g")
 _PACK_TAIL = re.compile(
     r"(?:\s*[\(\[]\s*\d+\s*[*xX×]\s*\d+\s*[\)\]]"                               # (1 * 10)
     r"|\s+\d+\s*'?\s*s"                                                                # 10s, 15's
-    r"|\s+\d+(?:\.\d+)?\s*(?:ml|gm|gms|g|ltr|l)"                                        # 10ml, 55gm, 0.5ml
-    r"|\s+\d+(?:\.\d+)?(?:ml|gm|gms|g))\s*$", re.I)
+    r"|\s+\d+(?:\.\d+)?\s*(?:gm|gms|ltr)"                                              # 55gm
+    r"|\s+\d+(?:\.\d+)?(?:gm|gms|ltr))\s*$", re.I)
 
 
 def bar_cut(s):
@@ -67,7 +69,7 @@ class ClientCatalogue:
             if not key or kt not in ("code", "text"):
                 continue
             r = {k: (r.get(k) or "").strip() for k in COLUMNS}
-            r["key_type"], r["confidence"] = kt, (r["confidence"] or "high").lower()
+            r["key_type"], r["confidence"] = kt, (r["confidence"] or "low").lower()   # fix 3 (m1): a blank confidence is low, never high
             if r["kind"] not in KINDS:
                 continue
             (self.by_code if kt == "code" else self.by_text).setdefault(key if kt == "code" else norm_text(key), r)
@@ -135,6 +137,18 @@ _NM = [
 ]
 _SKIN_HAIR = re.compile(r"(?<![a-z])(?:skin|hair|face|facial|dark\s+spots?|brighten\w*|glow\w*|anti[\s-]?ageing|anti[\s-]?aging|"
                         r"wrinkle\w*|pigmentation|acne\s+scar\w*|under\s*eye)(?![a-z])", re.I)
+
+
+# fix 3 (M1): the name rule never applies to a text that names a medicine: a medicated word (anti-dandruff, antifungal, anti-scabies, lice, acne,
+# a % strength, "medicated"), or a medicated shop brand seen on the EMR list (a short list; it grows with evidence)
+MEDICATED = re.compile(r"(?<![a-z])(?:anti[\s-]?dandruff|dandruff|anti[\s-]?fungal|anti[\s-]?scabies|scabies|lice|acne|medicated)(?![a-z])|\d\s*%", re.I)
+MEDICATED_BRANDS = frozenset(("nizoral", "kz", "mintop", "tugain", "melacare", "tetmosol", "scalpe", "ketocip", "ketomac", "permitek"))
+
+
+def names_medicated(text):
+    """True when the text holds a medicated word or the name of a medicated brand."""
+    t = bar_cut(text) if isinstance(text, str) else ""
+    return bool(MEDICATED.search(t)) or bool(set(re.findall(r"[a-z0-9]+", t.lower())) & MEDICATED_BRANDS)
 
 
 def non_medicine_rule(text):

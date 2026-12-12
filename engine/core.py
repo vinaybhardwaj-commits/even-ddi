@@ -57,11 +57,11 @@ _VKA_SOURCE, _VKA_HEIR = "warfarin", "acenocoumarol"
 # fluconazole, amiodarone ... "equals the warfarin grade"). False: every own row stays (the brief's literal "keep it"): 44 pairs less.
 VKA_RAISE_OWN_ROWS = True
 _VKA_ORDER = {"contraindicated": 0, "major": 1, "moderate": 2, "minor": 3, "insufficient": 4, "none": 5}
-# 7.0.2 (change 7): every oral iron salt inherits the rows of `iron` and `ferrous sulfate` wherever it has none of its own, at the
-# same grade (the more severe where the two sources differ). Done in code; the table pack is frozen. Heirs are named by their table
-# name; a name the table does not hold is skipped.
+# 7.0.2 (change 7): every oral iron salt inherits the rows of `iron` wherever it has none of its own: the same rows, the same grade and
+# (7.0.2 fix 3) the same display cap as iron's. Never the more severe of iron and ferrous sulfate. Done in code; the table pack is
+# frozen. Heirs are named by their table name; a name the table does not hold is skipped.
 IRON_CLASS_NOTE = "applied from iron (same class, oral iron salt)"
-_IRON_SOURCES = ("iron", "ferrous sulfate")
+_IRON_SOURCES = ("iron",)
 _IRON_HEIRS = ("ferrous fumarate", "ferrous gluconate", "ferrous ascorbate", "ferrous bisglycinate", "ferric pyrophosphate",
                "iron carbonyl", "iron succinyl milk protein complex", "fe heme polypeptide", "ferrous lactate",
                "ferrous asparto glycinate", "polysaccharide iron complex")
@@ -842,11 +842,12 @@ class Engine:
 
     def _inherit_iron(self):
         """7.0.2: each oral iron salt (_IRON_HEIRS) takes, for every partner where the table holds no row of its own, the row of
-        `iron` or `ferrous sulfate` (the more severe when both have one), same grade, action text and evidence. A row of its own is
-        always kept, an explicit 'none' too. -> {pair key: partner mol_id}."""
+        `iron`, same grade, action text and evidence, and (fix 3) the same display cap: a pair that is capped for iron is capped
+        for the heir (self.iron_capped). A row of its own is always kept, an explicit 'none' too. -> {pair key: partner mol_id}."""
         by_name = {n.strip().lower(): m for m, n in self.mol_names.items()}
         srcs = [by_name[n] for n in _IRON_SOURCES if n in by_name]
         out = {}
+        self.iron_capped = set()
         if not srcs:
             return out
         for hn in _IRON_HEIRS:
@@ -874,6 +875,8 @@ class Engine:
                 nr["name_a"], nr["name_b"] = self.mol_names.get(nk[0], ""), self.mol_names.get(nk[1], "")
                 self._pairs[nk] = nr
                 out[nk] = partner
+                if ((partner, srcs[0]) if partner < srcs[0] else (srcs[0], partner)) in caps.ABSORPTION_PAIRS:
+                    self.iron_capped.add(nk)
         return out
 
     def _resolve_spec(self, spec, mols, ctx="", allow_any=False, strict=True):
@@ -1526,7 +1529,7 @@ class Engine:
         if a["grade"] not in caps.ABOVE_MINOR:
             return a
         k = (a["mol_a"], a["mol_b"])
-        if k in caps.ABSORPTION_PAIRS:
+        if k in caps.ABSORPTION_PAIRS or k in self.iron_capped:
             return caps.apply(a, "absorption")
         if not (a["line_a"] in topical or a["line_b"] in topical) or (k, a["line_a"], a["line_b"]) in kept:
             return a

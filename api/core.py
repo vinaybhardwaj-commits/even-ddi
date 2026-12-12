@@ -763,8 +763,7 @@ class Service:
                     cache = self.__dict__.setdefault("_p702_tail", {})
                     listed = cache.get(t)
                     if listed is None:
-                        rr = self.resolver.resolve(t)       # (self is None only where a test calls parse alone: then every title is cut)
-                        listed = rr.get("status") == "resolved" and bool(rr.get("ingredients"))
+                        listed = self._p702_tail_reads(t)       # (self is None only where a test calls parse alone: then every title is cut)
                         if len(cache) > 20000:
                             cache.clear()
                         cache[t] = listed
@@ -772,16 +771,57 @@ class Service:
                     listed = False
                 if listed:
                     break
+            if not listed:
+                head = p702.bar_cut(v)
+                try:
+                    # fix 3 (B8): a head that does not read as one product but is itself a list ("Cremaffin ... with Liquid Paraffin")
+                    # is split as in 7.0.1, so the part that reads is not lost
+                    cache = self.__dict__.setdefault("_p702_headl", {})
+                    hl = cache.get(head)
+                    if hl is None:
+                        hl = (not self._p702_tail_reads(head, split=False)) and self._p702_tail_reads(head)
+                        cache[head] = hl
+                    listed = bool(hl)
+                except Exception:
+                    listed = False
             if listed:
                 continue
             rec["bar_title"] = True
             rec.setdefault("bar_head", {})[k] = p702.bar_cut(v)
 
+    def _p702_tail_reads(self, t, split=True):
+        """fix 3 (B2, B3): True when the text after a "|" reads as a medicine through the FULL line pipeline: the base resolver, the DR line
+        lookup, the stem retry and the brand-prefix rule. Then the line is a list of medicines, not a shop title with a claim."""
+        it = {"line_id": "_tail", "text": t, "code": "", "form": None, "route": None, "dose": None, "daily_dose": None, "dose_unit": None,
+              "status": None, "start": None, "stop": None, "prn": None, "release": None}
+        items, used = [], {"_tail"}
+
+        def read(x):
+            return x.get("status") == "resolved" and bool(x.get("ingredients"))
+        r = dict(self.resolver.resolve(t))
+        if read(r):
+            return True
+        if self.drc is not None:
+            if read(self._dr_line(it, r, items, used)):
+                return True
+        if read(self._p702_stem(it, r, items, used)):
+            return True
+        for pre, rest in p702.prefix_candidates(t):
+            rr = dict(self.resolver.resolve(pre))
+            if read(rr) and not rr.get("unchecked_parts") and p702.rest_covered(rest, [i.get("name") for i in rr["ingredients"]]):
+                return True
+        fn = getattr(self.resolver, "split_medicines", None)       # the text is itself a list ("ORS + Zinc Ready to Drink"): one part that reads makes it a list
+        if split and fn is not None and _SPLIT_HINT.search(t):
+            parts = fn(t, _catalog_combinations())
+            if parts and any(p["ok"] for p in parts):
+                return True
+        return False
+
     def _p702_whole(self, it, text):
         """True when a title that would be split ("Shelcal 500 Calcium+Vitamin D3 Tablet") does not read whole, but its brand prefix
         ("Shelcal 500") reads and every other word only describes that brand (its own ingredients, a vitamin letter, a form or a pack word)."""
         try:
-            if (it.get("code") or "").strip():
+            if (it.get("code") or "").strip() or (p702.has_bar(text) and not it.get("bar_title")):
                 return False
             whole = dict(self.resolver.resolve(text))
             if whole.get("status") == "resolved" and not all(i.get("match") in self._P702_WEAK for i in whole.get("ingredients") or ()):
@@ -805,17 +845,36 @@ class Service:
             ings = r.get("ingredients") or []
             if len(ings) < 2 or not all(i.get("match") in self._P702_WEAK for i in ings) or not self._base_would_split(it, r):
                 return r
+            if p702.has_bar(it.get("text")) and not it.get("bar_title"):
+                return r             # fix 3 (B3): a "|" line that is a list of medicines is never cut to a brand prefix
             for pre, rest in p702.prefix_candidates(it.get("text") or ""):
                 rr = dict(self.resolver.resolve(pre, code=None, form=it.get("form"), route=it.get("route")))
                 if rr.get("status") == "resolved" and rr.get("ingredients") and not rr.get("unchecked_parts") \
                         and not all(i.get("match") in self._P702_WEAK for i in rr["ingredients"]) \
-                        and p702.rest_covered(rest, [i.get("name") for i in rr["ingredients"]] + [i.get("name") for i in ings]):
+                        and p702.rest_covered(rest, [i.get("name") for i in rr["ingredients"]]):
+                    # fix 3 (B1): the rest of the title is checked against the PREFIX's own ingredients only; a molecule that is written on
+                    # the rest of the line ("Shelcal 500 Warfarin 5 Tablet") never covers itself
                     rr["input"] = r.get("input") or it.get("text")
                     rr["stem_retry"] = {"read_as": pre, "dropped": list(rest)}
+                    self._p702_keep_form(rr, it, rest)
                     return rr
         except Exception:
             pass
         return r
+
+    @staticmethod
+    def _p702_keep_form(rr, it, rest):
+        """fix 3 (m5): a form word written on the dropped part of the title ("... Tablet", "Gelusil Mint Tablet") stays the line's form."""
+        try:
+            if (it.get("form") or "").strip() or rr.get("form"):
+                return
+            for w in rest:
+                for x in re.findall(r"[a-z]+", str(w).lower()):
+                    if x in p702.FORM_CANON:
+                        rr["form"], rr["form_source"] = p702.FORM_CANON[x], "line_word"
+                        return
+        except Exception:
+            pass
 
     def _p702_catalogue(self, it):
         """The client catalogue's reading of a line: ('read', r) | ('not_medicine', entry) | None (no row, or the row's ingredients do not read:
@@ -825,6 +884,11 @@ class Service:
             return None
         shown = it.get("text") or (it.get("brand_name") or "").strip() or (it.get("code") or "")
         if row["kind"] == "non_medicine":
+            if row["confidence"] != "high":
+                # fix 3 (M3): a low-confidence non_medicine row never hides a line: the line stays unresolved and visible, with the flag
+                return "low_non_medicine", {"input": shown, "status": "unresolved", "ingredients": [], "form": None, "route": None, "form_source": "none",
+                                            "unresolved_reason": "no_match", "candidate_sets": [], "client_catalogue_low_confidence": True,
+                                            "client_catalogue": {k: row[k] for k in ("kind", "source", "evidence", "confidence")}}
             return "not_medicine", {"line_id": it["line_id"], "text": shown, "kind": "non_medicine", "basis": p702.MATCH}
         ing = row["ingredients"].strip()
         if not ing:
@@ -853,8 +917,8 @@ class Service:
         if r.get("status") == "resolved" or r.get("unresolved_reason") != "no_match":
             return r
         src = (it.get("brand_name") or "").strip() or (it.get("text") or "").strip()
-        if not src:
-            return r
+        if not src or (p702.has_bar(src) and not it.get("bar_title")):
+            return r                         # (a line with a "|" that reads as a list of medicines is never cut to its first words)
         named = any((it.get(k) or "").strip() for k in _NAME_FIELDS)
         cache = self.__dict__.setdefault("_p702_stemc", {})
         ck = (src, (it.get("form") or ""), (it.get("route") or ""), named)
@@ -872,9 +936,20 @@ class Service:
                 continue
             read = rr.get("status") == "resolved" and bool(rr.get("ingredients"))
             it2 = None
-            if not read and self.drc is not None:
+            nsets = len(rr.get("candidate_sets") or [])
+            if self.drc is not None:
                 it2 = {k: v for k, v in it.items() if k not in _NAME_FIELDS and k not in ("code", "uid", "drug_code")}
                 it2.update(text=cand, form=form)
+            if read:
+                # fix 3 (B6, B7): a stem read is accepted only from a brand, an alias or a DR product match, never from a loose word match,
+                # and never when the product's own forms are of another class than the form written on the line (a lotion for a tablet)
+                if not all(i.get("match") in self._P702_STEM_OK for i in rr["ingredients"]):
+                    continue
+                if self._p702_class_conflict(cand, (it.get("form") or "") or sform or ""):
+                    continue
+                if it2 is not None:
+                    rr = self._dr_line(it2, rr, items, used)      # fix 3 (B5): the DR line lookup runs on every stem read, as on the main path
+            elif self.drc is not None:
                 try:
                     rec, _why = self.drc.match(cand, form)
                 except Exception:
@@ -883,11 +958,11 @@ class Service:
                     if dv and rr.get("unresolved_reason") == "ambiguous":
                         return dict(r, unresolved_reason="ambiguous_product", stem_retry={"tried": cand, "variant_words": list(dv)})
                     continue
-            elif not read:
+            else:
                 if dv and rr.get("unresolved_reason") == "ambiguous":
                     return dict(r, unresolved_reason="ambiguous_product", stem_retry={"tried": cand, "variant_words": list(dv)})
                 continue
-            if dv and (any(v not in p702.NON_ADDING for v in dv) or len(rr.get("candidate_sets") or []) > 1):
+            if dv and (any(v not in p702.NON_ADDING for v in dv) or nsets > 1):
                 return dict(r, unresolved_reason="ambiguous_product", stem_retry={"tried": cand, "variant_words": list(dv)})
             if fform and sform in p702.CONFLICT_FORMS and self._p702_form_conflict(cand, sform):
                 return dict(r, unresolved_reason="ambiguous_product", stem_retry={"tried": cand, "form_word": sform})
@@ -909,6 +984,40 @@ class Service:
         cache[ck] = -1
         return r
 
+    _P702_STEM_OK = frozenset(("brand", "brand_name", "formulary_code", "combination", "exact_alias", "exact", "dr_constituent"))
+    _FORM_CODE = {"tablet": "tab", "capsule": "cap", "syrup": "liq", "suspension": "liq", "injection": "inj", "gel": "gel", "cream": "cream",
+                  "ointment": "oint", "powder": "powder", "sachet": "powder", "drops": "drops", "spray": "spray", "lotion": "lotion",
+                  "gargle": "gargle", "lozenge": "lozenge"}
+    _FORM_KLASS = {"tab": "S", "cap": "S", "lozenge": "S", "liq": "L", "drops": "L", "powder": "L", "gargle": "L", "inj": "I",
+                   "gel": "T", "cream": "T", "oint": "T", "lotion": "T", "spray": "T", "soap": "T", "shampoo": "T", "wash": "T", "serum": "T",
+                   "liniment": "T", "paint": "T", "patch": "T", "inhaler": "H", "neb": "H"}
+
+    def _p702_class_conflict(self, cand, written):
+        """fix 3 (B6, B7): True when the brand's own products on record are all of a form class (oral solid, liquid, topical, injectable,
+        inhaled) that cannot hold the form written on the line. A liquid may be oral or topical, so L and T are compatible. Unknown -> False."""
+        try:
+            w = [x for x in re.findall(r"[a-z]+", str(written).lower()) if p702.FORM_CANON.get(x)]
+            if not w:
+                return False
+            kw = self._FORM_KLASS.get(self._FORM_CODE.get(p702.FORM_CANON[w[-1]]))
+            if kw is None:
+                return False
+            from resolver.brandform import Line, _key
+            from resolver import normalise as N
+            idx = self.resolver._bf_index()
+            words = Line(N.fold(cand), cut=False).words
+            rows = ()
+            for n in range(len(words), 0, -1):         # the longest start of the text that is a brand on record ("Hairbless with Biotin ..." -> "hairbless")
+                rows = idx.get(_key(words[:n]), ())
+                if rows:
+                    break
+            ks = {self._FORM_KLASS.get(x[1]) for x in rows if x[1]} - {None}
+            if not ks or kw in ks:
+                return False
+            return not (kw in ("L", "T") and bool(ks & {"L", "T"}))
+        except Exception:
+            return False
+
     def _p702_form_conflict(self, cand, sform):
         """True when the brand has products on record and none of them is of the form the line states (a gargle of a syrup brand)."""
         try:
@@ -922,19 +1031,51 @@ class Service:
         except Exception:
             return False
 
+    _P702_NOISE = frozenset(("water", "air", "silicon", "aloe", "sulphate", "sulfate"))
+
+    def _p702_names_medicine(self, text):
+        """fix 3 (M1): True when the text names a medicine, so the name rule (cosmetic, device) never hides the line: a medicated word or
+        brand (anti-dandruff, antifungal, lice, acne, a % strength ...), or a word that is exactly a table molecule name or alias that holds
+        table rows ("Clindamycin Face Wash", "... Salicylic & Azelaic Acid"). A word that states what the product lacks ("Sulphate Free") does not."""
+        try:
+            if p702.names_medicated(text):
+                return True
+            t = p702.bar_cut(text) if isinstance(text, str) else ""
+            low = t.lower()
+            cache = self.__dict__.setdefault("_p702_molword", {})
+            for w in set(re.findall(r"[a-z][a-z0-9]{3,}", low)):
+                if w in self._P702_NOISE or re.search(r"(?<![a-z])" + w + r"[\s-]+free(?![a-z])", low):
+                    continue
+                hit = cache.get(w)
+                if hit is None:
+                    rr = self.resolver.resolve(w)
+                    hit = rr.get("status") == "resolved" and bool(rr.get("ingredients")) and all(
+                        i.get("match") in ("exact_alias", "exact", "confirmed_fix") and i.get("has_pairs") for i in rr["ingredients"])
+                    cache[w] = hit
+                if hit:
+                    return True
+        except Exception:
+            return True
+        return False
+
     def _p702_line(self, req, it0, items, dr_used):
         """One line -> ("not_medicine", entry) | ("read", r, from_catalogue, named, it_used). The client catalogue first, then the existing tiers,
-        then the stem retry, the flavour rule and the name rule for a line nothing read. A shop title with a "|" is read whole first (7.0.1
-        read some of them as a Data Requisite product name); only when the whole title does not read is the text before the "|" read."""
+        then the stem retry, the flavour rule and the name rule for a line nothing read. A shop title with a "|" is read by the text before
+        the "|" first; only when that head does not read is the whole title read (7.0.1 read some of them as a Data Requisite product name)."""
         tries = [it0]
         if it0.get("bar_head"):
-            tries.append(dict(it0, **it0["bar_head"]))
+            # fix 3 (B4, B8): the text before the first "|" is read FIRST; the whole title only when the head is unread, so the whole-title
+            # reading never drops an ingredient the head reads, and a title 7.0.1 read partly is still read partly
+            tries = [dict(it0, **it0["bar_head"]), it0]
+        head_r, mark = None, [len(items), len(items)]
         for n, it in enumerate(tries):
             last = n == len(tries) - 1
             named = any((it.get(k) or "").strip() for k in _NAME_FIELDS)
             cat_r = None
             if self.client_cat is not None:  # 7.0.2: the client catalogue is read before the existing tiers
                 cat = self._p702_catalogue(it)
+                if cat is not None and cat[0] == "low_non_medicine":
+                    return "read", dict(cat[1]), False, named
                 if cat is not None and cat[0] == "not_medicine":
                     return "not_medicine", dict(cat[1], line_id=it0["line_id"], text=it0.get("text") or (it0.get("brand_name") or "").strip() or (it0.get("code") or ""))
                 cat_r = cat[1] if cat is not None else None
@@ -962,8 +1103,23 @@ class Service:
                 if _fl:
                     r["flavour_words_not_read"] = _fl
             if r.get("status") == "resolved" and r.get("ingredients"):
+                if head_r is None and len(tries) == 2 and n == 0:
+                    head_r, mark[1] = (r, named), len(items)          # the head reads: the whole title is read too, and wins only if it holds every molecule the head reads
+                    continue
+                if head_r is not None:
+                    mh = {int(i["mol_id"]) for i in head_r[0]["ingredients"]}
+                    if not mh <= {int(i["mol_id"]) for i in r["ingredients"]}:
+                        r, named = head_r
+                        del items[mark[1]:]          # the whole title's constituent lines are dropped with its read
+                    else:
+                        del items[mark[0]:mark[1]]   # the head's are
                 break
-            if last and cat_r is None and p702.non_medicine_rule(it.get("text") or it.get("brand_name") or it.get("generic_name")) and not r.get("dr"):
+            if head_r is not None:
+                r, named = head_r
+                del items[mark[1]:]
+                break
+            if last and cat_r is None and p702.non_medicine_rule(it.get("text") or it.get("brand_name") or it.get("generic_name")) and not r.get("dr") \
+                    and not self._p702_names_medicine(it.get("text") or it.get("brand_name") or it.get("generic_name")):
                 return "not_medicine", {"line_id": it0["line_id"], "text": it0.get("text") or (it0.get("brand_name") or "").strip(),
                                         "kind": "non_medicine", "basis": "name_rule"}
         return "read", r, cat_r is not None, named
@@ -1244,6 +1400,10 @@ class Service:
                     skipped.add(it["line_id"])
                     continue
                 r, cat_r, named = got[1:]
+                # fix 3: _p702_line answers a bool (from the client catalogue); the checks below test `cat_r is None`. Without this the
+                # several-medicines and name-field-split rules never ran on any line in 7.0.2 (a line of loose reads lost its flag and the
+                # pairs among its molecules).
+                cat_r = r if cat_r else None
                 r["line_id"] = it["line_id"]
                 if it.get("split_from"):
                     r["split_from"] = it["split_from"]
@@ -1307,6 +1467,7 @@ class Service:
                     names = [(it.get(k) or "").split(" | ", 1)[0] for k in _NAME_FIELDS] if named else []
                     unresolved.append({"line_id": it["line_id"], "text": shown or (it["code"] or ""),
                                        "reason": reason,
+                                       **({"client_catalogue_low_confidence": True} if r.get("client_catalogue_low_confidence") else {}),
                                        "did_you_mean": self._did_you_mean(r, reason, names, lookups)})
                     # the log takes the name strings the resolver read, never a code: with a name field sent, those are
                     # the name fields (text is not read then)
