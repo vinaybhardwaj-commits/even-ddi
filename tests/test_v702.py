@@ -444,7 +444,7 @@ class Real702(Real):
                     out[x] = o
         return out
 
-    def _names(self, o):
+    def _onames(self, o):
         return {i["name"] for r in o["resolved"] for i in r["ingredients"]}
 
     def test_fix6_a_low_row_never_removes_what_the_checker_read(self):                       # R1, R2, R3
@@ -453,10 +453,10 @@ class Real702(Real):
                 row("Livogen-Z Iron, Folic Acid & Zinc Captab", "ferrous fumarate", "low", "supplement"),
                 row("Ryzodeg Flex Touch Pen", "insulin aspart, human", "low")]
         out = self._cat_ask(rows, *[r[1] for r in rows])
-        self.assertTrue({"amlodipine", "atenolol"} <= self._names(out["Amlopress AT"]))
-        self.assertIn("furosemide", self._names(out["Lasilactone 50mg tab"]))
-        self.assertTrue({"iron", "zinc", "folic acid"} <= self._names(out["Livogen-Z Iron, Folic Acid & Zinc Captab"]))
-        self.assertIn("insulin degludec", self._names(out["Ryzodeg Flex Touch Pen"]))
+        self.assertTrue({"amlodipine", "atenolol"} <= self._onames(out["Amlopress AT"]))
+        self.assertIn("furosemide", self._onames(out["Lasilactone 50mg tab"]))
+        self.assertTrue({"iron", "zinc", "folic acid"} <= self._onames(out["Livogen-Z Iron, Folic Acid & Zinc Captab"]))
+        self.assertIn("insulin degludec", self._onames(out["Ryzodeg Flex Touch Pen"]))
         for o in out.values():
             self.assertEqual(o.get("not_medicine", []), [])
             self.assertFalse(any(i["match"] == "client_catalogue_add" for r in o["resolved"] for i in r["ingredients"]))   # LOW adds nothing
@@ -467,16 +467,16 @@ class Real702(Real):
                 row("Powergesic Plus Gel", "diclofenac + flaxseed extract + menthol + methyl salicylate", "high"),
                 row("Neurobion Forte Tab", "thiamine + vitamin B6 + vitamin B12", "high", "supplement")]
         out = self._cat_ask(rows, *[r[1] for r in rows])
-        n = self._names(out["Limcee Chewable Tablet Orange"])
+        n = self._onames(out["Limcee Chewable Tablet Orange"])
         self.assertIn("ascorbic acid", n)
         self.assertFalse([x for x in n if "orange" in x])
         o = out["Powergesic Plus Gel"]
-        self.assertTrue({"menthol", "methyl salicylate"} <= self._names(o))
+        self.assertTrue({"menthol", "methyl salicylate"} <= self._onames(o))
         self.assertTrue({"menthol", "methyl salicylate"} <= {i["name"] for r in o["resolved"] for i in r["ingredients"] if i["match"] == "client_catalogue_add"})
-        self.assertNotIn("flaxseed extract", self._names(o))
+        self.assertNotIn("flaxseed extract", self._onames(o))
         o = out["Neurobion Forte Tab"]
         self.assertEqual(o["unresolved"], [])
-        self.assertTrue({"thiamine", "vitamin B6", "vitamin B12"} <= self._names(o))
+        self.assertTrue({"thiamine", "vitamin B6", "vitamin B12"} <= self._onames(o))
         mols = [i["mol_id"] for r in o["resolved"] for i in r["ingredients"]]
         self.assertEqual(len(mols), len(set(mols)))
 
@@ -486,9 +486,9 @@ class Real702(Real):
         calc = "Calcium Carbonate+Cholecalciferol(Vit D3) Tablet 500mg+250iu Shelcal 500mg Tab(Bottle)"
         out = self._cat_ask([row(moiz), row(calc), row("Glowy Sun Gel SPF 50")], moiz, calc, "Glowy Sun Gel SPF 50")
         self.assertEqual(out[moiz].get("not_medicine", []), [])
-        self.assertTrue({"mometasone", "fusidic acid"} <= self._names(out[moiz]))
+        self.assertTrue({"mometasone", "fusidic acid"} <= self._onames(out[moiz]))
         self.assertEqual(out[calc].get("not_medicine", []), [])
-        self.assertIn("calcium carbonate", self._names(out[calc]))
+        self.assertIn("calcium carbonate", self._onames(out[calc]))
         self.assertEqual(len(out["Glowy Sun Gel SPF 50"].get("not_medicine", [])), 1)           # nothing read: the row applies
 
     def test_fix6b_a_non_medicine_row_never_labels_a_medicated_title(self):
@@ -505,7 +505,7 @@ class Real702(Real):
             self.assertTrue(out[t]["unresolved"], t)
         self.assertEqual(len(out["Glowy Sun Gel SPF 50"].get("not_medicine", [])), 1)
         a = out["Actame Face Wash | For Acne Prone Skin"]
-        self.assertTrue({"salicylic acid", "triclosan"} <= self._names(a))
+        self.assertTrue({"salicylic acid", "triclosan"} <= self._onames(a))
 
     # ---- 7 iron
     def alerts_of(self, a, b):
