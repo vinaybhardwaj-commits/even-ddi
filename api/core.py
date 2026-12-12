@@ -374,7 +374,18 @@ def _count_table(table_dir):
 
 _P702_FORM_WORD = re.compile(r"(?<![a-z])(?:tablets?|tabs?|capsules?|caps?|syrups?|suspensions?|liquids?|oral solutions?|solutions?|drops?|sachets?|"
                              r"granules?|powders?|kits?|injections?|inj|strips?|lozenges?|gummies|gummy|chewables?|softgels?|effervescent|"
-                             r"inhalers?|respules?)(?![a-z])", re.I)
+                             r"inhalers?|respules?|syp|syr|susp|oral\s+sprays?|oral\s+drops?)(?![a-z])", re.I)
+# fix 10 (M4): the checker's own parsed form counts as a dose-form word too (a line it parses as syrup / tablet ... is never labelled by a non_medicine row)
+_P702_PARSED_FORMS = frozenset({"syrup", "suspension", "tablet", "capsule", "caplet", "solution", "drops", "injection", "inhaler", "sachet", "elixir"})
+
+
+def _p702_has_dose_form(txt):
+    if not txt:
+        return False
+    if _P702_FORM_WORD.search(txt):
+        return True
+    from resolver.normalise import FORM_TOKENS
+    return any(FORM_TOKENS.get(w) in _P702_PARSED_FORMS for w in re.findall(r"[a-z]+", txt.lower()))
 
 
 class Service:
@@ -1377,7 +1388,7 @@ class Service:
                     # fix 6B: a non_medicine row never labels a title that carries a medicated word or a checker substance name (head or whole)
                     txt = it0.get("text") or it0.get("brand_name") or it.get("text") or ""
                     # fix 8 (B2): and never a title with an oral or dose-form word (such a line stays unresolved)
-                    if _P702_FORM_WORD.search(txt) or _P702_FORM_WORD.search(it.get("text") or it.get("brand_name") or ""):
+                    if _p702_has_dose_form(txt) or _p702_has_dose_form(it.get("text") or it.get("brand_name") or ""):
                         pass
                     elif not (self._p702_names_medicine(txt, False) or self._p702_names_medicine(it.get("text") or it.get("brand_name") or "", False)):
                         nm_hit = cat[1]

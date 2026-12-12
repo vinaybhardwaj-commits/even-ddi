@@ -777,5 +777,53 @@ class Real702(Real):
                             self.assertTrue(want <= self._onames(got), (want, self._onames(got), got.get("unresolved")))
 
 
+    # ---- fix 10: refutation round 5 minors (M1 tocopherol heirs, M2 inherited grades, M3 one alert per substance family, M4 form words, M7 uid+text)
+    def _pairs_of(self, *lines):
+        out = self.ask(*lines)
+        return {tuple(sorted((x["name_a"], x["name_b"]))): x for x in out["alerts"]}, out
+
+    def test_fix10_m1_tocopherol_inherits_the_vitamin_e_rows(self):
+        ref, _ = self._pairs_of("vitamin E 400", "warfarin 5")
+        self.assertEqual([x["grade"] for x in ref.values()], ["moderate"])
+        for t in ("tocopherol 400", "alpha tocopherol 400", "Evion 600 capsule"):
+            with self.subTest(t=t):
+                al, out = self._pairs_of(t, "warfarin 5")
+                self.assertEqual([x["grade"] for x in al.values()], ["moderate"], out["alerts"])
+
+    def test_fix10_m2_an_inherited_pair_is_never_contraindicated(self):
+        al, out = self._pairs_of("calcium carbonate 500 mg", "ceftriaxone 1 g")
+        self.assertEqual(al, {}, out["alerts"])        # IV-only calcium row is not inherited by an oral salt
+        for salt in ("calcium glycerophosphate", "calcium orotate"):
+            al, out = self._pairs_of(salt + " 500 mg", "digoxin 0.25")
+            self.assertTrue([x["grade"] for x in al.values()] == ["moderate"], (salt, out["alerts"]))
+        al, out = self._pairs_of("calcium 500 mg", "digoxin 0.25")        # the source calcium's own row is untouched
+        self.assertEqual([x["grade"] for x in al.values()], ["contraindicated"], out["alerts"])
+        al, out = self._pairs_of("calcium carbonate 500 mg", "digoxin 0.25")   # the salt's own row
+        self.assertEqual([x["grade"] for x in al.values()], ["moderate"], out["alerts"])
+
+    def test_fix10_m3_one_substance_family_alerts_a_partner_once(self):
+        out = self.ask("Shelcal CT Tablet", "levothyroxine 50")
+        pairs = [(x["name_a"], x["name_b"]) for x in out["alerts"] if "levothyroxine" in (x["name_a"], x["name_b"])]
+        self.assertEqual(len(pairs), 1, out["alerts"])
+        self.assertIn("calcium carbonate", pairs[0])      # the more specific name
+
+    def test_fix10_m4_a_non_medicine_row_never_labels_a_line_with_a_dose_form_word(self):
+        nm = lambda t: ("text", t, "non_medicine", "", "", "", "u", "e", "high")
+        bad = ["Zorbex Syp 100ml", "Zorbex Susp 100ml", "Zorbex Oral Spray", "Zorbex Oral Drops", "Zorbex Sachet", "Zorbex Sachets 10s"]
+        out = self._cat_ask([nm(t) for t in bad] + [nm("Glowy Sun Gel SPF 50")], *(bad + ["Glowy Sun Gel SPF 50"]))
+        for t in bad:
+            self.assertEqual(out[t].get("not_medicine", []), [], t)
+        self.assertEqual(len(out["Glowy Sun Gel SPF 50"].get("not_medicine", [])), 1)
+
+    def test_fix10_m7_uid_with_text_reads_at_least_the_text_alone(self):
+        for uid, x in (("kB3HSfTKGuhMbqD5RS76", "Electral - Z+ | ORS + Zinc Ready to Drink | Flavour Liquid Delicious Orange"),
+                       ("VaU1oK0qSSK2WX0B98IJ", "Folvite MB Capsule with Folic Acid, Methylcobalamin & Pyridoxine")):
+            with self.subTest(text=x):
+                base = self.c.check_status({"items": [{"text": x}], "options": {"v6": True}})[1]
+                got = self.c.check_status({"items": [{"uid": uid, "text": x}], "options": {"v6": True}})[1]
+                self.assertTrue(self._onames(base))
+                self.assertTrue(self._onames(base) <= self._onames(got), (self._onames(base), self._onames(got)))
+
+
 if __name__ == "__main__":
     unittest.main()

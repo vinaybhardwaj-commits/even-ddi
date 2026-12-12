@@ -70,6 +70,15 @@ CALCIUM_CLASS_NOTE = "applied from calcium (same class, calcium salt)"
 _CALCIUM_SOURCES = ("calcium",)
 _CALCIUM_HEIRS = ("calcium carbonate", "calcium citrate", "calcium citrate malate", "calcium gluconate", "calcium lactate",
                   "calcium phosphate", "calcium acetate", "calcium glycerophosphate", "calcium orotate", "calcium aspartate")
+# 7.0.2 fix 10 (M2a/M2b): an INHERITED pair is never contraindicated (capped at major: hard stops only by a V-signed row or the salt's own row); a calcium
+# salt does not inherit the row of an IV-only partner (ceftriaxone: the precipitation is IV calcium only) and takes digoxin at most moderate.
+INHERIT_GRADE_CEILING = "major"
+_CALCIUM_NOT_INHERITED = ("ceftriaxone",)
+_CALCIUM_PARTNER_CEILING = {"digoxin": "moderate"}
+# fix 10 (M1): tocopherol and alpha tocopherol inherit the vitamin E rows (same grade, never above vitamin E's).
+VITE_CLASS_NOTE = "applied from vitamin E (same substance family, tocopherol)"
+_VITE_SOURCES = ("vitamin e",)
+_VITE_HEIRS = ("tocopherol", "alpha tocopherol")
 LOCAL_KINDS = ("skin", "eye", "ear", "nose", "mouth_throat", "vaginal", "wound")  # closed
 LOCAL_ROUTES = frozenset(LOCAL_KINDS)
 UNKNOWN = "unknown"
@@ -807,6 +816,14 @@ class Engine:
         self.calcium_inherited = self._inherit_iron(_CALCIUM_SOURCES, _CALCIUM_HEIRS, "calcium_capped")
         # a calcium salt now holds the calcium rows: the iron salts take the iron row of a calcium salt where they have none (second pass)
         self.iron_inherited.update(self._inherit_iron())
+        self.vite_inherited = self._inherit_iron(_VITE_SOURCES, _VITE_HEIRS, "vite_capped")
+        by_nm = {n.strip().lower(): m for m, n in self.mol_names.items()}
+        self.family = {}   # fix 10 (M3): a salt -> its family substance; one product read under both names alerts a partner once
+        for srcs_, heirs_ in ((_CALCIUM_SOURCES, _CALCIUM_HEIRS), (_IRON_SOURCES, _IRON_HEIRS), (_VITE_SOURCES, _VITE_HEIRS)):
+            if srcs_[0] in by_nm:
+                for h in heirs_:
+                    if h in by_nm:
+                        self.family[by_nm[h]] = by_nm[srcs_[0]]
         iron_id = {n.strip().lower(): m for m, n in self.mol_names.items()}.get("iron")
         if iron_id is not None:         # an iron salt's pair mirrors iron's pair with a calcium salt, which is not capped where calcium's is not
             for nk, partner in self.iron_inherited.items():
@@ -858,6 +875,7 @@ class Engine:
         """7.0.2: each oral iron salt (_IRON_HEIRS) takes, for every partner where the table holds no row of its own, the row of
         `iron`, same grade, action text and evidence, and (fix 3) the same display cap: a pair that is capped for iron is capped
         for the heir (self.iron_capped). A row of its own is always kept, an explicit 'none' too. -> {pair key: partner mol_id}."""
+        self.inherit_grade_changes = getattr(self, "inherit_grade_changes", [])
         by_name = {n.strip().lower(): m for m, n in self.mol_names.items()}
         srcs = [by_name[n] for n in (sources or _IRON_SOURCES) if n in by_name]
         out = {}
@@ -866,7 +884,8 @@ class Engine:
         if not srcs:
             return out
         uncapped = set()
-        if sources:
+        calcium = capped_attr == "calcium_capped"
+        if calcium:
             self.calcium_uncapped = uncapped
         for hn in (heirs or _IRON_HEIRS):
             heir = by_name.get(hn)
@@ -881,12 +900,14 @@ class Engine:
                     row = self._pairs[k]
                     if partner == heir or row.get("grade") == "none":
                         continue
+                    if calcium and self.mol_names.get(partner, "").strip().lower() in _CALCIUM_NOT_INHERITED:
+                        continue
                     if partner not in best or _VKA_ORDER.get(row["grade"], 9) < _VKA_ORDER.get(best[partner]["grade"], 9):
                         best[partner] = row
             for partner, row in best.items():
                 nk = (partner, heir) if partner < heir else (heir, partner)
                 if nk in self._pairs:
-                    if sources and nk in caps.ABSORPTION_PAIRS and (((partner, srcs[0]) if partner < srcs[0] else (srcs[0], partner))
+                    if calcium and nk in caps.ABSORPTION_PAIRS and (((partner, srcs[0]) if partner < srcs[0] else (srcs[0], partner))
                                                                      not in caps.ABSORPTION_PAIRS):
                         uncapped.add(nk)    # fix 8 (B3): a calcium salt's own pair is not capped where calcium's pair is not (calcium carbonate + levothyroxine)
                     continue
@@ -894,6 +915,12 @@ class Engine:
                 if "mol_a" in nr:
                     nr["mol_a"], nr["mol_b"] = str(nk[0]), str(nk[1])
                 nr["name_a"], nr["name_b"] = self.mol_names.get(nk[0], ""), self.mol_names.get(nk[1], "")
+                ceil = INHERIT_GRADE_CEILING
+                if calcium:
+                    ceil = _CALCIUM_PARTNER_CEILING.get(self.mol_names.get(partner, "").strip().lower(), ceil)
+                if _VKA_ORDER.get(nr.get("grade"), 9) < _VKA_ORDER[ceil]:
+                    self.inherit_grade_changes.append((hn, self.mol_names.get(partner, ""), nr["grade"], ceil))
+                    nr["grade"] = ceil
                 self._pairs[nk] = nr
                 out[nk] = partner
                 sk = (partner, srcs[0]) if partner < srcs[0] else (srcs[0], partner)
@@ -1124,11 +1151,23 @@ class Engine:
             key = (tuple(sorted((a["line_a"], a["line_b"]))),
                    tuple(sorted(self.merged.get(m, m) for m in (a["mol_a"], a["mol_b"]))))
             groups.setdefault(key, []).append(a)
+        # fix 10 (M3): a salt and its own source substance (calcium + calcium carbonate) on the same line pair, against the same partner, are one
+        # alert (the higher grade, then the more specific name). Two different salts (calcium carbonate + calcium phosphate) stay two.
+        for key in list(groups):
+            lp, (x, y) = key
+            for m, o in ((x, y), (y, x)):
+                src = self.family.get(m)
+                if src is None or src == o:
+                    continue
+                tk = (lp, tuple(sorted((src, o))))
+                if tk in groups and tk != key and key in groups:
+                    groups[tk].extend(groups.pop(key))
+                    break
         content = {d["line_id"]: (d["form_known"], d["local_kind"] or "") for d in line_info}
 
         def pref(a):
             text = (a["action_text"] or "").strip()
-            return (RANK[a["grade"]], a["signed"] is not True, text in ("", GENERIC_MAJOR_TEXT),
+            return (RANK[a["grade"]], -sum(m in self.family for m in (a["mol_a"], a["mol_b"])), a["signed"] is not True, text in ("", GENERIC_MAJOR_TEXT),
                     a["mol_a"], a["mol_b"],
                     # line CONTENT before the labels: default ids follow input order, and the API's alert_id hashes these
                     content[a["line_a"]], content[a["line_b"]], a["line_a"], a["line_b"])
@@ -1514,6 +1553,9 @@ class Engine:
                         elif k in self.calcium_inherited:
                             note = CALCIUM_CLASS_NOTE if note is None else note + "; " + CALCIUM_CLASS_NOTE
                             cf = dict(cf, inherited_from="calcium")
+                        elif k in self.vite_inherited:
+                            note = VITE_CLASS_NOTE if note is None else note + "; " + VITE_CLASS_NOTE
+                            cf = dict(cf, inherited_from="vitamin E")
                         alerts.append({
                             "id": "%d-%d" % k, "line_a": la, "line_b": lb, "mol_a": k[0], "mol_b": k[1],
                             "name_a": p["name_a"] or na, "name_b": p["name_b"] or nb, "grade": g,
