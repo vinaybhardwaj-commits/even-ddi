@@ -160,6 +160,9 @@ def _pulse_fields(it, rec):
                 rec["generic_not_used"] = rec["generic_name"][:60]
             rec["generic_name"] = cg
             rec["catalog_via"] = r["via"]
+    dg_ = it.get("dosage")
+    if isinstance(dg_, str) and dg_.strip():
+        rec["rx_dosage"] = dg_.strip()   # "2 tablets": read by the dose rules (engine.dose_rules)
     st_ = next((str(it[k]).strip() for k in _RX_ALIASES["strength"] if isinstance(it.get(k), str) and it[k].strip()), None)
     if st_:
         rec["strength_text"] = st_   # the brand is read with its strength, as the same text would be
@@ -1507,7 +1510,7 @@ class Service:
                                       # a line with a part left unchecked may be a combination: its dose is nobody's
                                       "dose": None if (r.get("unchecked_parts") or len(groups) > 1) else it["dose"],
                                       # the words the dose rules (engine.dose_rules, D-228) read for the strength and the frequency
-                                      "rx": {"frequency": it.get("frequency"), "strength": it.get("strength_text"), "text": it.get("text"),
+                                      "rx": {"frequency": it.get("frequency"), "dosage": it.get("rx_dosage"), "strength": it.get("strength_text"), "text": it.get("text"),
                                              "brand": it.get("brand_name"), "generic": it.get("generic_name")},
                                       "geri": {"prn": it["prn"], "release": it["release"],
                                                "daily_dose": None if (r.get("unchecked_parts") or len(groups) > 1) else it["daily_dose"],

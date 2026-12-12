@@ -919,7 +919,16 @@ For four pairs the grade shown depends on the dose written on the lines. The tab
 | fenofibrate + rosuvastatin | `contraindicated` at rosuvastatin 40 mg per dose; `moderate` below 40 mg |
 | aspirin + ticagrelor | no alert at aspirin at most 100 mg a day (the pair is in `suppressed_pairs` with `reason: dose_rule_no_alert`, counted in `suppressed.dose_rule_no_alert`); `major` above 100 mg a day |
 
-Daily aspirin is the dose times the doses a day (75 mg `1-0-1` is 150 mg a day). A combination product uses its own strength for the named medicine. A changed alert carries `grade_basis: signed_dose_rule` and `decision: D-228`, and its `action_text` states the dose condition.
+Daily aspirin is the dose times the doses a day (75 mg `1-0-1` is 150 mg a day). A combination product uses its own strength for the named medicine. How the dose is read (fix 5A):
+- The amount per dose is the strength times the units per dose: `dosage` or `dose` `2 tablets`, `2 tab`, `1/2 tab`, `half tablet`, `2 caps`, a bare `2` beside a known strength, or `10 ml` against a per-5-ml strength. A count that cannot be read gives the higher branch.
+- A grid frequency (`2-0-2`, `0-0-2`, `1-1-1`): the amount per dose is the strength times the largest slot; the amount per day is the strength times the sum of the slots.
+- A strength written with a slash (`150/75 mg`, `40/10 mg`) is given to the generic names in their written order when the counts match (`aspirin + clopidogrel` is aspirin 150, clopidogrel 75). Otherwise the dose is unread and the higher branch applies.
+- Aspirin per day is summed over every aspirin-containing line of the request (planned and active lines), and that total decides the ticagrelor and the rivaroxaban rules.
+- "At most 100 mg a day" is the amount on any dosing day; nothing is averaged (aspirin 150 mg on alternate days, or 325 mg weekly, is above 100).
+- Rivaroxaban is moderate only for 2.5 mg per dose twice daily (`BD`, `1-0-1`, `q12h`, `twice daily`). Once daily, any other dose, or an unknown frequency is major.
+- A pair inside one combination product (for example a rosuvastatin + fenofibrate tablet alone) raises no alert, as in 7.0.1; the dose rules apply between lines.
+
+A changed alert carries `grade_basis: signed_dose_rule` and `decision: D-228`, and its `action_text` states the dose condition.
 
 ## Other endpoints
 

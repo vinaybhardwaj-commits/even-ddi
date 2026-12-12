@@ -1533,6 +1533,7 @@ class Engine:
         if not any((a["mol_a"], a["mol_b"]) in dose_rules.PAIRS for a in alerts):
             return alerts
         by_lid = {str(ln["line_id"]): ln for ln in lines}
+        asa_total = dose_rules.aspirin_daily_total(lines)
         out = []
         for a in alerts:
             k = (a["mol_a"], a["mol_b"])
@@ -1540,7 +1541,7 @@ class Engine:
                 out.append(a)
                 continue
             by_mol = {k[0]: by_lid[str(a["line_a"])], k[1]: by_lid[str(a["line_b"])]}
-            grade, text = dose_rules.decide(k, by_mol)
+            grade, text = dose_rules.decide(k, by_mol, asa_total)
             if grade is None:
                 key = dose_rules.NO_ALERT_REASON
                 sup[key] = sup.get(key, 0) + 1

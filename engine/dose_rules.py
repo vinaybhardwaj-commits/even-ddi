@@ -23,7 +23,15 @@ _NAMES = {ASPIRIN: ("aspirin", "acetylsalicylic acid", "asa"), FENOFIBRATE: ("fe
           APIXABAN: ("apixaban",)}
 _UNIT = r"(mg|mcg|µg|μg|ug|microgram|micrograms|g|gm|gram|grams)(?![a-z])"
 _NUM = r"(\d+(?:\.\d+)?)"
-_AMOUNT = re.compile(r"(?<![\d.])" + _NUM + r"\s*" + _UNIT, re.I)
+_AMOUNT = re.compile(r"(?<![\d./])" + _NUM + r"\s*" + _UNIT, re.I)
+_SLASH = re.compile(_NUM + r"\s*/\s*" + _NUM + r"(?:\s*/\s*" + _NUM + r")?\s*" + _UNIT, re.I)
+_PERML = re.compile(_NUM + r"\s*" + _UNIT + r"\s*(?:/|per)\s*" + r"(?:" + _NUM + r"\s*)?(?:ml|cc)(?![a-z])", re.I)
+_ML = re.compile(r"(?<![\d./])" + _NUM + r"\s*(?:ml|cc)(?![a-z])", re.I)
+_COUNT = re.compile(r"(?<![\d./a-z])(?:(\d+(?:\.\d+)?)|(\d+)\s*/\s*(\d+)|(half|a half|one|two|three|four|five|six))\s*(?:x\s*)?"
+                    r"(?:tablets?|tabs?|caps?|capsules?|pills?|sachets?)(?![a-z])", re.I)
+_WORDS = {"half": 0.5, "a half": 0.5, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
+_HALF = re.compile(r"\b(?:half|1/2|½)\s*(?:a\s+|of\s+a\s+)?(?:tablets?|tabs?|caps?|capsules?)\b", re.I)
+_GRID = re.compile(r"(?<![\d./-])(\d+(?:\.\d+)?|\d/\d|½)\s*-\s*(\d+(?:\.\d+)?|\d/\d|½)\s*-\s*(\d+(?:\.\d+)?|\d/\d|½)(?:\s*-\s*(\d+(?:\.\d+)?|\d/\d|½))?(?![\d.-])")
 
 
 def _mg(n, unit):
@@ -36,77 +44,183 @@ def _mg(n, unit):
     return v
 
 
-def _amount_for(text, mol):
-    """mg written next to the medicine's name in text ('aspirin 75 mg', '75 mg aspirin', 'aspirin 75'), else the one
-    amount the text holds, else None. Two different amounts that no name sits beside are not guessed."""
-    t = " ".join(str(text or "").lower().replace(",", " ").split())
-    if not t:
-        return None
-    for nm in _NAMES[mol]:
-        name = r"(?<![a-z])" + re.escape(nm) + r"(?![a-z])"
-        m = re.search(name + r"\W{0,3}" + _NUM + r"\s*" + _UNIT, t, re.I)
-        if m:
-            return _mg(m.group(1), m.group(2))
-        m = re.search(name + r"\W{0,3}" + _NUM + r"(?![\d.]|\s*(?:" + _UNIT + r"|x|/|-))", t, re.I)
-        if m:
-            return float(m.group(1))   # 'rosuvastatin 40': the number written right after the name
-        m = re.search(_NUM + r"\s*" + _UNIT + r"\W{0,3}(?:of\s+)?" + name, t, re.I)
-        if m:
-            return _mg(m.group(1), m.group(2))
-    found = {round(_mg(a, u), 6) for a, u in _AMOUNT.findall(t)}
-    return found.pop() if len(found) == 1 else None
+def _slot(tok):
+    if tok == "½":
+        return 0.5
+    if "/" in tok:
+        a, b = tok.split("/")
+        return float(a) / float(b) if float(b) else None
+    return float(tok)
 
 
-def per_dose_mg(ln, mol):
-    """mg per administration of medicine `mol` on the line, or None. The dose field is read first, then the strength
-    and the words written about the line (a combination product uses its own strength for the named medicine)."""
+def _norm(t):
+    return " ".join(str(t or "").lower().replace(",", " ").split())
+
+
+def _generics(r):
+    """The medicine names written in the generic field, in their written order."""
+    g = _norm(r.get("generic"))
+    return [x.strip() for x in re.split(r"\s*(?:\+|/|&|\band\b|;)\s*", g) if x.strip()]
+
+
+def _position(r, mol):
+    """(index, count) of `mol` among the generic names of the line, or (None, count)."""
+    gs = _generics(r)
+    for i, g in enumerate(gs):
+        if any(re.search(r"(?<![a-z])" + re.escape(nm) + r"(?![a-z])", g) for nm in _NAMES[mol]):
+            return i, len(gs)
+    return None, len(gs)
+
+
+def strength_mg(ln, mol):
+    """mg of `mol` in one unit (tablet) of the line, or None. A slash strength ("150/75 mg") is given to the generic
+    names in their written order when the counts match, and is otherwise unread (DB3): the single amount of a pair is never taken."""
     r = ln.get("rx") or {}
-    for src in (ln.get("dose"), r.get("strength"), r.get("text"), r.get("brand"), r.get("generic")):
-        if src in (None, ""):
+    for src in (r.get("strength"), r.get("text"), r.get("brand"), r.get("generic")):
+        t = _norm(src)
+        if not t:
             continue
-        s = str(src)
-        v = _amount_for(s, mol)
-        if v is None and src is ln.get("dose") and re.fullmatch(r"\s*" + _NUM + r"\s*", s):
-            continue   # a bare number in the dose field has no unit: not read
-        if v is not None and v > 0:
-            return v
+        for nm in _NAMES[mol]:
+            name = r"(?<![a-z])" + re.escape(nm) + r"(?![a-z])"
+            m = re.search(name + r"\W{0,3}" + _NUM + r"\s*" + _UNIT + r"(?!\s*/)", t, re.I)
+            if m and not re.match(r"\s*/\s*\d", t[m.end():]):
+                return _mg(m.group(1), m.group(2))
+            m = re.search(name + r"\W{0,3}" + _NUM + r"(?![\d.]|\s*(?:" + _UNIT + r"|x|/|-))", t, re.I)
+            if m:
+                return float(m.group(1))   # 'rosuvastatin 40': the number written right after the name
+            m = re.search(_NUM + r"\s*" + _UNIT + r"(?!\s*/)\W{0,3}(?:of\s+)?" + name, t, re.I)
+            if m and not re.search(r"/\s*$", t[:m.start()]):
+                return _mg(m.group(1), m.group(2))
+        m = _SLASH.search(t)
+        if m:
+            nums = [x for x in m.groups()[:3] if x]
+            i, n = _position(r, mol)
+            if i is not None and n == len(nums):
+                return _mg(nums[i], m.group(4))
+            return None   # a pair of strengths that cannot be given to the names: unread
+        per = _PERML.search(t)
+        if per:
+            continue
+        found = {round(_mg(a, u), 6) for a, u in _AMOUNT.findall(t)}
+        if len(found) == 1 and src is r.get("strength"):
+            return found.pop()
+        if len(found) == 1 and len(_generics(r)) <= 1 and "+" not in t:
+            return found.pop()
     return None
 
 
-def daily_mg(ln, mol):
-    """mg per day of medicine `mol`: the line's own daily dose when it states one, else per dose x doses a day."""
-    g = ln.get("geri") or {}
-    dd, unit = g.get("daily_dose"), g.get("dose_unit")
-    if isinstance(dd, (int, float)) and not isinstance(dd, bool) and dd > 0:
-        return float(dd) / 1000.0 if unit == "microgram" else float(dd)
-    pd = per_dose_mg(ln, mol)
-    if pd is None:
-        return None
+def units_per_dose(ln, mol):
+    """(mg per administration, ok). The dose / dosage field is an amount ("75 mg"), a count ("2 tablets", "half tablet", "2")
+    or a volume ("10 ml" against a per-5-ml strength). Nothing written means one unit. A written quantity that cannot be read is
+    not guessed (ok False -> the higher branch)."""
+    r = ln.get("rx") or {}
+    dose = [x for x in (ln.get("dose"), r.get("dosage")) if x not in (None, "")]
+    st = strength_mg(ln, mol)
+    perml = None
+    t0 = _norm(r.get("strength"))
+    pm = _PERML.search(t0)
+    if pm:
+        perml = _mg(pm.group(1), pm.group(2)) / (float(pm.group(3)) if pm.group(3) else 1.0)
+        st = None
+    for d in dose:
+        t = _norm(d)
+        a = _AMOUNT.search(t)
+        if a and not _PERML.search(t) and not _SLASH.search(t):
+            return _mg(a.group(1), a.group(2)), True        # an amount written as the dose
+        ml = _ML.search(t)
+        if ml:
+            return (float(ml.group(1)) * perml, True) if perml else (None, False)
+        if _HALF.search(t):
+            return (0.5 * st, True) if st else (None, False)
+        c = _COUNT.search(t)
+        if c:
+            n = float(c.group(1)) if c.group(1) else (float(c.group(2)) / float(c.group(3)) if c.group(2) else _WORDS[c.group(4).lower()])
+            return (n * st, True) if st and 0 < n <= 20 else (None, False)
+        m = re.fullmatch(_NUM, t)
+        if m and 0 < float(t) <= 10 and st:
+            return float(t) * st, True                        # a bare number beside a known strength is a count
+        return None, False
+    if perml and not st:
+        return None, False
+    return (st, True) if st else (None, False)
+
+
+def schedule(ln):
+    """(administrations on a dosing day, largest slot multiple, sum of the slot multiples) or None.
+    A grid ("2-0-2") has a multiple per slot (DB2); a frequency word is that many single doses; a dose given less often than
+    daily is judged on the dosing day (m6: no averaging)."""
     r = ln.get("rx") or {}
     for src in (r.get("frequency"), r.get("text")):
         if not src:
             continue
+        m = _GRID.search(str(src))
+        if m:
+            sl = [_slot(x) for x in m.groups() if x is not None]
+            if None in sl or not any(sl):
+                return None
+            return sum(1 for x in sl if x > 0), max(sl), sum(sl)
         n, weekly, refused = dose6.frequency(str(src))
-        if n is not None and not refused:
-            return pd * n
+        if n is None or refused:
+            continue
+        if n < 1:
+            return 1, 1.0, 1.0
+        return int(round(n)), 1.0, float(n)
     return None
 
 
-def _daily_text(v):
-    return ("%g" % v)
+def per_dose_mg(ln, mol):
+    """mg per administration of `mol`: strength x units per dose x the largest slot of the grid."""
+    mg, ok = units_per_dose(ln, mol)
+    if not ok or mg is None or mg <= 0:
+        return None
+    sc = schedule(ln)
+    return mg * (sc[1] if sc else 1.0)
 
 
-def decide(k, lines_by_mol):
+def daily_mg(ln, mol):
+    """mg per dosing day of `mol`: the line's own daily dose when it states one, else strength x units x the sum of the slots."""
+    g = ln.get("geri") or {}
+    dd, unit = g.get("daily_dose"), g.get("dose_unit")
+    if isinstance(dd, (int, float)) and not isinstance(dd, bool) and dd > 0:
+        return float(dd) / 1000.0 if unit == "microgram" else float(dd)
+    mg, ok = units_per_dose(ln, mol)
+    sc = schedule(ln)
+    if not ok or mg is None or mg <= 0 or sc is None:
+        return None
+    return mg * sc[2]
+
+
+def administrations(ln):
+    sc = schedule(ln)
+    return None if sc is None else sc[0]
+
+
+def aspirin_daily_total(lines):
+    """mg of aspirin a day over EVERY aspirin-containing line of the request (DB4), or None when any such line's daily amount is unknown."""
+    total, seen = 0.0, False
+    for ln in lines:
+        if not any(int(i["mol_id"]) == ASPIRIN for i in ln.get("ingredients") or []):
+            continue
+        seen = True
+        d = daily_mg(ln, ASPIRIN)
+        if d is None:
+            return None
+        total += d
+    return total if seen else None
+
+
+def decide(k, lines_by_mol, aspirin_total=None):
     """(grade or None, action_text) for pair k, or None when the pair has no dose rule. grade None = no alert.
-    lines_by_mol: {mol_id: the engine line that holds it}."""
+    lines_by_mol: {mol_id: the engine line that holds it}. aspirin_total: mg of aspirin a day over all lines (None = unknown)."""
     if k == (ASPIRIN, RIVAROXABAN):
-        asa, riv = lines_by_mol[ASPIRIN], lines_by_mol[RIVAROXABAN]
-        d_riv, d_asa = per_dose_mg(riv, RIVAROXABAN), daily_mg(asa, ASPIRIN)
-        if d_riv is not None and abs(d_riv - RIVAROXABAN_DOSE) < 1e-9 and d_asa is not None and d_asa <= ASPIRIN_DAILY_MAX:
-            return "moderate", ("Rivaroxaban 2.5 mg per dose (twice daily) with aspirin up to 100 mg a day: moderate. "
-                                "Any other rivaroxaban dose, or aspirin above 100 mg a day, with this pair is major.")
-        return "major", ("Major unless rivaroxaban is 2.5 mg per dose (twice daily) with aspirin at most 100 mg a day, "
-                         "which is moderate. This line does not meet that dose condition, or the dose is not stated.")
+        riv = lines_by_mol[RIVAROXABAN]
+        d_riv, n_riv = per_dose_mg(riv, RIVAROXABAN), administrations(riv)
+        if (d_riv is not None and abs(d_riv - RIVAROXABAN_DOSE) < 1e-9 and n_riv == 2
+                and aspirin_total is not None and aspirin_total <= ASPIRIN_DAILY_MAX):
+            return "moderate", ("Rivaroxaban 2.5 mg per dose, twice daily, with aspirin at most 100 mg a day in all: moderate. "
+                                "Any other rivaroxaban dose or frequency, or aspirin above 100 mg a day, with this pair is major.")
+        return "major", ("Major unless rivaroxaban is 2.5 mg per dose twice daily with aspirin at most 100 mg a day in all, "
+                         "which is moderate. The lines do not meet that dose condition, or a dose or frequency is not stated.")
     if k == (ASPIRIN, APIXABAN):
         return "major", "Major at every dose of apixaban and aspirin; the dose does not lower it."
     if k == (FENOFIBRATE, ROSUVASTATIN):
@@ -116,11 +230,10 @@ def decide(k, lines_by_mol):
         return "contraindicated", ("Rosuvastatin 40 mg per dose with fenofibrate is contraindicated; below 40 mg it is moderate. "
                                    "This line is at 40 mg, or the rosuvastatin dose is not stated.")
     if k == (ASPIRIN, TICAGRELOR):
-        d = daily_mg(lines_by_mol[ASPIRIN], ASPIRIN)
-        if d is not None and d <= ASPIRIN_DAILY_MAX:
-            return None, "Aspirin at most 100 mg a day with ticagrelor: no alert."
-        return "major", ("Aspirin above 100 mg a day with ticagrelor is major; keep aspirin at 100 mg a day or less. "
-                         "This line is above 100 mg a day, or the aspirin dose or frequency is not stated.")
+        if aspirin_total is not None and aspirin_total <= ASPIRIN_DAILY_MAX:
+            return None, "Aspirin at most 100 mg a day in all with ticagrelor: no alert."
+        return "major", ("Aspirin above 100 mg a day in all with ticagrelor is major; keep aspirin at 100 mg a day or less. "
+                         "The lines are above 100 mg a day, or an aspirin dose or frequency is not stated.")
     return None
 
 
