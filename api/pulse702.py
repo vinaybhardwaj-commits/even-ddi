@@ -143,7 +143,8 @@ _SKIN_HAIR = re.compile(r"(?<![a-z])(?:skin|hair|face|facial|dark\s+spots?|brigh
 # (anti-dandruff, antifungal, anti-scabies, lice, acne, pimple, psoriasis, eczema, a % strength, medicated, minoxidil, ketoconazole ...).
 # The caller also tests the resolver (a brand it calls ambiguous or knows as a medicine) and every table molecule name in the title.
 MEDICATED = re.compile(r"(?<![a-z])(?:anti[\s-]?dandruff|dandruff|anti[\s-]?fungal|anti[\s-]?scabies|scabies|lice|acne|pimples?|psoriasis|eczema|"
-                       r"medicated|minoxidil|ketoconazole)(?![a-z])|\d\s*%", re.I)
+                       r"medicated|minoxidil|ketoconazole|antiseptic|anti[\s-]?bacterial|salicylic|azelaic|benzoyl|triclosan|zinc\s+pyrithione|"
+                       r"coal\s+tar|ciclopirox)(?![a-z])|\d\s*%", re.I)
 
 
 def names_medicated(text):

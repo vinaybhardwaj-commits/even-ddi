@@ -491,6 +491,22 @@ class Real702(Real):
         self.assertIn("calcium carbonate", self._names(out[calc]))
         self.assertEqual(len(out["Glowy Sun Gel SPF 50"].get("not_medicine", [])), 1)           # nothing read: the row applies
 
+    def test_fix6b_a_non_medicine_row_never_labels_a_medicated_title(self):
+        nm = lambda t: ("text", t, "non_medicine", "", "", "", "u", "e", "high")
+        titles = ["Scalpe+ Expert Anti Dandruff Shampoo",
+                  "Mandisa Foaming Face Wash with Mandelic, Salicylic & Azelaic Acid | For Oily to Normal Skin",
+                  "Fash X-Face Wash Gel | For Acne-Prone & Oily Skin"]
+        rows = [nm(t) for t in titles] + [nm("Glowy Sun Gel SPF 50")]
+        rows.append(("text", "Actame Face Wash | For Acne Prone Skin", "medicine", "salicylic acid + triclosan", "", "", "u", "e", "high"))
+        out = self._cat_ask(rows, *(titles + ["Glowy Sun Gel SPF 50", "Actame Face Wash | For Acne Prone Skin"]))
+        for t in titles:
+            self.assertEqual(out[t].get("not_medicine", []), [], t)
+            self.assertEqual([r for r in out[t]["resolved"] if r["status"] == "resolved"], [], t)
+            self.assertTrue(out[t]["unresolved"], t)
+        self.assertEqual(len(out["Glowy Sun Gel SPF 50"].get("not_medicine", [])), 1)
+        a = out["Actame Face Wash | For Acne Prone Skin"]
+        self.assertTrue({"salicylic acid", "triclosan"} <= self._names(a))
+
     # ---- 7 iron
     def alerts_of(self, a, b):
         out = self.ask(a, b)

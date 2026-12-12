@@ -27,3 +27,19 @@ d. adv.py (53) and adv2.py (55) vs 18179 (map on), 7.0.1 on 18173: no line worse
 
 ## Deviations
 Port 18179 instead of 18176 (see c). Replay sends the text only: code rows are not measured. No latency run.
+
+# FIX6B — Sonnet 5.5 (`global.anthropic.claude-sonnet-5-5`), host t4
+Change: a catalogue `non_medicine` row is ignored when the title (whole or head) has a medicated word or a table molecule name (`_p702_names_medicine(text, brand_check=False)`; the brand/ambiguity part of the name-rule test is left out, because with it Sebamed, Anaboom, Excela, Venusia sun and other plain cosmetics stopped being labelled). `MEDICATED` in api/pulse702.py gained antiseptic, antibacterial, salicylic, azelaic, benzoyl, triclosan, zinc pyrithione, coal tar, ciclopirox (this also makes the name rule stricter for the same words). Not pushed; map files untouched; 18176 and c4 untouched.
+Servers: 18179 old map, **18181 v2 map** (18180 was taken by someone else); both stopped. v2 sha c903201f… confirmed in /v1/version (20,187 rows).
+## Lines
+adv #33 Scalpe+ Anti Dandruff, #41 Mandisa, adv2 #54 Fash X-Face Wash Gel: unresolved (v2 map and old map). adv2 #55 Actame: the row is medicine (high in the old map, low in v2): read (salicylic acid, triclosan, ...), "red beads" unresolved part (partly). adv #44 Knee Brace stays not_medicine (device name rule, as before). adv 53 + adv2 55 with the v2 map: no line worse than 7.0.1; dose lines unchanged (D-228 wants met).
+## Replay (226,758 uses)
+| | 7.0.1 | no map | fix6B old map | fix6B v2 map |
+|---|---|---|---|---|
+| read | 86.52 | 87.95 | 90.58 | 90.56 |
+| partly | 3.32 | 2.99 | 3.36 | 3.38 |
+| unread | 10.16 | 8.74 | 5.13 | 5.14 |
+| not a medicine | 0 | 0.33 | 0.93 | 0.93 |
+HARD GATE, both maps vs no-map: 0 texts lose a checker-read ingredient; 0 texts read/partly -> unread/not_medicine. vs 7.0.1: 0 read/partly -> unread/not_medicine; names lost vs 7.0.1: old map 9 texts (n=665), v2 map 11 (n=852). All are in the no-map run too (flavour words, "Sulphate-Free" claim, wrong reads) and v2 does not restore calcium on Shelcal 500 (the old map did). v2 map: read->partly 5 texts vs no-map (rows with an unresolved part), no ingredient lost.
+## Tests
+test_v702 + test_dose_d228 (real table): 85 OK (new: test_fix6b_a_non_medicine_row_never_labels_a_medicated_title, the 4 lines + Glowy Sun Gel SPF 50 still not_medicine). Plain suite: same 3 pre-existing failures (1170 run).

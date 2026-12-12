@@ -1090,7 +1090,7 @@ class Service:
 
     _P702_NOISE = frozenset(("water", "air", "silicon", "aloe", "sulphate", "sulfate"))
 
-    def _p702_names_medicine(self, text):
+    def _p702_names_medicine(self, text, brand_check=True):
         """fix 5B (M1'): True when the text names a medicine, so the name rule (cosmetic, device) never hides the line: (a) the resolver calls the
         title or its first word `ambiguous`, or knows the first word as a brand of a medicine (a device title is exempt: a brace has no brand);
         (b) a medicated word anywhere in the title; (c) a word anywhere in the title that is exactly a table molecule name or alias that holds
@@ -1113,6 +1113,8 @@ class Service:
                     cache[w] = hit
                 if hit:
                     return True
+            if not brand_check:
+                return False         # fix 6B: the medicated-word and table-molecule tests only (no brand / ambiguity test)
             if p702.is_device(text):
                 return False
             head = p702.bar_cut(text)
@@ -1317,7 +1319,11 @@ class Service:
                 if cat is not None and cat[0] == "low_non_medicine":
                     low_nm, cat = cat[1], None
                 if cat is not None and cat[0] == "not_medicine":
-                    nm_hit, cat = cat[1], None
+                    # fix 6B: a non_medicine row never labels a title that carries a medicated word or a checker substance name (head or whole)
+                    txt = it0.get("text") or it0.get("brand_name") or it.get("text") or ""
+                    if not (self._p702_names_medicine(txt, False) or self._p702_names_medicine(it.get("text") or it.get("brand_name") or "", False)):
+                        nm_hit = cat[1]
+                    cat = None
             if named:  # a resolver without resolve_fields fails the request: a name field is never silently dropped
                 kw = {}
                 if req["v6"] and it.get("strength_text") and (it.get("brand_name") or "").strip():
