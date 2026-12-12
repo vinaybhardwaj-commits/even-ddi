@@ -57,6 +57,14 @@ _VKA_SOURCE, _VKA_HEIR = "warfarin", "acenocoumarol"
 # fluconazole, amiodarone ... "equals the warfarin grade"). False: every own row stays (the brief's literal "keep it"): 44 pairs less.
 VKA_RAISE_OWN_ROWS = True
 _VKA_ORDER = {"contraindicated": 0, "major": 1, "moderate": 2, "minor": 3, "insufficient": 4, "none": 5}
+# 7.0.2 (change 7): every oral iron salt inherits the rows of `iron` and `ferrous sulfate` wherever it has none of its own, at the
+# same grade (the more severe where the two sources differ). Done in code; the table pack is frozen. Heirs are named by their table
+# name; a name the table does not hold is skipped.
+IRON_CLASS_NOTE = "applied from iron (same class, oral iron salt)"
+_IRON_SOURCES = ("iron", "ferrous sulfate")
+_IRON_HEIRS = ("ferrous fumarate", "ferrous gluconate", "ferrous ascorbate", "ferrous bisglycinate", "ferric pyrophosphate",
+               "iron carbonyl", "iron succinyl milk protein complex", "fe heme polypeptide", "ferrous lactate",
+               "ferrous asparto glycinate", "polysaccharide iron complex")
 LOCAL_KINDS = ("skin", "eye", "ear", "nose", "mouth_throat", "vaginal", "wound")  # closed
 LOCAL_ROUTES = frozenset(LOCAL_KINDS)
 UNKNOWN = "unknown"
@@ -790,6 +798,7 @@ class Engine:
         self.local_rules, self.local_rules_source = self._load_local_rules(table_dir, mols)
         self.merged = self._load_merged_ids(table_dir)
         self.vka_inherited = self._inherit_vka()
+        self.iron_inherited = self._inherit_iron()
         self.predicted = predicted.load()  # signed limits for predicted facts (none are compiled yet)
         self.signed_set = [
             {"mol_a": int(r["mol_a"]), "mol_b": int(r["mol_b"]), "signed_grade": r["signed_grade"]}
@@ -829,6 +838,42 @@ class Engine:
             nr["name_a"], nr["name_b"] = self.mol_names.get(nk[0], ""), self.mol_names.get(nk[1], "")
             self._pairs[nk] = nr
             out[nk] = (partner, how)
+        return out
+
+    def _inherit_iron(self):
+        """7.0.2: each oral iron salt (_IRON_HEIRS) takes, for every partner where the table holds no row of its own, the row of
+        `iron` or `ferrous sulfate` (the more severe when both have one), same grade, action text and evidence. A row of its own is
+        always kept, an explicit 'none' too. -> {pair key: partner mol_id}."""
+        by_name = {n.strip().lower(): m for m, n in self.mol_names.items()}
+        srcs = [by_name[n] for n in _IRON_SOURCES if n in by_name]
+        out = {}
+        if not srcs:
+            return out
+        for hn in _IRON_HEIRS:
+            heir = by_name.get(hn)
+            if heir is None:
+                continue
+            best = {}
+            for k in sorted(self._pairs):
+                for src in srcs:
+                    if src not in k:
+                        continue
+                    partner = k[0] if k[1] == src else k[1]
+                    row = self._pairs[k]
+                    if partner == heir or row.get("grade") == "none":
+                        continue
+                    if partner not in best or _VKA_ORDER.get(row["grade"], 9) < _VKA_ORDER.get(best[partner]["grade"], 9):
+                        best[partner] = row
+            for partner, row in best.items():
+                nk = (partner, heir) if partner < heir else (heir, partner)
+                if nk in self._pairs:
+                    continue
+                nr = dict(row)
+                if "mol_a" in nr:
+                    nr["mol_a"], nr["mol_b"] = str(nk[0]), str(nk[1])
+                nr["name_a"], nr["name_b"] = self.mol_names.get(nk[0], ""), self.mol_names.get(nk[1], "")
+                self._pairs[nk] = nr
+                out[nk] = partner
         return out
 
     def _resolve_spec(self, spec, mols, ctx="", allow_any=False, strict=True):
@@ -1438,6 +1483,9 @@ class Engine:
                         if k in self.vka_inherited:
                             note = VKA_CLASS_NOTE if note is None else note + "; " + VKA_CLASS_NOTE
                             cf = dict(cf, inherited_from=_VKA_SOURCE)
+                        elif k in self.iron_inherited:
+                            note = IRON_CLASS_NOTE if note is None else note + "; " + IRON_CLASS_NOTE
+                            cf = dict(cf, inherited_from="iron")
                         alerts.append({
                             "id": "%d-%d" % k, "line_a": la, "line_b": lb, "mol_a": k[0], "mol_b": k[1],
                             "name_a": p["name_a"] or na, "name_b": p["name_b"] or nb, "grade": g,

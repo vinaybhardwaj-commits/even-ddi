@@ -416,7 +416,14 @@ class Resolver(BrandForm):
                     "sintrom": "acenocoumarol",           # fix4 (D-220): the Novartis brand of acenocoumarol, unread by the table
                     # fix4 (item 3, class: a table alias whose set holds more than the generic words in its key): the table's alias
                     # "omeprazole domperidone" adds clobetasol and salicylic acid; the key says omeprazole + domperidone.
-                    "omeprazole domperidone": ("omeprazole", "domperidone")}
+                    "omeprazole domperidone": ("omeprazole", "domperidone"),
+                    # 7.0.2 (change 7): oral iron salts the table holds under no name of their own are read as iron (their rows are iron's);
+                    # the two it holds under another name are pointed at it. ("iron polymaltose" was read as the brand "teferrol".)
+                    "iron polymaltose complex": "iron", "iron polymaltose": "iron", "ferric hydroxide polymaltose": "iron",
+                    "ferric hydroxide polymaltose complex": "iron", "iron hydroxide polymaltose complex": "iron",
+                    "iron iii hydroxide polymaltose complex": "iron", "ferrous succinate": "iron",
+                    "iron protein succinylate": "iron succinyl milk protein complex", "heme iron polypeptide": "Fe heme polypeptide",
+                    "haem iron polypeptide": "Fe heme polypeptide"}
 
     def _code_aliases(self):
         by_name = {N.light(n): m for m, n in self.names.items()}

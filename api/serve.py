@@ -258,7 +258,7 @@ def open_dr_overlay(path=None, expect_sha=None, no_pin=False):
 
 def load_service(table, expect_sha=None, expect_file_sha=None, no_pin=False, v4_path=None, v4_expect_sha=None,
                  v5_path=None, v5_expect_sha=None, v6_path=None, v6_expect_sha=None, dr_path=None, dr_expect_sha=None,
-                 overlay_path=None, overlay_expect_sha=None):
+                 overlay_path=None, overlay_expect_sha=None, client_cat_path=None, client_cat_expect_sha=None):
     import engine
     import resolver
     tdir, info = open_table(table, expect_sha, expect_file_sha, no_pin)
@@ -267,13 +267,15 @@ def load_service(table, expect_sha=None, expect_file_sha=None, no_pin=False, v4_
     v6 = open_v6(v6_path, v6_expect_sha, no_pin)
     dr = open_dr(dr_path, dr_expect_sha, no_pin)
     ov = open_dr_overlay(overlay_path, overlay_expect_sha, no_pin)
+    from . import pulse702  # 7.0.2: optional client catalogue (env DDI_CLIENT_CATALOGUE + DDI_CLIENT_CATALOGUE_SHA256); refuses like a pack
+    ccat = pulse702.ClientCatalogue.open(client_cat_path, client_cat_expect_sha, no_pin)
     info["engine_version"] = module_version(engine)
     info["resolver_version"] = module_version(resolver)
     eng = engine.load(tdir)
     if ov is not None:  # optional DR overlay (V7 ddi): engine/dr_overlay.py, documented in HOOKS.md
         from engine import dr_overlay
         dr_overlay.apply(eng, ov, info.get("content_sha256"))
-    svc = Service(resolver.load(tdir), eng, tdir, info, v4_data=v4, v5_data=v5, v6_data=v6, dr_pack=dr, overlay_data=ov)
+    svc = Service(resolver.load(tdir), eng, tdir, info, v4_data=v4, v5_data=v5, v6_data=v6, dr_pack=dr, overlay_data=ov, client_cat=ccat)
     warm_up(svc)
     return svc
 
@@ -301,6 +303,8 @@ def main(argv=None):
     ap.add_argument("--dr-expect-content-sha256", default=None, help="pin the content of the DR pack (env DDI_DR_CONTENT_SHA256)")
     ap.add_argument("--dr-overlay", default=None, help="Data Requisite overlay pack (.ddipack with its .sha256 sidecar); optional (env DDI_DR_OVERLAY)")
     ap.add_argument("--dr-overlay-expect-content-sha256", default=None, help="pin the content of the DR overlay pack (env DDI_DR_OVERLAY_CONTENT_SHA256)")
+    ap.add_argument("--client-catalogue", default=None, help="client catalogue map (TSV; optional; env DDI_CLIENT_CATALOGUE)")
+    ap.add_argument("--client-catalogue-expect-sha256", default=None, help="pin the sha256 of the client catalogue file (env DDI_CLIENT_CATALOGUE_SHA256)")
     ap.add_argument("--no-pin-i-know", action="store_true", help="start WITHOUT a pin (staging only; logged loudly)")
     ap.add_argument("--keys", default=DEFAULT_KEYS)
     ap.add_argument("--log", default=DEFAULT_LOG)
@@ -327,7 +331,8 @@ def main(argv=None):
             svc = load_service(a.table, a.expect_content_sha256, a.expect_file_sha256, a.no_pin_i_know,
                                a.v4_data, a.v4_expect_content_sha256, a.v5_data,
                                a.v5_expect_content_sha256, a.v6_data, a.v6_expect_content_sha256,
-                               a.dr_data, a.dr_expect_content_sha256, a.dr_overlay, a.dr_overlay_expect_content_sha256)
+                               a.dr_data, a.dr_expect_content_sha256, a.dr_overlay, a.dr_overlay_expect_content_sha256,
+                               a.client_catalogue, a.client_catalogue_expect_sha256)
             if not svc.pinned:
                 print("WARNING: *** STARTED WITHOUT A TABLE PIN (--no-pin-i-know): staging only, the table content is NOT verified against a reviewed digest ***", file=sys.stderr, flush=True)
         except Exception as e:  # refuse to start; message names the problem, never a key

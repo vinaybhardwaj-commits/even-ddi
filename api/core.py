@@ -24,9 +24,11 @@ from engine.rxfields import parse_med, _ALIASES as _RX_ALIASES
 
 from . import API_VERSION, SERVICE_VERSION
 from . import drconst  # V7 integ: DR product -> constituents (new module)
+from . import pulse702 as p702  # 7.0.2: client catalogue, not-a-medicine, stem retry, bar titles
 from .unrecognised import STRING_MAX, did_you_mean, redact
 
 MAX_ITEMS = 200
+CONFLICT_FORM_CLASS = {"gargle": "gargle", "lozenge": "lozenge"}  # 7.0.2: the resolver's form class of a conflict word
 SPELLING_LOOKUPS_MAX = 200  # extra resolver reads per request, made only to fill did_you_mean
 GRADE_RANK = {"contraindicated": 0, "major": 1, "moderate": 2, "minor": 3}
 _BODY_KEYS = {"items", "options", "client_ref", "context"}
@@ -368,7 +370,7 @@ def _count_table(table_dir):
 
 
 class Service:
-    def __init__(self, resolver, engine, table_dir=None, info=None, v4_data=None, v5_data=None, v6_data=None, dr_pack=None, overlay_data=None):
+    def __init__(self, resolver, engine, table_dir=None, info=None, v4_data=None, v5_data=None, v6_data=None, dr_pack=None, overlay_data=None, client_cat=None):
         """info: optional dict engine_version, resolver_version, table_sha256, content_sha256, pack_format."""
         if resolver.table_id != engine.table_id:
             raise ValueError("resolver and engine loaded different tables")
@@ -388,6 +390,8 @@ class Service:
         self.dr_overlay = None if overlay_data is None else {"table_id": overlay_data["table_id"], "content_sha256": overlay_data["content_sha256"]}
         # V7 integ: DR constituent map (env DDI_DR_CONSTITUENTS, optional pin DDI_DR_CONSTITUENTS_SHA256); None = base behaviour exactly
         self.drc = drconst.DRConst.open(os.environ.get("DDI_DR_CONSTITUENTS"), os.environ.get("DDI_DR_CONSTITUENTS_SHA256"))
+        # 7.0.2: client catalogue map (optional, pinned); None = answers exactly as without it
+        self.client_cat = client_cat
         self.mono = None
         if dr_pack is not None:
             from .monograph import Monograph
@@ -452,6 +456,8 @@ class Service:
         if self.dr is not None:  # present only when the DR pack is loaded
             d["dr_data"] = {"table_id": self.dr.table_id, "content_sha256": self.dr.content_sha256,
                             "period": self.dr.period, "file_sha256": self.dr.meta.get("file_sha256")}
+        if self.client_cat is not None:  # present only when the client catalogue is loaded
+            d["client_catalogue"] = self.client_cat.info()
         return d
 
     def error(self, message, **extra):
@@ -607,6 +613,10 @@ class Service:
             for k in _NAME_FIELDS:
                 if it.get(k) is not None:
                     rec[k] = it[k]          # only when sent: a request without them is handled exactly as before
+            Service._p702_bar(self, rec)
+            for k in ("uid", "drug_code"):
+                if isinstance(it.get(k), str) and it[k].strip():
+                    rec[k] = it[k].strip()      # 7.0.2: an EMR catalogue id can be a client catalogue key
             for k in _OPTIONAL_STR:
                 v = it.get(k)
                 if v is not None and not isinstance(v, str):
@@ -686,11 +696,19 @@ class Service:
                 out.append(it)
                 continue
             try:
+                if self.client_cat is not None and self.client_cat.lookup(it)[0] is not None:
+                    out.append(it)       # 7.0.2: a line the client catalogue names is one product, never split
+                    continue
+                if self._p702_whole(it, text):
+                    out.append(it)       # 7.0.2: the title starts with a brand that reads and the rest only describes it
+                    continue
                 if known is None:
                     known = _catalog_combinations()
                 parts = fn(text, known)
                 if not parts and self.drc is not None:  # V7 integ hook: a part that exactly names a DR product
                     parts = self._dr_split(text)
+                if parts and it.get("bar_title") and not all(p["ok"] for p in parts):
+                    parts = None         # 7.0.2: a shop title is never cut into fragments that do not read
             except Exception:
                 parts = None
             if not parts:
@@ -729,6 +747,210 @@ class Service:
         if req.get("split_notes"):
             req.setdefault("pre_notes", []).extend(s["note"] for s in req["split_notes"])
         return out
+
+    # ---- 7.0.2: read every line the EMR can send
+    def _p702_bar(self, rec):
+        """A shop title ("Name | claims | pack"): only the text before the first "|" is read, and the line is never split. A line whose text
+        after a "|" itself reads as a medicine ("Manforce 50 | Nitrocontin 2.6") is a list of medicines, not a title: it stays as written
+        and is split as before, so no medicine on it is dropped."""
+        for k in ("text",) + _NAME_FIELDS:
+            v = rec.get(k)
+            if not p702.has_bar(v):
+                continue
+            tails = [x.strip() for x in p702._BAR.split(v)[1:] if x.strip()]
+            listed = False
+            for t in tails:
+                try:
+                    rr = self.resolver.resolve(t)       # (self is None only where a test calls parse alone: then every title is cut)
+                    listed = rr.get("status") == "resolved" and bool(rr.get("ingredients"))
+                except Exception:
+                    listed = False
+                if listed:
+                    break
+            if listed:
+                continue
+            rec["bar_title"] = True
+            rec.setdefault("bar_head", {})[k] = p702.bar_cut(v)
+
+    def _p702_whole(self, it, text):
+        """True when a title that would be split ("Shelcal 500 Calcium+Vitamin D3 Tablet") does not read whole, but its brand prefix
+        ("Shelcal 500") reads and every other word only describes that brand (its own ingredients, a vitamin letter, a form or a pack word)."""
+        try:
+            if (it.get("code") or "").strip():
+                return False
+            whole = dict(self.resolver.resolve(text))
+            if whole.get("status") == "resolved" and not all(i.get("match") in self._P702_WEAK for i in whole.get("ingredients") or ()):
+                return False
+            for pre, rest in p702.prefix_candidates(text):
+                rr = dict(self.resolver.resolve(pre))
+                if rr.get("status") == "resolved" and rr.get("ingredients") and not rr.get("unchecked_parts") and \
+                        p702.rest_covered(rest, [i.get("name") for i in rr["ingredients"]]):
+                    return True
+        except Exception:
+            pass
+        return False
+
+    _P702_WEAK = frozenset(("token_longest", "fuzzy", "spelling_assumed"))
+
+    def _p702_prefix(self, it, r):
+        """A read made only of loose word matches that the base would then split into several medicines ("Shelcal 500 Calcium+Vitamin D3
+        Tablet" = calcium + calcium carbonate + cholecalciferol) is replaced by the read of the brand prefix ("Shelcal 500") when the rest of the
+        title only describes that brand. Only a line that was left partly read is changed."""
+        try:
+            ings = r.get("ingredients") or []
+            if len(ings) < 2 or not all(i.get("match") in self._P702_WEAK for i in ings) or not self._base_would_split(it, r):
+                return r
+            for pre, rest in p702.prefix_candidates(it.get("text") or ""):
+                rr = dict(self.resolver.resolve(pre, code=None, form=it.get("form"), route=it.get("route")))
+                if rr.get("status") == "resolved" and rr.get("ingredients") and not rr.get("unchecked_parts") \
+                        and not all(i.get("match") in self._P702_WEAK for i in rr["ingredients"]) \
+                        and p702.rest_covered(rest, [i.get("name") for i in rr["ingredients"]] + [i.get("name") for i in ings]):
+                    rr["input"] = r.get("input") or it.get("text")
+                    rr["stem_retry"] = {"read_as": pre, "dropped": list(rest)}
+                    return rr
+        except Exception:
+            pass
+        return r
+
+    def _p702_catalogue(self, it):
+        """The client catalogue's reading of a line: ('read', r) | ('not_medicine', entry) | None (no row, or the row's ingredients do not read:
+        the existing tiers then read the line as before)."""
+        row, via = self.client_cat.lookup(it)
+        if row is None:
+            return None
+        shown = it.get("text") or (it.get("brand_name") or "").strip() or (it.get("code") or "")
+        if row["kind"] == "non_medicine":
+            return "not_medicine", {"line_id": it["line_id"], "text": shown, "kind": "non_medicine", "basis": p702.MATCH}
+        ing = row["ingredients"].strip()
+        if not ing:
+            return None
+        form = (it.get("form") or "").strip() or row["form"] or None
+        route = (it.get("route") or "").strip() or row["route"] or None
+        try:
+            r = dict(self.resolver.resolve_fields(None, code=None, form=form, route=route, generic_name=ing))
+        except Exception:
+            return None
+        if r.get("status") != "resolved" or not r.get("ingredients"):
+            return None
+        r["ingredients"] = [dict(i, match=p702.MATCH) for i in r["ingredients"]]
+        r["resolved_by"] = p702.MATCH
+        r["input"] = shown
+        r["client_catalogue"] = {k: row[k] for k in ("kind", "source", "evidence", "confidence")}
+        r["client_catalogue"]["via"] = via
+        if row["confidence"] != "high":
+            r["client_catalogue_low_confidence"] = True
+        return "read", r
+
+    def _p702_stem(self, it, r, items, used):
+        """A no_match line is retried on its stem (pack size, form word, descriptor, flavour, variant word taken off). The stripped form word
+        stays the line's form. A variant word (Plus, D, M, XT, LS) that may add an ingredient, and a form word that no product of the brand
+        carries (gargle, lozenge), give ambiguous_product instead of another product's ingredients."""
+        if r.get("status") == "resolved" or r.get("unresolved_reason") != "no_match":
+            return r
+        src = (it.get("brand_name") or "").strip() or (it.get("text") or "").strip()
+        if not src:
+            return r
+        named = any((it.get(k) or "").strip() for k in _NAME_FIELDS)
+        for cand, fform, sform, dv, dropped in p702.stem_candidates(src):
+            form = (it.get("form") or None) or fform
+            try:
+                rr = dict(self.resolver.resolve(cand, code=None, form=form, route=it.get("route")))
+            except Exception:
+                continue
+            read = rr.get("status") == "resolved" and bool(rr.get("ingredients"))
+            it2 = None
+            if not read and self.drc is not None:
+                it2 = {k: v for k, v in it.items() if k not in _NAME_FIELDS and k not in ("code", "uid", "drug_code")}
+                it2.update(text=cand, form=form)
+                try:
+                    rec, _why = self.drc.match(cand, form)
+                except Exception:
+                    rec = None
+                if rec is None:
+                    if dv and rr.get("unresolved_reason") == "ambiguous":
+                        return dict(r, unresolved_reason="ambiguous_product", stem_retry={"tried": cand, "variant_words": list(dv)})
+                    continue
+            elif not read:
+                if dv and rr.get("unresolved_reason") == "ambiguous":
+                    return dict(r, unresolved_reason="ambiguous_product", stem_retry={"tried": cand, "variant_words": list(dv)})
+                continue
+            if dv and (any(v not in p702.NON_ADDING for v in dv) or len(rr.get("candidate_sets") or []) > 1):
+                return dict(r, unresolved_reason="ambiguous_product", stem_retry={"tried": cand, "variant_words": list(dv)})
+            if fform and sform in p702.CONFLICT_FORMS and self._p702_form_conflict(cand, sform):
+                return dict(r, unresolved_reason="ambiguous_product", stem_retry={"tried": cand, "form_word": sform})
+            if not read:
+                rr = self._dr_line(it2, rr, items, used)
+                if rr.get("status") != "resolved" or not rr.get("ingredients"):
+                    continue
+            if fform and rr.get("form_source") == "request" and not (it.get("form") or "").strip():
+                rr["form_source"] = "line_word"       # the form word was written on the line; it is not a client field
+            if not rr.get("form") and sform:
+                rr["form"] = sform
+            rr["input"] = src
+            rr["stem_retry"] = {"read_as": cand, "dropped": list(dropped)}
+            if dv:
+                rr["stem_retry"]["variant_words"] = list(dv)
+            return rr
+        return r
+
+    def _p702_form_conflict(self, cand, sform):
+        """True when the brand has products on record and none of them is of the form the line states (a gargle of a syrup brand)."""
+        try:
+            from resolver.brandform import Line, _key
+            from resolver import normalise as N
+            idx = self.resolver._bf_index()
+            line = Line(N.fold(cand), cut=False)
+            rows = idx.get(_key(line.words), ())
+            forms = {x[1] for x in rows if x[1]}
+            return bool(forms) and CONFLICT_FORM_CLASS.get(sform, sform) not in forms
+        except Exception:
+            return False
+
+    def _p702_line(self, req, it0, items, dr_used):
+        """One line -> ("not_medicine", entry) | ("read", r, from_catalogue, named, it_used). The client catalogue first, then the existing tiers,
+        then the stem retry, the flavour rule and the name rule for a line nothing read. A shop title with a "|" is read whole first (7.0.1
+        read some of them as a Data Requisite product name); only when the whole title does not read is the text before the "|" read."""
+        tries = [it0]
+        if it0.get("bar_head"):
+            tries.append(dict(it0, **it0["bar_head"]))
+        for n, it in enumerate(tries):
+            last = n == len(tries) - 1
+            named = any((it.get(k) or "").strip() for k in _NAME_FIELDS)
+            cat_r = None
+            if self.client_cat is not None:  # 7.0.2: the client catalogue is read before the existing tiers
+                cat = self._p702_catalogue(it)
+                if cat is not None and cat[0] == "not_medicine":
+                    return "not_medicine", dict(cat[1], line_id=it0["line_id"], text=it0.get("text") or (it0.get("brand_name") or "").strip() or (it0.get("code") or ""))
+                cat_r = cat[1] if cat is not None else None
+            if cat_r is not None:
+                r = cat_r
+            elif named:  # a resolver without resolve_fields fails the request: a name field is never silently dropped
+                kw = {}
+                if req["v6"] and it.get("strength_text") and (it.get("brand_name") or "").strip():
+                    kw["brand_text"] = (it["brand_name"].strip() + " " + it["strength_text"]).strip()
+                r = dict(self.resolver.resolve_fields(it["text"], code=it["code"], form=it["form"], route=it["route"],
+                                                      generic_name=it.get("generic_name"),
+                                                      brand_name=it.get("brand_name"), **kw))
+            else:
+                r = dict(self.resolver.resolve(it["text"], code=it["code"],
+                                               form=it["form"], route=it["route"]))
+            if self.drc is not None and cat_r is None:  # V7 integ hook: the line exactly names a DR product -> its constituents
+                r = self._dr_line(it, r, items, dr_used)
+            if cat_r is None:
+                if last:
+                    r = self._p702_stem(it, r, items, dr_used)      # 7.0.2: a line still no_match is retried on its stem
+                if not named and r.get("status") == "resolved" and not r.get("dr"):
+                    r = self._p702_prefix(it, r)
+            if cat_r is None:
+                r, _fl = p702.drop_flavour_ingredients(r, it.get("text") or it.get("brand_name"))   # 7.0.2: a flavour word is never an ingredient
+                if _fl:
+                    r["flavour_words_not_read"] = _fl
+            if r.get("status") == "resolved" and r.get("ingredients"):
+                break
+            if last and cat_r is None and p702.non_medicine_rule(it.get("text") or it.get("brand_name") or it.get("generic_name")) and not r.get("dr"):
+                return "not_medicine", {"line_id": it0["line_id"], "text": it0.get("text") or (it0.get("brand_name") or "").strip(),
+                                        "kind": "non_medicine", "basis": "name_rule"}
+        return "read", r, cat_r is not None, named
 
     def _several_medicines(self, it, r, ings, groups, req, unresolved):
         """fix3 (B2): a text line that read as two or more distinct molecules and is not ONE known combination product (a set the
@@ -992,6 +1214,7 @@ class Service:
     def _check_body(self, req, items, min_grade, t0, info):
         try:
             resolved, unresolved, lines, nodata, unrecognised = [], [], [], [], []
+            not_medicine, skipped = [], set()
             lookups = [SPELLING_LOOKUPS_MAX]
             dr_used = {it["line_id"] for it in items}
             ungraded_only = getattr(self.engine, "ungraded_only_mols", set)()
@@ -999,19 +1222,12 @@ class Service:
                 if it.get("dr_virtual"):  # V7 integ hook: a constituent line made from a DR product; read by the V5 layer only
                     resolved.append(drconst.virtual_r(it))
                     continue
-                named = any((it.get(k) or "").strip() for k in _NAME_FIELDS)
-                if named:  # a resolver without resolve_fields fails the request: a name field is never silently dropped
-                    kw = {}
-                    if req["v6"] and it.get("strength_text") and (it.get("brand_name") or "").strip():
-                        kw["brand_text"] = (it["brand_name"].strip() + " " + it["strength_text"]).strip()
-                    r = dict(self.resolver.resolve_fields(it["text"], code=it["code"], form=it["form"], route=it["route"],
-                                                          generic_name=it.get("generic_name"),
-                                                          brand_name=it.get("brand_name"), **kw))
-                else:
-                    r = dict(self.resolver.resolve(it["text"], code=it["code"],
-                                                   form=it["form"], route=it["route"]))
-                if self.drc is not None:  # V7 integ hook: the line exactly names a DR product -> its constituents
-                    r = self._dr_line(it, r, items, dr_used)
+                got = self._p702_line(req, it, items, dr_used)
+                if got[0] == "not_medicine":
+                    not_medicine.append(got[1])
+                    skipped.add(it["line_id"])
+                    continue
+                r, cat_r, named = got[1:]
                 r["line_id"] = it["line_id"]
                 if it.get("split_from"):
                     r["split_from"] = it["split_from"]
@@ -1030,10 +1246,10 @@ class Service:
                     if req["v6"] and it.get("generic_not_used"):
                         req.setdefault("pre_notes", []).append("line %s: the generic %r was not used: the catalog id names %s (the catalog id is read first)." % (
                             it["line_id"], it["generic_not_used"], " + ".join(i.get("name") or "?" for i in ings)))
-                    groups = self._v6_groups(it, r, ings, req, named) if req["v6"] else [ings]
+                    groups = self._v6_groups(it, r, ings, req, named) if (req["v6"] and cat_r is None) else [ings]
                     if r.get("dr_nomol"):
                         groups = []  # V7 integ: a DR product with no table molecule has no engine line (its other constituents are read by V5)
-                    if len(groups) == 1 and not named and not (it.get("code") or "").strip() and (not r.get("dr") or (r["dr"] or {}).get("pairs_among_constituents_kept")):   # V7: a line that exactly names a DR product is one product (its composition is DR's), unless the base reading split it (then it splits as before: no alert is lost)
+                    if len(groups) == 1 and cat_r is None and not named and not (it.get("code") or "").strip() and (not r.get("dr") or (r["dr"] or {}).get("pairs_among_constituents_kept")):   # V7: a line that exactly names a DR product is one product (its composition is DR's), unless the base reading split it (then it splits as before: no alert is lost)
                         groups = self._several_medicines(it, r, ings, groups, req, unresolved)
                     for gi, gings in enumerate(groups):
                         lines.append({"line_id": it["line_id"] if gi == 0 else "%s~%d" % (it["line_id"], gi + 1), "ingredients": gings,
@@ -1065,6 +1281,7 @@ class Service:
                         # a partly checked line lists each part it could not check, so it cannot be missed
                         unresolved.append({"line_id": it["line_id"], "text": part.get("text"),
                                            "reason": part.get("reason") or "not_checkable_component",
+                                           **({"detail": part["detail"]} if part.get("detail") else {}),
                                            "part_of_line": True,
                                            "did_you_mean": self._did_you_mean(
                                                part, part.get("reason"), [part.get("text")], lookups)})
@@ -1081,6 +1298,8 @@ class Service:
                         unrecognised.extend((it.get(k) or "").split(" | ", 1)[0] for k in _NAME_FIELDS)
                     else:
                         unrecognised.append(it["text"])
+            if skipped:
+                items = [x for x in items if x["line_id"] not in skipped]    # a not_medicine line is not offered to the layers
             unresolved.extend(req.get("split_unresolved") or [])
             for u in req.get("split_unresolved") or []:
                 unrecognised.append(u["text"])
@@ -1112,6 +1331,8 @@ class Service:
                         "suppressed_pairs": res.get("suppressed_pairs") or [],
                         "ungraded_pairs": res.get("ungraded_pairs") or [],
                         "pairs_checked": res.get("pairs_checked", 0)})
+            if not_medicine:
+                out["not_medicine"] = not_medicine       # 7.0.2: only when a line is not a medicine (an answer without one is byte-identical to 7.0.1)
             if req["client_ref"] is not None:
                 out["client_ref"] = req["client_ref"]
             if req.get("split_notes"):

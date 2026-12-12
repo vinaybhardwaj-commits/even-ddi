@@ -120,7 +120,7 @@ A request holds a list called `items`. One item is one prescribed medicine line.
 | Field | Type | Rules |
 |---|---|---|
 | `text` | string | The medicine line, for example `Tab Warfarin 5mg OD`. Needed unless you send `code` (in the next version, v1.0.1: or `generic_name` or `brand_name`). |
-| `code` | string | Optional. An item code from the formulary loaded into the table (today one hospital's). **If your formulary is not the loaded one, never send `code`.** |
+| `code` | string | Optional. An item code from the formulary loaded into the table (today one hospital's). **If your formulary is not the loaded one, never send `code`.** From 7.0.2 `code` may also carry a key of the client catalogue map, when the service was started with one (see [V7.0.2](#v702-reading-every-line-the-emr-can-send)). |
 | `line_id` | string | Optional. 1 to 128 characters, different on each line. Default: `L0`, `L1`, and so on. Alerts point to lines by this id. Never put a patient identifier in it. |
 | `form` | string or null | Optional, for example `tablet` or `eye drops`. See the rule below. |
 | `route` | string or null | Optional, for example `oral`, `iv` or `topical` (on the skin). See the rule below. |
@@ -399,7 +399,8 @@ From version 1.0.1 an item may also carry `generic_name` and `brand_name` ([sepa
 | `minor_withheld` | How many `minor` pairs were left out. |
 | `minor_withheld_pairs` | In the next version. Names every `minor` pair left out only because `include_minor` is not set: `line_a`, `line_b`, `mol_a`, `mol_b`, `name_a`, `name_b`, `grade` (`minor`), `alert_id`, and `withheld_by: "include_minor"`. `[]` when `include_minor` is `true`. Its length equals `minor_withheld`. |
 | `duplications` | The same ingredient on two lines, and one other case. See [Duplicates](#duplicates). |
-| `unresolved` | Lines, or parts of lines, that were **not checked**. |
+| `unresolved` | Lines, or parts of lines, that were **not checked**. A part can carry `detail`: the sentence that says what was missing (`2 of 3 stated strengths`). `text` is always something that was written on the line, never that sentence. |
+| `not_medicine` | 7.0.2. Lines that are not a medicine at all (a sunscreen, a shampoo, a brace, a glucometer strip, or a row the client catalogue marks `non_medicine`): `[{line_id, text, kind}]`, `kind` is `non_medicine`, and `basis` says `client_catalogue` or `name_rule`. They are not checked and are never listed in `unresolved`. Present only when there is such a line; absent otherwise, so an answer without one is the same as before. |
 | `split_lines` | Only when a line named more than one medicine and was read as several lines. See [One medicine per line](#one-medicine-per-line). Absent otherwise. |
 | `no_interaction_data` | Drugs the service knows but has no interaction rows for. **Not checked.** |
 | `suppressed_pairs` | Pairs seen but not alerted, each with a reason. **For a pharmacist. Never show them as "no interaction".** |
@@ -541,7 +542,7 @@ python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["reso
 |---|---|
 | `status` | `resolved` or `unresolved`. This is the service's flag, not your `status`. |
 | `ingredients` | One entry for each active ingredient found. |
-| `ingredients[].match` | How it was found: `formulary_code`, `exact_alias` (a known name), `brand`, `confirmed_fix`, `interaction_link`, `combination`, `token_longest` (the longest known name inside the text), `spelling_assumed` (a name one letter off, see `spelling_assumed` below) or `fuzzy` (a corrected spelling). On `fuzzy`, show what was read and ask the prescriber to confirm. Until then, treat the line as unchecked. |
+| `ingredients[].match` | How it was found: `formulary_code`, `exact_alias` (a known name), `brand`, `confirmed_fix`, `interaction_link`, `combination`, `token_longest` (the longest known name inside the text), `spelling_assumed` (a name one letter off, see `spelling_assumed` below) or `fuzzy` (a corrected spelling) or, from 7.0.2, `client_catalogue` (the ingredient came from the client catalogue map). On `fuzzy`, show what was read and ask the prescriber to confirm. Until then, treat the line as unchecked. |
 | `ingredients[].has_pairs` | `false` means the table has no rows for this ingredient. |
 | `ingredients[].mol_status` | An audit label for the name. |
 | `form`, `route` | What the service used. |
@@ -654,7 +655,7 @@ alerts: 0 pairs checked: 0
 | `empty` | Nothing usable on the line. |
 | `non_drug` | A known item that is not a drug, such as a dressing. |
 | `ambiguous` | The name fits more than one drug. The service does not guess. |
-| `ambiguous_product` | Products of this brand name hold different ingredients and none has the written strength. Nothing is picked; the sets are in `candidate_sets`. |
+| `ambiguous_product` | Products of this brand name hold different ingredients and none has the written strength. Nothing is picked; the sets are in `candidate_sets`. From 7.0.2 it is also the answer when the brand reads but a variant word on the line (`Plus`, `D`, `M`, `XT`, `LS`) may add an ingredient the plain brand does not have, or the line states a form (`Gargle`, `Lozenge`) that no product of the brand has. The plain brand is not read in its place. |
 | `read_error` | The service failed to read this line. It is not checked; the other lines are. |
 | `brand_without_ingredients` | A known brand with no listed ingredients. |
 | `name_only_no_pairs` | A known name with no interaction rows. |
@@ -873,6 +874,38 @@ Unchanged from 6.0.1: see "did_you_mean and candidate_sets" above. V7 adds no fu
 
 ### Start-up
 Start-up time is dominated by checks that were already there (table pin recompute, V5 warm-up). The DR pack adds about 12 s on t4 with the index file and about 90 s without it.
+
+## V7.0.2: reading every line the EMR can send
+
+Whatever text or code the EMR sends for a medicine line, the checker reads it, or says plainly that the line is not a medicine. No grade is changed by these rules. With no client catalogue file the answers differ from 7.0.1 only where this section says.
+
+### Client catalogue map (optional)
+
+| Environment variable | What it points to | Pin |
+|---|---|---|
+| `DDI_CLIENT_CATALOGUE` (or `--client-catalogue`) | a tab-separated file with the header `key_type key kind ingredients form route source evidence confidence` | `DDI_CLIENT_CATALOGUE_SHA256` (or `--client-catalogue-expect-sha256`): the sha256 of the file. Required unless `--no-pin-i-know`; a wrong pin refuses to start. |
+
+`key_type` is `code` or `text`. `kind` is `medicine`, `supplement`, `vaccine` or `non_medicine`. `ingredients` are names joined by ` + `, spelled as the table or Data Requisite spell them. `confidence` is `high` or `low`.
+
+For each line the service looks up, in this order: (1) a `code` row whose key equals the line's `code` (or `uid`, `drug_code`; the placeholders `other_medicine` and `other_kx_medicine` are never keys); (2) a `text` row whose key equals the line's text (or `brand_name`) after it is lower-cased, its spaces are collapsed and a trailing pack size (`10s`, `(1 * 10)`, `10ml`, `55gm`) is removed; (3) the tiers of the earlier versions. The ingredients of a row are read exactly as typed ingredient names are (salts, the Data Requisite overlay and the V4 to V6 layers all apply); `ingredients[].match` is `client_catalogue` and `resolved_by` says so. A `low` row is read too, and its `resolved[]` entry carries `"client_catalogue_low_confidence": true`; show it as a reading to confirm. A `non_medicine` row puts the line in `not_medicine`. A row whose ingredients cannot be read is ignored, and the line is read by the later tiers. A line the map names is one product and is never split. `GET /v1/version` shows the file name, its `content_sha256` and the number of rows when a map is loaded.
+
+### Lines that are not a medicine
+
+A line on which no ingredient was read, and that is plainly a cosmetic or a device, is listed in `not_medicine`: sunscreen, moisturiser, cleanser, shampoo, conditioner, face or body wash, soap, toner, a serum for skin or hair; a brace, support, stocking, belt, glucometer or test strip, thermometer, lancet. The rules are narrow on purpose: a line that reads as a medicine, even one named like a soap, stays a medicine.
+
+### Stem retry
+
+A line that is `no_match` is retried on its stem before it is given up: pack sizes (`10s`, `(1 * 10)`, `10ml`, `55gm`), form words (`tab`, `cap`, `captab`, `syp`, `susp`, `inj`, `gel`, `cream`, `oint`, `pow`, `drops`, `sachet`, `spray`, `lotion`, `gargle`, `lozenges`), descriptors (`antacid`, `antigas`, `pain relief`, `chewable`, `sugar free`, and `activ` or `active` only when the line without it is a known brand) and flavours (`orange`, `mint`, `lemon`, `strawberry`, `mango`, `pineapple`, `cola`) are taken off, and the brand is looked up again (first with its form word, then without). The form word stays the line's form, so the local-form rules and the form match still use it. The answer says what was done in `resolved[].stem_retry` (`read_as`, `dropped`). A variant word is tried with the name first; it is taken off only when it is `Forte`, `CR`, `SR`, `OD` or `MR` (they add no ingredient) and the plain brand holds one composition. `Plus`, `D`, `M`, `XT` and `LS` may add an ingredient, so a line that reads only without them is `ambiguous_product`. A form word that no product of the brand has (a `Gargle` of a syrup brand) is `ambiguous_product` too. A long title whose first words are a brand that reads (`Shelcal 500 Calcium+Vitamin D3 Tablet`) and whose other words only describe that brand is read as the brand, not split.
+
+A flavour word is never an ingredient: `Limcee Chewable Tablet Orange` is ascorbic acid, not ascorbic acid and orange allergenic extract.
+
+### Titles with a "|"
+
+A product title from a shop (`Triclenz Hair Cleanser | Sulphate Free`) is one line, never split. It is read whole first (it can be a Data Requisite product name); when it does not read, only the text before the first `|` is read. A line whose text after a `|` itself reads as a medicine (`Warfarin 5 | Aspirin 75`) is a list of medicines, not a title, and is split as before.
+
+### Iron salts
+
+Every oral iron salt (ferrous fumarate, gluconate, ascorbate, bisglycinate; ferric pyrophosphate; carbonyl iron; iron protein succinylate; heme iron polypeptide; polysaccharide iron complex) takes the table rows of `iron` and `ferrous sulfate` for every partner where it has none of its own, at the same grade (the more severe of the two where they differ). An own row is kept. The alert carries `inherited_from: "iron"` and the `form_note` says so. `Iron polymaltose complex` and `ferric hydroxide polymaltose` are read as `iron`.
 
 ## Other endpoints
 

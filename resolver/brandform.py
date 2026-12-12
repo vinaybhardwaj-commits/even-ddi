@@ -643,6 +643,12 @@ class BrandForm:
         line = Line(folded)
         ids = {i["mol_id"] for i in r["ingredients"]}
         have = list(r.get("unchecked_parts", ()))
+        # 7.0.2: `text` of a part is always something that was written (the line, a word of it, an ingredient); the sentence that says
+        # what is missing goes in `detail`. A reason string never stands in `text`.
+        shown = " ".join((text if isinstance(text, str) else "").split())[:200]
+
+        def note(what, reason, text_=None):
+            return {"text": text_ or shown, "reason": reason, "detail": what}
         new = []
         brand = any(i["match"] in ("brand", "brand_name", "token_longest", "formulary_code", "combination")
                     for i in r["ingredients"])
@@ -657,14 +663,12 @@ class BrandForm:
         words = key.split()
         for w in words:
             if brand and w in _PROMISE and len(ids) + len(have) < _PROMISE[w]:
-                new.append({"text": "'%s' names %d ingredients, %d read" % (w, _PROMISE[w], len(ids)),
-                            "reason": NAME_PROMISES})
+                new.append(note("'%s' names %d ingredients, %d read" % (w, _PROMISE[w], len(ids)), NAME_PROMISES, w))
         if rows and len(words) > 1 and words[-1] in _VARIANT:
             base = self._bf_index().get(" ".join(words[:-1]), ())
             plain = [set(self._bf_mols(x[0])) for x in base if x[1] == line.form or not line.form]
             if any(p and ids <= p for p in plain):
-                new.append({"text": "what '%s' adds to %s" % (words[-1].upper(), " ".join(words[:-1])),
-                            "reason": VARIANT_SAME})
+                new.append(note("what '%s' adds to %s" % (words[-1].upper(), " ".join(words[:-1])), VARIANT_SAME, words[-1].upper()))
         if rows:
             wanted = [v for v in line.values if v[0] != "v"]
             own = [x for x in rows if x[0][0] == "p" and set(self._bf_mols(x[0])) == ids
@@ -672,11 +676,10 @@ class BrandForm:
             own = [x for x in own if wanted and _match(wanted, x[2])] or own
             named = min((self._bf_chains.get(x[0][1], 0) for x in own), default=0)
             if named > len(ids) + len(have):
-                new.append({"text": "the product name states %d strengths, %d ingredients recorded" % (named, len(ids)),
-                            "reason": NO_INGREDIENT})
+                new.append(note("the product name states %d strengths, %d ingredients recorded" % (named, len(ids)), NO_INGREDIENT))
         stated = chain_length(folded)
         if stated > len(ids) + len(have):
-            new.append({"text": "%d of %d stated strengths" % (stated - len(ids), stated), "reason": NO_INGREDIENT})
+            new.append(note("%d of %d stated strengths" % (stated - len(ids), stated), NO_INGREDIENT))
         flag = False
         if rows and line.values and not r.get(STRENGTH_NOT_MATCHED) \
                 and all(i["match"] == "brand" for i in r["ingredients"]):
@@ -686,7 +689,7 @@ class BrandForm:
             flag = bool(wanted and held and not any(_match(wanted, x[2]) for x in held))
         add = []
         for u in new:
-            if not any(x["text"] == u["text"] for x in have + add):
+            if not any(x["text"] == u["text"] and x.get("detail") == u.get("detail") for x in have + add):
                 add.append(u)
         if not add and not flag:
             return r

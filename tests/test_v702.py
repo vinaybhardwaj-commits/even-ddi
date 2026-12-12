@@ -1,0 +1,427 @@
+"""7.0.2: read every line the EMR can send. Changes 1-7 (client catalogue, not a medicine, stem retry, "|" titles, no wrong reads,
+reason strings, iron salts). Unit and fake-resolver tests run anywhere; the Real702 class needs a real table
+(DDI_TABLE_DIR, as the other Real classes) and is skipped without it."""
+import hashlib
+import json
+import os
+import tempfile
+import unittest
+
+from api import core, pulse702 as P
+from api.lib import open_checker, TableRefused
+from tests.test_api_support import FIXTURE, FakeEngine, FakeResolver, real_table
+from tests.test_base502 import Real, names
+
+HEADER = "\t".join(P.COLUMNS)
+
+
+def tsv(rows):
+    out = [HEADER]
+    for r in rows:
+        d = dict(zip(P.COLUMNS, r))
+        out.append("\t".join(d.get(c, "") for c in P.COLUMNS))
+    return ("\n".join(out) + "\n").encode()
+
+
+ROWS = [
+    ("code", "PU-1", "medicine", "aspirin", "tablet", "oral", "unit", "ev", "high"),
+    ("code", "PU-2", "supplement", "paracetamol + ibuprofen", "", "", "unit", "ev", "low"),
+    ("text", "Zorbex Strong 10s", "medicine", "warfarin", "", "", "unit", "ev", "high"),
+    ("text", "Glowy Sun Gel SPF 50", "non_medicine", "", "", "", "unit", "ev", "high"),
+    ("code", "PU-3", "non_medicine", "", "", "", "unit", "ev", "high"),
+    ("text", "Unreadable Thing", "medicine", "qqzzx-unreadable", "", "", "unit", "ev", "high"),
+]
+
+
+class CatRes(FakeResolver):
+    """FakeResolver that also reads `generic_name` lists (as the real resolver does) and knows a few brands exactly."""
+    BRANDS = {"zorbex": ["aspirin"], "zorbex gel": ["ibuprofen"], "orbitol": ["paracetamol"], "kalmin": ["sertraline"]}
+
+    def resolve(self, text, code=None, form=None, route=None):
+        t = " ".join((text or "").lower().split())
+        if t in self.BRANDS:
+            self.calls.append((text, code, form, route))
+            mols = [self.alias[a] for a in self.BRANDS[t]]
+            return {"input": text, "status": "resolved", "ingredients": [
+                {"mol_id": m, "name": self.names[m], "match": "brand", "has_pairs": m in self.with_pairs} for m in mols],
+                "form": "gel" if t.endswith("gel") else form, "route": route, "form_source": "line_word" if t.endswith("gel") else ("request" if form else None),
+                "unresolved_reason": None}
+        if t.split(" ")[0] in ("zorbex", "orbitol", "kalmin", "glowy", "triclenz", "unreadable"):
+            self.calls.append((text, code, form, route))
+            return {"input": text, "status": "unresolved", "ingredients": [], "form": form, "route": route, "form_source": None,
+                    "unresolved_reason": "no_match"}
+        return super().resolve(text, code=code, form=form, route=route)
+
+    def resolve_fields(self, text=None, code=None, form=None, route=None, generic_name=None, brand_name=None, brand_text=None):
+        if generic_name:
+            ings, un = [], []
+            for part in generic_name.split("+"):
+                a = self.alias.get(part.strip().lower())
+                if a is None:
+                    un.append(part.strip())
+                else:
+                    ings.append({"mol_id": a, "name": self.names[a], "match": "generic_name", "has_pairs": a in self.with_pairs})
+            if ings and not un:
+                return {"input": generic_name, "status": "resolved", "ingredients": ings, "form": form, "route": route,
+                        "form_source": "request" if form else None, "unresolved_reason": None}
+            return {"input": generic_name, "status": "unresolved", "ingredients": [], "form": form, "route": route,
+                    "form_source": None, "unresolved_reason": "no_match"}
+        return self.resolve(text or brand_name or "", code=code, form=form, route=route)
+
+
+class Base(unittest.TestCase):
+    cat_rows = ROWS
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path = os.path.join(self.tmp.name, "client_catalogue.tsv")
+        raw = tsv(self.cat_rows) if self.cat_rows is not None else None
+        self.cat = None
+        if raw is not None:
+            open(self.path, "wb").write(raw)
+            self.sha = hashlib.sha256(raw).hexdigest()
+            self.cat = P.ClientCatalogue.open(self.path, self.sha)
+        self.res, self.eng = CatRes(), FakeEngine()
+        self.svc = core.Service(self.res, self.eng, FIXTURE, client_cat=self.cat)
+
+    def check(self, *items, **opt):
+        body = {"items": [dict(x) if isinstance(x, dict) else {"text": x} for x in items]}
+        if opt:
+            body["options"] = opt
+        st, out, _ = self.svc.check(json.dumps(body).encode())
+        self.assertEqual(st, 200, out)
+        return out
+
+
+# ------------------------------------------------------------------ 1 client catalogue
+class TestCatalogue(Base):
+    def test_absent_is_inert(self):
+        self.cat_rows = None
+        self.setUp()
+        self.assertIsNone(self.svc.client_cat)
+        self.assertNotIn("client_catalogue", self.svc.version())
+        out = self.check({"text": "Zorbex Strong 10s", "code": "PU-1"})
+        self.assertEqual(out["resolved"][0]["status"], "unresolved")       # nothing read from the file that is not loaded
+
+    def test_code_first_then_text_then_existing_tiers(self):
+        out = self.check({"text": "paracetamol", "code": "PU-1"}, {"text": "Zorbex Strong 10s"}, {"text": "warfarin"})
+        got = {r["line_id"]: [i["name"] for i in r["ingredients"]] for r in out["resolved"]}
+        self.assertEqual(got["L0"], ["aspirin"])          # the code beats the text (paracetamol)
+        self.assertEqual(got["L1"], ["warfarin"])         # text key, trailing pack size stripped, case folded
+        self.assertEqual(got["L2"], ["warfarin"])         # not in the file: the existing tiers
+        for r in out["resolved"][:2]:
+            self.assertTrue(all(i["match"] == "client_catalogue" for i in r["ingredients"]))
+            self.assertEqual(r["resolved_by"], "client_catalogue")
+        self.assertEqual(out["resolved"][2]["ingredients"][0]["match"], "exact_alias")
+
+    def test_uid_and_drug_code_are_keys_and_placeholders_are_not(self):
+        out = self.check({"text": "x", "uid": "PU-1", "generic_name": None, "brand_name": None}, {"text": "kalmin", "uid": "other_medicine"}, v6=True)
+        self.assertEqual([i["name"] for i in out["resolved"][0]["ingredients"]], ["aspirin"])
+        self.assertEqual([i["name"] for i in out["resolved"][1]["ingredients"]], ["sertraline"])
+        self.assertNotEqual(out["resolved"][1]["ingredients"][0]["match"], "client_catalogue")
+
+    def test_text_match_is_normalised(self):
+        for t in ("  ZORBEX   strong  10S ", "zorbex strong", "Zorbex Strong 10s (1 * 10)", "Zorbex Strong 10ml"):
+            with self.subTest(t=t):
+                self.assertEqual(P.norm_text(t), "zorbex strong")
+        out = self.check("ZORBEX  Strong")
+        self.assertEqual(out["resolved"][0]["ingredients"][0]["match"], "client_catalogue")
+
+    def test_low_confidence_reads_and_is_flagged(self):
+        out = self.check({"text": "x", "code": "PU-2"}, {"text": "y", "code": "PU-1"})
+        r0, r1 = out["resolved"]
+        self.assertEqual(r0["status"], "resolved")
+        self.assertEqual(sorted(i["name"] for i in r0["ingredients"]), ["ibuprofen", "paracetamol"])
+        self.assertIs(r0["client_catalogue_low_confidence"], True)
+        self.assertNotIn("client_catalogue_low_confidence", r1)
+        self.assertEqual(r0["client_catalogue"]["kind"], "supplement")
+        self.assertEqual(out["unresolved"], [])
+        self.assertEqual(len(out["resolved"]), 2)
+
+    def test_a_catalogue_line_is_one_product_and_checked(self):
+        out = self.check({"text": "x", "code": "PU-2"}, "warfarin")
+        self.assertNotIn("split_lines", out)
+        self.assertTrue(any({a["name_a"], a["name_b"]} & {"ibuprofen", "paracetamol"} for a in out["alerts"]), out["alerts"])
+
+    def test_row_that_does_not_read_falls_to_the_existing_tiers(self):
+        out = self.check("Unreadable Thing")
+        self.assertEqual(out["resolved"][0]["status"], "unresolved")
+        self.assertEqual(out["unresolved"][0]["reason"], "no_match")
+
+    def test_pin_and_refusals(self):
+        with self.assertRaises(P.CatalogueRefused):
+            P.ClientCatalogue.open(self.path, "0" * 64)
+        with self.assertRaises(P.CatalogueRefused):
+            P.ClientCatalogue.open(self.path, None)                 # a file with no pin is refused
+        self.assertIsNotNone(P.ClientCatalogue.open(self.path, None, no_pin=True))
+        with self.assertRaises(P.CatalogueRefused):
+            P.ClientCatalogue.open(os.path.join(self.tmp.name, "missing.tsv"), "0" * 64)
+        self.assertIsNone(P.ClientCatalogue.open(None, None))
+        with self.assertRaises(ValueError):
+            P.ClientCatalogue.open(None, "0" * 64)                   # a pin with no file
+        bad = os.path.join(self.tmp.name, "bad.tsv")
+        raw = b"a\tb\n1\t2\n"
+        open(bad, "wb").write(raw)
+        with self.assertRaises(P.CatalogueRefused):
+            P.ClientCatalogue.open(bad, hashlib.sha256(raw).hexdigest())
+
+    def test_version_names_the_file(self):
+        v = self.svc.version()["client_catalogue"]
+        self.assertEqual((v["content_sha256"], v["rows"]), (self.sha, len(ROWS)))
+        self.assertNotIn(self.tmp.name, json.dumps(v))                # a path never leaves
+
+    def test_open_checker_refuses_a_wrong_pin(self):
+        t, why = real_table()
+        if not t:
+            self.skipTest(why)
+        with self.assertRaises(TableRefused):
+            open_checker(t, no_pin=True, client_catalogue_path=self.path, client_catalogue_expect_sha256="1" * 64)
+
+
+# ------------------------------------------------------------------ 2 not a medicine
+class TestNotMedicine(Base):
+    def test_catalogue_non_medicine_goes_to_not_medicine_never_unresolved(self):
+        out = self.check({"text": "anything", "code": "PU-3"}, "Glowy Sun Gel SPF 50", "warfarin")
+        self.assertEqual([(x["line_id"], x["kind"]) for x in out.get("not_medicine", [])], [("L0", "non_medicine"), ("L1", "non_medicine")])
+        self.assertEqual(out.get("not_medicine", [])[1]["text"], "Glowy Sun Gel SPF 50")
+        self.assertEqual(out["unresolved"], [])
+        self.assertEqual([r["line_id"] for r in out["resolved"]], ["L2"])
+
+    def test_rules_without_the_map(self):
+        self.cat_rows = None
+        self.setUp()
+        for t in ("Solar D Kids Sunscreen SPF 50", "Saslic Glo Face Wash", "K Z soap", "Triclenz Hair Cleanser | Sulphate Free",
+                  "Brilante Intense Brightening Serum | For Dark Spots", "Elbow Brace 2 Innolife Tennis Elbow Brace Size 2", "RIB BELT",
+                  "Compression Stockings Class 2", "Accu Glucometer Strips 50s", "Moisturiser for dry skin", "Mandisa Foaming Face Wash"):
+            with self.subTest(t=t):
+                out = self.check(t)
+                self.assertEqual([x["kind"] for x in out.get("not_medicine", [])], ["non_medicine"], out)
+                self.assertEqual(out["unresolved"], [])
+                self.assertEqual(out["resolved"], [])
+
+    def test_a_readable_active_stays_a_medicine(self):
+        self.cat_rows = None
+        self.setUp()
+        out = self.check("aspirin face wash", "ibuprofen shampoo", "Zorbex Gel", "Magnesium Glycinate for Sleep Support")
+        self.assertEqual(out.get("not_medicine", []), [])
+        self.assertEqual({r["line_id"] for r in out["resolved"] if r["status"] == "resolved"}, {"L0", "L1", "L2"})
+
+    def test_rule_unit(self):
+        for t in ("serum", "Vitamin C Serum 30ml", "Multivitamin Support", "Joint Support Tablet", "Hydrocortisone Lotion", "Tab Brufen"):
+            self.assertIsNone(P.non_medicine_rule(t), t)
+        self.assertEqual(P.non_medicine_rule("Vitamin C Face Serum"), "non_medicine")
+
+
+# ------------------------------------------------------------------ 3 stem retry, 5 no wrong reads
+class TestStem(Base):
+    cat_rows = None
+
+    def test_form_word_and_pack_are_taken_off_and_the_form_stays(self):
+        out = self.check("Zorbex Gel 10gm", "Zorbex Tab 10s", "Orbitol Syp 60ml")
+        r = out["resolved"]
+        self.assertEqual([i["name"] for i in r[0]["ingredients"]], ["ibuprofen"])           # "Zorbex gel" is a product of its own
+        self.assertEqual([i["name"] for i in r[1]["ingredients"]], ["aspirin"])
+        self.assertEqual(r[1]["form"], "tablet")
+        self.assertEqual(r[1]["stem_retry"]["dropped"], ["Tab", "10s"][:1])
+        self.assertEqual([i["name"] for i in r[2]["ingredients"]], ["paracetamol"])
+        self.assertEqual(r[2]["form"], "syrup")
+        self.assertEqual(out["unresolved"], [])
+
+    def test_descriptors_flavours_and_active_only_with_a_known_stem(self):
+        out = self.check("Orbitol Antacid Antigas Gel Orange", "Zorbex Activ Pain Relief Gel", "Kalmin Active Tab")
+        self.assertEqual([i["name"] for i in out["resolved"][1]["ingredients"]], ["ibuprofen"])
+        self.assertEqual([i["name"] for i in out["resolved"][2]["ingredients"]], ["sertraline"])
+        self.assertEqual(out["resolved"][0]["status"], "resolved")
+
+    def test_variant_that_adds_nothing_is_taken_off_one_that_may_add_is_ambiguous(self):
+        out = self.check("Kalmin Forte Tablet", "Kalmin Plus Tablet", "Kalmin XT Tab", "Kalmin D Tab")
+        r = out["resolved"]
+        self.assertEqual([i["name"] for i in r[0]["ingredients"]], ["sertraline"])
+        self.assertEqual(r[0]["stem_retry"]["variant_words"], ["forte"])
+        for k in (1, 2, 3):
+            self.assertEqual((r[k]["status"], r[k]["unresolved_reason"], r[k]["ingredients"]), ("unresolved", "ambiguous_product", []))
+        self.assertEqual([u["reason"] for u in out["unresolved"]], ["ambiguous_product"] * 3)
+
+    def test_a_word_that_is_not_a_listed_stripping_word_is_never_taken_off(self):
+        out = self.check("Kalmin Zeta Tablet", "Zork Zorbex")
+        self.assertEqual([r["status"] for r in out["resolved"]], ["unresolved", "unresolved"])
+
+    def test_stem_unit(self):
+        c = [x[0] for x in P.stem_candidates("Volini Activ Pain Relief Gel")]
+        self.assertEqual(c, ["Volini Activ gel", "Volini Activ", "Volini gel", "Volini"])
+        self.assertIn("Volini", c)
+        self.assertEqual(P.stem_parts("Digene Antacid Antigas Gel")["brand"], ["Digene"])
+        self.assertEqual(P.stem_parts("Shelcal 500 10s")["brand"], ["Shelcal", "500"])
+        self.assertEqual(P.stem_parts("Betadine Pow")["form"], "powder")
+        self.assertEqual([x[3] for x in P.stem_candidates("Tendocare Forte Tablet") if x[3]][0], ("forte",))
+        self.assertEqual(P.stem_candidates("zzzz"), [])
+        self.assertTrue(P.rest_covered(["Calcium+Vitamin", "D3", "Tablet"], ["calcium carbonate", "cholecalciferol"]))
+        self.assertFalse(P.rest_covered(["Bromelain"], ["calcium carbonate"]))
+
+    def test_flavour_word_is_never_an_ingredient(self):
+        r = {"status": "resolved", "ingredients": [{"name": "ascorbic acid", "match": "token_longest"},
+                                                   {"name": "orange allergenic extract", "match": "token_longest"}]}
+        r2, dropped = P.drop_flavour_ingredients(r, "Limcee Chewable Tablet Orange")
+        self.assertEqual([i["name"] for i in r2["ingredients"]], ["ascorbic acid"])
+        self.assertEqual(dropped, ["orange allergenic extract"])
+        for text, ings in (("Orange Peel Extract", [{"name": "orange peel", "match": "token_longest"}]),
+                           ("Vitamin C Orange", [{"name": "ascorbic acid", "match": "brand"}, {"name": "orange peel", "match": "exact_alias"}])):
+            r3, d3 = P.drop_flavour_ingredients({"status": "resolved", "ingredients": ings}, text)
+            self.assertEqual((r3["ingredients"], d3), (ings, []))             # the only ingredient, or an exact reading: kept
+
+
+# ------------------------------------------------------------------ 4 "|" titles, 6 reason strings
+class TestBar(Base):
+    cat_rows = None
+
+    def test_title_is_cut_at_the_first_bar_and_never_split(self):
+        out = self.check("Orbitol Syrup | Sugar Free | 100 ml", "Zorbex Gel | paraben, sulphate & allergen free")
+        self.assertEqual([r["status"] for r in out["resolved"]], ["resolved", "resolved"])
+        self.assertNotIn("split_lines", out)
+        self.assertEqual([r["line_id"] for r in out["resolved"]], ["L0", "L1"])
+        self.assertEqual(out["unresolved"], [])
+
+    def test_unreadable_title_is_one_line_not_eleven(self):
+        out = self.check("Zzzq Face Cream | a, b, c; d & e | f / g | h")
+        self.assertEqual(len(out["resolved"]) + len(out.get("not_medicine", [])), 1)
+        self.assertTrue(len(out["unresolved"]) <= 1)
+
+    def test_name_fields_are_cut_too(self):
+        out = self.check({"brand_name": "Orbitol Syrup | Sugar Free", "text": ""})
+        self.assertEqual(out["resolved"][0]["status"], "resolved")
+        self.assertNotIn("|", json.dumps(out["resolved"]))
+
+    def test_bar_helpers(self):
+        self.assertEqual(P.bar_cut("A B | c | d"), "A B")
+        self.assertEqual(P.bar_cut("| only tail"), "| only tail")
+        self.assertEqual(P.bar_cut("A｜B"), "A")
+        self.assertEqual(P.bar_cut("plain"), "plain")
+
+
+class TestReasonStrings(unittest.TestCase):
+    def test_reason_never_in_text(self):
+        t, why = real_table()
+        if not t:
+            self.skipTest(why)
+        with open_checker(t, no_pin=True) as c:
+            bad = []
+            for text in ("Mixtard 30/70", "Glycomet GP 1", "Becosules Z", "Dolo 650 + 500", "Cetzine 10 + 5 mg Plus", "Amaryl M 1 + 500 + 20",
+                         "Telma H 40/12.5", "Shelcal 500 + 250 + 100 + 50", "Neurobion Forte 100/100/1"):
+                st, out = c.check_status({"items": [{"text": text}]})
+                for u in out["unresolved"]:
+                    if "stated strengths" in u["text"] or u["text"].startswith(("what '", "the product name states", "'")) and "names" in u["text"]:
+                        bad.append((text, u))
+            self.assertEqual(bad, [])
+
+
+# ------------------------------------------------------------------ real table: 3, 5, 6, 7
+class Real702(Real):
+    def one(self, text, **kw):
+        out = self.ask(text) if not kw else self.c.check_status({"items": [dict({"text": text}, **kw)]})[1]
+        return out, out["resolved"][0] if out["resolved"] else None
+
+    def test_known_misses_now_read(self):
+        for text, want in (("Volini Activ Pain Relief Gel", "diclofenac"), ("Betadine Pow", "povidone-iodine"), ("Folvite Active Tab", "folic acid"),
+                           ("Digene Antacid Antigas Gel", "simethicone")):
+            with self.subTest(text=text):
+                out, r = self.one(text)
+                self.assertEqual(r["status"], "resolved", out["unresolved"])
+                self.assertIn(want, {i["name"] for i in r["ingredients"]})
+                self.assertTrue(r.get("form"))
+                self.assertEqual(out["unresolved"], [])
+
+    def test_flavour_is_not_an_ingredient(self):
+        out, r = self.one("Limcee Chewable Tablet Orange")
+        self.assertEqual([i["name"] for i in r["ingredients"]], ["ascorbic acid"])
+        self.assertEqual(out["unresolved"], [])
+
+    def test_gargle_is_never_another_products_ingredients(self):
+        out, r = self.one("Soothex Gargle 10ml")
+        self.assertEqual(r["ingredients"], [])
+        self.assertIn(r["unresolved_reason"], ("ambiguous", "ambiguous_product"))
+
+    def test_a_list_of_medicines_with_a_bar_is_not_a_title(self):
+        out = self.ask("warfarin | aspirin")
+        self.assertEqual({tuple(sorted((a["name_a"], a["name_b"]))) for a in out["alerts"]}, {("aspirin", "warfarin")})
+        self.assertEqual(out.get("not_medicine", []), [])
+
+    def test_variant_ambiguous(self):
+        out, r = self.one("NEUROBION FORTE TAB")
+        self.assertEqual(r["ingredients"], [])
+        self.assertIn(r["unresolved_reason"], ("ambiguous", "ambiguous_product"))
+
+    def test_split_title_reads_its_brand(self):
+        out, r = self.one("Shelcal 500 Calcium+Vitamin D3 Tablet")
+        self.assertEqual(r["status"], "resolved")
+        self.assertEqual(out["unresolved"], [])
+        self.assertNotIn("split_lines", out)
+
+    def test_bar_titles_and_not_medicine(self):
+        out = self.ask("Triclenz Hair Cleanser | Sulphate Free")
+        self.assertEqual(out["resolved"], [])
+        self.assertEqual(out["unresolved"], [])
+        self.assertEqual(len(out.get("not_medicine", [])), 1)
+
+    # ---- 1 with real molecule names
+    def test_client_catalogue_with_real_names(self):
+        rows = [("code", "Q1", "supplement", "ferrous bisglycinate + folic acid", "tablet", "oral", "unit", "ev", "high"),
+                ("text", "Limcee Chewable Tablet Orange", "supplement", "ascorbic acid", "", "", "unit", "ev", "low"),
+                ("text", "Rabipur Vaccine", "non_medicine", "", "", "", "unit", "ev", "high")]
+        with tempfile.TemporaryDirectory() as d:
+            raw = tsv(rows)
+            path = os.path.join(d, "c.tsv")
+            open(path, "wb").write(raw)
+            t, _ = real_table()
+            with open_checker(t, no_pin=True, client_catalogue_path=path, client_catalogue_expect_sha256=hashlib.sha256(raw).hexdigest()) as c:
+                st, out = c.check_status({"items": [{"text": "unknown thing", "code": "Q1"}, {"text": "Limcee Chewable Tablet Orange"},
+                                                      {"text": "Rabipur Vaccine"}, {"text": "doxycycline 100"}]})
+        self.assertEqual(st, 200)
+        r = out["resolved"]
+        self.assertEqual(sorted(i["name"] for i in r[0]["ingredients"]), ["ferrous bisglycinate", "folic acid"])
+        self.assertTrue(all(i["match"] == "client_catalogue" for i in r[0]["ingredients"]))
+        self.assertEqual([i["name"] for i in r[1]["ingredients"]], ["ascorbic acid"])
+        self.assertIs(r[1]["client_catalogue_low_confidence"], True)
+        self.assertEqual([x["line_id"] for x in out["not_medicine"]], ["L2"])
+        self.assertEqual(out["unresolved"], [])
+        self.assertTrue(any(a.get("inherited_from") == "iron" for a in out["alerts"]), out["alerts"])    # catalogue ingredients get the engine's rows
+
+    # ---- 7 iron
+    def alerts_of(self, a, b):
+        out = self.ask(a, b)
+        return {(x["name_a"], x["name_b"]): x for x in out["alerts"]}, out
+
+    def test_every_oral_iron_salt_inherits_the_iron_rows(self):
+        base, _ = self.alerts_of("doxycycline 100", "ferrous sulfate 200")
+        self.assertEqual([x["grade"] for x in base.values()], ["moderate"])
+        for salt in ("ferrous bisglycinate", "ferric pyrophosphate", "ferrous gluconate", "carbonyl iron",
+                     "ferrous fumarate", "iron protein succinylate", "heme iron polypeptide", "ferrous succinate",
+                     "iron polymaltose complex", "ferric hydroxide polymaltose"):
+            with self.subTest(salt=salt):
+                al, out = self.alerts_of("doxycycline 100", salt)
+                self.assertEqual(out["unresolved"], [], salt)
+                self.assertEqual([x["grade"] for x in al.values()], ["moderate"], (salt, out["alerts"]))
+
+    def test_inherited_row_is_marked_and_an_own_row_is_kept(self):
+        al, _ = self.alerts_of("doxycycline 100", "ferrous bisglycinate 100")
+        a = next(iter(al.values()))
+        self.assertEqual(a.get("inherited_from"), "iron")
+        self.assertIn("applied from iron", a["form_note"])
+        own, _ = self.alerts_of("doxycycline 100", "ferrous sulfate 200")
+        self.assertNotIn("inherited_from", next(iter(own.values())))
+
+    def test_ferrous_ascorbate_keeps_its_own_rows(self):
+        """Ferrous ascorbate has its own doxycycline row, which the display cap for absorption pairs holds at minor (engine/caps.py,
+        ABSORPTION_PAIRS 277-6028). Change 7 inherits only where there is no row of its own, so that stays as it was (see the report)."""
+        out = self.ask("doxycycline 100", "ferrous ascorbate 100")
+        self.assertFalse(any("inherited_from" in a for a in out["alerts"]))
+        self.assertEqual(out["unresolved"], [])
+
+    def test_iron_polymaltose_reads(self):
+        out, r = self.one("Iron polymaltose complex")
+        self.assertEqual(r["status"], "resolved")
+        self.assertEqual(out["unresolved"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
