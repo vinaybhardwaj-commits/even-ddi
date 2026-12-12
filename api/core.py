@@ -1275,6 +1275,9 @@ class Service:
                                       "written": [it.get(k) for k in ("text", "brand_name", "generic_name", "form")],
                                       # a line with a part left unchecked may be a combination: its dose is nobody's
                                       "dose": None if (r.get("unchecked_parts") or len(groups) > 1) else it["dose"],
+                                      # the words the dose rules (engine.dose_rules, D-228) read for the strength and the frequency
+                                      "rx": {"frequency": it.get("frequency"), "strength": it.get("strength_text"), "text": it.get("text"),
+                                             "brand": it.get("brand_name"), "generic": it.get("generic_name")},
                                       "geri": {"prn": it["prn"], "release": it["release"],
                                                "daily_dose": None if (r.get("unchecked_parts") or len(groups) > 1) else it["daily_dose"],
                                                "dose_unit": it["dose_unit"],

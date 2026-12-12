@@ -39,7 +39,7 @@ import time
 import unicodedata
 from collections import namedtuple
 
-from . import caps, predicted
+from . import caps, dose_rules, predicted
 from .condition import Subject, evaluate
 from .emit import carry
 
@@ -1495,6 +1495,7 @@ class Engine:
                             "mechanism": p["mechanism"], "evidence": list(p["evidence"]),
                             "form_condition": cond, "form_note": note, "form_known": fk, "review_v": p["review_v"], **cf,
                             **({"dr_overlay": p["dr"]} if "dr" in p else {})})  # DR overlay (engine.dr_overlay) only
+        alerts = self._dose_rules(alerts, lines, norm, sup, sp)
         alerts = [self._carry((a["mol_a"], a["mol_b"]), a) for a in alerts]
         alerts = [self._cap(a, topical, kept) for a in alerts]
         alerts = self._merge_alerts(alerts, line_info)
@@ -1521,6 +1522,39 @@ class Engine:
         if codes:
             return any(c.startswith(self.NSAID_ATC) for c in codes)
         return "nsaid" in getattr(self, "mol_tags", {}).get(mol, ())
+
+    def _dose_rules(self, alerts, lines, norm, sup, sp):
+        """D-228 (engine/dose_rules.py): the shown grade of four pairs follows the dose written on the lines. The table
+        row is not changed. A pair with no dose on the line keeps the higher grade of its branches; a branch with no
+        alert lists the pair in suppressed_pairs."""
+        if not any((a["mol_a"], a["mol_b"]) in dose_rules.PAIRS for a in alerts):
+            return alerts
+        by_lid = {str(ln["line_id"]): ln for ln in lines}
+        out = []
+        for a in alerts:
+            k = (a["mol_a"], a["mol_b"])
+            if k not in dose_rules.PAIRS:
+                out.append(a)
+                continue
+            by_mol = {k[0]: by_lid[str(a["line_a"])], k[1]: by_lid[str(a["line_b"])]}
+            grade, text = dose_rules.decide(k, by_mol)
+            if grade is None:
+                key = dose_rules.NO_ALERT_REASON
+                sup[key] = sup.get(key, 0) + 1
+                d = self._sp(k[0], k[1], a["line_a"], a["line_b"], a["grade"], key)
+                d["action_text"] = text
+                d["grade_basis"], d["decision"] = dose_rules.BASIS, dose_rules.DECISION
+                sp.append(self._carry(k, d))
+                continue
+            a = dict(a, grade=grade, grade_basis=dose_rules.BASIS, decision=dose_rules.DECISION, signed=True,
+                     action_text=text, text_basis="clinician_signed")
+            if a.get("action") in (None, "", "none", "avoid", "cap_dose") and grade != "contraindicated":
+                a["action"] = "review" if grade == "major" else "monitor"
+            elif grade == "contraindicated":
+                a["action"] = "avoid"
+            a["action_missing"] = False
+            out.append(a)
+        return out
 
     def _cap(self, a, topical, kept):
         if a["grade"] not in caps.ABOVE_MINOR:

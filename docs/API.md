@@ -907,6 +907,20 @@ A product title from a shop (`Triclenz Hair Cleanser | Sulphate Free`) is one li
 
 Every oral iron salt (ferrous fumarate, gluconate, ascorbate, bisglycinate; ferric pyrophosphate; carbonyl iron; iron protein succinylate; heme iron polypeptide; polysaccharide iron complex) takes the table rows of `iron` and `ferrous sulfate` for every partner where it has none of its own, at the same grade (the more severe of the two where they differ). An own row is kept. The alert carries `inherited_from: "iron"` and the `form_note` says so. `Iron polymaltose complex` and `ferric hydroxide polymaltose` are read as `iron`.
 
+
+### Dose rules for four pairs (D-228)
+
+For four pairs the grade shown depends on the dose written on the lines. The table rows are not changed. Send `dose` (for example `75 mg`) and, for the daily amount, `frequency` (for example `1-0-1`, `BD`, `twice daily`) or `daily_dose` with `dose_unit`. The strength written in the text is read when `dose` is missing. A dose that is not stated, or cannot be read, keeps the higher grade of the pair.
+
+| Pair | Shown grade |
+|---|---|
+| aspirin + rivaroxaban | `moderate` when rivaroxaban is 2.5 mg per dose (twice daily) and aspirin is at most 100 mg a day; `major` for any other dose |
+| aspirin + apixaban | `major` at every dose |
+| fenofibrate + rosuvastatin | `contraindicated` at rosuvastatin 40 mg per dose; `moderate` below 40 mg |
+| aspirin + ticagrelor | no alert at aspirin at most 100 mg a day (the pair is in `suppressed_pairs` with `reason: dose_rule_no_alert`, counted in `suppressed.dose_rule_no_alert`); `major` above 100 mg a day |
+
+Daily aspirin is the dose times the doses a day (75 mg `1-0-1` is 150 mg a day). A combination product uses its own strength for the named medicine. A changed alert carries `grade_basis: signed_dose_rule` and `decision: D-228`, and its `action_text` states the dose condition.
+
 ## Other endpoints
 
 `GET` is the kind of web request that only reads.
