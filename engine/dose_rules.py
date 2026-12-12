@@ -196,10 +196,12 @@ def administrations(ln):
 
 
 def aspirin_daily_total(lines):
-    """mg of aspirin a day over EVERY aspirin-containing line of the request (DB4), or None when any such line's daily amount is unknown."""
+    """mg of aspirin a day over every planned / active aspirin-containing line of the request (DB4), or None when any such line's daily amount is unknown."""
     total, seen = 0.0, False
     for ln in lines:
         if not any(int(i["mol_id"]) == ASPIRIN for i in ln.get("ingredients") or []):
+            continue
+        if ln.get("item_status") in ("stopped", "held"):      # fix7 (m-b): only planned / active lines count; a stopped (or held) line is not taken
             continue
         seen = True
         d = daily_mg(ln, ASPIRIN)

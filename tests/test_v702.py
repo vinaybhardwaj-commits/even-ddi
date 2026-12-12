@@ -573,6 +573,47 @@ class Real702(Real):
         self.assertEqual(r["status"], "resolved")
         self.assertEqual(out["unresolved"], [])
 
+    # ---- fix 7: BV1 variant words, m-a written abbreviations, m-b aspirin total
+    def _names(self, text):
+        out, r = self.one(text)
+        return out, r, {i["name"] for i in r["ingredients"]}
+
+    def test_fix7_variant_word_alone_never_drops_a_reading(self):
+        for text, want in (("Combiflam Kid | Suspension", {"ibuprofen", "acetaminophen"}), ("Augmentin DS | Syrup", {"amoxicillin", "clavulanate"}),
+                           ("Montair LC Kid | Tablet", {"montelukast", "levocetirizine"}), ("Calpol Kid | Syrup", {"acetaminophen"}),
+                           ("Dolo Kid | Syrup", {"acetaminophen"}), ("Allegra Kid | Suspension", {"fexofenadine"}),
+                           ("Sinarest Kid | Syrup", {"acetaminophen", "chlorpheniramine"}), ("Sinarest Junior | Syrup", {"acetaminophen", "chlorpheniramine"}),
+                           ("Montek LC Kid | Tablet", {"montelukast", "levocetirizine"}), ("Septran DS | Tablet", {"sulfamethoxazole", "trimethoprim"}),
+                           ("Ascoril LS Junior | Syrup", {"ambroxol", "guaifenesin"}), ("Nasivion S", {"sodium chloride"}),
+                           ("Acnestar", {"clindamycin", "niacinamide"})):
+            with self.subTest(text=text):
+                out, r, got = self._names(text)
+                self.assertEqual(r["status"], "resolved", out["unresolved"])
+                self.assertTrue(want <= got, got)
+
+    def test_fix7_variant_repro_alerts(self):
+        for a, b, x, y in (("Combiflam Kid | Suspension", "warfarin 5", "ibuprofen", "warfarin"),
+                           ("Augmentin DS | Syrup", "methotrexate 7.5", "amoxicillin", "methotrexate")):
+            with self.subTest(a=a):
+                out = self.ask(a, b)
+                self.assertIn(("major", tuple(sorted((x, y)))), {(al["grade"], tuple(sorted((al["name_a"], al["name_b"])))) for al in out["alerts"]})
+
+    def test_fix7_written_abbreviation_dha_is_kept(self):
+        out, r, got = self._names("Aptamil Gold Stage 3 Follow-up Formula with DHA, ARA & Folic Acid | Powder for Babies from 12 Months Onwards")
+        self.assertIn("doconexent", got)
+
+    def test_fix7_stopped_aspirin_line_is_not_in_the_total(self):
+        def go(*extra):
+            items = [{"line_id": "a", "text": "aspirin", "dose": "75 mg", "frequency": "1-0-0"}, *extra,
+                     {"line_id": "t", "text": "ticagrelor", "dose": "90 mg", "frequency": "1-0-1"}]
+            st, out = self.c.check_status({"items": items, "options": {"v6": True}})
+            self.assertEqual(st, 200, out)
+            return [al for al in out["alerts"] if {al["name_a"], al["name_b"]} == {"aspirin", "ticagrelor"}]
+        stopped = {"line_id": "s", "text": "aspirin", "dose": "75 mg", "frequency": "0-0-1", "status": "stopped"}
+        self.assertEqual(go(stopped), [])
+        active = dict(stopped, status="active")
+        self.assertEqual({al["grade"] for al in go(active)}, {"major"})
+
 
 if __name__ == "__main__":
     unittest.main()

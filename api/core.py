@@ -1150,13 +1150,23 @@ class Service:
 
         def var_ok(t, r):
             have = self._p702_product_variants(t, r)
-            return have is None or have == want_var
+            # fix7 (BV1): a conflict only when the product on record holds a variant word and it differs; a record with none is no conflict
+            return not have or have == want_var
         mh = {int(i["mol_id"]) for i in rh["ingredients"]}
         mw = {int(i["mol_id"]) for i in rw["ingredients"]}
         fh, fw = form_ok(head, rh), form_ok(text, rw)
         if fh != fw and not (mh & mw):
             fh = fw = True         # a form-conflicting reading that shares no molecule with the other is a second possible product: union, never a silent loss
+        if not fh and not fw and mh == mw:
+            fh = fw = True         # fix7 (BV1, Montair LC Kid | Tablet): both readings are one product's molecules (only its form differs): read them, as 7.0.1 did
         okh, okw = fh and var_ok(head, rh), fw and var_ok(text, rw)
+        if not okh and not okw and (fh or fw):
+            # fix7 (BV1): dropped by variant alone: keep the reading 7.0.1 gives (the whole title), never no_match
+            if fw:
+                del items[mark[0]:mark[1]]
+                return self._p702_keep_written(rw, rh, text)
+            del items[mark[1]:]
+            return self._p702_keep_written(rh, rw, text)
         if not okh and not okw:
             del items[mark[0]:]
             return {"input": rw.get("input") or text, "status": "unresolved", "ingredients": [], "form": None, "route": None, "form_source": "none",
@@ -1192,27 +1202,40 @@ class Service:
             {"text": text, "reason": "partly_checked", "detail": r["detail"]}]
         return r
 
+    _P702_ABBREV = {"dha": "docosahexaenoic acid", "ara": "arachidonic acid", "epa": "eicosapentaenoic acid", "gla": "gamma linolenic acid",
+                    "coq10": "coenzyme q10", "nac": "n-acetylcysteine", "cla": "conjugated linoleic acid", "hmb": "beta-hydroxy beta-methylbutyrate",
+                    "msm": "methylsulfonylmethane", "dhea": "dehydroepiandrosterone", "lcpufa": "docosahexaenoic acid"}
+
     def _p702_add_written(self, r, text):
-        """fix 5B: a DR product read of a shop title keeps a molecule that the plain resolver read from the title (what 7.0.1 read) AND that the
-        title writes explicitly as a word of its own ("with DHA, ARA & Folic Acid" -> DHA)."""
+        """fix 5B + fix7 (m-a): a DR product read of a shop title keeps a molecule that the title writes explicitly as a word of its own
+        ("with DHA, ARA & Folic Acid" -> DHA): (a) one the plain resolver read from the whole title; (b) one a common abbreviation of the
+        title (DHA, ARA, EPA, GLA, CoQ10, NAC ...) names, by the abbreviation or its long form read as an exact alias."""
         try:
             have = {int(i["mol_id"]) for i in r["ingredients"]}
-            base = self.resolver.resolve(text)
-            if base.get("status") != "resolved":
-                return r
             low = text.lower()
             add = []
-            for i in base.get("ingredients") or ():
-                if int(i["mol_id"]) in have:
-                    continue
-                for w in set(re.findall(r"[a-z][a-z0-9]{2,}", low)):
-                    if re.search(r"(?<![a-z])" + w + r"[\s-]+free(?![a-z])", low) or w in self._P702_NOISE:
+            base = self.resolver.resolve(text)
+            if base.get("status") == "resolved":
+                for i in base.get("ingredients") or ():
+                    if int(i["mol_id"]) in have:
                         continue
-                    rr = self.resolver.resolve(w)
-                    if rr.get("status") == "resolved" and any(int(x["mol_id"]) == int(i["mol_id"]) and x.get("match") in ("exact_alias", "exact", "confirmed_fix")
-                                                              for x in rr.get("ingredients") or ()):
-                        add.append(dict(i))
-                        have.add(int(i["mol_id"]))
+                    for w in set(re.findall(r"[a-z][a-z0-9]{2,}", low)):
+                        if re.search(r"(?<![a-z])" + w + r"[\s-]+free(?![a-z])", low) or w in self._P702_NOISE:
+                            continue
+                        rr = self.resolver.resolve(w)
+                        if rr.get("status") == "resolved" and any(int(x["mol_id"]) == int(i["mol_id"]) and x.get("match") in ("exact_alias", "exact", "confirmed_fix")
+                                                                  for x in rr.get("ingredients") or ()):
+                            add.append(dict(i))
+                            have.add(int(i["mol_id"]))
+                            break
+            for ab in sorted(set(re.findall(r"[a-z][a-z0-9]{2,}", low)) & set(self._P702_ABBREV)):
+                for q in (ab, self._P702_ABBREV[ab]):
+                    rr = self.resolver.resolve(q)
+                    ings = rr.get("ingredients") or ()
+                    if rr.get("status") == "resolved" and len(ings) == 1 and ings[0].get("match") in ("exact_alias", "exact", "confirmed_fix"):
+                        if int(ings[0]["mol_id"]) not in have:
+                            add.append(dict(ings[0]))
+                            have.add(int(ings[0]["mol_id"]))
                         break
             if add:
                 r = dict(r, ingredients=list(r["ingredients"]) + add)
@@ -1619,6 +1642,7 @@ class Service:
                                       **({"item_id": it["line_id"], "split": True} if len(groups) > 1 else {}),
                                       # the words written about the line, read only for the topical cap (engine.caps)
                                       "written": [it.get(k) for k in ("text", "brand_name", "generic_name", "form")],
+                                      "item_status": it.get("status"),      # fix7 (m-b): the aspirin total counts only planned / active lines
                                       # a line with a part left unchecked may be a combination: its dose is nobody's
                                       "dose": None if (r.get("unchecked_parts") or len(groups) > 1) else it["dose"],
                                       # the words the dose rules (engine.dose_rules, D-228) read for the strength and the frequency
