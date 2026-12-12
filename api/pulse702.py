@@ -171,7 +171,7 @@ VARIANTS = frozenset(("forte", "plus", "d", "m", "xt", "ls", "cr", "sr", "od", "
 NON_ADDING = frozenset(("forte", "cr", "sr", "od", "mr"))
 _STEM_PACK = re.compile(r"[\(\[]\s*\d+\s*[*xX×]\s*\d+\s*[\)\]]|(?<![a-z0-9.])\d+\s*'?\s*s(?![a-z0-9])|"
                         r"(?<![a-z0-9.])\d+(?:\.\d+)?\s*(?:ml|gm|gms|g|ltr|l)(?![a-z0-9])", re.I)
-MAX_CANDIDATES = 12
+MAX_CANDIDATES = 8
 
 
 def _words(text):

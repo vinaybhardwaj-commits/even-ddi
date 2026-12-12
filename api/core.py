@@ -760,8 +760,14 @@ class Service:
             listed = False
             for t in tails:
                 try:
-                    rr = self.resolver.resolve(t)       # (self is None only where a test calls parse alone: then every title is cut)
-                    listed = rr.get("status") == "resolved" and bool(rr.get("ingredients"))
+                    cache = self.__dict__.setdefault("_p702_tail", {})
+                    listed = cache.get(t)
+                    if listed is None:
+                        rr = self.resolver.resolve(t)       # (self is None only where a test calls parse alone: then every title is cut)
+                        listed = rr.get("status") == "resolved" and bool(rr.get("ingredients"))
+                        if len(cache) > 20000:
+                            cache.clear()
+                        cache[t] = listed
                 except Exception:
                     listed = False
                 if listed:
@@ -850,7 +856,15 @@ class Service:
         if not src:
             return r
         named = any((it.get(k) or "").strip() for k in _NAME_FIELDS)
-        for cand, fform, sform, dv, dropped in p702.stem_candidates(src):
+        cache = self.__dict__.setdefault("_p702_stemc", {})
+        ck = (src, (it.get("form") or ""), (it.get("route") or ""), named)
+        hit = cache.get(ck)
+        if hit == -1:
+            return r                         # this text had no stem that reads (the answer does not depend on the other lines)
+        cands = p702.stem_candidates(src)
+        if hit is not None and hit < len(cands):
+            cands = [cands[hit]] + [c for i, c in enumerate(cands) if i != hit]
+        for ci, (cand, fform, sform, dv, dropped) in enumerate(cands):
             form = (it.get("form") or None) or fform
             try:
                 rr = dict(self.resolver.resolve(cand, code=None, form=form, route=it.get("route")))
@@ -890,6 +904,9 @@ class Service:
             if dv:
                 rr["stem_retry"]["variant_words"] = list(dv)
             return rr
+        if len(cache) > 50000:
+            cache.clear()
+        cache[ck] = -1
         return r
 
     def _p702_form_conflict(self, cand, sform):
