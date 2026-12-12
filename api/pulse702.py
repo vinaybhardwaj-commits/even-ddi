@@ -139,16 +139,22 @@ _SKIN_HAIR = re.compile(r"(?<![a-z])(?:skin|hair|face|facial|dark\s+spots?|brigh
                         r"wrinkle\w*|pigmentation|acne\s+scar\w*|under\s*eye)(?![a-z])", re.I)
 
 
-# fix 3 (M1): the name rule never applies to a text that names a medicine: a medicated word (anti-dandruff, antifungal, anti-scabies, lice, acne,
-# a % strength, "medicated"), or a medicated shop brand seen on the EMR list (a short list; it grows with evidence)
-MEDICATED = re.compile(r"(?<![a-z])(?:anti[\s-]?dandruff|dandruff|anti[\s-]?fungal|anti[\s-]?scabies|scabies|lice|acne|medicated)(?![a-z])|\d\s*%", re.I)
-MEDICATED_BRANDS = frozenset(("nizoral", "kz", "mintop", "tugain", "melacare", "tetmosol", "scalpe", "ketocip", "ketomac", "permitek"))
+# fix 3/5B (M1'): the name rule never applies to a text that names a medicine: a medicated word ANYWHERE in the title, before or after a "|"
+# (anti-dandruff, antifungal, anti-scabies, lice, acne, pimple, psoriasis, eczema, a % strength, medicated, minoxidil, ketoconazole ...).
+# The caller also tests the resolver (a brand it calls ambiguous or knows as a medicine) and every table molecule name in the title.
+MEDICATED = re.compile(r"(?<![a-z])(?:anti[\s-]?dandruff|dandruff|anti[\s-]?fungal|anti[\s-]?scabies|scabies|lice|acne|pimples?|psoriasis|eczema|"
+                       r"medicated|minoxidil|ketoconazole)(?![a-z])|\d\s*%", re.I)
 
 
 def names_medicated(text):
-    """True when the text holds a medicated word or the name of a medicated brand."""
+    """True when the title holds a medicated word (anywhere, also after a "|")."""
+    return isinstance(text, str) and bool(MEDICATED.search(text))
+
+
+def is_device(text):
+    """True when the (bar-cut) text is a device (brace, stocking, strip ...), never a medicine brand."""
     t = bar_cut(text) if isinstance(text, str) else ""
-    return bool(MEDICATED.search(t)) or bool(set(re.findall(r"[a-z0-9]+", t.lower())) & MEDICATED_BRANDS)
+    return any(kind == "device" and rx.search(t) for kind, rx in _NM)
 
 
 def non_medicine_rule(text):

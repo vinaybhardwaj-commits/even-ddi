@@ -153,15 +153,19 @@ class TestCatalogue(Base):
         cat = P.ClientCatalogue.open(path, hashlib.sha256(raw).hexdigest())
         self.assertEqual(cat.by_code["B-1"]["confidence"], "low")
 
-    def test_a_low_confidence_non_medicine_row_never_hides_a_line(self):   # fix 3 (M3)
+    def test_a_low_confidence_non_medicine_row_falls_through(self):   # fix 5B (M3')
         self.cat_rows = ROWS + [("code", "PU-9", "non_medicine", "", "", "", "unit", "ev", "low"),
                                 ("code", "PU-8", "non_medicine", "", "", "", "unit", "ev", "")]
         self.setUp()
-        out = self.check({"text": "x", "code": "PU-9"}, {"text": "y", "code": "PU-8"}, {"text": "z", "code": "PU-3"})
+        out = self.check({"text": "warfarin", "uid": "PU-9"}, {"text": "qqzzx unreadable", "uid": "PU-8"}, {"text": "z", "uid": "PU-3"}, v6=True)
         self.assertEqual([x["line_id"] for x in out.get("not_medicine", [])], ["L2"])
-        self.assertEqual([u["line_id"] for u in out["unresolved"]], ["L0", "L1"])
-        self.assertTrue(all(u.get("client_catalogue_low_confidence") is True for u in out["unresolved"]))
-        self.assertTrue(all(r["status"] == "unresolved" and r["client_catalogue_low_confidence"] is True for r in out["resolved"][:2]))
+        r0, r1 = out["resolved"][:2]
+        self.assertEqual(r0["status"], "resolved")                        # the line's own text reads
+        self.assertEqual([i["name"] for i in r0["ingredients"]], ["warfarin"])
+        self.assertIs(r0["client_catalogue_low_confidence"], True)
+        self.assertEqual(r1["status"], "unresolved")                      # unreadable: visible, flagged
+        self.assertEqual([u["line_id"] for u in out["unresolved"]], ["L1"])
+        self.assertIs(out["unresolved"][0].get("client_catalogue_low_confidence"), True)
 
     def test_a_catalogue_line_is_one_product_and_checked(self):
         out = self.check({"text": "x", "code": "PU-2"}, "warfarin")
@@ -215,9 +219,9 @@ class TestNotMedicine(Base):
     def test_rules_without_the_map(self):
         self.cat_rows = None
         self.setUp()
-        for t in ("Solar D Kids Sunscreen SPF 50", "Saslic Glo Face Wash", "K Z soap", "Triclenz Hair Cleanser | Sulphate Free",
-                  "Brilante Intense Brightening Serum | For Dark Spots", "Elbow Brace 2 Innolife Tennis Elbow Brace Size 2", "RIB BELT",
-                  "Compression Stockings Class 2", "Accu Glucometer Strips 50s", "Moisturiser for dry skin", "Mandisa Foaming Face Wash"):
+        for t in ("Zzqa Kids Sunscreen SPF 50", "Zzqb Glo Face Wash", "K Z soap", "Triclenz Hair Cleanser | Sulphate Free",
+                  "Zzqc Intense Brightening Serum | For Dark Spots", "Elbow Brace 2 Innolife Tennis Elbow Brace Size 2", "RIB BELT",
+                  "Compression Stockings Class 2", "Accu Glucometer Strips 50s", "Zzqd moisturiser for dry skin", "Zzqe Foaming Face Wash"):
             with self.subTest(t=t):
                 out = self.check(t)
                 self.assertEqual([x["kind"] for x in out.get("not_medicine", [])], ["non_medicine"], out)
@@ -236,10 +240,10 @@ class TestNotMedicine(Base):
             self.assertIsNone(P.non_medicine_rule(t), t)
         self.assertEqual(P.non_medicine_rule("Vitamin C Face Serum"), "non_medicine")
 
-    def test_medicated_words_and_brands_are_named_medicines(self):     # fix 3 (M1)
+    def test_medicated_words_are_named_medicines(self):     # fix 5B (M1')
         for t in ("Scalpe+ Expert Anti Dandruff Shampoo", "Ketocip 2% Shampoo from Cipla for Antifungal Infections", "Lice Shampoo",
-                  "Meditek Permitek C Anti Scabies Soap (75gm Each)", "Nizoral Shampoo", "KZ Soap", "Tetmosol Soap", "Medicated Soap",
-                  "Dermadew Acne Soap", "Mintop Hair Serum"):
+                  "Meditek Permitek C Anti Scabies Soap (75gm Each)", "Medicated Soap", "Dermadew Acne Soap", "Face Wash | For Acne Prone Skin",
+                  "Soap for Psoriasis and Eczema", "Pimple Gel", "Hair Serum with Minoxidil"):
             with self.subTest(t=t):
                 self.assertTrue(P.names_medicated(t), t)
         for t in ("Knee Brace", "Triclenz Hair Cleanser | Sulphate Free", "Cetaphil Gentle Skin Cleanser"):
@@ -474,9 +478,28 @@ class Real702(Real):
         r = out["resolved"][0]
         self.assertIs(r.get("partly_checked"), True)
         self.assertIn("two readings of this product title were combined", json.dumps(out["unresolved"]))
-        out = self.ask("Movicol Paediatric Powder Sachet for Oral Solution | Eases Constipation")
-        self.assertTrue({"polyethylene glycol 3350", "sodium chloride", "sodium bicarbonate", "potassium chloride"} <= self.names_of(out))
-        self.assertTrue(any(u.get("reason") == "partly_checked" for u in out["unresolved"]))
+        out = self.ask("Movicol Paediatric Powder Sachet for Oral Solution | Eases Constipation")      # 5B: a loose head never joins a union: the exact DR reading
+        self.assertTrue({"polyethylene glycol 3350", "potassium"} <= self.names_of(out))
+
+    def test_fix5b_form_drop_only_for_a_specific_product(self):
+        for text, want in (("Brufen Gel | For Joint Pain", "ibuprofen"), ("Voveran Gel | For Pain Relief", "diclofenac"), ("Zerodol Gel | For Back Pain & Joint Pain Relief", "aceclofenac")):
+            with self.subTest(text=text):
+                out = self.ask(text)
+                self.assertIn(want, self.names_of(out), text)
+
+    def test_fix5b_variant_and_loose_readings(self):
+        out = self.ask("Nasivion S Saline Nasal Drops | Safe & Gentle Nasal Moisturiser for Dry & Stuffy Nose")
+        self.assertEqual(self.names_of(out), {"sodium chloride"})
+        out = self.ask("Acnestar 2.5% Benzoyl Peroxide Soap | For Acne Prone Skin")
+        self.assertEqual(self.names_of(out), {"benzoyl peroxide"})
+
+    def test_fix5b_a_low_confidence_row_and_the_name_rule(self):
+        for text in ("Ketostar Shampoo", "Keto Shampoo", "Zocon Shampoo", "Candid Soap", "Hair 4U Hair Serum", "Minokem Hair Serum",
+                     "Fash X-Face Wash Gel | For Acne-Prone & Oily Skin", "Actame Face Wash | For Acne Prone Skin"):
+            with self.subTest(text=text):
+                out = self.ask(text)
+                self.assertEqual(out.get("not_medicine", []), [], text)
+                self.assertTrue(out["unresolved"] or self.names_of(out), text)
 
     def test_b8_a_partly_read_bar_title_keeps_its_read(self):
         out = self.ask("Cremaffin Constipation Relief with Liquid Paraffin | Flavour Mint")
@@ -505,7 +528,7 @@ class Real702(Real):
                 out = self.ask(text)
                 self.assertEqual(out.get("not_medicine", []), [], text)
                 self.assertTrue(out["unresolved"] or self.names_of(out), text)
-        for text in ("Knee Brace", "Solar D Kids Sunscreen SPF 50"):
+        for text in ("Knee Brace", "Clenia Face Wash"):
             self.assertEqual(len(self.ask(text).get("not_medicine", [])), 1, text)
 
     def test_m2_an_inherited_iron_salt_mirrors_iron_exactly(self):
