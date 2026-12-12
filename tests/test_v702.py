@@ -410,12 +410,15 @@ class Real702(Real):
         own, _ = self.alerts_of("doxycycline 100", "ferrous sulfate 200")
         self.assertNotIn("inherited_from", next(iter(own.values())))
 
-    def test_ferrous_ascorbate_keeps_its_own_rows(self):
-        """Ferrous ascorbate has its own doxycycline row, which the display cap for absorption pairs holds at minor (engine/caps.py,
-        ABSORPTION_PAIRS 277-6028). Change 7 inherits only where there is no row of its own, so that stays as it was (see the report)."""
-        out = self.ask("doxycycline 100", "ferrous ascorbate 100")
-        self.assertFalse(any("inherited_from" in a for a in out["alerts"]))
-        self.assertEqual(out["unresolved"], [])
+    def test_every_iron_salt_gives_doxycycline_the_grade_of_ferrous_sulfate(self):
+        ref, _ = self.alerts_of("doxycycline 100", "ferrous sulfate 200")
+        want = [x["grade"] for x in ref.values()]
+        self.assertEqual(want, ["moderate"])
+        for salt in ("ferrous ascorbate", "ferrous bisglycinate", "ferric pyrophosphate", "ferrous gluconate", "ferrous fumarate",
+                     "carbonyl iron", "iron protein succinylate", "heme iron polypeptide", "ferrous succinate", "iron polymaltose complex"):
+            with self.subTest(salt=salt):
+                al, out = self.alerts_of("doxycycline 100", salt)
+                self.assertEqual([x["grade"] for x in al.values()], want, (salt, out["alerts"]))
 
     def test_iron_polymaltose_reads(self):
         out, r = self.one("Iron polymaltose complex")

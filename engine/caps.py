@@ -14,10 +14,11 @@ ABOVE_MINOR = frozenset(("contraindicated", "major", "moderate"))
 TOPICAL_TEXT = "note: topical, low systemic exposure"
 ABSORPTION_TEXT = "separate doses by 2 h"
 
+# 7.0.2: 277-6028 (doxycycline + ferrous ascorbate) is no longer listed: every oral iron salt shows doxycycline at the grade ferrous sulfate does.
 # table mol id pairs, each read by hand from the row's own mechanism or action text
 ABSORPTION_PAIRS = frozenset(tuple(int(x) for x in p.split("-")) for p in """
 36-603 36-891 120-721 120-6181 121-393 121-759 121-951 121-967 121-1391 121-1639 121-6028
-177-237 177-341 177-386 177-503 177-761 277-723 277-6028 316-431 316-994 347-723 415-6181 451-2803
+177-237 177-341 177-386 177-503 177-761 277-723 316-431 316-994 347-723 415-6181 451-2803
 460-759 460-1780 462-603 462-713 464-759 464-1780 498-544 516-1004 516-6028 554-723 556-723 603-6416
 723-810 723-1639 723-6167 759-1541 759-2302 759-4407 759-6028 891-1004 891-1115 951-1004 951-1780
 954-1780 955-1780 956-1780 1004-1376 1004-1391 1004-6028 1207-1391 1207-6028 1391-1418 1391-1780
