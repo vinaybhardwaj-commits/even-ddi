@@ -699,9 +699,8 @@ class Service:
                 out.append(it)
                 continue
             try:
-                if self.client_cat is not None and self.client_cat.lookup(it)[0] is not None:
-                    out.append(it)       # 7.0.2: a line the client catalogue names is one product, never split
-                    continue
+                # fix 6: the checker reads first: a line the checker would split is split whether or not the client catalogue names it (the
+                # catalogue never removes what the checker read); a row that names the whole line adds to a line that stays whole
                 if known is None:
                     known = _catalog_combinations()
                 parts = fn(text, known)
@@ -893,9 +892,19 @@ class Service:
                 # normal tiers (its own generic / brand / text) and carries client_catalogue_low_confidence: true
                 return "low_non_medicine", {k: row[k] for k in ("kind", "source", "evidence", "confidence")}
             return "not_medicine", {"line_id": it["line_id"], "text": shown, "kind": "non_medicine", "basis": p702.MATCH}
-        ing = row["ingredients"].strip()
-        if not ing:
+        if not row["ingredients"].strip():
             return None
+        return "row", (row, via, shown)
+
+    def _p702_row_read(self, it, packed, drop_excipients):
+        """The client catalogue row's own reading (the row's ingredients through the resolver), or None when they do not read. With drop_excipients
+        the row's excipient / flavour / base parts are taken off before the row is read (fix 6: a row only ADDS real substances)."""
+        row, via, shown = packed
+        ing = row["ingredients"].strip()
+        if drop_excipients:
+            ing = " + ".join(p for p in p702.row_parts(ing) if not p702.is_excipient(p))
+            if not ing:
+                return None
         form = (it.get("form") or "").strip() or row["form"] or None
         route = (it.get("route") or "").strip() or row["route"] or None
         try:
@@ -911,7 +920,52 @@ class Service:
         r["client_catalogue"]["via"] = via
         if row["confidence"] != "high":
             r["client_catalogue_low_confidence"] = True
-        return "read", r
+        return r
+
+    def _p702_merge(self, it, r, packed):
+        """fix 6: the checker reads first, the catalogue row only adds. -> (r, used) with used True when the row's ingredients are in the answer.
+        R4 the checker read nothing: the row (low: partly_checked + client_catalogue_low_confidence). R2/R3 the checker read something: every
+        ingredient it read stays; a HIGH row adds the real substances (no excipient / flavour / base) the checker did not list (a substance read
+        under two spellings counts once, by its molecule id); a LOW row adds nothing (metadata only on a loose reading)."""
+        row = packed[0]
+        high = row["confidence"] == "high"
+        if not (r.get("status") == "resolved" and r.get("ingredients")):
+            rr = self._p702_row_read(it, packed, False)
+            if rr is None:
+                return r, False
+            if not high:
+                part = {"text": rr.get("input"), "reason": "client_catalogue_low_confidence",
+                        "detail": "the client catalogue row for this product has low confidence"}
+                rr["partly_checked"] = True
+                rr["unchecked_parts"] = list(rr.get("unchecked_parts") or []) + [part]
+            return rr, True
+        weak = bool(r.get("partly_checked") or r.get("unchecked_parts") or r.get("stem_retry") or r.get("sources_disagree")
+                    or any(i.get("match") in self._P702_WEAK or i.get("match") == "token" for i in r["ingredients"]))
+        meta = {k: row[k] for k in ("kind", "source", "evidence", "confidence")}
+        meta["via"] = packed[1]
+        if not high:
+            if weak:
+                r = dict(r, client_catalogue=dict(meta, applied=False), client_catalogue_low_confidence=True)
+            return r, False
+        rr = self._p702_row_read(it, packed, True)
+        if rr is None:
+            return r, False
+        have = {int(i["mol_id"]) for i in r["ingredients"]}
+        add = []
+        for i in rr["ingredients"]:
+            if int(i["mol_id"]) in have or p702.is_excipient(i.get("name")):
+                continue
+            have.add(int(i["mol_id"]))
+            add.append(dict(i, match="client_catalogue_add"))
+        if not add:
+            return r, False
+        r = dict(r, ingredients=list(r["ingredients"]) + add, client_catalogue=dict(meta, applied="client_catalogue_add", added=[i.get("name") for i in add]),
+                 client_catalogue_add=True)
+        parts = [p for p in (rr.get("unchecked_parts") or []) if not p702.is_excipient(p.get("text"))]
+        if parts:       # a row ingredient that is not a checker substance: the line is partly checked
+            r["partly_checked"] = True
+            r["unchecked_parts"] = list(r.get("unchecked_parts") or []) + parts
+        return r, True
 
     def _p702_stem(self, it, r, items, used):
         """A no_match line is retried on its stem (pack size, form word, descriptor, flavour, variant word taken off). The stripped form word
@@ -1036,7 +1090,7 @@ class Service:
 
     _P702_NOISE = frozenset(("water", "air", "silicon", "aloe", "sulphate", "sulfate"))
 
-    def _p702_names_medicine(self, text):
+    def _p702_names_medicine(self, text, brand_check=True):
         """fix 5B (M1'): True when the text names a medicine, so the name rule (cosmetic, device) never hides the line: (a) the resolver calls the
         title or its first word `ambiguous`, or knows the first word as a brand of a medicine (a device title is exempt: a brace has no brand);
         (b) a medicated word anywhere in the title; (c) a word anywhere in the title that is exactly a table molecule name or alias that holds
@@ -1059,6 +1113,8 @@ class Service:
                     cache[w] = hit
                 if hit:
                     return True
+            if not brand_check:
+                return False         # fix 6B: the medicated-word and table-molecule tests only (no brand / ambiguity test)
             if p702.is_device(text):
                 return False
             head = p702.bar_cut(text)
@@ -1276,21 +1332,22 @@ class Service:
             # fix 3 (B4, B8): the text before the first "|" is read FIRST; the whole title only when the head is unread, so the whole-title
             # reading never drops an ingredient the head reads, and a title 7.0.1 read partly is still read partly
             tries = [dict(it0, **it0["bar_head"]), it0]
-        head_r, mark, low_nm = None, [len(items), len(items)], None
+        head_r, mark, low_nm, pend_nm = None, [len(items), len(items)], None, None
         for n, it in enumerate(tries):
             last = n == len(tries) - 1
             named = any((it.get(k) or "").strip() for k in _NAME_FIELDS)
-            cat_r = None
-            if self.client_cat is not None:  # 7.0.2: the client catalogue is read before the existing tiers
+            cat_r, cat, nm_hit = None, None, None
+            if self.client_cat is not None:  # 7.0.2 fix 6: the catalogue row is looked up first but read AFTER the checker's tiers (the checker reads first)
                 cat = self._p702_catalogue(it)
                 if cat is not None and cat[0] == "low_non_medicine":
                     low_nm, cat = cat[1], None
                 if cat is not None and cat[0] == "not_medicine":
-                    return "not_medicine", dict(cat[1], line_id=it0["line_id"], text=it0.get("text") or (it0.get("brand_name") or "").strip() or (it0.get("code") or ""))
-                cat_r = cat[1] if cat is not None else None
-            if cat_r is not None:
-                r = cat_r
-            elif named:  # a resolver without resolve_fields fails the request: a name field is never silently dropped
+                    # fix 6B: a non_medicine row never labels a title that carries a medicated word or a checker substance name (head or whole)
+                    txt = it0.get("text") or it0.get("brand_name") or it.get("text") or ""
+                    if not (self._p702_names_medicine(txt, False) or self._p702_names_medicine(it.get("text") or it.get("brand_name") or "", False)):
+                        nm_hit = cat[1]
+                    cat = None
+            if named:  # a resolver without resolve_fields fails the request: a name field is never silently dropped
                 kw = {}
                 if req["v6"] and it.get("strength_text") and (it.get("brand_name") or "").strip():
                     kw["brand_text"] = (it["brand_name"].strip() + " " + it["strength_text"]).strip()
@@ -1300,17 +1357,25 @@ class Service:
             else:
                 r = dict(self.resolver.resolve(it["text"], code=it["code"],
                                                form=it["form"], route=it["route"]))
-            if self.drc is not None and cat_r is None:  # V7 integ hook: the line exactly names a DR product -> its constituents
+            if self.drc is not None:  # V7 integ hook: the line exactly names a DR product -> its constituents
                 r = self._dr_line(it, r, items, dr_used)
-            if cat_r is None:
-                if last and head_r is None:      # (when the head read, the whole title is not stem-read: that would only re-read the head)
-                    r = self._p702_stem(it, r, items, dr_used)      # 7.0.2: a line still no_match is retried on its stem
-                if not named and r.get("status") == "resolved" and not r.get("dr"):
-                    r = self._p702_prefix(it, r)
-            if cat_r is None:
-                r, _fl = p702.drop_flavour_ingredients(r, it.get("text") or it.get("brand_name"))   # 7.0.2: a flavour word is never an ingredient
-                if _fl:
-                    r["flavour_words_not_read"] = _fl
+            if last and head_r is None:      # (when the head read, the whole title is not stem-read: that would only re-read the head)
+                r = self._p702_stem(it, r, items, dr_used)      # 7.0.2: a line still no_match is retried on its stem
+            if not named and r.get("status") == "resolved" and not r.get("dr"):
+                r = self._p702_prefix(it, r)
+            r, _fl = p702.drop_flavour_ingredients(r, it.get("text") or it.get("brand_name"))   # 7.0.2: a flavour word is never an ingredient
+            if _fl:
+                r["flavour_words_not_read"] = _fl
+            checker_read = r.get("status") == "resolved" and bool(r.get("ingredients"))
+            nm_hit = nm_hit or pend_nm
+            if nm_hit is not None and not checker_read and head_r is None:
+                # fix 6 (R4): a catalogue non_medicine row applies only when the checker read nothing; never hides a medicine the checker reads
+                if last:
+                    return "not_medicine", dict(nm_hit, line_id=it0["line_id"], text=it0.get("text") or (it0.get("brand_name") or "").strip() or (it0.get("code") or ""))
+                pend_nm = nm_hit
+            if cat is not None:
+                r, cat_r = self._p702_merge(it, r, cat[1])
+                cat_r = r if cat_r else None
             if r.get("status") == "resolved" and r.get("ingredients"):
                 if head_r is None and len(tries) == 2 and n == 0:
                     head_r, mark[1] = (r, named), len(items)          # the head reads: the whole title is read too, and wins only if it holds every molecule the head reads

@@ -107,12 +107,13 @@ class TestCatalogue(Base):
     def test_code_first_then_text_then_existing_tiers(self):
         out = self.check({"text": "paracetamol", "code": "PU-1"}, {"text": "Zorbex Strong 10s"}, {"text": "warfarin"})
         got = {r["line_id"]: [i["name"] for i in r["ingredients"]] for r in out["resolved"]}
-        self.assertEqual(got["L0"], ["aspirin"])          # the code beats the text (paracetamol)
+        self.assertEqual(got["L0"], ["paracetamol", "aspirin"])   # fix 6: the checker reads first (paracetamol stays), the HIGH row adds aspirin
         self.assertEqual(got["L1"], ["warfarin"])         # text key, trailing pack size stripped, case folded
         self.assertEqual(got["L2"], ["warfarin"])         # not in the file: the existing tiers
-        for r in out["resolved"][:2]:
-            self.assertTrue(all(i["match"] == "client_catalogue" for i in r["ingredients"]))
-            self.assertEqual(r["resolved_by"], "client_catalogue")
+        self.assertEqual([i["match"] for i in out["resolved"][0]["ingredients"]][1:], ["client_catalogue_add"])
+        r = out["resolved"][1]
+        self.assertTrue(all(i["match"] == "client_catalogue" for i in r["ingredients"]))
+        self.assertEqual(r["resolved_by"], "client_catalogue")
         self.assertEqual(out["resolved"][2]["ingredients"][0]["match"], "exact_alias")
 
     def test_uid_and_drug_code_are_keys_and_placeholders_are_not(self):
@@ -136,7 +137,8 @@ class TestCatalogue(Base):
         self.assertIs(r0["client_catalogue_low_confidence"], True)
         self.assertNotIn("client_catalogue_low_confidence", r1)
         self.assertEqual(r0["client_catalogue"]["kind"], "supplement")
-        self.assertEqual(out["unresolved"], [])
+        # fix 6 (R4): the checker read nothing, the LOW row is read but the line is partly_checked
+        self.assertEqual([(u["line_id"], u["reason"]) for u in out["unresolved"]], [("L0", "client_catalogue_low_confidence")])
         self.assertEqual(len(out["resolved"]), 2)
 
     def test_strength_is_never_stripped_as_a_pack_size(self):          # fix 3 (m2)
@@ -423,10 +425,87 @@ class Real702(Real):
         self.assertEqual(sorted(i["name"] for i in r[0]["ingredients"]), ["ferrous bisglycinate", "folic acid"])
         self.assertTrue(all(i["match"] == "client_catalogue" for i in r[0]["ingredients"]))
         self.assertEqual([i["name"] for i in r[1]["ingredients"]], ["ascorbic acid"])
-        self.assertIs(r[1]["client_catalogue_low_confidence"], True)
         self.assertEqual([x["line_id"] for x in out["not_medicine"]], ["L2"])
         self.assertEqual(out["unresolved"], [])
         self.assertTrue(any(a.get("inherited_from") == "iron" for a in out["alerts"]), out["alerts"])    # catalogue ingredients get the engine's rows
+
+    # ---- fix 6: the catalogue tier never loses what the checker read
+    def _cat_ask(self, rows, *texts):
+        with tempfile.TemporaryDirectory() as d:
+            raw = tsv(rows)
+            path = os.path.join(d, "c.tsv")
+            open(path, "wb").write(raw)
+            t, _ = real_table()
+            with open_checker(t, no_pin=True, client_catalogue_path=path, client_catalogue_expect_sha256=hashlib.sha256(raw).hexdigest()) as c:
+                out = {}
+                for x in texts:
+                    st, o = c.check_status({"items": [{"text": x}]})
+                    self.assertEqual(st, 200)
+                    out[x] = o
+        return out
+
+    def _names(self, o):
+        return {i["name"] for r in o["resolved"] for i in r["ingredients"]}
+
+    def test_fix6_a_low_row_never_removes_what_the_checker_read(self):                       # R1, R2, R3
+        row = lambda t, ing, conf, kind="medicine": ("text", t, kind, ing, "", "", "u", "e", conf)
+        rows = [row("Amlopress AT", "atenolol", "low"), row("Lasilactone 50mg tab", "spironolactone", "low"),
+                row("Livogen-Z Iron, Folic Acid & Zinc Captab", "ferrous fumarate", "low", "supplement"),
+                row("Ryzodeg Flex Touch Pen", "insulin aspart, human", "low")]
+        out = self._cat_ask(rows, *[r[1] for r in rows])
+        self.assertTrue({"amlodipine", "atenolol"} <= self._names(out["Amlopress AT"]))
+        self.assertIn("furosemide", self._names(out["Lasilactone 50mg tab"]))
+        self.assertTrue({"iron", "zinc", "folic acid"} <= self._names(out["Livogen-Z Iron, Folic Acid & Zinc Captab"]))
+        self.assertIn("insulin degludec", self._names(out["Ryzodeg Flex Touch Pen"]))
+        for o in out.values():
+            self.assertEqual(o.get("not_medicine", []), [])
+            self.assertFalse(any(i["match"] == "client_catalogue_add" for r in o["resolved"] for i in r["ingredients"]))   # LOW adds nothing
+
+    def test_fix6_a_high_row_adds_only_real_substances_and_dedupes(self):                     # R2, R5
+        row = lambda t, ing, conf, kind="medicine": ("text", t, kind, ing, "", "", "u", "e", conf)
+        rows = [row("Limcee Chewable Tablet Orange", "ascorbic acid + orange allergenic extract", "high", "supplement"),
+                row("Powergesic Plus Gel", "diclofenac + flaxseed extract + menthol + methyl salicylate", "high"),
+                row("Neurobion Forte Tab", "thiamine + vitamin B6 + vitamin B12", "high", "supplement")]
+        out = self._cat_ask(rows, *[r[1] for r in rows])
+        n = self._names(out["Limcee Chewable Tablet Orange"])
+        self.assertIn("ascorbic acid", n)
+        self.assertFalse([x for x in n if "orange" in x])
+        o = out["Powergesic Plus Gel"]
+        self.assertTrue({"menthol", "methyl salicylate"} <= self._names(o))
+        self.assertTrue({"menthol", "methyl salicylate"} <= {i["name"] for r in o["resolved"] for i in r["ingredients"] if i["match"] == "client_catalogue_add"})
+        self.assertNotIn("flaxseed extract", self._names(o))
+        o = out["Neurobion Forte Tab"]
+        self.assertEqual(o["unresolved"], [])
+        self.assertTrue({"thiamine", "vitamin B6", "vitamin B12"} <= self._names(o))
+        mols = [i["mol_id"] for r in o["resolved"] for i in r["ingredients"]]
+        self.assertEqual(len(mols), len(set(mols)))
+
+    def test_fix6_non_medicine_row_applies_only_when_the_checker_read_nothing(self):          # R4
+        row = lambda t: ("text", t, "non_medicine", "", "", "", "u", "e", "high")
+        moiz = "Moiz LMF 48 Face & Body Lotion | for normal, dry to very dry, sensitive skin | paraben & cruelty-free"
+        calc = "Calcium Carbonate+Cholecalciferol(Vit D3) Tablet 500mg+250iu Shelcal 500mg Tab(Bottle)"
+        out = self._cat_ask([row(moiz), row(calc), row("Glowy Sun Gel SPF 50")], moiz, calc, "Glowy Sun Gel SPF 50")
+        self.assertEqual(out[moiz].get("not_medicine", []), [])
+        self.assertTrue({"mometasone", "fusidic acid"} <= self._names(out[moiz]))
+        self.assertEqual(out[calc].get("not_medicine", []), [])
+        self.assertIn("calcium carbonate", self._names(out[calc]))
+        self.assertEqual(len(out["Glowy Sun Gel SPF 50"].get("not_medicine", [])), 1)           # nothing read: the row applies
+
+    def test_fix6b_a_non_medicine_row_never_labels_a_medicated_title(self):
+        nm = lambda t: ("text", t, "non_medicine", "", "", "", "u", "e", "high")
+        titles = ["Scalpe+ Expert Anti Dandruff Shampoo",
+                  "Mandisa Foaming Face Wash with Mandelic, Salicylic & Azelaic Acid | For Oily to Normal Skin",
+                  "Fash X-Face Wash Gel | For Acne-Prone & Oily Skin"]
+        rows = [nm(t) for t in titles] + [nm("Glowy Sun Gel SPF 50")]
+        rows.append(("text", "Actame Face Wash | For Acne Prone Skin", "medicine", "salicylic acid + triclosan", "", "", "u", "e", "high"))
+        out = self._cat_ask(rows, *(titles + ["Glowy Sun Gel SPF 50", "Actame Face Wash | For Acne Prone Skin"]))
+        for t in titles:
+            self.assertEqual(out[t].get("not_medicine", []), [], t)
+            self.assertEqual([r for r in out[t]["resolved"] if r["status"] == "resolved"], [], t)
+            self.assertTrue(out[t]["unresolved"], t)
+        self.assertEqual(len(out["Glowy Sun Gel SPF 50"].get("not_medicine", [])), 1)
+        a = out["Actame Face Wash | For Acne Prone Skin"]
+        self.assertTrue({"salicylic acid", "triclosan"} <= self._names(a))
 
     # ---- 7 iron
     def alerts_of(self, a, b):

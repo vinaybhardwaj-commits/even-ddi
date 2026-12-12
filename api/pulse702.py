@@ -143,7 +143,8 @@ _SKIN_HAIR = re.compile(r"(?<![a-z])(?:skin|hair|face|facial|dark\s+spots?|brigh
 # (anti-dandruff, antifungal, anti-scabies, lice, acne, pimple, psoriasis, eczema, a % strength, medicated, minoxidil, ketoconazole ...).
 # The caller also tests the resolver (a brand it calls ambiguous or knows as a medicine) and every table molecule name in the title.
 MEDICATED = re.compile(r"(?<![a-z])(?:anti[\s-]?dandruff|dandruff|anti[\s-]?fungal|anti[\s-]?scabies|scabies|lice|acne|pimples?|psoriasis|eczema|"
-                       r"medicated|minoxidil|ketoconazole)(?![a-z])|\d\s*%", re.I)
+                       r"medicated|minoxidil|ketoconazole|antiseptic|anti[\s-]?bacterial|salicylic|azelaic|benzoyl|triclosan|zinc\s+pyrithione|"
+                       r"coal\s+tar|ciclopirox)(?![a-z])|\d\s*%", re.I)
 
 
 def names_medicated(text):
@@ -323,3 +324,23 @@ def drop_flavour_ingredients(r, text):
         return r, [str(i.get("name")) for i in drop]
     except Exception:
         return r, []
+
+
+# ---------------------------------------------------------------- fix 6: the catalogue never removes what the checker read
+_EXC_WORD = re.compile(r"\b(water|aqua|aloe|flavou?r\w*|fragrance|parfum|perfume|colou?r\w*|paraffin|flaxseed|linseed|vaseline|petrolatum|base)\b", re.I)
+_EXC_FRUIT = re.compile(r"\b(orange|lemon|lime|mango|strawberry|grape|apple|pineapple|banana|cherry|raspberry|peach|fruit|citrus)\b.*\b(extract|juice|pulp|peel|oil|flavou?r)\b"
+                        r"|\b(extract|juice|pulp|peel|oil|flavou?r)\b.*\b(orange|lemon|lime|mango|strawberry|grape|apple|pineapple|banana|cherry|raspberry|peach|fruit|citrus)\b", re.I)
+
+
+def is_excipient(name):
+    """True for an excipient / flavour / base / cosmetic word: water, aloe, a flavour or fruit extract, a paraffin base, a fragrance, a colour,
+    or a name the KB triage classed excipient_or_base / cosmetic_only. A catalogue row never ADDS such a name to a line the checker read."""
+    from . import p702_excipients
+    n = " ".join(str(name or "").lower().split())
+    if not n:
+        return True
+    return n in p702_excipients.NAMES or bool(_EXC_WORD.search(n) or _EXC_FRUIT.search(n))
+
+
+def row_parts(ingredients):
+    return [p.strip() for p in str(ingredients or "").split("+") if p.strip()]
