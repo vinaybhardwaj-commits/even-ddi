@@ -699,9 +699,6 @@ class Service:
                 if self.client_cat is not None and self.client_cat.lookup(it)[0] is not None:
                     out.append(it)       # 7.0.2: a line the client catalogue names is one product, never split
                     continue
-                if self._p702_whole(it, text):
-                    out.append(it)       # 7.0.2: the title starts with a brand that reads and the rest only describes it
-                    continue
                 if known is None:
                     known = _catalog_combinations()
                 parts = fn(text, known)
@@ -709,6 +706,8 @@ class Service:
                     parts = self._dr_split(text)
                 if parts and it.get("bar_title") and not all(p["ok"] for p in parts):
                     parts = None         # 7.0.2: a shop title is never cut into fragments that do not read
+                if parts and not all(p["ok"] for p in parts) and self._p702_whole(it, text):
+                    parts = None         # 7.0.2: the title starts with a brand that reads and the rest only describes it: one product, not fragments
             except Exception:
                 parts = None
             if not parts:
