@@ -907,6 +907,8 @@ A product title from a shop (`Triclenz Hair Cleanser | Sulphate Free`) is one li
 
 Every oral iron salt (ferrous fumarate, gluconate, ascorbate, bisglycinate; ferric pyrophosphate; carbonyl iron; iron protein succinylate; heme iron polypeptide; polysaccharide iron complex) takes the table rows of `iron` for every partner where it has none of its own: the same rows, the same grade and the same display cap as `iron` (a pair that is shown at most as minor for `iron` is shown at most as minor for the heir). Ferrous sulfate is not a source. An own row is kept. The alert carries `inherited_from: "iron"` and the `form_note` says so. `Iron polymaltose complex` and `ferric hydroxide polymaltose` are read as `iron`.
 
+7.0.3 fix 16: zinc salts (acetate, sulfate, gluconate, citrate, picolinate, aspartate, glycinate, carbonate) take the table rows of `zinc` the same way (`inherited_from: "zinc"`, shown at most major, never above the parent row); zinc oxide, chloride and pyrithione do not. `levonorgestrel` takes the rows of `norgestrel` where it has none (`inherited_from: "norgestrel"`).
+
 
 ### A uid the formulary does not know, and words that are not brands (7.0.3)
 A `code` (or `uid`) that the formulary does not hold is no code: the line is read as its text alone (Data Requisite product, brand fixes, line split), and a client catalogue row only adds to it. A line sent with a uid therefore never reads less than the same text sent without it. Food and herb words that are also a brand stem (tulsi, cumin, corn, mace, lime, lemon, lavender, dill, cherry, melon, papad, rasam, palm, reed, beet; `resolver/data/word_not_brand.tsv`) read as nothing; the brand written whole ("Cumin 200 Tablet") still reads.

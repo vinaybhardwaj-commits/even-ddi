@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.0.3 fix 16 (refuter round 1: lost salts, row adds, zinc / norgestrel heirs, word list)
+- A uid line keeps every table reading of each try (incl. the head of a "|" title) as `brand_uid_add` bases; the excipient filter is bypassed for trusted uid brands (Movicol Paediatric reads sodium chloride again; captopril + potassium chloride major returns; Supracal 2000 keeps zinc sulfate and magnesium sulfate).
+- A LOW catalogue row now adds its ingredients to a uid line when the reading and the row share an active molecule (never removes, never marks partly): New Follihair niacin / niacinamide, Cardio Bliss vitamin E, Thyrowel Plus folic acid / magnesium.
+- Salt inheritance: zinc salts (acetate, sulfate, gluconate, citrate, picolinate, aspartate, glycinate, carbonate) inherit the parent zinc rows (`zinc_capped`: at most major, never above the parent); zinc oxide / chloride / pyrithione are not heirs. levonorgestrel inherits norgestrel rows (`lng_capped`).
+- A uid title whose fragments partly read is not split when the row names every non-excipient molecule the readable fragments read (status stays read).
+- Word list: a food / herb word followed by a number or an injection word ("Mace 25", "Reed 20", "Corn Injection") reads as a brand again; the bare word stays blocked.
+
 ## 7.0.3 fix 14 (names read as existing molecules; brand_conflict information)
 - Aliases to molecules the table already holds (no table row added or changed): vitamin K2 / vitamin MK7 / menaquinone 7 read as vitamin K (1199, 4854 -> 808), vitamin B6 as pyridoxine (1200 -> 1801), fish oil(s) as omega-3 fatty acids (324 -> 317), D-biotin as biotin (1652 -> 97), Korean ginseng root extract as ginseng preparation (1581 -> 1680); folate, lactobacillus sporogenes, soya isoflavone, clover / red clover, milk thistle, isabgol husk new spellings; a strength after a name ("sodium chloride ip 0 65 w v") is dropped. Files `resolver/data/mol_redirect.tsv`, `alias_extra.tsv`.
 - `brand_conflict` per line (D-232, information only; no reading, alert or status changes), data `resolver/data/brand_conflicts.tsv`; see docs/API.md.

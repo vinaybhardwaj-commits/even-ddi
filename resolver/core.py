@@ -146,6 +146,10 @@ _DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 _CONC_TAIL = re.compile(r"\s+(?:i\.?\s?p\.?\s+)?\d+(?:[ .]\d+)?\s*%?\s*(?:w\s*/?\s*v|w\s*/?\s*w|v\s*/?\s*v)\s*$", re.I)
 
 
+# fix 16 (C7): a number or an injection form word next to a food / herb word says the line is a brand ("Mace 25", "Corn Injection")
+_STRENGTH_OR_INJ = re.compile(r"\d|(?<![a-z])(?:inj|injection|injectable|ampoule|vial)s?(?![a-z])", re.I)
+
+
 def _tsv(name):
     """Rows (lists of cells, header dropped) of a generated data file of resolver/data; [] when the file is absent."""
     try:
@@ -573,7 +577,10 @@ class Resolver(BrandForm):
             if key in folded:
                 folded = re.sub(r"(?<![a-z0-9])(" + re.escape(key) + r")(?=\d)", r"\1 ", folded)
         vs = N.variants(folded)
+        brandish = bool(_STRENGTH_OR_INJ.search(text))     # fix 16 (C7): "Mace 25", "Cumin 200", "Corn Injection": a word-list entry never blocks a brand read
         for key, mols in self._dr_fix.items():
+            if key in self._plain_words and brandish:
+                continue
             if vs and key in vs and not any(v != key and v in self.brand_idx for v in vs):
                 m = re.search(r"(?<![a-z0-9])" + re.escape(key) + r"(?![a-z0-9])", folded)
                 if m:
@@ -3006,7 +3013,7 @@ class Resolver(BrandForm):
     def plain_word(self, text):
         """True when the line is a food / herb word that a brand stem or a DR product name would otherwise read (tulsi, cumin, lemon ...):
         it reads as nothing. A brand written whole ("Tulsi DX Syrup", "Cumin 200 Tablet") is not a plain word."""
-        if not getattr(self, "_plain_words", None) or not isinstance(text, str):
+        if not getattr(self, "_plain_words", None) or not isinstance(text, str) or _STRENGTH_OR_INJ.search(text):
             return False
         vs = N.variants(N.fold(text))
         return any(k in vs for k in self._plain_words) and not any(v not in self._plain_words and v in self.brand_idx for v in vs)

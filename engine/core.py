@@ -79,6 +79,15 @@ _CALCIUM_PARTNER_CEILING = {"digoxin": "moderate"}
 VITE_CLASS_NOTE = "applied from vitamin E (same substance family, tocopherol)"
 _VITE_SOURCES = ("vitamin e",)
 _VITE_HEIRS = ("tocopherol", "alpha tocopherol")
+# 7.0.3 fix 16 (C4): oral zinc salts inherit the rows of `zinc` (same rule: own rows kept, never above the parent, capped at major). Zinc oxide, chloride,
+# pyrithione and zinc-DTPA are not heirs (topical / IV products); a local line never meets a systemic pair anyway.
+ZINC_CLASS_NOTE = "applied from zinc (same class, zinc salt)"
+_ZINC_SOURCES = ("zinc",)
+_ZINC_HEIRS = ("zinc acetate", "zinc sulfate", "zinc gluconate", "zinc citrate", "zinc picolinate", "zinc aspartate", "zinc glycinate", "zinc carbonate")
+# (C5) levonorgestrel is the active enantiomer of norgestrel: a line that reads levonorgestrel takes the rows norgestrel holds where it has none.
+LNG_CLASS_NOTE = "applied from norgestrel (racemate of levonorgestrel)"
+_LNG_SOURCES = ("norgestrel",)
+_LNG_HEIRS = ("levonorgestrel",)
 LOCAL_KINDS = ("skin", "eye", "ear", "nose", "mouth_throat", "vaginal", "wound")  # closed
 LOCAL_ROUTES = frozenset(LOCAL_KINDS)
 UNKNOWN = "unknown"
@@ -817,9 +826,11 @@ class Engine:
         # a calcium salt now holds the calcium rows: the iron salts take the iron row of a calcium salt where they have none (second pass)
         self.iron_inherited.update(self._inherit_iron())
         self.vite_inherited = self._inherit_iron(_VITE_SOURCES, _VITE_HEIRS, "vite_capped")
+        self.zinc_inherited = self._inherit_iron(_ZINC_SOURCES, _ZINC_HEIRS, "zinc_capped")
+        self.lng_inherited = self._inherit_iron(_LNG_SOURCES, _LNG_HEIRS, "lng_capped")
         by_nm = {n.strip().lower(): m for m, n in self.mol_names.items()}
         self.family = {}   # fix 10 (M3): a salt -> its family substance; one product read under both names alerts a partner once
-        for srcs_, heirs_ in ((_CALCIUM_SOURCES, _CALCIUM_HEIRS), (_IRON_SOURCES, _IRON_HEIRS), (_VITE_SOURCES, _VITE_HEIRS)):
+        for srcs_, heirs_ in ((_CALCIUM_SOURCES, _CALCIUM_HEIRS), (_IRON_SOURCES, _IRON_HEIRS), (_VITE_SOURCES, _VITE_HEIRS), (_ZINC_SOURCES, _ZINC_HEIRS)):
             if srcs_[0] in by_nm:
                 for h in heirs_:
                     if h in by_nm:
@@ -1556,6 +1567,12 @@ class Engine:
                         elif k in self.vite_inherited:
                             note = VITE_CLASS_NOTE if note is None else note + "; " + VITE_CLASS_NOTE
                             cf = dict(cf, inherited_from="vitamin E")
+                        elif k in self.zinc_inherited:
+                            note = ZINC_CLASS_NOTE if note is None else note + "; " + ZINC_CLASS_NOTE
+                            cf = dict(cf, inherited_from="zinc")
+                        elif k in self.lng_inherited:
+                            note = LNG_CLASS_NOTE if note is None else note + "; " + LNG_CLASS_NOTE
+                            cf = dict(cf, inherited_from="norgestrel")
                         alerts.append({
                             "id": "%d-%d" % k, "line_a": la, "line_b": lb, "mol_a": k[0], "mol_b": k[1],
                             "name_a": p["name_a"] or na, "name_b": p["name_b"] or nb, "grade": g,
@@ -1631,7 +1648,7 @@ class Engine:
         if a["grade"] not in caps.ABOVE_MINOR:
             return a
         k = (a["mol_a"], a["mol_b"])
-        if (k in caps.ABSORPTION_PAIRS and k not in self.calcium_uncapped) or k in self.iron_capped or k in self.calcium_capped:
+        if (k in caps.ABSORPTION_PAIRS and k not in self.calcium_uncapped) or k in self.iron_capped or k in self.calcium_capped or k in self.zinc_capped:
             return caps.apply(a, "absorption")
         if not (a["line_a"] in topical or a["line_b"] in topical) or (k, a["line_a"], a["line_b"]) in kept:
             return a

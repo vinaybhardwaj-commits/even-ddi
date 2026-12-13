@@ -961,5 +961,29 @@ class Real702(Real):
         self.assertTrue(n)
 
 
+    # ---- 7.0.3 fix 16: salt heirs (zinc, norgestrel), word list with a strength or an injection
+    def test_716_zinc_salts_inherit_zinc_rows_capped_at_major(self):
+        g = self._grades14("zinc acetate", "doxycycline 100 mg")
+        self.assertTrue(any("zinc" in a[0] + a[1] for a in g), g)
+        g2 = self._grades14("zinc sulfate", "elvitegravir")
+        self.assertIn(g2.get(("elvitegravir", "zinc sulfate")), ("major", "moderate"))
+        self.assertNotEqual(g2.get(("elvitegravir", "zinc sulfate")), "contraindicated")
+
+    def test_716_topical_zinc_oxide_does_not_inherit_oral_zinc_rows(self):
+        self.assertEqual(self._grades14("zinc oxide cream", "doxycycline 100 mg"), {})
+
+    def test_716_levonorgestrel_keeps_norgestrel_rows(self):
+        g = self._grades14("levonorgestrel 0.5 mg", "isotretinoin 20 mg")
+        self.assertIn("moderate", g.values(), g)
+
+    def test_716_food_word_with_a_strength_or_injection_reads_the_brand(self):
+        for t in ("Mace 25", "Mace 50 Tablet", "Reed 20", "Rasam 50", "Cumin 200", "Corn Injection"):
+            with self.subTest(t=t):
+                self.assertTrue(self._read13(t)[1], t)
+        for t in ("tulsi", "lemon", "Lime Tablet", "Cherry Syrup", "mace"):
+            with self.subTest(t=t):
+                self.assertEqual(self._read13(t)[1], [], t)
+
+
 if __name__ == "__main__":
     unittest.main()

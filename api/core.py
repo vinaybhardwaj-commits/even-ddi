@@ -735,6 +735,8 @@ class Service:
                     parts = None         # 7.0.2: the title starts with a brand that reads and the rest only describes it: one product, not fragments
                 if parts and not any(p["ok"] for p in parts) and self._cat_row_reads(it):
                     parts = None         # 13 Dec: no fragment reads, and the uid names a catalogue row that reads the whole title: the row reads it (as in 7.0.2); a title whose fragments read is split as its text alone is
+                if parts and not all(p["ok"] for p in parts) and any(p["ok"] for p in parts) and self._cat_row_reads(it) and self._row_covers_parts(it, parts):
+                    parts = None         # 14 Dec (fix 16): some fragments read, some do not, and the uid's row names every molecule the readable fragments read: the row reads the whole title (as in 7.0.2); no fragment is left unread
             except Exception:
                 parts = None
             if not parts:
@@ -910,7 +912,7 @@ class Service:
             add = []
             for i in cand:
                 m = mid(i)
-                if m in have or p702.is_excipient(i.get("name")):
+                if m in have or (p702.is_excipient(i.get("name")) and not trusted):    # fix 16: a trusted uid brand (Movicol) keeps its salts
                     continue
                 have.add(m)
                 add.append(dict(i, match="brand_uid_add"))
@@ -930,6 +932,39 @@ class Service:
             return bool(row is not None and via == "code" and row["kind"] != "non_medicine" and row["ingredients"].strip())
         except Exception:
             return False
+
+    def _row_covers_parts(self, it, parts):
+        """fix 16: every molecule read by the readable fragments of a split title is named by the uid's HIGH catalogue row (so reading the title whole by the row loses none of them)."""
+        try:
+            row, via = self.client_cat.lookup(it)
+            if row["confidence"] != "high":
+                return False     # a low row reads the title but marks it partly: the split (which reads) is kept
+            have = [x.strip().lower() for x in re.split(r"[+,;]", row["ingredients"]) if x.strip()]
+            for p in parts:
+                if not p["ok"]:
+                    continue
+                r = dict(self.resolver.resolve(p["text"]))
+                for i in r.get("ingredients") or ():
+                    n = (i.get("name") or "").lower()
+                    if n and (p702.is_excipient(i.get("name")) or not any(n == h or n in h or h in n for h in have)):
+                        return False     # an excipient name is dropped when a row adds it: such a fragment keeps the split (it would be lost)
+            return True
+        except Exception:
+            return False
+
+    @staticmethod
+    def _row_names(rr, red):
+        """molecule ids a catalogue-row read names, plus the squashed text of the row parts that did not read ("omega3" names omega-3 fatty acids)."""
+        mids = {red.get(int(i["mol_id"]), int(i["mol_id"])) for i in rr["ingredients"]}
+        sq = lambda x: re.sub(r"[^a-z0-9]", "", (x or "").lower())
+        return mids, [sq(p.get("text")) for p in (rr.get("unchecked_parts") or []) if sq(p.get("text"))]
+
+    @staticmethod
+    def _row_names_hit(i, mids, sqs, red):
+        if red.get(int(i["mol_id"]), int(i["mol_id"])) in mids:
+            return True
+        n = re.sub(r"[^a-z0-9]", "", (i.get("name") or "").lower())
+        return bool(n) and any(len(q) >= 5 and (n.startswith(q) or q.startswith(n)) for q in sqs)
 
     def _p702_whole(self, it, text):
         """True when a title that would be split ("Shelcal 500 Calcium+Vitamin D3 Tablet") does not read whole, but its brand prefix
@@ -1099,20 +1134,23 @@ class Service:
         meta = {k: row[k] for k in ("kind", "source", "evidence", "confidence")}
         meta["via"] = packed[1]
         if not high:
-            if weak:
-                r = dict(r, client_catalogue=dict(meta, applied=False), client_catalogue_low_confidence=True)
-                return r, False
-            # fix 14 (A1): a LOW row also adds when the checker's own reading is a subset of the row (every substance the checker read is in the
-            # row too): the row then only completes the same product. A reading that holds a substance the row lacks is another product: nothing added.
+            # fix 14 (A1), widened in fix 16 (C3): a LOW row also adds when the checker's reading and the row share an active molecule (or the row
+            # part that did not read names the reading: "omega3"); a loose (weak) reading qualifies only when every active molecule of it is named by the row.
             rr = self._p702_row_read(it, packed, True)
             if rr is None:
+                if weak:
+                    r = dict(r, client_catalogue=dict(meta, applied=False), client_catalogue_low_confidence=True)
                 return r, False
             red = getattr(self.resolver, "mol_redirect", None) or {}
-            mid = lambda i: red.get(int(i["mol_id"]), int(i["mol_id"]))
-            mine = {mid(i) for i in r["ingredients"] if not p702.is_excipient(i.get("name"))}
-            rows_ = {mid(i) for i in rr["ingredients"]}
-            if not mine or len(mine - rows_) > len(mine) // 10:        # a long reading (10 or more substances) may hold one in ten the row lacks (a DR extra)
-                return r, False
+            mids_, sqs_ = self._row_names(rr, red)
+            act = [i for i in r["ingredients"] if not p702.is_excipient(i.get("name"))]
+            hits = [self._row_names_hit(i, mids_, sqs_, red) for i in act]
+            if weak:
+                if not (act and all(hits) and not r.get("partly_checked") and not r.get("unchecked_parts")):
+                    r = dict(r, client_catalogue=dict(meta, applied=False), client_catalogue_low_confidence=True)
+                    return r, False
+            elif not any(hits):
+                return r, False             # the map row only adds: no shared molecule, no addition
             high, low_sub = True, True
         rr = self._p702_row_read(it, packed, True)
         if rr is None:
@@ -1506,7 +1544,7 @@ class Service:
             # reading never drops an ingredient the head reads, and a title 7.0.1 read partly is still read partly
             tries = [dict(it0, **it0["bar_head"]), it0]
         head_r, mark, low_nm, pend_nm, head_cat = None, [len(items), len(items)], None, None, None
-        uid_base = None
+        uid_bases = []
         for n, it in enumerate(tries):
             last = n == len(tries) - 1
             named = any((it.get(k) or "").strip() for k in _NAME_FIELDS)
@@ -1537,8 +1575,8 @@ class Service:
             base_r = r
             if self.drc is not None:  # V7 integ hook: the line exactly names a DR product -> its constituents
                 r = self._dr_line(it, r, items, dr_used)
-                if r is not base_r and r.get("dr") and (it.get("code") or "").strip() and not self._code_given(it):
-                    uid_base = base_r
+                if (it.get("code") or "").strip() and not self._code_given(it) and base_r.get("status") == "resolved" and base_r.get("ingredients"):
+                    uid_bases.append(base_r)      # fix 16 (C1): every try's own table reading (the head of a "|" title too), not only the last
             if last and head_r is None:      # (when the head read, the whole title is not stem-read: that would only re-read the head)
                 r = self._p702_stem(it, r, items, dr_used)      # 7.0.2: a line still no_match is retried on its stem
             if not named and r.get("status") == "resolved" and not r.get("dr"):
@@ -1587,8 +1625,9 @@ class Service:
             r = self._p702_add_written(r, p702.bar_cut(it0.get("text") or ""))
         if r.get("status") == "resolved" and r.get("ingredients"):
             r = self._p702_written_salt(it0.get("text") or it0.get("brand_name") or "", r)
-        if uid_base is not None and r.get("status") == "resolved":
-            r = self._p702_uid_brand_add(r, uid_base)
+        if uid_bases and r.get("status") == "resolved" and r.get("dr"):
+            for ub in uid_bases:
+                r = self._p702_uid_brand_add(r, ub)
             r = self._p702_written_salt(it0.get("text") or it0.get("brand_name") or "", r)
         if low_nm is not None:
             r = dict(r, client_catalogue_low_confidence=True, client_catalogue=dict(low_nm, via="text"))
