@@ -908,6 +908,16 @@ A product title from a shop (`Triclenz Hair Cleanser | Sulphate Free`) is one li
 Every oral iron salt (ferrous fumarate, gluconate, ascorbate, bisglycinate; ferric pyrophosphate; carbonyl iron; iron protein succinylate; heme iron polypeptide; polysaccharide iron complex) takes the table rows of `iron` for every partner where it has none of its own: the same rows, the same grade and the same display cap as `iron` (a pair that is shown at most as minor for `iron` is shown at most as minor for the heir). Ferrous sulfate is not a source. An own row is kept. The alert carries `inherited_from: "iron"` and the `form_note` says so. `Iron polymaltose complex` and `ferric hydroxide polymaltose` are read as `iron`.
 
 
+### A uid the formulary does not know, and words that are not brands (7.0.3)
+A `code` (or `uid`) that the formulary does not hold is no code: the line is read as its text alone (Data Requisite product, brand fixes, line split), and a client catalogue row only adds to it. A line sent with a uid therefore never reads less than the same text sent without it. Food and herb words that are also a brand stem (tulsi, cumin, corn, mace, lime, lemon, lavender, dill, cherry, melon, papad, rasam, palm, reed, beet; `resolver/data/word_not_brand.tsv`) read as nothing; the brand written whole ("Cumin 200 Tablet") still reads.
+
+### Names read as another molecule (7.0.3)
+A name the table holds as a second spelling of a molecule that has the pair rows reads as that molecule: vitamin K2 and vitamin MK7 (menaquinone 7) as vitamin K, vitamin B6 as pyridoxine, fish oil(s) as omega-3 fatty acids, D-biotin as biotin, Korean ginseng root extract as ginseng preparation; also folate (folic acid), lactobacillus sporogenes (Bacillus coagulans), soya isoflavone (soy isoflavones), clover and red clover (Trifolium pratense), milk thistle (silymarin), isabgol husk (ispaghula husk). A strength written after a name ("sodium chloride ip 0 65 w v") is dropped. No table row is added or changed (`resolver/data/mol_redirect.tsv`, `alias_extra.tsv`).
+
+### brand_conflict (7.0.3, D-232): information only
+When a line resolves through a brand name on which the table and Data Requisite disagree (`resolver/data/brand_conflicts.tsv`: 249 first-word brands and 22 exact names, e.g. Vibact, Candiforce, Linvas, Rebagen), its `resolved[]` entry (and the `/v1/resolve` answer) carries
+`brand_conflict`: `{brand, table_reading: [names], dr_composition: [names], reading_used: "table" | "dr", note}`. `reading_used` says which reading the line's ingredients follow. The field never changes a reading, an alert, a grade or a status, and it is absent when there is no conflict, so every other answer is unchanged. The checker reports the conflict to the caller; it never changes the prescription: show it to the prescriber, who knows which product was meant.
+
 ### Dose rules for four pairs (D-228)
 
 For four pairs the grade shown depends on the dose written on the lines. The table rows are not changed. Send `dose` (for example `75 mg`) and, for the daily amount, `frequency` (for example `1-0-1`, `BD`, `twice daily`) or `daily_dose` with `dose_unit`. The strength written in the text is read when `dose` is missing. A dose that is not stated, or cannot be read, keeps the higher grade of the pair.

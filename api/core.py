@@ -495,6 +495,13 @@ class Service:
         except Exception:
             return 500, self.error("internal error while resolving; no result produced"), {"n_items": 1}
         un = r.get("status") != "resolved"
+        rm, bc = getattr(self.resolver, "redirect_mols", None), getattr(self.resolver, "brand_conflict", None)
+        if not un and rm is not None:
+            r = dict(rm(r))
+        if not un and bc is not None:
+            c = bc(q or "", r)
+            if c is not None:
+                r["brand_conflict"] = c
         d = self.base()
         d["resolved"] = r
         info = {"n_items": 1, "n_resolved": 0 if un else 1, "n_unresolved": 1 if un else 0,
@@ -847,6 +854,38 @@ class Service:
         kc = getattr(self.resolver, "known_code", None)
         return True if kc is None else bool(kc(c))
 
+    def _p702_uid_brand_add(self, r, base):
+        """fix 14 (A1): a line with a uid is read as its text (the Data Requisite product wins), and what the table's own brand reading found
+        for the same product is not lost: an ingredient of a whole-brand match (match brand / brand_name) that the DR reading lacks is added when
+        the two readings share at least one molecule (the same product) and it is a real substance. A table brand that shares nothing with the
+        DR product (Dr Ortho: diclofenac against four oils) is another product and adds nothing; a fuzzy stem read never adds."""
+        try:
+            if base.get("status") != "resolved" or not base.get("ingredients"):
+                return r
+            red = getattr(self.resolver, "mol_redirect", None) or {}
+            mid = lambda i: red.get(int(i["mol_id"]), int(i["mol_id"]))
+            have = {mid(i) for i in r.get("ingredients") or ()}
+            trusted = False
+            tw = getattr(self.resolver, "uid_brand_trust", None)
+            if tw is not None:
+                trusted = tw(base.get("input") or "")
+            cand = [i for i in base["ingredients"] if i.get("match") in ("brand", "brand_name") or (trusted and i.get("match") == "token_longest")]
+            if not cand or not (have & {mid(i) for i in base["ingredients"]}):
+                return r
+            add = []
+            for i in cand:
+                m = mid(i)
+                if m in have or p702.is_excipient(i.get("name")):
+                    continue
+                have.add(m)
+                add.append(dict(i, match="brand_uid_add"))
+            if not add:
+                return r
+            r = dict(r, ingredients=list(r["ingredients"]) + add)
+            return self._p702_same_substance(r, keep={mid(i) for i in r["ingredients"] if i.get("match") != "brand_uid_add"})
+        except Exception:
+            return r
+
     def _cat_row_reads(self, it):
         """13 Dec (fix 13): the line's uid names a client catalogue row that holds ingredients: the title is not split (the row reads it whole, as in 7.0.2)."""
         try:
@@ -1009,6 +1048,7 @@ class Service:
         under two spellings counts once, by its molecule id); a LOW row adds nothing (metadata only on a loose reading)."""
         row = packed[0]
         high = row["confidence"] == "high"
+        low_sub = False
         if not (r.get("status") == "resolved" and r.get("ingredients")):
             rr = self._p702_row_read(it, packed, True)       # fix 8: the same excipient filter as R2/R3 (a row never reads "water")
             if rr is None:
@@ -1026,7 +1066,19 @@ class Service:
         if not high:
             if weak:
                 r = dict(r, client_catalogue=dict(meta, applied=False), client_catalogue_low_confidence=True)
-            return r, False
+                return r, False
+            # fix 14 (A1): a LOW row also adds when the checker's own reading is a subset of the row (every substance the checker read is in the
+            # row too): the row then only completes the same product. A reading that holds a substance the row lacks is another product: nothing added.
+            rr = self._p702_row_read(it, packed, True)
+            if rr is None:
+                return r, False
+            red = getattr(self.resolver, "mol_redirect", None) or {}
+            mid = lambda i: red.get(int(i["mol_id"]), int(i["mol_id"]))
+            mine = {mid(i) for i in r["ingredients"] if not p702.is_excipient(i.get("name"))}
+            rows_ = {mid(i) for i in rr["ingredients"]}
+            if not mine or not mine <= rows_:
+                return r, False
+            high, low_sub = True, True
         rr = self._p702_row_read(it, packed, True)
         if rr is None:
             return r, False
@@ -1048,7 +1100,7 @@ class Service:
             return r0, False
         r["client_catalogue"]["added"] = [i.get("name") for i in add]
         parts = [p for p in (rr.get("unchecked_parts") or []) if not p702.is_excipient(p.get("text"))]
-        if parts:       # a row ingredient that is not a checker substance: the line is partly checked
+        if parts and not low_sub:       # a row ingredient that is not a checker substance: the line is partly checked (a LOW row that only completes the read never does)
             r["partly_checked"] = True
             r["unchecked_parts"] = list(r.get("unchecked_parts") or []) + parts
         return r, True
@@ -1419,6 +1471,7 @@ class Service:
             # reading never drops an ingredient the head reads, and a title 7.0.1 read partly is still read partly
             tries = [dict(it0, **it0["bar_head"]), it0]
         head_r, mark, low_nm, pend_nm, head_cat = None, [len(items), len(items)], None, None, None
+        uid_base = None
         for n, it in enumerate(tries):
             last = n == len(tries) - 1
             named = any((it.get(k) or "").strip() for k in _NAME_FIELDS)
@@ -1446,8 +1499,11 @@ class Service:
             else:
                 r = dict(self.resolver.resolve(it["text"], code=it["code"],
                                                form=it["form"], route=it["route"]))
+            base_r = r
             if self.drc is not None:  # V7 integ hook: the line exactly names a DR product -> its constituents
                 r = self._dr_line(it, r, items, dr_used)
+                if r is not base_r and r.get("dr") and (it.get("code") or "").strip() and not self._code_given(it):
+                    uid_base = base_r
             if last and head_r is None:      # (when the head read, the whole title is not stem-read: that would only re-read the head)
                 r = self._p702_stem(it, r, items, dr_used)      # 7.0.2: a line still no_match is retried on its stem
             if not named and r.get("status") == "resolved" and not r.get("dr"):
@@ -1494,6 +1550,8 @@ class Service:
                                         "kind": "non_medicine", "basis": "name_rule"}
         if it0.get("bar_title") and r.get("dr") and r.get("status") == "resolved":
             r = self._p702_add_written(r, p702.bar_cut(it0.get("text") or ""))
+        if uid_base is not None and r.get("status") == "resolved":
+            r = self._p702_uid_brand_add(r, uid_base)
         if low_nm is not None:
             r = dict(r, client_catalogue_low_confidence=True, client_catalogue=dict(low_nm, via="text"))
         return "read", r, cat_r is not None, named
@@ -1782,6 +1840,14 @@ class Service:
                 # several-medicines and name-field-split rules never ran on any line in 7.0.2 (a line of loose reads lost its flag and the
                 # pairs among its molecules).
                 cat_r = r if cat_r else None
+                rm = getattr(self.resolver, "redirect_mols", None)
+                if rm is not None and r.get("status") == "resolved":
+                    r = rm(r)          # fix 14 (A): vitamin K2 / MK7 -> vitamin K, vitamin B6 -> pyridoxine, fish oils -> omega-3 ... (existing molecules)
+                bc = getattr(self.resolver, "brand_conflict", None)
+                if bc is not None and r.get("status") == "resolved":
+                    c = bc(it.get("brand_name") or it.get("text") or "", r)
+                    if c is not None:
+                        r["brand_conflict"] = c         # fix 14 (B, D-232): information only, no reading, alert or status depends on it
                 r["line_id"] = it["line_id"]
                 if it.get("split_from"):
                     r["split_from"] = it["split_from"]

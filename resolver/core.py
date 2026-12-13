@@ -142,6 +142,10 @@ _SKIN_FORM = "for external use"           # the line-word form the local-route r
 _DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 
+# fix 14 (A): a strength written after an ingredient name ("sodium chloride ip 0 65 w v", "... 0.9% w/v") is not part of the name
+_CONC_TAIL = re.compile(r"\s+(?:i\.?\s?p\.?\s+)?\d+(?:[ .]\d+)?\s*%?\s*(?:w\s*/?\s*v|w\s*/?\s*w|v\s*/?\s*v)\s*$", re.I)
+
+
 def _tsv(name):
     """Rows (lists of cells, header dropped) of a generated data file of resolver/data; [] when the file is absent."""
     try:
@@ -393,6 +397,7 @@ class Resolver(BrandForm):
                 self.systemic.add(m)
         self._build_aliases()
         self._code_aliases()
+        self._extra_aliases()
         lk = {}
         for r in self._dicts_of("interaction_links"):
             lk.setdefault(N.light(r["from_name_light"]), set()).add(int(r["to_mol_id"]))
@@ -434,6 +439,96 @@ class Resolver(BrandForm):
                 self.alias_amb.pop(key, None)
                 if key in self._inn_mols:
                     self._inn_mols[key] = set(ms)
+
+    def _extra_aliases(self):
+        """fix 14 (A): spellings read as an EXISTING molecule (resolver/data/alias_extra.tsv); the table is not changed."""
+        self.mol_redirect = {}
+        self._conflicts = None
+        for r in _tsv("mol_redirect.tsv"):
+            try:
+                a, b = int(r[0]), int(r[1])
+            except (IndexError, ValueError):
+                continue
+            if a in self.names and b in self.names:
+                self.mol_redirect[a] = b
+        for r in _tsv("alias_extra.tsv"):
+            try:
+                m = int(r[1])
+            except (IndexError, ValueError):
+                continue
+            k = N.light(r[0])
+            if k and m in self.names:
+                self.alias[k] = ((m,), "exact_alias")
+                self.alias_amb.pop(k, None)
+
+    def uid_brand_trust(self, text):
+        """fix 14 (A1): True when the line's first word is a brand whose table reading is the real product (resolver/data/uid_brand_trust.tsv)."""
+        if getattr(self, "_uid_trust", None) is None:
+            self._uid_trust = {N.light(r[0]) for r in _tsv("uid_brand_trust.tsv") if r and r[0]}
+        toks = N.light(N.fold(text)).split() if isinstance(text, str) else []
+        return bool(toks) and toks[0] in self._uid_trust
+
+    def brand_conflict(self, text, r):
+        """fix 14 (B, D-232): -> a `brand_conflict` dict when the line resolved through a brand whose table reading and Data Requisite
+        composition disagree (resolver/data/brand_conflicts.tsv), else None. Information only: it never changes a reading, an alert or a status."""
+        try:
+            if not isinstance(r, dict) or r.get("status") != "resolved" or not isinstance(text, str) or not text.strip():
+                return None
+            if self._conflicts is None:
+                self._conflicts = {"first_word": {}, "name": {}}
+                for row in _tsv("brand_conflicts.tsv"):
+                    if len(row) >= 5:
+                        self._conflicts[row[1]][N.light(row[0])] = row
+            if not self._conflicts["first_word"] and not self._conflicts["name"]:
+                return None
+            ings = r.get("ingredients") or []
+            if not ings and not r.get("dr"):
+                return None
+            folded = N.fold(text)
+            row = None
+            for v in N.variants(folded):
+                row = self._conflicts["name"].get(v)
+                if row:
+                    break
+            if row is None:
+                toks = N.light(folded).split()
+                row = self._conflicts["first_word"].get(toks[0]) if toks else None
+            if row is None:
+                return None
+            table = [x.strip() for x in row[3].split(" + ") if x.strip()]
+            dr = [x.strip() for x in row[4].split(" + ") if x.strip()]
+            have = {str(i.get("name") or "").casefold() for i in ings}
+            red = getattr(self, "mol_redirect", None) or {}
+            tnames = set()
+            for t in table:
+                tnames.add(t.casefold())
+                for m, n in self.names.items():
+                    if n.casefold() == t.casefold() and m in red:
+                        tnames.add(self.names[red[m]].casefold())
+            used = "dr" if (r.get("dr") and not (tnames & have)) else "table"
+            return {"brand": row[2], "table_reading": table, "dr_composition": dr, "reading_used": used,
+                    "note": "the table reads this brand name as %s; Data Requisite lists %s for it. The reading is not changed; check which product the prescriber meant." % (
+                        " + ".join(table), " + ".join(dr))}
+        except Exception:
+            return None
+
+    def redirect_mols(self, r):
+        """fix 14 (A): an ingredient the checker holds under a second name of a molecule that has the pair rows (vitamin K2 -> vitamin K,
+        vitamin B6 -> pyridoxine, fish oils -> omega-3 fatty acids, D-biotin -> biotin ...) is that molecule; one molecule counts once."""
+        red = getattr(self, "mol_redirect", None)
+        ings = r.get("ingredients") if isinstance(r, dict) else None
+        if not red or not ings or not any(int(i["mol_id"]) in red for i in ings):
+            return r
+        out, seen = [], set()
+        for i in ings:
+            m = red.get(int(i["mol_id"]), int(i["mol_id"]))
+            if m != int(i["mol_id"]):
+                i = dict(i, mol_id=m, name=self.names.get(m, i.get("name")), has_pairs=self.has_pairs(m), mol_status=self.status.get(m, ""))
+            if m in seen:
+                continue
+            seen.add(m)
+            out.append(i)
+        return dict(r, ingredients=out)
 
     def _load_dr(self):
         """Generated data of the DR product lists (tools/gen_dr_lists.py, resolver/data/*.tsv), read into dicts at load:
@@ -2144,7 +2239,7 @@ class Resolver(BrandForm):
                     and not re.sub(r"(?<![a-z])(?:and|with|plus)(?![a-z])", "", N.light(text)).strip():
                 # fix3: a line of nothing but separators (" + , ; & and with ") names nothing; it is never read as a drug
                 return dict(self._resolve_line("", code=code, form=form, route=route), input=text)
-            fixed = self._dr_fixed(self._sv_brand(text, code), code)
+            fixed = self._dr_fixed(self._sv_brand(_CONC_TAIL.sub("", text) if isinstance(text, str) and _CONC_TAIL.search(text) else text, code), code)
             r = self._resolve_line(fixed, code=code, form=form, route=route)
             if r.get("unresolved_reason") == "empty" and isinstance(text, str) and text.strip() and fixed != text:
                 r = dict(r, unresolved_reason="no_match", input=text)      # fix 13: a word the brand fix read as nothing ("tulsi") is not an empty line

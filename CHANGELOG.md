@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.0.3 fix 14 (names read as existing molecules; brand_conflict information)
+- Aliases to molecules the table already holds (no table row added or changed): vitamin K2 / vitamin MK7 / menaquinone 7 read as vitamin K (1199, 4854 -> 808), vitamin B6 as pyridoxine (1200 -> 1801), fish oil(s) as omega-3 fatty acids (324 -> 317), D-biotin as biotin (1652 -> 97), Korean ginseng root extract as ginseng preparation (1581 -> 1680); folate, lactobacillus sporogenes, soya isoflavone, clover / red clover, milk thistle, isabgol husk new spellings; a strength after a name ("sodium chloride ip 0 65 w v") is dropped. Files `resolver/data/mol_redirect.tsv`, `alias_extra.tsv`.
+- `brand_conflict` per line (D-232, information only; no reading, alert or status changes), data `resolver/data/brand_conflicts.tsv`; see docs/API.md.
+- A line with a uid keeps the whole-brand ingredients the table reads for the same product when Data Requisite lacks them (`brand_uid_add`; Movicol salts); a uid the formulary does not know no longer splits a title whose catalogue row reads it whole when no fragment reads.
+
 ## 7.0.3 fix 13 (a uid never reads less than its text; food and herb words are not brands)
 - A catalogue id the formulary does not hold is no code (`Resolver.known_code`, `Service._code_given`): it no longer stops the Data Requisite product read, the DR brand fix, the sacubitril/valsartan brand read, the line split or the several-medicines check. A line sent with a uid reads at least what its text alone reads (Gardasil, Bifilac HP, Cyclopam, Sinarest New, Bro-Zedex LS ... 105 lines of the first weekly run).
 - `resolver/data/word_not_brand.tsv`: tulsi, cumin, corn, mace, lime, lemon, lavender, dill, cherry, melon, papad, rasam, palm, reed, beet read as nothing (never a brand or a DR product named so); a brand written whole ("Cumin 200 Tablet", "Tulsi DX Syrup") still reads.

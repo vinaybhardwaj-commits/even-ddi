@@ -1,0 +1,7 @@
+from_mol	to_mol	note
+1199	808	vitamin K2 is read as vitamin K
+4854	808	vitamin MK7 / menaquinone 7 is read as vitamin K
+1200	1801	vitamin B6 is read as pyridoxine
+324	317	fish oil(s) is read as omega-3 fatty acids
+1652	97	D-biotin is read as biotin
+1581	1680	Korean ginseng root extract is read as ginseng preparation

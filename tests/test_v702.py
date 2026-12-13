@@ -483,7 +483,7 @@ class Real702(Real):
         self.assertNotIn("flaxseed extract", self._onames(o))
         o = out["Neurobion Forte Tab"]
         self.assertEqual(o["unresolved"], [])
-        self.assertTrue({"thiamine", "vitamin B6", "vitamin B12"} <= self._onames(o))
+        self.assertTrue({"thiamine", "pyridoxine", "vitamin B12"} <= self._onames(o))
         mols = [i["mol_id"] for r in o["resolved"] for i in r["ingredients"]]
         self.assertEqual(len(mols), len(set(mols)))
 
@@ -559,7 +559,7 @@ class Real702(Real):
         n = self.names_of(out)
         self.assertTrue({"diclofenac", "menthol", "methyl salicylate"} <= n and not {"acetaminophen", "chlorzoxazone"} & n, n)
         out = self.ask("Supracal 2000 with Calcium, Vitamin D3, Methylcobalamin, Magnesium and Zinc | Tablet")
-        self.assertTrue({"calcitriol", "vitamin MK7"} <= self.names_of(out))
+        self.assertTrue({"calcitriol", "vitamin K"} <= self.names_of(out))
         out = self.ask("Cetaphil Baby Daily Lotion | Nourishes Skin")
         r = out["resolved"][0]
         self.assertIs(r.get("partly_checked"), True)
@@ -912,6 +912,41 @@ class Real702(Real):
     def test_713_isabgol_husk_never_reads_a_cough_or_antihistamine(self):
         n = self._read13("Baidyanath (Noida) Isabgol Husk")[1] + self._read13("Isabgol Husk")[1]
         self.assertFalse({"dextromethorphan", "cetirizine"} & set(n), n)
+
+    # ---- 7.0.3 fix 14: aliases to existing molecules, brand_conflict information (D-232)
+    def _grades14(self, a, b):
+        out = self.ask(a, b)
+        return {tuple(sorted((x["name_a"], x["name_b"]))): x["grade"] for x in out["alerts"]}
+
+    def test_714_k2_and_mk7_are_vitamin_k(self):
+        for a in ("vitamin K2 100 mcg", "vitamin MK7", "menaquinone 7"):
+            with self.subTest(a=a):
+                self.assertEqual(self._grades14(a, "warfarin 5 mg").get(("vitamin K", "warfarin")), "major")
+        self.assertEqual(self._grades14("vitamin K 100 mcg", "orlistat 120 mg").get(("orlistat", "vitamin K")), "major")
+
+    def test_714_b6_fish_oil_biotin_ginseng_read_the_molecule_with_rows(self):
+        self.assertIn(("phenytoin", "pyridoxine"), self._grades14("vitamin B6 40 mg", "phenytoin 100 mg"))
+        self.assertIn(("omega-3 fatty acids", "warfarin"), self._grades14("fish oil 1000 mg", "warfarin 5 mg"))
+        for t, want in (("D-biotin", "biotin"), ("Korean ginseng", "ginseng preparation"), ("folate", "folic acid"), ("lactobacillus sporogenes", "Bacillus coagulans"),
+                        ("soya iso flavone", "soy isoflavones"), ("red clover", "Trifolium pratense flower extract"), ("milk thistle", "Silymarin"),
+                        ("sodium chloride ip 0 65 w v", "sodium chloride"), ("Isabgol Husk", "ispaghula husk"), ("Isabgol", "ispaghula husk")):
+            with self.subTest(t=t):
+                self.assertEqual(self._read13(t)[1], [want])
+
+    def test_714_brand_conflict_is_information_only(self):
+        for t, table in (("Vibact Capsule", "Bifidobacterium animalis"), ("Candiforce 100 Capsule", "itraconazole"), ("Linvas 5mg Tablet", "lisinopril"), ("Rebagen Tablet", "thioctate")):
+            with self.subTest(t=t):
+                out = self.c.check_status({"items": [{"text": t}]})[1]
+                r = out["resolved"][0]
+                bc = r.get("brand_conflict")
+                self.assertTrue(bc and bc["reading_used"] in ("table", "dr") and bc["dr_composition"] and table in bc["table_reading"], bc)
+                self.assertEqual(r["status"], "resolved")
+        for t in ("Paracetamol 500", "Tricium Tablet", "Augmentin 625 Duo Tablet"):
+            self.assertNotIn("brand_conflict", self.c.check_status({"items": [{"text": t}]})[1]["resolved"][0], t)
+
+    def test_714_movicol_with_a_uid_keeps_its_salts(self):
+        n = self._read13("Movicol Paediatric Powder Sachet for Oral Solution", code="zz-not-a-formulary-code")[1]
+        self.assertTrue({"potassium chloride", "sodium chloride", "sodium bicarbonate"} <= set(n), n)
 
 
 if __name__ == "__main__":
