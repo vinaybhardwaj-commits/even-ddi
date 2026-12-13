@@ -876,10 +876,32 @@ class Service:
                     rr["input"] = r.get("input") or it.get("text")
                     rr["stem_retry"] = {"read_as": pre, "dropped": list(rest)}
                     self._p702_keep_form(rr, it, rest)
-                    return rr
+                    return self._p702_keep_calcium(it, r, rr)
         except Exception:
             pass
         return r
+
+    def _p702_keep_calcium(self, it, r, rr):
+        """fix 11 (L1): a line whose title or whose base read names "calcium" keeps "calcium" as an ingredient next to the salt the brand prefix
+        reads ("Shelcal 500 Calcium+Vitamin D3" = calcium + calcium carbonate + cholecalciferol, as 7.0.1 read it): its own calcium rows
+        then fire with their own grade. Nothing is added when the prefix read already holds calcium or holds no calcium salt."""
+        try:
+            ings = list(rr.get("ingredients") or ())
+            names = {str(i.get("name") or "").strip().lower() for i in ings}
+            if "calcium" in names or not any(n.startswith("calcium ") for n in names):
+                return rr
+            base = [i for i in (r.get("ingredients") or ()) if str(i.get("name") or "").strip().lower() == "calcium"]
+            if not base and not re.search(r"\bcalcium\b", str(it.get("text") or "").lower()):
+                return rr
+            if not base:
+                x = dict(self.resolver.resolve_fields(None, code=None, form=it.get("form"), route=it.get("route"), generic_name="calcium"))
+                base = [i for i in (x.get("ingredients") or ()) if str(i.get("name") or "").strip().lower() == "calcium"] \
+                    if x.get("status") == "resolved" else []
+            if not base:
+                return rr
+            return dict(rr, ingredients=[dict(base[0])] + ings, kept_written=[int(base[0]["mol_id"])])
+        except Exception:
+            return rr
 
     @staticmethod
     def _p702_keep_form(rr, it, rest):
@@ -1465,7 +1487,8 @@ class Service:
         if fn is None or len(mols) < 2:
             return groups
         try:
-            if fn(it.get("text") or "", mols, _catalog_combinations()):
+            # fix 11 (L1): the written "calcium" kept next to the brand's own salt is part of that one product, not a second medicine
+            if fn(it.get("text") or "", mols - set(r.get("kept_written") or ()), _catalog_combinations()):
                 return groups
             if self._classify is not None:
                 f_form, f_route, _src = self.line_form_fields(r, it)

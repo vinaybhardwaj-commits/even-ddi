@@ -824,6 +824,32 @@ class Real702(Real):
                 self.assertTrue(self._onames(base))
                 self.assertTrue(self._onames(base) <= self._onames(got), (self._onames(base), self._onames(got)))
 
+    # ---- fix 11: no grade lower than 7.0.1 (L1 the written "calcium" stays; L2 an inherited cap never lowers a 7.0.1 grade)
+    def _g(self, a, b):
+        al, _ = self._pairs_of(a, b)
+        return {k: x["grade"] for k, x in al.items()}
+
+    def test_fix11_l1_shelcal_500_keeps_calcium_and_its_own_rows(self):
+        for part, want in (("digoxin 0.25 mg", "contraindicated"), ("calcium polystyrene sulfonate", "contraindicated")):
+            with self.subTest(part=part):
+                out = self.ask("Shelcal 500 Calcium+Vitamin D3 Tablet", part)
+                grades = {x["name_a"] + "|" + x["name_b"]: x["grade"] for x in out["alerts"]}
+                self.assertIn(want, grades.values(), grades)
+                self.assertFalse([x for x in out["alerts"] if x.get("inherited_from") and x["grade"] == "contraindicated"])
+        names = self._onames(self.one("Shelcal 500 Calcium+Vitamin D3 Tablet")[0])
+        self.assertTrue({"calcium", "calcium carbonate"} <= set(names), names)
+
+    def test_fix11_l1_calcium_titles_read_calcium(self):
+        for t in ("Calcicura-D3 Tablet", "Calcium + Vitamin D3", "Calcium & Magnesium"):
+            with self.subTest(t=t):
+                self.assertIn("contraindicated", self._g(t, "digoxin 0.25 mg").values())
+
+    def test_fix11_l2_the_salt_alone_is_as_7_0_1(self):
+        self.assertEqual(sorted(self._g("calcium carbonate 500 mg", "digoxin 0.25 mg").values()), ["moderate"])
+        self.assertEqual(sorted(self._g("Evion 600 capsule", "warfarin 5 mg").values()), ["moderate"])
+        self.assertEqual(sorted(self._g("calcium carbonate 500 mg", "ceftriaxone 1 g").values()), [])
+
+
 
 if __name__ == "__main__":
     unittest.main()
