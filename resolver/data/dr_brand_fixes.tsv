@@ -1,2 +1,3 @@
 key	mol_ids	note
 clopilet	1051	DR: every product named 'clopilet' has Clopidogrel (150mg); checker read [69, 1051]
+tricium	-	D-231 (V): Tricium is a calcium tablet (DR: calcium phosphate, cholecalciferol, magnesium hydroxide, zinc), never teriparatide; the table brand alias tricium = teriparatide (mol 1049) is wrong for the bare brand; Tricium PTH injection products keep teriparatide

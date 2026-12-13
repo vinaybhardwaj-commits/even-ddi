@@ -1,6 +1,6 @@
 [project]
 name = "ddi-checker"
-version = "7.0.2"
+version = "7.0.3"
 description = "Standalone drug-drug interaction checker: resolver, engine and HTTP API over one versioned table file. Python standard library only."
 readme = "README.md"
 requires-python = ">=3.10"

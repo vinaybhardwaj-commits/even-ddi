@@ -459,7 +459,7 @@ class Resolver(BrandForm):
             self._dr_combo[r[0]] = fs if cur is None else (cur + (fs,) if isinstance(cur, tuple) else (cur, fs))
         for r in _tsv("dr_brand_fixes.tsv"):
             try:
-                self._dr_fix[r[0]] = tuple(int(x) for x in r[1].split(","))
+                self._dr_fix[r[0]] = () if r[1].strip() == "-" else tuple(int(x) for x in r[1].split(","))   # "-": the brand word reads as nothing (7.0.3: the table's alias is wrong, DR's product reads the line)
             except (IndexError, ValueError):
                 continue
 

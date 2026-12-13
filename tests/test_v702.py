@@ -849,6 +849,23 @@ class Real702(Real):
         self.assertEqual(sorted(self._g("Evion 600 capsule", "warfarin 5 mg").values()), ["moderate"])
         self.assertEqual(sorted(self._g("calcium carbonate 500 mg", "ceftriaxone 1 g").values()), [])
 
+    # ---- 7.0.3: Tricium is a calcium tablet (D-231), never teriparatide
+    def test_703_tricium_is_never_teriparatide(self):
+        for t in ("Tricium", "Tricium Tablet", "Tricium Active Tablet", "TRICIUM"):
+            with self.subTest(t=t):
+                out = self.ask(t, "teriparatide 20 mcg")
+                self.assertEqual(self.names_of(out, "L0") & {"teriparatide"}, set(), t)
+                self.assertTrue({"cholecalciferol", "magnesium hydroxide", "zinc"} <= self.names_of(out, "L0"), t)
+                self.assertTrue(any("calcium" in n for n in self.names_of(out, "L0")), t)
+                self.assertFalse([a for a in out["alerts"] if "teriparatide" in (a["name_a"], a["name_b"])], t)
+
+    def test_703_tricium_gives_the_calcium_alert(self):
+        out = self.ask("Tricium Tablet", "levothyroxine 100 mcg")
+        self.assertTrue([a for a in out["alerts"] if "levothyroxine" in (a["name_a"], a["name_b"]) and "calcium" in (a["name_a"] + a["name_b"])], out["alerts"])
+
+    def test_703_tricium_pth_injection_stays_teriparatide(self):
+        out = self.ask("Tricium PTH Injection")
+        self.assertIn("teriparatide", self.names_of(out, "L0"))
 
 
 if __name__ == "__main__":
