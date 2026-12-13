@@ -854,6 +854,41 @@ class Service:
         kc = getattr(self.resolver, "known_code", None)
         return True if kc is None else bool(kc(c))
 
+    _IRON_SALT = re.compile(r"\b(?:ferrous|ferric)\s+(?:ammonium\s+citrate|bisglycinate|ascorbate|fumarate|gluconate|sulphate|sulfate|succinate|carbonate|pyrophosphate|ammonium\s+sulphate)\b", re.I)
+
+    def _p702_written_salt(self, text, r):
+        """fix 15 (B2): a salt written in the title wins over a brand or map reading of ANOTHER salt of the same metal (iron): "Ferrous Fumarate &
+        Folic Acid Captab" read as ferrous ascorbate by a DR product. The other iron salts of the reading are replaced by the written one."""
+        try:
+            m = self._IRON_SALT.findall(text or "")
+            if not m:
+                return r
+            written = []
+            for w in m:
+                rr = dict(self.resolver.resolve(w))
+                if rr.get("status") == "resolved":
+                    written.extend(rr["ingredients"])
+            if not written:
+                return r
+            wmols = {int(i["mol_id"]) for i in written}
+            ings = list(r["ingredients"])
+            def is_iron(i):
+                return bool(re.match(r"(ferrous|ferric)\b", str(i.get("name") or ""), re.I))
+            if not any(is_iron(i) and int(i["mol_id"]) not in wmols for i in ings):
+                return r
+            out, put = [], False
+            for i in ings:
+                if is_iron(i):
+                    if not put:
+                        have = {int(x["mol_id"]) for x in ings if not is_iron(x)}
+                        out.extend(dict(w, match="written_salt") if int(w["mol_id"]) not in wmols or True else w for w in written if int(w["mol_id"]) not in have)
+                        put = True
+                    continue
+                out.append(i)
+            return dict(r, ingredients=out)
+        except Exception:
+            return r
+
     def _p702_uid_brand_add(self, r, base):
         """fix 14 (A1): a line with a uid is read as its text (the Data Requisite product wins), and what the table's own brand reading found
         for the same product is not lost: an ingredient of a whole-brand match (match brand / brand_name) that the DR reading lacks is added when
@@ -1076,7 +1111,7 @@ class Service:
             mid = lambda i: red.get(int(i["mol_id"]), int(i["mol_id"]))
             mine = {mid(i) for i in r["ingredients"] if not p702.is_excipient(i.get("name"))}
             rows_ = {mid(i) for i in rr["ingredients"]}
-            if not mine or not mine <= rows_:
+            if not mine or len(mine - rows_) > len(mine) // 10:        # a long reading (10 or more substances) may hold one in ten the row lacks (a DR extra)
                 return r, False
             high, low_sub = True, True
         rr = self._p702_row_read(it, packed, True)
@@ -1550,8 +1585,11 @@ class Service:
                                         "kind": "non_medicine", "basis": "name_rule"}
         if it0.get("bar_title") and r.get("dr") and r.get("status") == "resolved":
             r = self._p702_add_written(r, p702.bar_cut(it0.get("text") or ""))
+        if r.get("status") == "resolved" and r.get("ingredients"):
+            r = self._p702_written_salt(it0.get("text") or it0.get("brand_name") or "", r)
         if uid_base is not None and r.get("status") == "resolved":
             r = self._p702_uid_brand_add(r, uid_base)
+            r = self._p702_written_salt(it0.get("text") or it0.get("brand_name") or "", r)
         if low_nm is not None:
             r = dict(r, client_catalogue_low_confidence=True, client_catalogue=dict(low_nm, via="text"))
         return "read", r, cat_r is not None, named
@@ -1869,7 +1907,7 @@ class Service:
                     groups = self._v6_groups(it, r, ings, req, named) if (req["v6"] and cat_r is None) else [ings]
                     if r.get("dr_nomol"):
                         groups = []  # V7 integ: a DR product with no table molecule has no engine line (its other constituents are read by V5)
-                    if len(groups) == 1 and cat_r is None and not named and not self._code_given(it) and (not r.get("dr") or (r["dr"] or {}).get("pairs_among_constituents_kept")):   # V7: a line that exactly names a DR product is one product (its composition is DR's), unless the base reading split it (then it splits as before: no alert is lost)
+                    if len(groups) == 1 and cat_r is None and not named and not self._code_given(it) and not self._cat_row_reads(it) and (not r.get("dr") or (r["dr"] or {}).get("pairs_among_constituents_kept")):   # V7: a line that exactly names a DR product is one product (its composition is DR's), unless the base reading split it (then it splits as before: no alert is lost)
                         groups = self._several_medicines(it, r, ings, groups, req, unresolved)
                     for gi, gings in enumerate(groups):
                         lines.append({"line_id": it["line_id"] if gi == 0 else "%s~%d" % (it["line_id"], gi + 1), "ingredients": gings,

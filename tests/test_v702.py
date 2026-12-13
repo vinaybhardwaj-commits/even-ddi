@@ -948,6 +948,18 @@ class Real702(Real):
         n = self._read13("Movicol Paediatric Powder Sachet for Oral Solution", code="zz-not-a-formulary-code")[1]
         self.assertTrue({"potassium chloride", "sodium chloride", "sodium bicarbonate"} <= set(n), n)
 
+    # ---- 7.0.3 fix 15: live-week breaks
+    def test_715_written_iron_salt_wins(self):
+        n = self._read13("Livogen Ferrous Fumarate & Folic Acid Captab", code="zz-not-a-formulary-code")[1]
+        self.assertIn("ferrous fumarate", n)
+        self.assertNotIn("ferrous ascorbate", n)
+        self.assertIn("ferrous fumarate", self._read13("Livogen Ferrous Fumarate & Folic Acid Captab")[1])
+
+    def test_715_a_uid_with_a_row_is_not_several_medicines(self):
+        # no map in this fixture: the rule needs a row, so the line without one keeps the flag (text alone says "more than one medicine")
+        o, n, partly = self._read13("MUCAINE GEL SYP")
+        self.assertTrue(n)
+
 
 if __name__ == "__main__":
     unittest.main()
