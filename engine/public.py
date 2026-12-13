@@ -31,13 +31,14 @@ GRADE_BASIS = {
     "model_v3": "model_assessment", "model_v3_hr": "model_assessment", "model_v3_raise": "model_assessment",
     "fest_register_unsigned": "regulator_source", _REVIEW + "_r1": "second_review",
     "dr_raised": "dr_raised", "dr_single_source": "dr_single_source",   # V7: the Data Requisite overlay (engine/dr_overlay.py)
-    "evidence_panel": "evidence_panel", "signed_dose_rule": "signed_dose_rule",   # 7.0.2: D-228, the grade follows the dose on the line
+    "evidence_panel": "evidence_panel", "signed_dose_rule": "signed_dose_rule",
+    "catalogue_add_capped": "catalogue_add_capped",   # 7.0.3 fix 17: a molecule added from a low catalogue row / table brand never gives contraindicated by itself   # 7.0.2: D-228, the grade follows the dose on the line
 }
 OTHER_BASIS = "other_basis"
 _PUBLIC_BASIS = (frozenset(GRADE_BASIS.values()) | {OTHER_BASIS}) - frozenset(k for k, v in GRADE_BASIS.items() if k != v)
 # the plain public value already says all there is; every other stored spelling also gets a ref
 _NO_REF = frozenset({"", "source_stated", "source_stated_regulator", "inherited_ungraded", "imputed_class",
-                     "class_rule", "derived_rule"})
+                     "class_rule", "derived_rule", "catalogue_add_capped"})
 SOURCE_LAYER = {
     "base": "base_table", "base+review_queue": "base_table_pending_review", "inherited_mechanism_rule": "class_rule",
     "inherited_label_statement": "label_statement", "crediblemeds_qt": "reference_list",

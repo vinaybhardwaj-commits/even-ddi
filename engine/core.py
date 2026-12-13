@@ -1330,6 +1330,7 @@ class Engine:
             dup = sorted({i for i in ids if ids.count(i) > 1})
             raise ValueError("duplicate line_id: %s" % ", ".join(dup))
         norm = []
+        add_only = {}
         line_ovr = []
         line_atc = []
         line_info = []
@@ -1337,9 +1338,16 @@ class Engine:
         kept = set()  # ids of alerts a local-form exception rule or the row's own local-form condition holds
         for i, ln in enumerate(lines):
             ings = {}
+            own, addm = set(), set()
             for ing in ln.get("ingredients") or []:
                 m = int(ing["mol_id"])
                 ings.setdefault(m, ing.get("name") or self.mol_names.get(m, ""))
+                if ing.get("match") == "brand_uid_add" or (ing.get("match") == "client_catalogue_add" and ing.get("catalogue_low")):
+                    addm.add(m)             # fix 17 (D1): on the line only because a LOW map row or a table brand (uid) added it
+                else:
+                    own.add(m)
+            if addm - own:
+                add_only[str(ln["line_id"])] = addm - own
             form, route = ln.get("form"), ln.get("route")
             fs = ln.get("form_source") or "none"  # only an explicit 'request' counts as structured
             lk = line_local_kind(ln.get("form_word") or form if fs == "line_word" else form, route, fs)  # KNOWN local kind or None
@@ -1585,6 +1593,8 @@ class Engine:
         alerts = self._dose_rules(alerts, lines, norm, sup, sp)
         alerts = [self._carry((a["mol_a"], a["mol_b"]), a) for a in alerts]
         alerts = [self._cap(a, topical, kept) for a in alerts]
+        if add_only:
+            alerts = [self._add_cap(a, add_only) for a in alerts]
         alerts = self._merge_alerts(alerts, line_info)
 
         def merged_key(d):
@@ -1643,6 +1653,16 @@ class Engine:
             a["action_missing"] = False
             out.append(a)
         return out
+
+    @staticmethod
+    def _add_cap(a, add_only):
+        """fix 17 (D1): a molecule that is on a line only because a LOW catalogue row or a table brand (uid) added it never gives a contraindicated alert by itself: major."""
+        if a["grade"] != "contraindicated":
+            return a
+        if a["mol_a"] in add_only.get(str(a["line_a"]), ()) or a["mol_b"] in add_only.get(str(a["line_b"]), ()):
+            return dict(a, grade="major", grade_basis="catalogue_add_capped", action="review",
+                        form_note=((a.get("form_note") + "; ") if a.get("form_note") else "") + "an ingredient added from the client catalogue (low row) or a table brand: shown at most as major")
+        return a
 
     def _cap(self, a, topical, kept):
         if a["grade"] not in caps.ABOVE_MINOR:

@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.0.3 fix 17 (refuter round 2: added molecules never give contraindicated; wrong rows)
+- D1: a molecule on a line only because a LOW client-catalogue row (`client_catalogue_add`, low) or a table brand for a uid (`brand_uid_add`) added it never gives a contraindicated alert by itself: shown as major, `grade_basis: catalogue_add_capped` (docs/API.md).
+- D2: `brand_uid_add` only for brands in `resolver/data/uid_brand_trust.tsv` (Movicol, Supracal): "Nasivion S Saline" no longer reads oxymetazoline.
+- D3/D6: rows never read (`api/pulse702.DISTRUSTED_CODES`, `DISTRUSTED_TEXTS`): Himalayan Organics Multivitamin (sildenafil), Hexilak Ultra Gel (ondansetron), "Tab Urimax" (solifenacin).
+- D4: a bare "calcium" row part beside a folate / pantothenate vitamin, in a vitamin-only row whose title does not name calcium, is the vitamin salt's counter-ion, not calcium (Tetrafol Plus, Adgain).
+- D5: a split line whose other fragments are only dosage-form words keeps its form ("Rexol + Gel" reads as "Rexol Gel": topical).
+- D7: the uid-row "not several medicines" exemption needs the row to name every molecule the text itself names, and no unread short fragment ending in a strength ("Ecosprin 150, Novamab 40"); a volume ("Tulsi 5ml") never unblocks a food word.
+
 ## 7.0.3 fix 16 (refuter round 1: lost salts, row adds, zinc / norgestrel heirs, word list)
 - A uid line keeps every table reading of each try (incl. the head of a "|" title) as `brand_uid_add` bases; the excipient filter is bypassed for trusted uid brands (Movicol Paediatric reads sodium chloride again; captopril + potassium chloride major returns; Supracal 2000 keeps zinc sulfate and magnesium sulfate).
 - A LOW catalogue row now adds its ingredients to a uid line when the reading and the row share an active molecule (never removes, never marks partly): New Follihair niacin / niacinamide, Cardio Bliss vitamin E, Thyrowel Plus folic acid / magnesium.

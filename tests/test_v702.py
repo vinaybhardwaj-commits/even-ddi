@@ -985,5 +985,60 @@ class Real702(Real):
                 self.assertEqual(self._read13(t)[1], [], t)
 
 
+    # ---- 7.0.3 fix 17: molecules added from a LOW row / a table brand never give contraindicated by themselves
+    def _line17(self, lid, name, match=None, **extra):
+        r = dict(self.c.service.resolver.resolve(name))
+        ings = [dict(i) for i in r["ingredients"]]
+        for i in ings:
+            if match:
+                i["match"] = match
+                i.update(extra)
+        return {"line_id": lid, "ingredients": ings, "form": "tablet", "route": "oral", "form_source": "none", "written": [name]}
+
+    def test_717_added_molecule_never_gives_contraindicated(self):
+        eng = self.c.service.engine
+        read = eng.check([self._line17("A", "calcium"), self._line17("B", "digoxin")])["alerts"]
+        self.assertIn("contraindicated", {a["grade"] for a in read})
+        for match, extra in (("client_catalogue_add", {"catalogue_low": True}), ("brand_uid_add", {})):
+            with self.subTest(match=match):
+                al = eng.check([self._line17("A", "calcium", match, **extra), self._line17("B", "digoxin")])["alerts"]
+                self.assertTrue(al)
+                self.assertNotIn("contraindicated", {a["grade"] for a in al})
+                self.assertIn("catalogue_add_capped", {a["grade_basis"] for a in al})
+        # a HIGH row add is the row's own reading: not capped
+        al = eng.check([self._line17("A", "calcium", "client_catalogue_add"), self._line17("B", "digoxin")])["alerts"]
+        self.assertIn("contraindicated", {a["grade"] for a in al})
+
+    def test_717_distrusted_rows(self):
+        from api import pulse702
+        self.assertIn("MSVkrVV9nQtXsrVEr6OV", pulse702.DISTRUSTED_CODES)
+        for k in ("hexilak ultra gel", "tab urimax"):
+            self.assertIn(k, pulse702.DISTRUSTED_TEXTS)
+
+    def test_717_uid_brand_trust_lists_movicol_and_supracal(self):
+        tw = self.c.service.resolver.uid_brand_trust
+        self.assertTrue(tw("Movicol Paediatric") and tw("Supracal 2000"))
+        self.assertFalse(tw("Nasivion S Saline Nasal Drops"))
+
+    def test_717_calcium_counter_ion_of_a_vitamin_is_not_calcium(self):
+        svc = self.c.service
+        row = {"ingredients": "l 5 methyltetrahydrofolate + pyridoxal phosphate anhydrous + mecobalamin jp + calcium", "form": "tablet", "route": "", "confidence": "low",
+               "kind": "supplement", "source": "", "evidence": ""}
+        rr = svc._p702_row_read({"text": "Tetrafol Plus Tablet"}, (row, "code", "x"), True)
+        self.assertNotIn("calcium", {i["name"] for i in rr["ingredients"]})
+        rr = svc._p702_row_read({"text": "Tetrafol Plus Calcium Tablet"}, (row, "code", "x"), True)
+        self.assertIn("calcium", {i["name"] for i in rr["ingredients"]})
+
+    def test_717_a_fragment_split_off_keeps_its_form(self):
+        out = self.c.check_status({"items": [{"text": "Voltaren + Gel"}, {"text": "ketorolac"}], "options": {"v4": False, "v5": False, "v6": False}})[1]
+        self.assertFalse(out.get("split_lines"), out.get("split_lines"))
+
+    def test_717_a_volume_never_unblocks_a_food_word(self):
+        for t in ("Tulsi 5ml", "Tulsi Drops 30ml"):
+            with self.subTest(t=t):
+                self.assertEqual(self._read13(t)[1], [], t)
+        self.assertTrue(self._read13("Mace 25")[1])
+
+
 if __name__ == "__main__":
     unittest.main()

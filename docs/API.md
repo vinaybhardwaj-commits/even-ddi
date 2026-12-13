@@ -479,6 +479,7 @@ No answer carries a file path or one of our internal identifiers. In interaction
 | `model_assessment` | Assessed by an AI model, not accepted by a clinician. | model grade |
 | `second_review` | Changed on second review. | review pass |
 | `evidence_panel` | Evidence panel, quotes verified; not accepted by a clinician. | evidence panel |
+| `catalogue_add_capped` | 7.0.3 fix 17: the grade was contraindicated, but one molecule of the pair is on its line only because a low client-catalogue row (`client_catalogue_add`) or a table brand read for a uid (`brand_uid_add`) added it; such a molecule never gives contraindicated by itself, it is shown as major. | capped catalogue add |
 | `other_basis` | Anything else. | |
 
 `grade_basis_ref` is a ref for the exact stored spelling, or `null` when the word says it all. `text_basis` uses `clinician_signed` for text a clinician signed.

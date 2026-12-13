@@ -148,6 +148,11 @@ _CONC_TAIL = re.compile(r"\s+(?:i\.?\s?p\.?\s+)?\d+(?:[ .]\d+)?\s*%?\s*(?:w\s*/?
 
 # fix 16 (C7): a number or an injection form word next to a food / herb word says the line is a brand ("Mace 25", "Corn Injection")
 _STRENGTH_OR_INJ = re.compile(r"\d|(?<![a-z])(?:inj|injection|injectable|ampoule|vial)s?(?![a-z])", re.I)
+_VOLUME = re.compile(r"(?<![a-z\d.])\d+(?:\.\d+)?\s*(?:ml|mls|l|ltr|litre|liter)(?![a-z])", re.I)   # fix 17 (D7b): a volume never unblocks a food word
+
+
+def _brandish(text):
+    return bool(_STRENGTH_OR_INJ.search(_VOLUME.sub(" ", text or "")))
 
 
 def _tsv(name):
@@ -577,7 +582,7 @@ class Resolver(BrandForm):
             if key in folded:
                 folded = re.sub(r"(?<![a-z0-9])(" + re.escape(key) + r")(?=\d)", r"\1 ", folded)
         vs = N.variants(folded)
-        brandish = bool(_STRENGTH_OR_INJ.search(text))     # fix 16 (C7): "Mace 25", "Cumin 200", "Corn Injection": a word-list entry never blocks a brand read
+        brandish = _brandish(text)     # fix 16 (C7): "Mace 25", "Cumin 200", "Corn Injection": a word-list entry never blocks a brand read
         for key, mols in self._dr_fix.items():
             if key in self._plain_words and brandish:
                 continue
@@ -3013,7 +3018,7 @@ class Resolver(BrandForm):
     def plain_word(self, text):
         """True when the line is a food / herb word that a brand stem or a DR product name would otherwise read (tulsi, cumin, lemon ...):
         it reads as nothing. A brand written whole ("Tulsi DX Syrup", "Cumin 200 Tablet") is not a plain word."""
-        if not getattr(self, "_plain_words", None) or not isinstance(text, str) or _STRENGTH_OR_INJ.search(text):
+        if not getattr(self, "_plain_words", None) or not isinstance(text, str) or _brandish(text):
             return False
         vs = N.variants(N.fold(text))
         return any(k in vs for k in self._plain_words) and not any(v not in self._plain_words and v in self.brand_idx for v in vs)
