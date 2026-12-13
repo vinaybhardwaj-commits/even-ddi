@@ -20,6 +20,11 @@ PLACEHOLDER_UIDS = frozenset(("other_medicine", "other_kx_medicine"))
 MATCH = "client_catalogue"
 
 
+# 13 Dec (fix 13, R-B): map rows the checker never reads (a wrong row stays in the map file until the map lane corrects it; no map edit here).
+# "Baidyanath (Noida) Isabgol Husk": the row lists giloy + papaya + dextromethorphan + cetirizine; the line is a psyllium husk.
+DISTRUSTED_CODES = frozenset(("mmEqApQwzt6k49L2SiFC",))
+
+
 class CatalogueRefused(Exception):
     pass
 
@@ -66,7 +71,7 @@ class ClientCatalogue:
         self.by_code, self.by_text, self.n = {}, {}, 0
         for r in rows:
             kt, key = (r.get("key_type") or "").strip().lower(), (r.get("key") or "").strip()
-            if not key or kt not in ("code", "text"):
+            if not key or kt not in ("code", "text") or (kt == "code" and key in DISTRUSTED_CODES):
                 continue
             r = {k: (r.get(k) or "").strip() for k in COLUMNS}
             r["key_type"], r["confidence"] = kt, (r["confidence"] or "low").lower()   # fix 3 (m1): a blank confidence is low, never high

@@ -457,6 +457,11 @@ class Resolver(BrandForm):
                 continue
             cur = self._dr_combo.get(r[0])
             self._dr_combo[r[0]] = fs if cur is None else (cur + (fs,) if isinstance(cur, tuple) else (cur, fs))
+        self._plain_words = set()
+        for r in _tsv("word_not_brand.tsv"):       # fix 13 (R-B): a food / herb word that is also the stem of a brand reads as nothing; the brand written whole still reads
+            if r and r[0]:
+                self._dr_fix[r[0]] = ()
+                self._plain_words.add(r[0])
         for r in _tsv("dr_brand_fixes.tsv"):
             try:
                 self._dr_fix[r[0]] = () if r[1].strip() == "-" else tuple(int(x) for x in r[1].split(","))   # "-": the brand word reads as nothing (7.0.3: the table's alias is wrong, DR's product reads the line)
@@ -466,7 +471,7 @@ class Resolver(BrandForm):
     def _dr_fixed(self, text, code=None):
         """A brand the table reads wrongly and DR reads otherwise (Clopilet is clopidogrel alone; the table's bare "clopilet"
         is the aspirin + clopidogrel product): the brand word is replaced by the molecules' names, the rest of the line is kept."""
-        if not self._dr_fix or not isinstance(text, str) or (code or "").strip():
+        if not self._dr_fix or not isinstance(text, str) or self._code_item(code) is not None:
             return text
         folded = N.fold(text)
         for key in self._dr_fix:                      # fix4: "Clopilet75" is "Clopilet 75" (a strength written against the brand)
@@ -483,7 +488,7 @@ class Resolver(BrandForm):
     def _dr_read(self, text, r, code=None):
         """An unresolved line (nothing in the checker read it) whose normalised name is exactly a DR product name or stem
         resolves to that product's ingredients.  Never overrides a reading: the caller asks only for an unresolved line."""
-        if not self._dr_alias or (code or "").strip() or r.get("status") != "unresolved" or not isinstance(text, str):
+        if not self._dr_alias or self._code_item(code) is not None or r.get("status") != "unresolved" or not isinstance(text, str):
             return r
         # "no_match": nothing read it.  "ambiguous" with no candidate reading at all (a known brand with an FDC letter it does not
         # list, "Valentas D"): nothing to keep either.  An ambiguity the table holds between readings is a ruling and stays.
@@ -2139,7 +2144,10 @@ class Resolver(BrandForm):
                     and not re.sub(r"(?<![a-z])(?:and|with|plus)(?![a-z])", "", N.light(text)).strip():
                 # fix3: a line of nothing but separators (" + , ; & and with ") names nothing; it is never read as a drug
                 return dict(self._resolve_line("", code=code, form=form, route=route), input=text)
-            r = self._resolve_line(self._dr_fixed(self._sv_brand(text, code), code), code=code, form=form, route=route)
+            fixed = self._dr_fixed(self._sv_brand(text, code), code)
+            r = self._resolve_line(fixed, code=code, form=form, route=route)
+            if r.get("unresolved_reason") == "empty" and isinstance(text, str) and text.strip() and fixed != text:
+                r = dict(r, unresolved_reason="no_match", input=text)      # fix 13: a word the brand fix read as nothing ("tulsi") is not an empty line
             if self._code_item(code) is None:
                 cls = self.class_word(text)
                 if cls:
@@ -2151,7 +2159,7 @@ class Resolver(BrandForm):
     def _sv_brand(self, text, code=None):
         """Sacubitril + valsartan brands (Entresto and the Indian brands of the catalog files) that the table has no row for:
         the brand word is read as the two ingredients, the rest of the line (strength, form) is kept."""
-        if not isinstance(text, str) or (code or "").strip() or not _SV_BRAND.search(text):
+        if not isinstance(text, str) or self._code_item(code) is not None or not _SV_BRAND.search(text):
             return text
         m = _SV_BRAND.search(text)
         rest = _SV_TAILFORM.sub("", (text[:m.start()] + " " + text[m.end():]).strip())
@@ -2899,6 +2907,19 @@ class Resolver(BrandForm):
         if r.get("code_unknown"):
             res["code_unknown"] = True
         return res
+
+    def plain_word(self, text):
+        """True when the line is a food / herb word that a brand stem or a DR product name would otherwise read (tulsi, cumin, lemon ...):
+        it reads as nothing. A brand written whole ("Tulsi DX Syrup", "Cumin 200 Tablet") is not a plain word."""
+        if not getattr(self, "_plain_words", None) or not isinstance(text, str):
+            return False
+        vs = N.variants(N.fold(text))
+        return any(k in vs for k in self._plain_words) and not any(v not in self._plain_words and v in self.brand_idx for v in vs)
+
+    def known_code(self, code):
+        """13 Dec (fix 13): True only when the formulary knows this code. A Pulse catalogue id the formulary does not hold is no code at all:
+        it never stops the DR product read, the DR brand fix or the sacubitril/valsartan brand read (uid + text reads at least what the text alone reads)."""
+        return self._code_item(code) is not None
 
     def _code_item(self, code):
         return self.item_code.get(str(code).strip().casefold()) if code is not None and str(code).strip() else None

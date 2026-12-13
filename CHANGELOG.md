@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.0.3 fix 13 (a uid never reads less than its text; food and herb words are not brands)
+- A catalogue id the formulary does not hold is no code (`Resolver.known_code`, `Service._code_given`): it no longer stops the Data Requisite product read, the DR brand fix, the sacubitril/valsartan brand read, the line split or the several-medicines check. A line sent with a uid reads at least what its text alone reads (Gardasil, Bifilac HP, Cyclopam, Sinarest New, Bro-Zedex LS ... 105 lines of the first weekly run).
+- `resolver/data/word_not_brand.tsv`: tulsi, cumin, corn, mace, lime, lemon, lavender, dill, cherry, melon, papad, rasam, palm, reed, beet read as nothing (never a brand or a DR product named so); a brand written whole ("Cumin 200 Tablet", "Tulsi DX Syrup") still reads.
+- Map row `mmEqApQwzt6k49L2SiFC` ("Baidyanath (Noida) Isabgol Husk": giloy + papaya + dextromethorphan + cetirizine) is never read (`api/pulse702.DISTRUSTED_CODES`; the map file is not edited): the line reads nothing, not a cough and an antihistamine.
+- Tests: `tests/test_v702.py`.
+
 ## 7.0.3 (Tricium is a calcium tablet, never teriparatide; D-231; nothing else changes)
 - `resolver/data/dr_brand_fixes.tsv`: the bare brand `tricium` reads as nothing in the base reading (the table's brand alias `tricium` = teriparatide, mol 1049, is wrong for the bare brand), so the Data Requisite product reads the line: calcium phosphate, cholecalciferol, magnesium hydroxide, zinc (and calcium + cholecalciferol for `Tricium 500`). `Tricium PTH ...` injection products keep teriparatide. A fix row whose `mol_ids` is `-` means "the brand word reads as nothing" (`resolver/core.py`). The frozen table pack is not edited.
 - Tests: `tests/test_v702.py` (three Tricium tests). VERSION 7.0.3.

@@ -148,6 +148,13 @@ class TestCatalogue(Base):
         self.assertEqual(P.norm_text("Ceftriaxone 1g 10s"), "ceftriaxone 1g")
         self.assertNotEqual(P.norm_text("Ceftriaxone 2g"), P.norm_text("Ceftriaxone 1g"))
 
+    def test_fix13_a_distrusted_row_is_never_read(self):        # R-B: Baidyanath Isabgol Husk (row mmEqApQwzt6k49L2SiFC held dextromethorphan + cetirizine)
+        self.cat_rows = ROWS + [("code", "mmEqApQwzt6k49L2SiFC", "medicine", "paracetamol", "", "", "unit", "ev", "low"),
+                                ("code", "PU-14", "medicine", "paracetamol", "", "", "unit", "ev", "low")]
+        self.setUp()
+        self.assertNotIn("mmEqApQwzt6k49L2SiFC", self.cat.by_code)
+        self.assertIn("PU-14", self.cat.by_code)
+
     def test_blank_confidence_is_low(self):                            # fix 3 (m1)
         raw = tsv([("code", "B-1", "medicine", "aspirin", "", "", "unit", "ev", "")])
         path = os.path.join(self.tmp.name, "blank.tsv")
@@ -866,6 +873,45 @@ class Real702(Real):
     def test_703_tricium_pth_injection_stays_teriparatide(self):
         out = self.ask("Tricium PTH Injection")
         self.assertIn("teriparatide", self.names_of(out, "L0"))
+
+    # ---- 7.0.3 fix 13: a uid the formulary does not know is no code; food / herb words are never brands
+    def _read13(self, text, **kw):
+        out = self.c.check_status({"items": [dict({"text": text}, **kw)], "options": {"v4": False, "v5": False, "v6": False}})[1]
+        names = sorted({i["name"] for r in out["resolved"] for i in r["ingredients"]})
+        return out, names, bool(out["unresolved"])
+
+    def test_713_uid_plus_text_reads_at_least_the_text(self):
+        for t in ("Gardasil Vaccine", "Bifilac HP Capsule", "Cyclopam Tablet", "Sinarest New Tablet", "Meftal-Spas Tablet", "Bro-Zedex LS Syrup",
+                  "LB Doxy Tablet", "Supracal K2", "Ascoril Expectorant", "Cervavac", "Shingrix"):
+            with self.subTest(t=t):
+                _o, n0, p0 = self._read13(t)
+                _o, n1, p1 = self._read13(t, code="zz-not-a-formulary-code")
+                self.assertTrue(set(n0) <= set(n1), (n0, n1))
+                self.assertFalse(p1 and not p0, t)              # status read stays read (no new partly / unread)
+                self.assertEqual(_o["resolved"][0]["status"], self.one13(t)["status"], t)
+
+    def one13(self, t):
+        return self._read13(t)[0]["resolved"][0]
+
+    def test_713_cyclopam_with_a_uid_is_not_partly(self):
+        o, names, partly = self._read13("Cyclopam Tablet", code="zz-not-a-formulary-code")
+        self.assertEqual(names, ["acetaminophen", "dicyclomine"])
+        self.assertFalse(partly, o["unresolved"])
+
+    def test_713_food_and_herb_words_are_not_brands(self):
+        for w in ("tulsi", "cumin", "Cumin", "corn", "mace", "lime", "lemon", "lavender", "dill", "cherry", "melon", "papad", "rasam", "palm", "reed", "beet"):
+            with self.subTest(w=w):
+                _o, n, _p = self._read13(w)
+                self.assertEqual(n, [], w)
+                self.assertEqual(self._read13(w, code="zz-not-a-formulary-code")[1], [], w)
+
+    def test_713_a_brand_written_whole_still_reads(self):
+        self.assertIn("cefpodoxime", self._read13("Cumin 200 Tablet")[1])
+        self.assertIn("cetirizine", self._read13("Tulsi DX Syrup")[1])
+
+    def test_713_isabgol_husk_never_reads_a_cough_or_antihistamine(self):
+        n = self._read13("Baidyanath (Noida) Isabgol Husk")[1] + self._read13("Isabgol Husk")[1]
+        self.assertFalse({"dextromethorphan", "cetirizine"} & set(n), n)
 
 
 if __name__ == "__main__":
