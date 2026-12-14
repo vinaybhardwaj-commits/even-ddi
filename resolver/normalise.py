@@ -195,7 +195,27 @@ _OTHER_FORM_ROUTE = (frozenset(FORM_TOKENS) | frozenset(ROUTE_TOKENS) | INJECTIO
                      | {"tablet", "tablets", "capsule", "capsules", "syrup", "suspension", "oral", "po", "injection",
                         "infusion", "sachet", "granules", "mouth", "wash", "throat", "intravenous", "intramuscular",
                         "subcutaneous", "sublingual", "buccal", "rectal", "suppository", "pv", "pr", "inhaler", "patch"})
-_PHRASE_MAX = max(len(k) for k in LIST_PHRASES)
+# GRADING topical_line_words_v2 (Veda upgrade, 14 Dec 2026): more local form words, read only while the flag is on
+LIST_PHRASES_V2 = {
+    ("gel",): "gel", ("wash",): "wash", ("paint",): "paint", ("mouth", "paint"): "mouth paint", ("serum",): "serum",
+    ("vaginal", "capsule"): "vaginal capsule", ("vaginal", "capsules"): "vaginal capsule", ("vaginal", "cap"): "vaginal capsule",
+    ("eye", "gel"): "eye gel", ("dusting", "powder"): "dusting powder", ("rectal", "gel"): "rectal gel",
+}
+_PHRASE_KINDS_V2 = {"gel": "skin", "wash": "skin", "paint": "skin", "mouth paint": "mouth", "serum": "skin",
+                    "vaginal capsule": "vaginal", "eye gel": "eye", "dusting powder": "skin", "rectal gel": "skin"}
+_PHRASE_MAX = max(len(k) for k in list(LIST_PHRASES) + list(LIST_PHRASES_V2))
+
+
+def _v2():
+    try:
+        from engine import grading
+        return grading.on("topical_line_words_v2")
+    except Exception:
+        return False
+
+
+def _phrase_kind(p):
+    return _PHRASE_KINDS.get(p) or (_PHRASE_KINDS_V2.get(p) if _v2() else None)
 
 # The form vocabulary.  A key made only of these words is never an alias, and a salt-stripped
 # remainder made only of them is not a molecule.
@@ -214,9 +234,11 @@ def form_only(key):
 def list_phrases(tokens):
     """-> (matched phrases in order, leftover tokens).  Longest phrase first, no overlap."""
     found, left, i, n = [], [], 0, len(tokens)
+    v2 = _v2()
     while i < n:
         for L in range(_PHRASE_MAX, 0, -1):
-            ph = LIST_PHRASES.get(tuple(tokens[i:i + L])) if i + L <= n else None
+            key = tuple(tokens[i:i + L])
+            ph = (LIST_PHRASES.get(key) or (LIST_PHRASES_V2.get(key) if v2 else None)) if i + L <= n else None
             if ph:
                 found.append(ph)
                 i += L
@@ -235,7 +257,7 @@ def line_word_form(tokens):
     other = [t for t in left if t in _OTHER_FORM_ROUTE]
     if len(found) == 1 and not other:
         return "ok", found[0]
-    if found and all(_PHRASE_KINDS.get(p) == "skin" for p in found) and all(t in _SKIN_WORDS for t in other):
+    if found and all(_phrase_kind(p) == "skin" for p in found) and all(t in _SKIN_WORDS for t in other):
         return "ok", found[0]
     if found:
         return "ambiguous", None
@@ -336,11 +358,27 @@ def _without_timing(value):
     return " ".join(u.replace(",", " ").replace(";", " ").split()), True
 
 
+ENUM_ROUTES_V2 = {
+    "local on the skin": "topical", "local on skin": "topical", "topical local application": "topical",
+    "apply on affected area": "topical", "apply on the affected area": "topical", "apply locally on affected area": "topical",
+    "bath daily": "topical", "external application": "topical", "for external application": "topical",
+}
+
+
 def enum_route(value):
     """Whole-string, case-insensitive match against ENUM_ROUTES -> route kind, else None (unknown; never fuzzy)."""
     if value is None:
         return None
-    return ENUM_ROUTES.get(" ".join(str(value).lower().split()))
+    key = " ".join(str(value).lower().split())
+    got = ENUM_ROUTES.get(key)
+    if got is None and key in ENUM_ROUTES_V2:
+        try:
+            from engine import grading
+            if grading.on("topical_route_as_form_source"):
+                return ENUM_ROUTES_V2[key]
+        except Exception:
+            return None
+    return got
 
 
 def _enum_skin_route(value):

@@ -63,11 +63,45 @@ def _generics(r):
     return [x.strip() for x in re.split(r"\s*(?:\+|/|&|\band\b|;)\s*", g) if x.strip()]
 
 
+EXTRA_NAMES = {}   # mol_id -> (name, ...): every table molecule, registered by the engine (context rules read any drug)
+
+
+def register_names(mol_names):
+    for m, n in (mol_names or {}).items():
+        if n and m not in _NAMES:
+            EXTRA_NAMES[m] = (" ".join(str(n).lower().split()),)
+
+
+def _names_of(mol):
+    return _NAMES.get(mol) or EXTRA_NAMES.get(mol) or ()
+
+
+# a bare strength after a product name ("Ecosprin 75", "Atorva 40"): not a pack size, count, percentage or volume
+_BARE = re.compile(r"(?<![\d./a-z])(\d+(?:\.\d+)?)(?![\d.]|\s*(?:s\b|'s|x\b|%|ml|g\b|gm|kg|tabs?\b|caps?\b|tablets?|capsules?|strips?|iu\b|/|-|lac|lakh|k\b))", re.I)
+
+
+def _from_product_name(ln, r):
+    """GRADING strength_from_product_name: a single-ingredient line whose name carries one bare number."""
+    from . import grading
+    if not grading.on("strength_from_product_name") or len(ln.get("ingredients") or []) != 1:
+        return None
+    for src in (r.get("text"), r.get("brand")):
+        t = _norm(src)
+        if not t or _PERML.search(t):
+            continue
+        nums = {float(x) for x in _BARE.findall(t)}
+        if len(nums) == 1:
+            v = nums.pop()
+            if 0 < v <= 2000:
+                return v
+    return None
+
+
 def _position(r, mol):
     """(index, count) of `mol` among the generic names of the line, or (None, count)."""
     gs = _generics(r)
     for i, g in enumerate(gs):
-        if any(re.search(r"(?<![a-z])" + re.escape(nm) + r"(?![a-z])", g) for nm in _NAMES[mol]):
+        if any(re.search(r"(?<![a-z])" + re.escape(nm) + r"(?![a-z])", g) for nm in _names_of(mol)):
             return i, len(gs)
     return None, len(gs)
 
@@ -80,7 +114,7 @@ def strength_mg(ln, mol):
         t = _norm(src)
         if not t:
             continue
-        for nm in _NAMES[mol]:
+        for nm in _names_of(mol):
             name = r"(?<![a-z])" + re.escape(nm) + r"(?![a-z])"
             m = re.search(name + r"\W{0,3}" + _NUM + r"\s*" + _UNIT + r"(?!\s*/)", t, re.I)
             if m and not re.match(r"\s*/\s*\d", t[m.end():]):
@@ -106,7 +140,7 @@ def strength_mg(ln, mol):
             return found.pop()
         if len(found) == 1 and len(_generics(r)) <= 1 and "+" not in t:
             return found.pop()
-    return None
+    return _from_product_name(ln, r)
 
 
 def units_per_dose(ln, mol):

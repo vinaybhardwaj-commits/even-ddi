@@ -21,6 +21,6 @@ packages = ["resolver", "engine", "api", "canary", "ddipack", "ddi_checker", "dd
 "resolver" = ["data/*.tsv"]
 "api" = ["data/*.csv"]
 "canary" = ["golden.json"]
-"engine" = ["dose_limits.csv", "data/pulse_vocab.csv", "dosing_rules.json", "predicted_policy.json", "predicted_matrix.json", "predicted_modifiers.json"]
+"engine" = ["data/grading/*.json", "dose_limits.csv", "data/pulse_vocab.csv", "dosing_rules.json", "predicted_policy.json", "predicted_matrix.json", "predicted_modifiers.json"]
 "ddi_checker.demo" = ["examples.json", "v2examples.json", "static/*"]
 "ddi_checker.demo.v2rules" = ["rules_draft.json", "load_tags.json"]

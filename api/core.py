@@ -36,7 +36,7 @@ _CLIENT_REF = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
 LOG_NAME_MAX = 80
 LOG_PAIRS_MAX = 200
 _ITEM_KEYS = {"line_id", "text", "code", "form", "route", "dose", "status", "start", "stop", "generic_name", "brand_name",
-              "prn", "release", "daily_dose", "dose_unit"}
+              "prn", "release", "daily_dose", "dose_unit", "origin", "duration"}
 ITEM_STATUSES = ("active", "prn", "stopped", "planned", "held")
 LINE_ID_MAX = 128
 _ISO_DATE = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})", re.ASCII)
@@ -44,10 +44,10 @@ _ISO_DATETIME = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})T([01][0-9]|2[0-3])
 _SP_DT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]{1,9})?)?", re.ASCII)
 _DOSE_NUM = re.compile(r"\s*([0-9]+(?:\.[0-9]+)?)\s*", re.ASCII)
 ALERT_ID_RECIPE = 2
-_OPTION_KEYS = {"min_grade", "include_minor", "v4", "v5", "v6"}
+_OPTION_KEYS = {"min_grade", "include_minor", "v4", "v5", "v6", "grading_flags"}
 ALERT_GRADES = ("contraindicated", "major", "moderate")  # minor is information, not an alert
 RECORD_LISTS = ("alerts", "information", "ungraded_pairs", "suppressed_pairs")  # the lists of interaction records
-_OPTIONAL_STR = ("code", "form", "route", "dose")
+_OPTIONAL_STR = ("code", "form", "route", "dose", "origin", "duration")
 _NAME_FIELDS = ("generic_name", "brand_name")  # the two name fields of an EMR line: optional, additive
 
 
@@ -571,6 +571,7 @@ class Service:
         opts = body.get("options")
         min_grade = None
         include_minor = False
+        gflags = None
         v4 = False
         v5 = False
         v6 = False
@@ -583,6 +584,12 @@ class Service:
             min_grade = opts.get("min_grade")
             if min_grade is not None and not (isinstance(min_grade, str) and min_grade in GRADE_RANK):
                 raise BadRequest("options.min_grade must be one of " + ", ".join(GRADE_RANK))
+            gflags = opts.get("grading_flags")
+            if gflags is not None:
+                from engine import grading as _grading
+                err = _grading.validate_flag_overrides(gflags)
+                if err:
+                    raise BadRequest(err)
             include_minor = opts.get("include_minor", False)
             if not isinstance(include_minor, bool):
                 raise BadRequest("options.include_minor must be true or false")
@@ -699,7 +706,8 @@ class Service:
                 _pulse_fields(it, rec)
             clean.append(rec)
         return {"items": clean, "min_grade": min_grade, "include_minor": include_minor, "client_ref": cref,
-                "context": ctx, "context_present": ctx is not None, "v4": v4, "v5": v5, "v6": v6, "pre_notes": pre_notes}
+                "context": ctx, "context_present": ctx is not None, "v4": v4, "v5": v5, "v6": v6, "pre_notes": pre_notes,
+                "grading_flags": gflags}
 
     SPLIT_REASON = "more than one medicine on one line; send one medicine per line"
 
@@ -1794,6 +1802,9 @@ class Service:
                                       # the words written about the line, read only for the topical cap (engine.caps)
                                       "written": [it.get(k) for k in ("text", "brand_name", "generic_name", "form")],
                                       "item_status": it.get("status"),      # fix7 (m-b): the aspirin total counts only planned / active lines
+                                      # GRADING step 1: what the line-status rules read (origin, dates, PRN, prescribed duration)
+                                      "origin": it.get("origin"), "start": it.get("start"), "stop": it.get("stop"),
+                                      "prn": it.get("prn"), "duration": it.get("duration"),
                                       # a line with a part left unchecked may be a combination: its dose is nobody's
                                       "dose": None if (r.get("unchecked_parts") or len(groups) > 1) else it["dose"],
                                       # the words the dose rules (engine.dose_rules, D-228) read for the strength and the frequency
@@ -1844,7 +1855,12 @@ class Service:
             unresolved.extend(req.get("split_unresolved") or [])
             for u in req.get("split_unresolved") or []:
                 unrecognised.append(u["text"])
-            res = self.engine.check(lines)
+            if getattr(self.engine, "accepts_context", False):
+                from engine import grading as _grading
+                with _grading.use_flags(req.get("grading_flags")):
+                    res = self.engine.check(lines, req.get("context"))
+            else:
+                res = self.engine.check(lines)
             info_by_line = {d.get("line_id"): d for d in (res.get("lines") or [])}
             for r in resolved:
                 d = info_by_line.get(r["line_id"])
@@ -1872,6 +1888,8 @@ class Service:
                         "suppressed_pairs": res.get("suppressed_pairs") or [],
                         "ungraded_pairs": res.get("ungraded_pairs") or [],
                         "pairs_checked": res.get("pairs_checked", 0)})
+            if res.get("grading") is not None:
+                out["grading"] = res["grading"]
             if not_medicine:
                 out["not_medicine"] = not_medicine       # 7.0.2: only when a line is not a medicine (an answer without one is byte-identical to 7.0.1)
             if req["client_ref"] is not None:

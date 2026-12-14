@@ -718,28 +718,49 @@ def _norm_val(v):
     return " ".join(t.replace("-", " ").split())
 
 
+def _local_vocab():
+    """(line words, structured list, route-kind words) with the grading v2 additions when their flags are on."""
+    from . import grading
+    words, structured, rk = LINE_WORDS, STRUCTURED_LOCAL, frozenset()
+    tp = grading.policy()["topical"]
+    if grading.on("topical_line_words_v2"):
+        words = dict(LINE_WORDS, **{k: v for k, v in tp["line_words_v2"].items()})
+        structured = dict(STRUCTURED_LOCAL, **{k: v for k, v in tp["line_words_v2"].items()})
+        rk = frozenset(tp["route_kind_words"])
+    if grading.on("topical_route_as_form_source"):
+        structured = dict(structured, **tp["routes_v2"])
+    return words, structured, rk
+
+
 def line_local_kind(form, route, form_source="none"):
-    """The line's KNOWN local kind, or None (not known -> the line alerts). See the rule above."""
+    """The line's KNOWN local kind, or None (not known -> the line alerts). See the rule above.
+    GRADING (topical_route_as_form_source): for a form word read from the text that names no kind ('drops', 'spray',
+    'gel' with a route, a plain dosage form), a local route gives the kind; it is a SOURCE, not only a veto."""
+    from . import grading
     src = form_source if form_source else "none"  # a missing form_source is 'none' (fail-safe, never 'request')
     if src not in FORM_SOURCES or src == "none":
         return None
+    words, structured, rk = _local_vocab()
     f, r = _norm_val(form), _norm_val(route)
     if src == "line_word":
-        k = LINE_WORDS.get(f)
+        k = words.get(f)
+        if not k and r and grading.on("topical_route_as_form_source") and (f in rk or f in _PLAIN_FORMS):
+            nr = normalise_route(route)
+            k = structured.get(r) or (nr if nr in LOCAL_ROUTES else None)
         cands = [k] if k else []
     else:
-        cands = [k for k in (STRUCTURED_LOCAL.get(f), STRUCTURED_LOCAL.get(r)) if k]
+        cands = [k for k in (structured.get(f), structured.get(r)) if k]
     if not cands or len(set(cands)) != 1:
         return None
     # a value that classifies as a SYSTEMIC route or a solid oral/injectable form contradicts the local kind, and so
     # does any form word that is neither in the list nor a plain dosage-form word ('xr', 'depo', 'patch', ...)
-    if (form or "").strip() and f not in STRUCTURED_LOCAL:
-        if f not in _PLAIN_FORMS:
+    if (form or "").strip() and f not in structured:
+        if f not in _PLAIN_FORMS and f not in rk:
             return None
         solid, rt = normalise_form(form)
         if solid is True or rt in _SYSTEMIC:
             return None
-    if (route or "").strip() and r not in STRUCTURED_LOCAL:
+    if (route or "").strip() and r not in structured:
         # a non-empty route outside the enumerated list contradicts the form unless it normalises to the
         # SAME local kind; injection sites, 'unknown', 'NA', '?' and every systemic route -> not local
         if normalise_route(route) != cands[0]:
@@ -777,7 +798,15 @@ DUPLICATE_THERAPY = "flag:duplicate_therapy"          # evidence token of a pair
 DUPLICATE_THERAPY_TEXT = "two medicines of the same therapy on one prescription (duplicate therapy)"
 
 
+from . import grading as G  # noqa: E402
+from . import topical_policy as TP  # noqa: E402
+from . import context_rules as CR  # noqa: E402
+from . import class_fallback as CF  # noqa: E402
+
+
 class Engine:
+    accepts_context = True
+
     def __init__(self, table_dir):
         t0 = time.perf_counter()
         self.table_dir = table_dir
@@ -1172,7 +1201,7 @@ class Engine:
 
         def pref(a):
             text = (a["action_text"] or "").strip()
-            return (RANK[a["grade"]], -sum(m in self.family for m in (a["mol_a"], a["mol_b"])), a["signed"] is not True, text in ("", GENERIC_MAJOR_TEXT),
+            return (RANK[a.get("stored_grade") or a["grade"]], -sum(m in self.family for m in (a["mol_a"], a["mol_b"])), a["signed"] is not True, text in ("", GENERIC_MAJOR_TEXT),
                     a["mol_a"], a["mol_b"],
                     # line CONTENT before the labels: default ids follow input order, and the API's alert_id hashes these
                     content[a["line_a"]], content[a["line_b"]], a["line_a"], a["line_b"])
@@ -1323,6 +1352,26 @@ class Engine:
         if len(set(ids)) != len(ids):
             dup = sorted({i for i in ids if ids.count(i) > 1})
             raise ValueError("duplicate line_id: %s" % ", ".join(dup))
+        # GRADING step 1: stopped lines and carried-forward lines that no longer count take part in no pair
+        if not getattr(self, "_grading_names_registered", False):
+            dose_rules.register_names(self.mol_names)
+            self._grading_names_registered = True
+        as_of = G._date(context.get("as_of")) if isinstance(context, dict) else None
+        excluded, origin, kept_notes = [], {}, {}
+        kept_lines = []
+        for ln in lines:
+            reason, lnote = G.line_exclusion(self, ln, as_of)
+            if reason:
+                excluded.append({"line_id": str(ln["line_id"]), "reason": reason, "text": G.EXCLUSION_TEXT[reason]})
+                continue
+            kept_lines.append(ln)
+            origin[str(ln["line_id"])] = G.origin_of(ln)
+            if lnote:
+                kept_notes[str(ln["line_id"])] = lnote
+        lines = kept_lines
+        ids = [str(ln["line_id"]) for ln in lines]
+        no_row = []  # (i, j, x, y): pairs with no table row (GRADING: not_assessed, then class fallback)
+        lx_display = {}
         norm = []
         line_ovr = []
         line_atc = []
@@ -1343,8 +1392,10 @@ class Engine:
                 n_o = self._override(lk, ings)  # rule with partner 'any' (rule 5): an estrogen is SYSTEMIC for the line
                 if n_o is not None:
                     ovr = (lk, ids[i], "local %s form, alert kept by exception %d" % (lk, n_o))
-                elif ings and all(self._is_local_drug(m, lk) for m in ings
-                                  if not (fs == "request" and m not in self._pair_mols())):
+                elif TP.reclassified_systemic(self, lk, list(ings), list(ln.get("written") or ()) + [form], route):
+                    atc_note = (lk, ids[i], "local %s form, alert kept: a systemic-by-design product (transdermal, rectal, "
+                                            "nasal-systemic, sublingual or oromucosal)" % lk)
+                elif ings and self._local_ok(lk, [m for m in ings if not (fs == "request" and m not in self._pair_mols())]):
                     # a STRUCTURED (request) local route ignores ingredients with no pair rows at all
                     kind = lk  # BOTH conditions hold: silenced as local (unless an exception rule keeps the pair)
                 else:
@@ -1357,7 +1408,8 @@ class Engine:
             line_atc.append(atc_note)
             line_info.append({"line_id": ids[i], "form_known": form_known, "local_kind": lk if kind else None})
             norm.append((ids[i], ings, form, route, kind, er))
-            if ovr is None and caps.topical_line(tuple(ln.get("written") or ()) + (form,), route, list(ings)):
+            if ovr is None and (form or route or not G.on("topical_cap_needs_form_or_route")) \
+                    and caps.topical_line(tuple(ln.get("written") or ()) + (form,), route, list(ings)):
                 topical.add(ids[i])
         pairs, checked, alerts = self._pairs, 0, []
         holders = {}
@@ -1430,7 +1482,10 @@ class Engine:
                         nts = [t for t in (line_atc[i], line_atc[j]) if t]
                         k = (x, y) if x < y else (y, x)
                         p = pairs.get(k)
-                        if p is None or p["grade"] == "none":
+                        if p is None:
+                            no_row.append((i, j, x, y))
+                            continue
+                        if p["grade"] == "none":
                             continue
                         g = p["grade"]
                         if x < y:
@@ -1461,16 +1516,23 @@ class Engine:
                                     if drug0 in (None, loc_mol):
                                         lf = norm[loc_idx][2]
                                         prec = local_form_meets(cond0, lf)
-                            if n_ex is None and not prec:
+                            lx = None
+                            if n_ex is None and not prec and not (ki and kj) and g in ALERT_GRADES:
+                                lx = TP.lx_rule(self, ki or kj, x if ki else y, y if ki else x)
+                            if n_ex is None and not prec and lx is None:
                                 sup["local_route"] += 1
                                 lk = "+".join(sorted({ki, kj} - {None}))
                                 d = self._sp(k[0], k[1], la, lb, g, "local_route", lk)
                                 d.update(self._condition_fields(*self._condition(k, norm, doses, i, j, mol_lines)))
                                 sp.append(self._carry(k, d))
                                 continue
-                            absorbed = (PRECEDENCE_NOTE if prec else
-                                        "local %s form, alert kept by exception %d%s" % (
-                                        ki or kj, n_ex.n, " (%s)" % n_ex.strength if n_ex.strength else ""))
+                            if lx is not None:
+                                absorbed = "local %s form, alert kept by local-product exception %s" % (ki or kj, lx[0])
+                                lx_display[(k, la, lb)] = lx
+                            else:
+                                absorbed = (PRECEDENCE_NOTE if prec else
+                                            "local %s form, alert kept by exception %d%s" % (
+                                            ki or kj, n_ex.n, " (%s)" % n_ex.strength if n_ex.strength else ""))
                             nts.append((ki or kj, lid_i if ki else lid_j, absorbed))
                         if g not in ALERT_GRADES:
                             sup["insufficient"] += 1
@@ -1570,10 +1632,36 @@ class Engine:
                             "mechanism": p["mechanism"], "evidence": list(p["evidence"]),
                             "form_condition": cond, "form_note": note, "form_known": fk, "review_v": p["review_v"], **cf,
                             **({"dr_overlay": p["dr"]} if "dr" in p else {})})  # DR overlay (engine.dr_overlay) only
-        alerts = self._dose_rules(alerts, lines, norm, sup, sp)
+        # GRADING steps 4-9 (Veda section 5)
         alerts = [self._carry((a["mol_a"], a["mol_b"]), a) for a in alerts]
-        alerts = [self._cap(a, topical, kept) for a in alerts]
-        alerts = self._merge_alerts(alerts, line_info)
+        for a in alerts:
+            G.trail(a, "4_base", None, a["grade"], a.get("grade_basis"), "table row")
+            G.floor_and_regulator(self, a, None)
+        alerts = self._dose_rules(alerts, lines, norm, sup, sp)
+        by_lid = {str(ln["line_id"]): ln for ln in lines}
+        for a in alerts:
+            CR.apply(self, a, by_lid, lines, context)
+            G.overlay_tags(a)
+            if G.on("display_caps_display_only"):
+                a["stored_grade"] = a["grade"]
+        capped = []
+        for a in alerts:
+            c = self._cap(a, topical, kept)
+            if c is None:  # an absorption pair with an IV-only iron product: no gut interaction
+                sup["iv_only_iron"] = sup.get("iv_only_iron", 0) + 1
+                sp.append(self._carry((a["mol_a"], a["mol_b"]), self._sp(a["mol_a"], a["mol_b"], a["line_a"], a["line_b"],
+                                                                          a.get("stored_grade") or a["grade"], "iv_only_iron")))
+                continue
+            lxd = lx_display.get(((c["mol_a"], c["mol_b"]), c["line_a"], c["line_b"]))
+            if lxd and lxd[1] and RANK[c["grade"]] < RANK[lxd[1]]:
+                c = caps.apply(c, "local_exception_display")
+                c["action_text"] = "kept by local-product exception %s; shown as information" % lxd[0]
+            if lxd:
+                c["local_exception"] = lxd[0]
+            capped.append(c)
+        alerts = self._merge_alerts(capped, line_info)
+        alerts = self._grading_finish(alerts, sp, sup, origin, norm, line_info, lines, context, no_row, topical, kept_notes)
+        not_assessed = alerts.pop() if alerts and alerts[-1].get("_not_assessed") else None
 
         def merged_key(d):
             return (tuple(sorted((d["line_a"], d["line_b"]))),
@@ -1583,10 +1671,144 @@ class Engine:
                           key=lambda d: (d["mol_a"], d["mol_b"], d["line_a"], d["line_b"]))
         alerts.sort(key=lambda a: (RANK[a["grade"]], a["mol_a"], a["mol_b"], a["line_a"], a["line_b"]))
         sp.sort(key=lambda d: (d["reason"], d["mol_a"], d["mol_b"], d["line_a"], d["line_b"]))
-        return {"table_id": self.table_id, "alerts": alerts, "duplications": dups,
+        if G.on("insufficient_as_unknown"):
+            for d in ungraded:
+                if d.get("state") == "ungraded":
+                    d["display"] = "unknown"
+                    d["display_text"] = G.INSUFFICIENT_TEXT
+        for ex in excluded:
+            line_info.append({"line_id": ex["line_id"], "form_known": None, "local_kind": None, "excluded": ex["reason"]})
+        grading_out = {"flags": dict(G.flags()), "excluded_lines": excluded,
+                       "not_assessed": (not_assessed or {}).get("value") or {"count": 0, "pairs": []},
+                       "rules": {"approval": G.policy()["approval"], "policy_version": G.policy()["schema_version"]}}
+        if kept_notes:
+            grading_out["line_notes"] = [{"line_id": k, "note": v} for k, v in sorted(kept_notes.items())]
+        return {"table_id": self.table_id, "alerts": alerts, "duplications": dups, "grading": grading_out,
                 "lines": sorted(line_info, key=lambda d: d["line_id"]),
                 "suppressed": sup, "suppressed_pairs": sp, "ungraded_pairs": ungraded, "pairs_checked": checked,
                 "timing_ms": (time.perf_counter() - t0) * 1000.0 if timing else 0.0}
+
+    def _local_ok(self, kind, ings):
+        """GRADING topical_active_ingredients_only: the local rule over the ACTIVE ingredients (excipients and molecules
+        with no ATC code left out); an allowlisted low-absorption topical active counts as locally acting. A product with
+        no active ingredient left (a menthol/camphor rub) is local. Flag off: every ingredient must be locally acting."""
+        if not G.on("topical_active_ingredients_only"):
+            return bool(ings) and all(self._is_local_drug(m, kind) for m in ings)
+        acts = TP.actives(self, ings)
+        return all(self._is_local_drug(m, kind) or TP.allowlisted(self, m, kind) for m in acts)
+
+    def _grading_finish(self, alerts, sp, sup, origin, norm, line_info, lines, context, no_row, topical, kept_notes):
+        """GRADING: carried-forward pair rule, citations, not_assessed pairs, class fallback, three-drug rules.
+        Returns the alerts plus a trailing {'_not_assessed': True, 'value': {...}} record."""
+        fk_of = {d["line_id"]: d["form_known"] for d in line_info}
+        cf_rule = G.on("carried_forward_pair_needs_new_line")
+
+        def carried_only(*lids):
+            return cf_rule and all(origin.get(str(l)) == "carried" for l in lids)
+        out = []
+        for a in alerts:
+            if carried_only(a["line_a"], a["line_b"]):
+                sup["carried_forward_only"] = sup.get("carried_forward_only", 0) + 1
+                d = self._sp(a["mol_a"], a["mol_b"], a["line_a"], a["line_b"], a.get("stored_grade") or a["grade"],
+                             "carried_forward_only")
+                sp.append(self._carry((a["mol_a"], a["mol_b"]), d))
+                continue
+            if G.on("grade_trail"):
+                a.setdefault("source_citation", G.citation_for_row(a, self.table_id))
+            out.append(a)
+        # not_assessed and class fallback
+        ctx = CF.Ctx(self, lines, context)
+        high = G.high_alert_ids(self) if G.on("not_assessed_pairs") else frozenset()
+        n_na, named, fb = 0, [], {}
+        for i, j, x, y in no_row:
+            lid_i, lid_j = norm[i][0], norm[j][0]
+            if norm[i][4] or norm[j][4]:
+                continue  # a local line: not_applicable for the fallback
+            if carried_only(lid_i, lid_j):
+                continue
+            fired = CF.fallback(self, x, y, ctx) if G.on("class_fallback") else []
+            if fired and not (lid_i in topical or lid_j in topical):
+                k = (x, y) if x < y else (y, x)
+                la, lb = (lid_i, lid_j) if x < y else (lid_j, lid_i)
+                key = (tuple(sorted((la, lb))), k)
+                if key not in fb:
+                    fb[key] = self._fallback_alert(k, la, lb, fired, norm, i, j, x, y, fk_of)
+                continue
+            if G.on("not_assessed_pairs"):
+                n_na += 1
+                if x in high or y in high:
+                    k = (x, y) if x < y else (y, x)
+                    named.append({"mol_a": k[0], "mol_b": k[1], "name_a": self.mol_names.get(k[0]) or "",
+                                  "name_b": self.mol_names.get(k[1]) or "", "line_a": lid_i if x == k[0] else lid_j,
+                                  "line_b": lid_j if x == k[0] else lid_i, "state": "not_assessed",
+                                  "statement": "Not assessed: the table holds no row for this pair and no class rule applies."})
+        out.extend(fb.values())
+        # three-drug rules (additive, even when the pairs have rows)
+        if G.on("three_drug_rules"):
+            sysl = [(lid, set(ings)) for (lid, ings, _, _, kind, _) in norm if not kind and lid not in topical]
+            for rule, a3, b3, c3 in CF.three_drug(self, ctx, sysl):
+                if carried_only(a3[0], b3[0], c3[0]):
+                    continue
+                out.append(self._three_drug_alert(rule, a3, b3, c3, fk_of))
+        seen, uniq = set(), []
+        for d in named:
+            kk = (d["mol_a"], d["mol_b"], d["line_a"], d["line_b"])
+            if kk not in seen:
+                seen.add(kk)
+                uniq.append(d)
+        out.append({"_not_assessed": True, "value": {"count": n_na, "pairs": uniq[:50]}})
+        return out
+
+    def _fallback_alert(self, k, la, lb, fired, norm, i, j, x, y, fk_of):
+        best = fired[0]
+        r = best["rule"]
+        g = best["grade"]
+        nx, ny = norm[i][1].get(x), norm[j][1].get(y)
+        na = self.mol_names.get(k[0]) or (nx if k[0] == x else ny) or ""
+        nb = self.mol_names.get(k[1]) or (ny if k[1] == y else nx) or ""
+        fk = bool(fk_of.get(la)) and bool(fk_of.get(lb))
+        a = {"id": "%d-%d" % k, "line_a": la, "line_b": lb, "mol_a": k[0], "mol_b": k[1], "name_a": na, "name_b": nb,
+             "grade": g, "grade_basis": "class_fallback", "signed": False, "rule_ids": [r["rule_id"]], "policy_id": None,
+             "action": "avoid" if g == "contraindicated" else ("review" if g == "major" else "monitor"),
+             "action_missing": False, "action_text": r.get("action"), "text_basis": "class_rule", "mechanism": r.get("reason"),
+             "evidence": ["class_rule:" + r["rule_id"]], "form_condition": "", "form_note": None if fk else APPLIES_NOTE,
+             "form_known": fk, "review_v": None,
+             "class_rule": {"rule_id": r["rule_id"], "title": r.get("title"), "tier": best["tier"],
+                            "confidence": r.get("confidence"), "direction": r.get("direction"),
+                            "precipitant": best["precipitant"], "object": best["object"],
+                            "context_unknown": best["context_unknown"], "status": r.get("status"),
+                            "approved_by": r.get("approved_by")},
+             "source_citation": {"basis": "class_fallback", "rule_id": r["rule_id"], "citations": r.get("citations") or []}}
+        a = carry(a, self.pair_columns, None)
+        G.trail(a, "3_lookup", None, None, "not_assessed", "no pair row in the table")
+        G.trail(a, "3_class_fallback", None, g, r["rule_id"], "%s (tier %s)" % (r.get("title"), best["tier"]))
+        if len(fired) > 1:
+            a["merged_rows"] = [{"rule_id": f["rule"]["rule_id"], "tier": f["tier"], "grade": f["grade"]} for f in fired[1:]]
+        a["stored_grade"] = g
+        if r.get("confidence") == "low" and RANK[g] > RANK["major"]:
+            a = caps.apply(a, "low_confidence_class_rule")
+            a["action_text"] = r.get("action")
+            G.trail(a, "8_display", g, "minor", r["rule_id"], "low-confidence class rule shown as information")
+        return a
+
+    def _three_drug_alert(self, rule, a3, b3, c3, fk_of):
+        t = rule["tiers"][0]
+        g = t["grade"]
+        nm = lambda m: self.mol_names.get(m) or ""  # noqa: E731
+        a = {"id": "%s:%d-%d-%d" % (rule["rule_id"], a3[1], b3[1], c3[1]), "kind": "three_drug",
+             "line_a": a3[0], "line_b": b3[0], "line_c": c3[0], "mol_a": a3[1], "mol_b": b3[1], "mol_c": c3[1],
+             "name_a": nm(a3[1]), "name_b": nm(b3[1]), "name_c": nm(c3[1]), "grade": g, "stored_grade": g,
+             "grade_basis": "class_fallback", "signed": False, "rule_ids": [rule["rule_id"]], "policy_id": None,
+             "action": "review", "action_missing": False, "action_text": rule.get("action"), "text_basis": "class_rule",
+             "mechanism": rule.get("reason"), "evidence": ["class_rule:" + rule["rule_id"]], "form_condition": "",
+             "form_note": None, "form_known": all(bool(fk_of.get(l)) for l in (a3[0], b3[0], c3[0])), "review_v": None,
+             "class_rule": {"rule_id": rule["rule_id"], "title": rule.get("title"), "tier": t["tier"],
+                            "confidence": rule.get("confidence"), "direction": "three-drug", "status": rule.get("status"),
+                            "approved_by": rule.get("approved_by")},
+             "source_citation": {"basis": "class_fallback", "rule_id": rule["rule_id"], "citations": rule.get("citations") or []}}
+        a = carry(a, self.pair_columns, None)
+        G.trail(a, "6_three_drug", None, g, rule["rule_id"], rule.get("title"))
+        return a
 
     NSAID_ATC = ("M01AA", "M01AB", "M01AC", "M01AE", "M01AG", "M01AH", "M02AA")
 
@@ -1622,8 +1844,10 @@ class Engine:
                 d["grade_basis"], d["decision"] = dose_rules.BASIS, dose_rules.DECISION
                 sp.append(self._carry(k, d))
                 continue
+            g0 = a["grade"]
             a = dict(a, grade=grade, grade_basis=dose_rules.BASIS, decision=dose_rules.DECISION, signed=True,
                      action_text=text, text_basis="clinician_signed")
+            G.trail(a, "6_context", g0, grade, "D-228", "signed dose rule")
             if a.get("action") in (None, "", "none", "avoid", "cap_dose") and grade != "contraindicated":
                 a["action"] = "review" if grade == "major" else "monitor"
             elif grade == "contraindicated":
@@ -1637,13 +1861,35 @@ class Engine:
             return a
         k = (a["mol_a"], a["mol_b"])
         if (k in caps.ABSORPTION_PAIRS and k not in self.calcium_uncapped) or k in self.iron_capped or k in self.calcium_capped:
-            return caps.apply(a, "absorption")
+            it = G.absorption_map(self).get(k) if G.on("absorption_per_pair_intervals") else None
+            iv = G.iv_iron_ids(self)
+            if G.on("iv_iron_gate") and (k[0] in iv or k[1] in iv):
+                return None
+            if it is None:
+                return caps.apply(a, "absorption")
+            pg = str(it["proposed_grade"]).split()[0]
+            text = "%s. %s" % (it["interval"][0].upper() + it["interval"][1:], (it.get("note") or "")).strip()
+            if pg == "none":
+                return None
+            if not it["separation_fixes"]:
+                out = dict(a, action_text=(a.get("action_text") or "") + (" " if a.get("action_text") else "") +
+                           "Separating the doses does not fix this pair: " + it["interval"], interval=it["interval"])
+                return G.trail(out, "8_display", a["grade"], a["grade"], "VR-E6", "no separation cap (separation does not work)")
+            show = pg if RANK.get(pg, 3) >= RANK[a["grade"]] else a["grade"]  # a cap never raises
+            out = dict(a)
+            out["cap"] = {"rule": "absorption_interval", "grade_before": a["grade"], "action_before": a.get("action"),
+                          "action_text_before": a.get("action_text"), "source": it.get("source")}
+            out.update(grade=show, action="separate_timing", action_text="Separate doses: " + text, interval=it["interval"],
+                       action_missing=False)
+            return G.trail(out, "8_display", a["grade"], show, "VR-E6", "per-pair absorption interval (display only)")
         if not (a["line_a"] in topical or a["line_b"] in topical) or (k, a["line_a"], a["line_b"]) in kept:
             return a
         if self._exception_pair(k[0], k[1]):
             return a
         risk = caps.systemic_risk(a, self.mol_atc.get(k[0], ()), self.mol_atc.get(k[1], ()))
-        return a if risk is None else caps.apply(a, "topical", risk)
+        if risk is None:
+            return a
+        return G.trail(caps.apply(a, "topical", risk), "8_display", a["grade"], "minor", "VR-E7", "topical cap (display only): " + risk)
 
     def _exception_pair(self, x, y):
         """True when a local-form exception rule names these two medicines, whatever the form: never capped."""
