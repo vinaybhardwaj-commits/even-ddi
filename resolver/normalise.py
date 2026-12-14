@@ -173,8 +173,9 @@ def parse_form(tokens):
 # exactly ONE list phrase and NO other form / route token; the exact matched phrase is the form handed to the engine.
 LIST_PHRASES = {
     ("cream",): "cream", ("ointment",): "ointment", ("lotion",): "lotion", ("shampoo",): "shampoo",
-    ("soap",): "soap", ("body", "wash"): "body wash", ("face", "wash"): "face wash",
-    ("facewash",): "facewash", ("hand", "wash"): "hand wash",
+    ("soap",): "soap", ("body", "wash"): "body wash", ("bodywash",): "bodywash",
+    ("face", "wash"): "face wash", ("facewash",): "facewash",
+    ("hand", "wash"): "hand wash", ("handwash",): "handwash",
     ("eye", "drops"): "eye drops", ("eye", "drop"): "eye drops", ("ophthalmic",): "ophthalmic",
     ("ear", "drops"): "ear drops", ("ear", "drop"): "ear drops", ("otic",): "otic",
     ("nasal", "spray"): "nasal spray", ("nasal", "drops"): "nasal drops", ("nasal", "drop"): "nasal drops",
@@ -184,7 +185,8 @@ LIST_PHRASES = {
     ("mouthwash",): "mouthwash", ("gargle",): "gargle", ("for", "external", "use"): "for external use",
 }
 _PHRASE_KINDS = {"cream": "skin", "ointment": "skin", "lotion": "skin", "shampoo": "skin", "for external use": "skin",
-                 "soap": "skin", "body wash": "skin", "face wash": "skin", "facewash": "skin", "hand wash": "skin",
+                 "soap": "skin", "body wash": "skin", "bodywash": "skin", "face wash": "skin", "facewash": "skin",
+                 "hand wash": "skin", "handwash": "skin",
                  "eye drops": "eye", "ophthalmic": "eye", "ear drops": "ear", "otic": "ear", "nasal spray": "nose",
                  "nasal drops": "nose", "pessary": "vaginal", "vaginal cream": "vaginal", "vaginal tablet": "vaginal",
                  "mouthwash": "mouth", "gargle": "mouth"}
@@ -233,6 +235,8 @@ def line_word_form(tokens):
     other = [t for t in left if t in _OTHER_FORM_ROUTE]
     if len(found) == 1 and not other:
         return "ok", found[0]
+    if found and all(_PHRASE_KINDS.get(p) == "skin" for p in found) and all(t in _SKIN_WORDS for t in other):
+        return "ok", found[0]
     if found:
         return "ambiguous", None
     sites = {k for k, w in (("eye", _EYE), ("ear", _EAR), ("nose", _NOSE), ("vag", _VAG)) if set(tokens) & w}
@@ -260,8 +264,8 @@ def parse_route(tokens, form):
 # is canonicalised only when the WHOLE value (case/space-insensitive) is a listed local value; otherwise it is passed
 # through unchanged (the engine then knows no local kind and alerts).  Never a first-token rewrite.
 LOCAL_WHOLE = frozenset({
-    "cream", "ointment", "lotion", "shampoo", "for external use", "soap", "body wash", "face wash", "facewash",
-    "hand wash", "eye drops", "eye drop", "ophthalmic", "ear drops",
+    "cream", "ointment", "lotion", "shampoo", "for external use", "soap", "body wash", "bodywash", "face wash",
+    "facewash", "hand wash", "handwash", "eye drops", "eye drop", "ophthalmic", "ear drops",
     "ear drop", "otic", "nasal spray", "nasal drops", "nasal drop", "pessary", "vaginal cream", "vaginal tablet",
     "vaginal tablets", "vaginal tab", "mouthwash", "mouth wash", "gargle", "topical", "cutaneous", "skin", "external",
     "eye", "eye ointment", "ear", "nose", "nasal", "vaginal", "oral gel", "mouth gel", "oromucosal", "oropharyngeal",

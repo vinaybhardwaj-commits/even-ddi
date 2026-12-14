@@ -77,12 +77,16 @@ class R16(unittest.TestCase):
 
     def test_soap_and_wash_local_skin(self):
         from resolver import normalise as N
-        for form in ("soap", "body wash", "face wash", "facewash", "hand wash"):
+        for form in ("soap", "body wash", "bodywash", "face wash", "facewash", "hand wash", "handwash"):
             self.assertEqual(engine.core.line_local_kind(form, None, "line_word"), "skin")
             self.assertEqual(engine.core.line_local_kind(form, None, "request"), "skin")
         self.assertEqual(N.line_word_form(N.light("KZ PLUS SOAP 75GM").split()), ("ok", "soap"))
         self.assertEqual(N.line_word_form(N.light("Keto Soap").split()), ("ok", "soap"))
         self.assertEqual(N.line_word_form(N.light("Zoltyl Ketoconazole 2% Soap").split()), ("ok", "soap"))
+        self.assertEqual(N.line_word_form(N.light("Ketoconazole 2% Body Wash").split()), ("ok", "body wash"))
+        self.assertEqual(N.line_word_form(N.light("Ketoconazole 2% Scalp Shampoo").split()), ("ok", "shampoo"))
+        self.assertEqual(N.line_word_form(N.light("Ketoconazole Topical Shampoo").split()), ("ok", "shampoo"))
+        self.assertEqual(N.line_word_form(N.light("Ketoconazole shampoo 200 mg tab").split()), ("ambiguous", None))
         self.assertEqual(engine.core.line_local_kind("soap", "LOCALLY", "request"), "skin")
         self.assertEqual(engine.core.line_local_kind("cream", "LOCAL", "request"), "skin")
         self.assertEqual(engine.core.line_local_kind(None, "LOCALLY", "request"), "skin")

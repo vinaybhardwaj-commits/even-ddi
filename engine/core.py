@@ -676,7 +676,8 @@ def _parse_local_form(text, ctx):
 # Everything else ALERTS. No name stripping, no tokenizer inference.
 LINE_WORDS = {
     "cream": "skin", "ointment": "skin", "lotion": "skin", "shampoo": "skin", "for external use": "skin",
-    "soap": "skin", "body wash": "skin", "face wash": "skin", "facewash": "skin", "hand wash": "skin",
+    "soap": "skin", "body wash": "skin", "bodywash": "skin", "face wash": "skin", "facewash": "skin",
+    "hand wash": "skin", "handwash": "skin",
     "eye drops": "eye", "ophthalmic": "eye", "ear drops": "ear", "otic": "ear",
     "nasal spray": "nose", "nasal drops": "nose",
     "pessary": "vaginal", "vaginal cream": "vaginal", "vaginal tablet": "vaginal",
