@@ -195,7 +195,9 @@ ROUTE_LOCAL_WORDS = {
     "nose": {"in", "nostril", "nostrils", "per nasal", "nasal spray", "nasal drops"},
     "inhaled": {"inh", "inhal", "resp", "pulmonary", "neb", "via inhaler", "by inhalation", "puff", "puffs", "mdi", "dpi"},
     "vaginal": {"pv", "per vaginal", "per vagina", "vag", "per vaginum"},
-    "skin": {"la", "local", "local application", "topical application", "apply", "for external use", "external use", "transcutaneous", "on skin", "to skin", "ts", "slashaa"},
+    "skin": {"la", "local", "locally", "local application", "local use", "for local use", "apply locally",
+             "topical application", "topical use", "topical bath", "apply", "for external use", "external use",
+             "transcutaneous", "on skin", "on the skin", "to skin", "to the skin", "ts", "slashaa"},
     "mouth": {"oral rinse", "mouth rinse", "oral paint", "gargle", "oral gel", "oral paste", "oral application", "oropharyngeal"},
 }
 ROUTE_SYSTEMIC_WORDS = {"oral", "po", "p o", "per os", "by mouth", "orally", "peroral", "per oral", "oral route", "iv", "i v", "intravenous", "intravenously", "iv push",

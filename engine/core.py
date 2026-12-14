@@ -114,7 +114,7 @@ _TOKENS = {
 }
 _CANON = {w: c for c, ws in _TOKENS.items() for w in ws}
 # CLOSED local ROUTE list: the only words that can make a ROUTE local (word -> kind).
-_LOCAL_ROUTE_WORDS = {"topical": "skin", "local": "skin", "skin": "skin", "cutaneous": "skin",
+_LOCAL_ROUTE_WORDS = {"topical": "skin", "local": "skin", "locally": "skin", "skin": "skin", "cutaneous": "skin",
                       "dermal": "skin", "external": "skin", "ophthalmic": "eye", "eye": "eye", "ocular": "eye",
                       "otic": "ear", "ear": "ear", "aural": "ear", "nasal": "nose", "nose": "nose",
                       "intranasal": "nose", "oromucosal": "mouth_throat", "oropharyngeal": "mouth_throat",
@@ -676,6 +676,7 @@ def _parse_local_form(text, ctx):
 # Everything else ALERTS. No name stripping, no tokenizer inference.
 LINE_WORDS = {
     "cream": "skin", "ointment": "skin", "lotion": "skin", "shampoo": "skin", "for external use": "skin",
+    "soap": "skin", "body wash": "skin", "face wash": "skin", "facewash": "skin", "hand wash": "skin",
     "eye drops": "eye", "ophthalmic": "eye", "ear drops": "ear", "otic": "ear",
     "nasal spray": "nose", "nasal drops": "nose",
     "pessary": "vaginal", "vaginal cream": "vaginal", "vaginal tablet": "vaginal",
@@ -684,6 +685,9 @@ LINE_WORDS = {
 STRUCTURED_LOCAL = dict(LINE_WORDS)  # the enumerated local list for structured form / route values
 STRUCTURED_LOCAL.update({
     "topical": "skin", "cutaneous": "skin", "skin": "skin", "external": "skin",
+    "local": "skin", "locally": "skin", "on skin": "skin", "to skin": "skin",
+    "on the skin": "skin", "to the skin": "skin", "local application": "skin",
+    "topical application": "skin", "local use": "skin", "external use": "skin", "topical bath": "skin",
     "eye": "eye", "eye ointment": "eye", "ear": "ear", "nose": "nose", "nasal": "nose",
     "vaginal": "vaginal", "mouth wash": "mouth_throat", "oral gel": "mouth_throat", "mouth gel": "mouth_throat",
     "oromucosal": "mouth_throat", "oropharyngeal": "mouth_throat", "lozenge": "mouth_throat", "lozenges": "mouth_throat",

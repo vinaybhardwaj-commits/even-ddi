@@ -75,6 +75,41 @@ class R16(unittest.TestCase):
         self.assertEqual(engine.core.line_local_kind("eye drops", None, "line_word"), "eye")
         self.assertIsNone(engine.core.line_local_kind(None, None, "none"))
 
+    def test_soap_and_wash_local_skin(self):
+        from resolver import normalise as N
+        for form in ("soap", "body wash", "face wash", "facewash", "hand wash"):
+            self.assertEqual(engine.core.line_local_kind(form, None, "line_word"), "skin")
+            self.assertEqual(engine.core.line_local_kind(form, None, "request"), "skin")
+        self.assertEqual(N.line_word_form(N.light("KZ PLUS SOAP 75GM").split()), ("ok", "soap"))
+        self.assertEqual(N.line_word_form(N.light("Keto Soap").split()), ("ok", "soap"))
+        self.assertEqual(N.line_word_form(N.light("Zoltyl Ketoconazole 2% Soap").split()), ("ok", "soap"))
+        self.assertEqual(engine.core.line_local_kind("soap", "LOCALLY", "request"), "skin")
+        self.assertEqual(engine.core.line_local_kind("cream", "LOCAL", "request"), "skin")
+        self.assertEqual(engine.core.line_local_kind(None, "LOCALLY", "request"), "skin")
+        self.assertIsNone(engine.core.line_local_kind("tablet", "oral", "request"))
+        self.assertIsNone(engine.core.line_local_kind("soap", "oral", "request"))
+        self.assertIsNone(engine.core.line_local_kind("soap", "local anaesthetic injection", "request"))
+
+    def test_soap_and_local_routes_suppress_systemic_alert(self):
+        e = engine.load(os.path.join(ROOT, "tests", "fixtures", "engine_table"))
+        ids = {v.lower(): k for k, v in e.mol_names.items()}
+        ing = lambda n: [{"mol_id": ids[n]}]
+        # soap with no route (line_word) -> suppressed as local_route
+        r = self.alerts(e, ing, "ciprofloxacin", "soap", None, "tizanidine", src="line_word")
+        self.assertEqual(r["alerts"], [])
+        self.assertEqual(r["suppressed"].get("local_route"), 1)
+        # soap + LOCALLY -> suppressed as local_route
+        r = self.alerts(e, ing, "ciprofloxacin", "soap", "LOCALLY", "tizanidine", src="request")
+        self.assertEqual(r["alerts"], [])
+        self.assertEqual(r["suppressed"].get("local_route"), 1)
+        # cream + LOCAL -> suppressed as local_route
+        r = self.alerts(e, ing, "ciprofloxacin", "cream", "LOCAL", "tizanidine", src="request")
+        self.assertEqual(r["alerts"], [])
+        self.assertEqual(r["suppressed"].get("local_route"), 1)
+        # oral tablet -> stays contraindicated
+        r = self.alerts(e, ing, "ciprofloxacin", "tablet", "oral", "tizanidine", src="request")
+        self.assertEqual([a["grade"] for a in r["alerts"]], ["contraindicated"])
+
 
 if __name__ == "__main__":
     unittest.main()

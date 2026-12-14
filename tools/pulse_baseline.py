@@ -33,8 +33,11 @@ def _key(path):
     raise SystemExit("empty key file")
 
 
-def call(url, key, text, tries=6):
-    body = {"items": [{"line_id": "L0", "text": text, "status": "planned"}], "context": {"as_of": "2026-12-12"},
+def call(url, key, text, route=None, tries=6):
+    item = {"line_id": "L0", "text": text, "status": "planned"}
+    if isinstance(route, str) and route.strip():
+        item["route"] = route.strip()
+    body = {"items": [item], "context": {"as_of": "2026-12-12"},
             "options": {"v4": False, "v5": False, "v6": False}}
     req = urllib.request.Request(url.rstrip("/") + "/v1/check", json.dumps(body).encode(),
                                  {"Authorization": "Bearer " + key, "Content-Type": "application/json"})
@@ -68,7 +71,7 @@ def run(a):
     out = []
     t0 = time.time()
     with cf.ThreadPoolExecutor(a.threads) as ex:
-        for r, res in zip(jobs, ex.map(lambda r: call(a.url, key, r["text"]), jobs)):
+        for r, res in zip(jobs, ex.map(lambda r: call(a.url, key, r["text"], route=r.get("route") or r.get("route_of_administration")), jobs)):
             out.append({"key": r.get("key"), "kind": r.get("kind"), "text": r["text"], "n": r.get("n", 1), **res})
     empty = [r for r in rows if not (r.get("text") or "").strip()]
     for r in empty:

@@ -173,6 +173,8 @@ def parse_form(tokens):
 # exactly ONE list phrase and NO other form / route token; the exact matched phrase is the form handed to the engine.
 LIST_PHRASES = {
     ("cream",): "cream", ("ointment",): "ointment", ("lotion",): "lotion", ("shampoo",): "shampoo",
+    ("soap",): "soap", ("body", "wash"): "body wash", ("face", "wash"): "face wash",
+    ("facewash",): "facewash", ("hand", "wash"): "hand wash",
     ("eye", "drops"): "eye drops", ("eye", "drop"): "eye drops", ("ophthalmic",): "ophthalmic",
     ("ear", "drops"): "ear drops", ("ear", "drop"): "ear drops", ("otic",): "otic",
     ("nasal", "spray"): "nasal spray", ("nasal", "drops"): "nasal drops", ("nasal", "drop"): "nasal drops",
@@ -182,6 +184,7 @@ LIST_PHRASES = {
     ("mouthwash",): "mouthwash", ("gargle",): "gargle", ("for", "external", "use"): "for external use",
 }
 _PHRASE_KINDS = {"cream": "skin", "ointment": "skin", "lotion": "skin", "shampoo": "skin", "for external use": "skin",
+                 "soap": "skin", "body wash": "skin", "face wash": "skin", "facewash": "skin", "hand wash": "skin",
                  "eye drops": "eye", "ophthalmic": "eye", "ear drops": "ear", "otic": "ear", "nasal spray": "nose",
                  "nasal drops": "nose", "pessary": "vaginal", "vaginal cream": "vaginal", "vaginal tablet": "vaginal",
                  "mouthwash": "mouth", "gargle": "mouth"}
@@ -257,7 +260,8 @@ def parse_route(tokens, form):
 # is canonicalised only when the WHOLE value (case/space-insensitive) is a listed local value; otherwise it is passed
 # through unchanged (the engine then knows no local kind and alerts).  Never a first-token rewrite.
 LOCAL_WHOLE = frozenset({
-    "cream", "ointment", "lotion", "shampoo", "for external use", "eye drops", "eye drop", "ophthalmic", "ear drops",
+    "cream", "ointment", "lotion", "shampoo", "for external use", "soap", "body wash", "face wash", "facewash",
+    "hand wash", "eye drops", "eye drop", "ophthalmic", "ear drops",
     "ear drop", "otic", "nasal spray", "nasal drops", "nasal drop", "pessary", "vaginal cream", "vaginal tablet",
     "vaginal tablets", "vaginal tab", "mouthwash", "mouth wash", "gargle", "topical", "cutaneous", "skin", "external",
     "eye", "eye ointment", "ear", "nose", "nasal", "vaginal", "oral gel", "mouth gel", "oromucosal", "oropharyngeal",
@@ -304,6 +308,10 @@ ENUM_ROUTES = {
     "intra muscular": "im", "intramuscular-deltoid": "im", "intra muscular-deltoid": "im",
     "intramuscular deltoid": "im", "intra muscular deltoid": "im",
     "topical application": "topical", "topical full face": "topical", "local": "topical", "local application": "topical",
+    "locally": "topical", "on skin": "topical", "on the skin": "topical", "to skin": "topical", "to the skin": "topical",
+    "local use": "topical", "for local use": "topical", "apply locally": "topical",
+    "external use": "topical", "for external use only": "topical",
+    "topical use": "topical", "topical use only": "topical", "topical bath": "topical",
     "external use only": "topical", "on the wound": "topical",
     "gargle and spit": "gargle", "topical gargle and spit": "gargle",
 }
@@ -331,12 +339,32 @@ def enum_route(value):
     return ENUM_ROUTES.get(" ".join(str(value).lower().split()))
 
 
+def _enum_skin_route(value):
+    """True when value is a comma/semicolon-separated combination of enumerated topical routes or an enumerated
+    topical route with trailing/embedded frequency words (e.g. 'LOCALLY,ON SKIN', 'Topical bath daily')."""
+    raw = str(value).lower()
+    parts = [p.strip() for p in re.split(r"[,;]+", raw) if p.strip()]
+    if not parts:
+        return False
+    for p in parts:
+        norm = " ".join(p.split())
+        if ENUM_ROUTES.get(norm) == "topical":
+            continue
+        stripped_freq = " ".join(t for t in norm.split() if t not in FREQ_TOKENS)
+        if stripped_freq and ENUM_ROUTES.get(stripped_freq) == "topical":
+            continue
+        return False
+    return True
+
+
 def canonical_route(value):
     if value is None:
         return None
     e = enum_route(value)
     if e:
         return e
+    if _enum_skin_route(value):
+        return "topical"
     rest, had_timing = _without_timing(value)
     if had_timing:
         return canonical_route(rest) if rest else None     # a timing note alone is no route
