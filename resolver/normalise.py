@@ -231,10 +231,10 @@ def form_only(key):
     return bool(toks) and all(t in FORM_WORDS for t in toks)
 
 
-def list_phrases(tokens):
+def list_phrases(tokens, v2=None):
     """-> (matched phrases in order, leftover tokens).  Longest phrase first, no overlap."""
     found, left, i, n = [], [], 0, len(tokens)
-    v2 = _v2()
+    v2 = _v2() if v2 is None else v2
     while i < n:
         for L in range(_PHRASE_MAX, 0, -1):
             key = tuple(tokens[i:i + L])
@@ -250,10 +250,20 @@ def list_phrases(tokens):
 
 
 def line_word_form(tokens):
+    """GRADING topical_line_words_v2: the v2 words only ADD a known local form; a line the v1 list already reads
+    (or one where a v2 word sits beside another form/route token, e.g. 'oral gel', 'mouth wash') keeps the v1 reading."""
+    old = _line_word_form(tokens, False)
+    if not _v2() or old[0] != "none":
+        return old
+    new = _line_word_form(tokens, True)
+    return new if new[0] == "ok" else old
+
+
+def _line_word_form(tokens, v2):
     """-> ('ok', phrase) for exactly ONE list phrase and no other form/route token; ('ambiguous', None) when the line has
     a list phrase (or two site kinds) together with another form/route/list token; ('none', None) when it has no list
     phrase and no site word."""
-    found, left = list_phrases(tokens)
+    found, left = list_phrases(tokens, v2)
     other = [t for t in left if t in _OTHER_FORM_ROUTE]
     if len(found) == 1 and not other:
         return "ok", found[0]

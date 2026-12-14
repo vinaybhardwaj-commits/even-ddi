@@ -1669,7 +1669,7 @@ class Engine:
         alerted = {merged_key(a) for a in alerts}  # a merged twin's graded alert covers the pair
         ungraded = sorted((d for d in ungraded if merged_key(d) not in alerted),
                           key=lambda d: (d["mol_a"], d["mol_b"], d["line_a"], d["line_b"]))
-        alerts.sort(key=lambda a: (RANK[a["grade"]], a["mol_a"], a["mol_b"], a["line_a"], a["line_b"]))
+        alerts.sort(key=lambda a: (RANK[a["grade"]], a["mol_a"], a["mol_b"], a["line_a"], a["line_b"], str(a.get("id"))))
         sp.sort(key=lambda d: (d["reason"], d["mol_a"], d["mol_b"], d["line_a"], d["line_b"]))
         if G.on("insufficient_as_unknown"):
             for d in ungraded:
@@ -1678,7 +1678,7 @@ class Engine:
                     d["display_text"] = G.INSUFFICIENT_TEXT
         for ex in excluded:
             line_info.append({"line_id": ex["line_id"], "form_known": None, "local_kind": None, "excluded": ex["reason"]})
-        grading_out = {"flags": dict(G.flags()), "excluded_lines": excluded,
+        grading_out = {"flags": dict(G.flags()), "excluded_lines": sorted(excluded, key=lambda d: str(d["line_id"])),
                        "not_assessed": (not_assessed or {}).get("value") or {"count": 0, "pairs": []},
                        "rules": {"approval": G.policy()["approval"], "policy_version": G.policy()["schema_version"]}}
         if kept_notes:
@@ -1726,7 +1726,7 @@ class Engine:
                 continue  # a local line: not_applicable for the fallback
             if carried_only(lid_i, lid_j):
                 continue
-            fired = CF.fallback(self, x, y, ctx) if G.on("class_fallback") else []
+            fired = CF.fallback(self, min(x, y), max(x, y), ctx) if G.on("class_fallback") else []  # canonical order
             if fired and not (lid_i in topical or lid_j in topical):
                 k = (x, y) if x < y else (y, x)
                 la, lb = (lid_i, lid_j) if x < y else (lid_j, lid_i)
@@ -1751,7 +1751,7 @@ class Engine:
                     continue
                 out.append(self._three_drug_alert(rule, a3, b3, c3, fk_of))
         seen, uniq = set(), []
-        for d in named:
+        for d in sorted(named, key=lambda d: (d["mol_a"], d["mol_b"], d["line_a"], d["line_b"])):
             kk = (d["mol_a"], d["mol_b"], d["line_a"], d["line_b"])
             if kk not in seen:
                 seen.add(kk)

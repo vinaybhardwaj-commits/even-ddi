@@ -281,8 +281,8 @@ def three_drug(engine, ctx, systemic_lines):
         A, B, Cc = sets.get("class_a", frozenset()), sets.get("class_b", frozenset()), sets.get("class_c", frozenset())
         t = ctx.aspirin_total(R.aspirin)
         def pick(S, skip_asa=False):
-            for lid, ings in systemic_lines:
-                for m in ings:
+            for lid, ings in sorted(systemic_lines, key=lambda x: str(x[0])):
+                for m in sorted(ings):
                     if m in S and not (skip_asa and m in R.aspirin and (t is None or t <= ASPIRIN_ANTIPLATELET_MAX)):
                         return lid, m
             return None

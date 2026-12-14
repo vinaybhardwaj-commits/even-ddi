@@ -32,6 +32,7 @@ GRADE_BASIS = {
     "fest_register_unsigned": "regulator_source", _REVIEW + "_r1": "second_review",
     "dr_raised": "dr_raised", "dr_single_source": "dr_single_source",   # V7: the Data Requisite overlay (engine/dr_overlay.py)
     "evidence_panel": "evidence_panel", "signed_dose_rule": "signed_dose_rule",   # 7.0.2: D-228, the grade follows the dose on the line
+    "class_fallback": "class_fallback",   # grading upgrade: Veda class rule for a pair with no table row (engine/class_fallback.py)
 }
 OTHER_BASIS = "other_basis"
 _PUBLIC_BASIS = (frozenset(GRADE_BASIS.values()) | {OTHER_BASIS}) - frozenset(k for k, v in GRADE_BASIS.items() if k != v)

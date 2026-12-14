@@ -3,6 +3,7 @@ import unittest
 
 import resolver
 from tests.resolver_testlib import FIXTURE
+from tests.grading_legacy import legacy
 
 
 def names(x):
@@ -142,6 +143,8 @@ class Fix3(unittest.TestCase):
         self.assertEqual((x["form"], x["form_source"]), ("injection", "line_word"))
         x = self.r.resolve("x", code="F011")
         self.assertEqual(x["form_source"], "formulary_code")
+
+    @legacy
 
     def test_h2_gel(self):
         x = self.r.resolve("Paracetamol gel")

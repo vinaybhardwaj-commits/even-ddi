@@ -18,6 +18,7 @@ from engine.emit import PROVENANCE_FIELDS
 from engine.public import publish
 from tests.test_api_r5 import ServeProcess, _free_port
 from tests.test_api_support import FIXTURE, ROOT, FakeEngine, FakeResolver, real_table
+from tests.grading_legacy import legacy
 
 INFO = {"engine_version": "abc123", "resolver_version": "def456"}
 FIX = os.path.join(ROOT, "tests", "fixtures")
@@ -37,6 +38,8 @@ class ByteIdentical(unittest.TestCase):
     def setUpClass(cls):
         cls.svc = load_service(FIXTURE, no_pin=True)
 
+    @legacy
+
     def test_30_requests(self):
         reqs = json.load(open(os.path.join(FIX, "api_r6_requests.json")))
         gold = json.load(open(os.path.join(FIX, "api_r6_golden.json")))
@@ -45,6 +48,7 @@ class ByteIdentical(unittest.TestCase):
         for i, (b, (gst, gbody)) in enumerate(zip(reqs, gold)):
             st, o = post(self.svc, b)
             o.pop("timing_ms", None)
+            o.pop("grading", None)  # added field: the grading-upgrade summary (flags, excluded lines, not assessed)
             o.pop("engine_version", None)  # the golden was made from an archive without .git
             gbody.pop("engine_version", None)
             if st == 200:
@@ -150,6 +154,8 @@ class ItemFields(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.svc = load_service(FIXTURE, no_pin=True)
+
+    @legacy
 
     def test_echo_and_no_effect(self):
         items = [{"text": "warfarin"}, {"text": "aspirin"}]

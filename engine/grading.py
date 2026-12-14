@@ -44,15 +44,27 @@ DEFAULT_FLAGS = {k: True for k in policy()["flags"]}
 _flags = contextvars.ContextVar("ddi_grading_flags", default=None)
 
 
+_env_cache = {}
+
+
 def _env_flags():
-    out = dict(DEFAULT_FLAGS)
-    for part in (os.environ.get("DDI_GRADING_FLAGS") or "").split(","):
-        if "=" in part:
-            k, v = part.split("=", 1)
-            k = k.strip()
-            if k in out:
-                out[k] = v.strip().lower() not in ("0", "false", "off", "no")
-    return out
+    """DEFAULT_FLAGS (all on), then DDI_GRADING_FLAGS="all=0,label_floor=1" (applied left to right; 'all' sets every flag)."""
+    raw = os.environ.get("DDI_GRADING_FLAGS") or ""
+    if raw not in _env_cache:
+        out = dict(DEFAULT_FLAGS)
+        for part in raw.split(","):
+            if "=" in part:
+                k, v = part.split("=", 1)
+                k, val = k.strip(), v.strip().lower() not in ("0", "false", "off", "no")
+                if k == "all":
+                    out = {n: val for n in out}
+                elif k in out:
+                    out[k] = val
+        _env_cache[raw] = out
+    return dict(_env_cache[raw])
+
+
+ALL_OFF = {k: False for k in DEFAULT_FLAGS}  # the v7.0.2 behaviour
 
 
 def flags():
@@ -66,8 +78,9 @@ def on(name):
 
 @contextlib.contextmanager
 def use_flags(overrides=None):
-    """Flags for one request: process flags, then the request's own overrides ({name: bool})."""
-    f = _env_flags()
+    """Flags for one request: the flags in force (process env, or an enclosing use_flags), then the request's own
+    overrides ({name: bool})."""
+    f = dict(flags())
     for k, v in (overrides or {}).items():
         if k in f and isinstance(v, bool):
             f[k] = v
