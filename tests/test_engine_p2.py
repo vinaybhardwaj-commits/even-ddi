@@ -1,5 +1,6 @@
 import json, os, random, unittest
 from engine import load, discover_table_dir, form_condition_met
+from tests.grading_legacy import legacy
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIX = os.path.join(ROOT, "tests", "fixtures", "engine_table")
@@ -284,6 +285,7 @@ class LocalForms(unittest.TestCase):
             self.assertEqual(nr(w), k, w)
 
     # -- the rule ---------------------------------------------------------------------------
+    @legacy
     def test_systemic_forms_alert(self):
         for f, r_ in (("rectal gel", None), ("inhaler", None), ("transdermal gel", None), ("vaginal ring", None),
                       ("tablet", "rectal"), (None, "inhaled"), (None, "transdermal")):
@@ -298,6 +300,8 @@ class LocalForms(unittest.TestCase):
         self.assertEqual(r["alerts"][0]["form_note"], "local eye form, alert kept by exception 3")
         r = self.one(31, "eye drops", "ophthalmic", 25, "tablet", "oral")  # phenylephrine x phenelzine (class maoi)
         self.assertEqual(r["alerts"][0]["form_note"], "local eye form, alert kept by exception 4")
+
+    @legacy
 
     def test_exception_file_overrides_default(self):
         import shutil, tempfile
@@ -442,6 +446,8 @@ class Round7(unittest.TestCase):
                      "diclofenac granules,16,brand_generic,\n")
         return t
 
+    @legacy
+
     def test_published_file_format_b(self):
         import shutil, tempfile
         with tempfile.TemporaryDirectory() as d:
@@ -523,6 +529,8 @@ class Round8b(unittest.TestCase):
     def one(self, a, fa, ra, b, fb="tablet", rb="oral", e=None):
         return (e or self.e).check([L("a", [a], fa, ra), L("b", [b], fb, rb)], timing=False)
 
+    @legacy
+
     def test_tedizolid_excluded_from_mao_sets(self):
         names3 = {self.e.mol_names[m] for m in self.e.local_rules[2][3]}
         names4 = {self.e.mol_names[m] for m in self.e.local_rules[3][3]}
@@ -586,6 +594,8 @@ class Round9(unittest.TestCase):
                   "mouth liquid", "by mouth", "mouth syrup", "mouth 5ml suspension", "mouth paint", "mouth tablet"]
     MOUTH_LOCAL = ["oral gel", "mouth gel", "mouthwash", "mouth wash", "gargle", "lozenge", "lozenges", "pastille",
                    "troche", "throat spray", "throat paint", "oral paint", "buccal paste", "dental gel", "oromucosal"]
+
+    @legacy
 
     def test_bare_mouth_is_oral_not_local(self):
         from engine.core import normalise_form, classify_form
@@ -661,6 +671,8 @@ class Round9(unittest.TestCase):
                             "b1,20,eye drops,atc:C07,x,n,,,\nb5,24,vaginal; transdermal,any,all,n,,,\n")
         self.assertEqual([r[0] for r in e.local_rules], [1, 1, 1, 5])
 
+    @legacy
+
     def test_bom_and_item_number(self):
         content = self.HDR + "b2,22,oral gel; vaginal,4,warfarin,n,,,\nb6,28,troche,29,x,n,,,\n"
         e = self._load_file(content, bom=True)
@@ -680,6 +692,8 @@ class Round9(unittest.TestCase):
         self.assertEqual((r["alerts"][0]["action"], r["alerts"][0]["action_missing"]), ("avoid", False))
         r = self.one(5, "tablet", "oral", 24)  # minor/monitor
         self.assertEqual((r["alerts"][0]["action"], r["alerts"][0]["action_missing"]), ("monitor", False))
+
+    @legacy
 
     def test_real_ketoconazole_atorvastatin_action_missing(self):
         d = discover_table_dir(ROOT)
@@ -952,6 +966,8 @@ class Round13(unittest.TestCase):
         e = load(d)
         return e, {v: k for k, v in e.mol_names.items()}
 
+    @legacy
+
     def test_real_generic_major_and_ketoconazole(self):
         e, ids = self._real()
         a = e.check([L("a", [ids["ketoconazole"]], "tablet", "oral"), L("b", [ids["atorvastatin"]], "tablet", "oral")], timing=False)["alerts"][0]
@@ -977,7 +993,7 @@ class Round13(unittest.TestCase):
         r = self.e.check([L("a", [4, 6, 16, 5], "tablet", "oral"), L("b", [7, 25, 17], "tablet", "oral")], timing=False)
         self.assertTrue(r["alerts"])
         for a in r["alerts"]:
-            self.assertIn(a["text_basis"], ("table", "generic"))
+            self.assertIn(a["text_basis"], ("table", "generic", "class_rule"))  # class_rule: a class-fallback alert (no row)
 
 
 class Round15(unittest.TestCase):
@@ -1004,6 +1020,8 @@ class Round15(unittest.TestCase):
         lb = {"line_id": "b", "ingredients": [{"mol_id": b}], "form": fb, "route": rb, "form_source": sb}
         return (e or self.e).check([la, lb], timing=False)
 
+    @legacy
+
     def test_line_words_exact_list_only(self):
         for w, k in self.FIXED.items():
             r = self.run_(16, w, None, "line_word", 17)
@@ -1017,11 +1035,15 @@ class Round15(unittest.TestCase):
         for w in ("eye drops 0.5 %", "cream 1%"):  # strength text is carried along
             self.assertEqual(self.run_(16, w, None, "line_word", 17)["alerts"], [], w)
 
+    @legacy
+
     def test_other_sources_never_silence_a_line_word(self):
         for src in ("none", "bogus", "line_words"):
             self.assertEqual(len(self.run_(16, "eye drops", None, src, 17)["alerts"]), 1, src)
         # a line_word source ignores everything except the exact word
         self.assertEqual(len(self.run_(16, "gel", "topical", "line_word", 17)["alerts"]), 1)
+
+    @legacy
 
     def test_structured_fields(self):
         for src in ("formulary_code", "formulary_exact", "request"):
@@ -1072,6 +1094,8 @@ class Round15(unittest.TestCase):
             w.writerows(b)
         return load(t)
 
+    @legacy
+
     def test_signed_exceptions_still_fire(self):
         # b1 timolol eye x verapamil; b2 miconazole oral gel / vaginal x warfarin; b5 estradiol gel/vaginal; b6 troche
         r = self.run_(20, "eye drops", None, "request", 21)
@@ -1087,6 +1111,8 @@ class Round15(unittest.TestCase):
         self.assertEqual(r["alerts"][0]["form_note"], "local mouth_throat form, alert kept by exception 6")
         self.assertEqual(self.run_(28, "oral gel", None, "request", 29)["alerts"], [])  # b6 names troche/lozenge only
         self.assertEqual(self.run_(28, "troche", None, "line_word", 29)["alerts"][0]["form_known"], True) if False else None
+
+    @legacy
 
     def test_unknown_form_alerts_with_form_known_false(self):
         for f, r_, src in (("gel", None, "line_word"), (None, None, "none"), ("spray", "topical-spray", "request"), (None, None, None)):
@@ -1105,6 +1131,8 @@ class Round15(unittest.TestCase):
             self.assertEqual(len(r["alerts"]), 1, (f, src))
             self.assertEqual(r["suppressed"]["form_condition_not_met"], 0)
 
+    @legacy
+
     def test_duplicates_levels(self):
         o = self.e.check([{"line_id": "g", "ingredients": [{"mol_id": 16}], "form": "cream", "form_source": "line_word"},
                           {"line_id": "t", "ingredients": [{"mol_id": 16}], "form": "tablet", "route": "oral"}], timing=False)
@@ -1117,6 +1145,8 @@ class Round15(unittest.TestCase):
         o = self.e.check([{"line_id": "v", "ingredients": [{"mol_id": 24}], "form": "vaginal cream", "form_source": "line_word"},
                           {"line_id": "o", "ingredients": [{"mol_id": 24}], "form": "tablet", "route": "oral"}], timing=False)
         self.assertEqual([d["level"] for d in o["duplications"]], ["warning"])
+
+    @legacy
 
     def test_sweep_nothing_silenced_outside_the_rule(self):
         """Random prescriptions over every fixture molecule, form, route and source: every suppressed local_route pair
@@ -1264,6 +1294,7 @@ class Round15(unittest.TestCase):
 
 
 class EngineRealTable(unittest.TestCase):
+    @legacy
     def test_real(self):
         d = discover_table_dir(ROOT)
         if not d:

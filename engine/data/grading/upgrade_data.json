@@ -1,0 +1,1509 @@
+{
+ "schema_version": "1.0",
+ "created": "2026-12-14 (IST)",
+ "author": "Veda",
+ "approval": {
+  "state": "approved",
+  "approver": "Vinay Bhardwaj",
+  "approved_by": "Vinay Bhardwaj",
+  "date": "2026-12-14",
+  "note": "Owner approved all of Veda's rules on 14 Dec 2026 and said no clinician sign-off is needed. Veda's open-check notes are kept as information only."
+ },
+ "local_exceptions": {
+  "description": "Local-route products that must STILL alert with the listed partners. Local suppression may not hide these pairs.",
+  "count": 28,
+  "items": [
+   {
+    "status": "approved",
+    "id": "LX-01",
+    "drug": "timolol",
+    "route": "ophthalmic",
+    "partners": [
+     "CYP2D6 inhibitors (fluoxetine, paroxetine, bupropion, quinidine)",
+     "verapamil, diltiazem",
+     "oral beta-blockers",
+     "digoxin",
+     "clonidine (withdrawal rebound)"
+    ],
+    "grade_floor": "keep pair/class grade",
+    "why": "Systemic beta-blockade from eye drops; label reports potentiated beta-blockade with CYP2D6 inhibitors incl. SSRIs, additive AV-conduction effects with calcium antagonists and digitalis.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9c14ca2d-80f3-48ef-b99a-beafaa728a24",
+    "confidence": "high",
+    "probe": "v7.0.2 suppressed timolol eye drops + paroxetine (moderate)",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-02",
+    "drug": "betaxolol",
+    "route": "ophthalmic",
+    "partners": [
+     "verapamil, diltiazem",
+     "oral beta-blockers",
+     "reserpine/catecholamine-depleting drugs"
+    ],
+    "grade_floor": "keep",
+    "why": "Label: topically applied beta-blockers may be absorbed systemically; same adverse reactions as systemic use.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=31b9b263-11fd-4495-83dd-ababf0d70e9e",
+    "confidence": "high",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-03",
+    "drug": "levobunolol, carteolol (other ophthalmic beta-blockers)",
+    "route": "ophthalmic",
+    "partners": [
+     "as LX-01"
+    ],
+    "grade_floor": "keep",
+    "why": "Same class effect as timolol/betaxolol.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=31b9b263-11fd-4495-83dd-ababf0d70e9e",
+    "confidence": "medium",
+    "note": "Own labels not read; class extension.",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-04",
+    "drug": "brimonidine",
+    "route": "ophthalmic",
+    "partners": [
+     "MAO inhibitors",
+     "antihypertensives",
+     "CNS depressants",
+     "TCAs"
+    ],
+    "grade_floor": "moderate for MAOI",
+    "why": "Label: MAOIs may increase hypotension; additive with antihypertensives and CNS depressants.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=264c4494-c225-486f-888a-caaf36be46b3",
+    "confidence": "medium",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-05",
+    "drug": "cyclopentolate, atropine",
+    "route": "ophthalmic",
+    "partners": [
+     "other anticholinergics (CR-ACH-01)"
+    ],
+    "condition": "age <6 years or infants (alert); adults suppress",
+    "grade_floor": "moderate in children",
+    "why": "Label: CNS disturbance, psychotic reactions and behavioural change, worst in young children and infants.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1d008c76-7210-4ace-90fa-7cd22762e12e",
+    "confidence": "medium",
+    "note": "Atropine eye drop label not read; class extension.",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-06",
+    "drug": "fentanyl",
+    "route": "transdermal",
+    "partners": [
+     "CYP3A4 inhibitors",
+     "benzodiazepines and other CNS depressants",
+     "serotonergic drugs",
+     "MAOIs"
+    ],
+    "grade_floor": "keep (treat as systemic)",
+    "why": "Boxed warning: fatal overdose with CYP3A4 inhibitors; profound sedation with benzodiazepines.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e15a7e9b-8025-49dd-9a6d-bafcccf1959f",
+    "confidence": "high",
+    "reclassify": "systemic",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-07",
+    "drug": "buprenorphine",
+    "route": "transdermal",
+    "partners": [
+     "benzodiazepines/CNS depressants",
+     "CYP3A4 inhibitors"
+    ],
+    "grade_floor": "keep (systemic)",
+    "why": "Boxed warning as for opioids; CYP3A4 inhibitors raise levels.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=794aa355-66de-41b8-aedf-f2c40f6bc664",
+    "confidence": "high",
+    "reclassify": "systemic",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-08",
+    "drug": "rivastigmine",
+    "route": "transdermal",
+    "partners": [
+     "beta-blockers",
+     "metoclopramide",
+     "anticholinergics",
+     "cholinomimetics"
+    ],
+    "grade_floor": "keep",
+    "why": "Label: these combinations not recommended (bradycardia, EPS, opposing effect).",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=07c12e14-bbd5-4ec8-84e4-fbe7b5ba10e0",
+    "confidence": "high",
+    "reclassify": "systemic",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-09",
+    "drug": "glyceryl trinitrate",
+    "route": "transdermal patch, ointment, sublingual spray",
+    "partners": [
+     "PDE5 inhibitors",
+     "riociguat"
+    ],
+    "grade_floor": "contraindicated",
+    "why": "Label: severe hypotension; do not use with PDE5 inhibitors or riociguat.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e3da9f52-d094-49d2-90d8-994bd839a4a7",
+    "confidence": "high",
+    "reclassify": "systemic",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-10",
+    "drug": "clonidine",
+    "route": "transdermal",
+    "partners": [
+     "CNS depressants (sedation)",
+     "beta-blockers (rebound hypertension on clonidine withdrawal)"
+    ],
+    "grade_floor": "keep",
+    "why": "Label: sedation added to alcohol/sedatives; beta-blockers can worsen clonidine-withdrawal rebound (timolol label text).",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d4a55825-7041-42f4-b3b2-dd7a25dbe793 ; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9c14ca2d-80f3-48ef-b99a-beafaa728a24",
+    "confidence": "medium",
+    "reclassify": "systemic",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-11",
+    "drug": "estradiol (+/- progestogen)",
+    "route": "transdermal, vaginal ring",
+    "partners": [
+     "CYP3A4 inducers",
+     "CYP3A4 inhibitors"
+    ],
+    "grade_floor": "minor (HRT); major for contraceptive patch/ring with inducers (CR-IND-02)",
+    "why": "Label: CYP3A4 inducers/inhibitors change estrogen levels; FSRH: patch and ring lose efficacy with inducers.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=184d3092-7fc6-4375-816b-1ab06bb99cfd",
+    "confidence": "medium",
+    "reclassify": "systemic",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-12",
+    "drug": "selegiline",
+    "route": "transdermal (Emsam)",
+    "partners": [
+     "SSRIs",
+     "SNRIs",
+     "TCAs",
+     "tramadol, methadone, pethidine, dextromethorphan",
+     "other MAOIs"
+    ],
+    "grade_floor": "contraindicated",
+    "why": "Label contraindication: serotonin syndrome/hypertensive crisis.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b891bd9f-fdb8-4862-89c5-ecdd700398a3",
+    "confidence": "high",
+    "reclassify": "systemic",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-13",
+    "drug": "methylphenidate",
+    "route": "transdermal (Daytrana)",
+    "partners": [
+     "MAOIs (within 2 weeks)"
+    ],
+    "grade_floor": "contraindicated",
+    "why": "Label contraindication: hypertensive crisis.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c312c31-3198-4775-91ab-294e0b4b9e7f",
+    "confidence": "high",
+    "reclassify": "systemic",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-14",
+    "drug": "testosterone",
+    "route": "topical gel, transdermal",
+    "partners": [
+     "warfarin/VKAs",
+     "insulin and oral hypoglycaemics"
+    ],
+    "grade_floor": "moderate",
+    "why": "Label: anticoagulant effect changes (monitor INR); may lower glucose.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f4e8d29b-8707-4d47-e053-2a95a90aecee",
+    "confidence": "medium",
+    "reclassify": "systemic",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-15",
+    "drug": "lidocaine 5%",
+    "route": "transdermal patch",
+    "partners": [
+     "class I antiarrhythmics (mexiletine, tocainide)",
+     "other local anaesthetics"
+    ],
+    "grade_floor": "minor",
+    "why": "Label: caution; additive systemic toxicity.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=db0092f5-02a0-4076-ac32-969f075a6ab1",
+    "confidence": "medium",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-16",
+    "drug": "scopolamine (hyoscine)",
+    "route": "transdermal",
+    "partners": [
+     "other anticholinergics",
+     "CNS depressants"
+    ],
+    "grade_floor": "keep (CR-ACH-01, CR-CNS)",
+    "why": "Systemic anticholinergic and sedative effects from patch.",
+    "source": null,
+    "confidence": "medium",
+    "note": "Label fetch failed this run; listed on clinical grounds.",
+    "reclassify": "systemic",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-17",
+    "drug": "miconazole",
+    "route": "oral gel (oromucosal)",
+    "partners": [
+     "warfarin/VKAs",
+     "simvastatin, lovastatin",
+     "pimozide, quinidine, ergots, oral midazolam, triazolam (SmPC 4.3 list)"
+    ],
+    "grade_floor": "contraindicated for warfarin",
+    "why": "Systemically absorbed CYP2C9/3A4 inhibitor; MHRA: INR >10 in about half of 146 reports, mostly oral gel; SmPC lists warfarin among contraindicated co-medicines.",
+    "source": "https://www.medicines.org.uk/emc/product/6597/smpc ; https://www.gov.uk/drug-safety-update/topical-miconazole-including-oral-gel-reminder-of-potential-for-serious-interactions-with-warfarin",
+    "confidence": "high",
+    "reclassify": "systemic",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-18",
+    "drug": "miconazole",
+    "route": "vaginal",
+    "partners": [
+     "warfarin/VKAs"
+    ],
+    "grade_floor": "major",
+    "why": "OTC label: ask a doctor if taking warfarin; bleeding or bruising may occur. MHRA reports include topical forms.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=97ff1c90-c250-4921-81af-6a56cc9cc7d2 ; https://www.gov.uk/drug-safety-update/topical-miconazole-including-oral-gel-reminder-of-potential-for-serious-interactions-with-warfarin",
+    "confidence": "high",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-19",
+    "drug": "miconazole",
+    "route": "skin cream (large area or prolonged)",
+    "partners": [
+     "warfarin/VKAs"
+    ],
+    "grade_floor": "moderate",
+    "why": "MHRA reminder covers topical miconazole; skin exposure is lower than gel or vaginal.",
+    "source": "https://www.gov.uk/drug-safety-update/topical-miconazole-including-oral-gel-reminder-of-potential-for-serious-interactions-with-warfarin",
+    "confidence": "low",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-20",
+    "drug": "fluticasone, budesonide (mometasone by class)",
+    "route": "inhaled, nasal",
+    "partners": [
+     "ritonavir, cobicistat (major)",
+     "itraconazole, ketoconazole, other strong CYP3A4 inhibitors (moderate)"
+    ],
+    "grade_floor": "see CR-MISC-07",
+    "why": "Ritonavir label: Cushing's syndrome and adrenal suppression with fluticasone or budesonide; Pulmicort: caution with strong CYP3A4 inhibitors; OTC Flonase: ask before use with ritonavir or ketoconazole.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2849298e-de6e-47bb-8194-56e075b33fc3 ; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ae1105cd-69fc-4c15-937f-c535304341c2 ; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0107ad1c-1d8e-434c-a91f-dd2caf4fa5e5",
+    "confidence": "high",
+    "probe": "v7.0.2 already alerts nasal fluticasone/budesonide",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-21",
+    "drug": "salmeterol",
+    "route": "inhaled",
+    "partners": [
+     "strong CYP3A4 inhibitors (ritonavir, ketoconazole)",
+     "MAOIs, TCAs"
+    ],
+    "grade_floor": "major for strong CYP3A4",
+    "why": "Label: strong CYP3A4 inhibitors not recommended (cardiovascular effects).",
+    "source": "https://www.drugs.com/pro/serevent-diskus.html",
+    "confidence": "high",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-22",
+    "drug": "desmopressin",
+    "route": "nasal",
+    "partners": [
+     "drugs raising hyponatraemia risk (CR-MISC-08)"
+    ],
+    "grade_floor": "moderate",
+    "why": "Nasal desmopressin is systemic; label lists TCAs, SSRIs, opiates, NSAIDs, carbamazepine, lamotrigine.",
+    "source": "https://www.drugs.com/pro/ddavp-nasal-spray.html",
+    "confidence": "high",
+    "reclassify": "systemic",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-23",
+    "drug": "sumatriptan, zolmitriptan",
+    "route": "nasal",
+    "partners": [
+     "MAO-A inhibitors (contraindicated)",
+     "serotonergic drugs"
+    ],
+    "grade_floor": "contraindicated for MAO-A",
+    "why": "Nasal triptans are systemic; label CI with MAO-A inhibitors within 2 weeks.",
+    "source": "https://www.drugs.com/pro/imitrex-nasal-spray.html",
+    "confidence": "high",
+    "reclassify": "systemic",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-24",
+    "drug": "butorphanol, fentanyl, other opioids",
+    "route": "nasal, buccal, sublingual",
+    "partners": [
+     "benzodiazepines/CNS depressants",
+     "CYP3A4 inhibitors (fentanyl)"
+    ],
+    "grade_floor": "keep (systemic)",
+    "why": "Opioid class boxed warning applies to all systemic routes.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bfdfe235-d717-4855-a3c8-a13d26dadede",
+    "confidence": "medium",
+    "reclassify": "systemic",
+    "note": "Nasal product labels not read.",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-25",
+    "drug": "diclofenac and other NSAID gels",
+    "route": "skin, large area (>2 joints) or occlusion",
+    "partners": [
+     "anticoagulants",
+     "antiplatelets"
+    ],
+    "grade_floor": "moderate, display as information",
+    "why": "Systemic exposure is about 17 times lower than oral at the labelled dose, but the label keeps the warfarin bleeding interaction; risk rises with area and dose.",
+    "source": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2018/022122s011lbl.pdf",
+    "confidence": "low",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-26",
+    "drug": "methyl salicylate rubs, ointments",
+    "route": "skin",
+    "partners": [
+     "warfarin/VKAs"
+    ],
+    "grade_floor": "moderate (major if heavy or repeated use is recorded)",
+    "why": "Case series: 11 patients with raised INR after significant use, 3 with bleeding; salicylate detected in blood.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2426834/",
+    "confidence": "medium",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-27",
+    "drug": "combined hormonal contraceptive patch, vaginal ring",
+    "route": "transdermal, vaginal",
+    "partners": [
+     "enzyme inducers (CR-IND-02)"
+    ],
+    "grade_floor": "major",
+    "why": "FSRH: patch and ring efficacy falls with enzyme inducers; LNG-IUS unaffected.",
+    "source": "https://www.cosrh.org/Common/Uploaded%20files/documents/drug-interactions-with-hormonal-contraception-5may2022.pdf?UNLID=",
+    "confidence": "high",
+    "reclassify": "systemic",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   },
+   {
+    "status": "approved",
+    "id": "LX-28",
+    "drug": "ophthalmic corticosteroids (dexamethasone, prednisolone, fluorometholone)",
+    "route": "ophthalmic, long-term",
+    "partners": [
+     "ritonavir, cobicistat"
+    ],
+    "grade_floor": "moderate",
+    "why": "Ritonavir raises corticosteroid exposure; adrenal suppression reported with inhaled/nasal routes, ophthalmic is lower.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2849298e-de6e-47bb-8194-56e075b33fc3",
+    "confidence": "low",
+    "note": "Ophthalmic-specific text not re-read this run.",
+    "approved_by": "Vinay Bhardwaj",
+    "approved_date": "2026-12-14"
+   }
+  ],
+  "route_reclassification": {
+   "id": "ROUTE-RECLASS",
+   "rule": "Treat these as SYSTEMIC, never local: all transdermal patches (fentanyl, buprenorphine, rivastigmine, nitrates, clonidine, estradiol, selegiline, methylphenidate, scopolamine, nicotine), rectal suppositories/enemas of systemic drugs (diclofenac, indomethacin, paracetamol, diazepam, domperidone), nasal sprays of systemic drugs (desmopressin, triptans, opioids, ketorolac nasal), sublingual/buccal tablets and sprays, oromucosal miconazole gel, inhaled corticosteroids and beta-agonists for listed partners.",
+   "status": "approved",
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  }
+ },
+ "safe_to_suppress": {
+  "description": "Local forms that may be suppressed for systemic interaction rules. Suppression is logged and can be shown.",
+  "count": 13,
+  "items": [
+   {
+    "product": "ketoconazole cream, shampoo",
+    "route": "skin, scalp",
+    "why": "Label: systemic absorption not detected (blood below 5 ng/mL over 72 h after single application).",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cad7c647-34a9-4e4e-83b3-8d78e58f588f",
+    "confidence": "high"
+   },
+   {
+    "product": "clotrimazole, terbinafine, luliconazole, sertaconazole creams",
+    "route": "skin",
+    "why": "Minimal systemic absorption; no clinically relevant systemic interactions known.",
+    "source": null,
+    "confidence": "medium"
+   },
+   {
+    "product": "clotrimazole vaginal pessary/cream",
+    "route": "vaginal",
+    "why": "Low absorption; few systemic reports.",
+    "source": null,
+    "confidence": "low",
+    "note": "Keep miconazole vaginal OUT of this list (LX-18)."
+   },
+   {
+    "product": "mupirocin, fusidic acid, silver sulfadiazine (small area), framycetin creams",
+    "route": "skin",
+    "why": "Local action; negligible systemic interaction.",
+    "source": null,
+    "confidence": "medium"
+   },
+   {
+    "product": "antibiotic eye/ear drops (ciprofloxacin, ofloxacin, moxifloxacin, tobramycin, chloramphenicol)",
+    "route": "ophthalmic, otic",
+    "why": "Negligible systemic levels; QT and chelation rules do not apply.",
+    "source": null,
+    "confidence": "medium"
+   },
+   {
+    "product": "azithromycin eye drops",
+    "route": "ophthalmic",
+    "why": "QT class rule must not fire for eye drops.",
+    "source": null,
+    "confidence": "medium"
+   },
+   {
+    "product": "ketorolac, nepafenac, bromfenac eye drops",
+    "route": "ophthalmic",
+    "why": "NSAID class rules (CR-NSAID, CR-BLEED) must not fire for eye drops.",
+    "source": null,
+    "confidence": "medium"
+   },
+   {
+    "product": "topical NSAID gel, small area (1-2 joints)",
+    "route": "skin",
+    "why": "About 17 times lower systemic exposure than oral at labelled dose; suppress for NSAID duplicate and renal rules.",
+    "source": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2018/022122s011lbl.pdf",
+    "confidence": "medium",
+    "note": "Anticoagulant pairs: see LX-25."
+   },
+   {
+    "product": "hydrocortisone 1%, clobetasone, mometasone creams (normal area, no occlusion)",
+    "route": "skin",
+    "why": "Low systemic exposure at normal use.",
+    "source": null,
+    "confidence": "medium"
+   },
+   {
+    "product": "chlorhexidine, povidone-iodine mouthwash/gargle; benzydamine",
+    "route": "oromucosal",
+    "why": "Local action.",
+    "source": null,
+    "confidence": "medium"
+   },
+   {
+    "product": "nystatin oral suspension",
+    "route": "oromucosal",
+    "why": "Not absorbed from the gut.",
+    "source": null,
+    "confidence": "medium"
+   },
+   {
+    "product": "lubricant eye drops, artificial tears, sodium chloride nasal spray",
+    "route": "ophthalmic, nasal",
+    "why": "No active systemic drug.",
+    "source": null,
+    "confidence": "high"
+   },
+   {
+    "product": "nicotine patch, gum, lozenge",
+    "route": "transdermal, oromucosal",
+    "why": "Nicotine itself has no pairwise interaction that needs an alert. Smoking-cessation effects (CYP1A2: clozapine, olanzapine, theophylline) come from stopping smoking, not from nicotine; handle with a separate smoking-status rule.",
+    "source": null,
+    "confidence": "low",
+    "note": "Brief listed nicotine as an alert example; I disagree on clinical grounds. Needs clinician decision."
+   }
+  ]
+ },
+ "absorption_intervals": {
+  "description": "Per-pair intervals for the 59 caps.ABSORPTION_PAIRS (v7.0.2). Replace the uniform 'separate doses by 2 h' text. proposed_grade replaces the minor cap; display tier only, stored grade unchanged.",
+  "count": 59,
+  "items": [
+   {
+    "pair": [
+     "aluminum hydroxide",
+     "phenytoin"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Take oral phenytoin at least 2 hours apart from aluminium hydroxide antacid.",
+    "interval": "phenytoin at least 2 h apart from the antacid",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/dilantin.html",
+    "confidence": "medium",
+    "note": "Dilantin: antacids may affect phenytoin absorption (no interval stated). Narrow index."
+   },
+   {
+    "pair": [
+     "aluminum hydroxide",
+     "cefpodoxime"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Take cefpodoxime at least 2 hours apart from aluminium hydroxide antacid.",
+    "interval": "cefpodoxime at least 2 h before the antacid",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ce5646cb-a450-4c2c-8499-6ecf71b12b0e",
+    "confidence": "high",
+    "note": "Label: high-dose antacids (sodium bicarbonate, aluminium hydroxide) or H2 blockers cut peak levels 24-42%."
+   },
+   {
+    "pair": [
+     "calcium",
+     "strontium"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "regulator_source",
+    "table_text": "Applies to calcium salts taken by mouth: they reduce the absorption of strontium. Take strontium apart from the calcium salt, by more than two hours if possible.",
+    "interval": "calcium at least 2 h before strontium; strontium at bedtime",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": "https://www.ema.europa.eu/en/documents/product-information/protelos-epar-product-information_en.pdf",
+    "confidence": "high"
+   },
+   {
+    "pair": [
+     "calcium",
+     "oxytetracycline"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "model_assessment",
+    "table_text": "Give oxytetracycline at least 2 hours before or 4-6 hours after calcium.",
+    "interval": "tetracycline 2 h before or 4-6 h after the cation (class convention; label gives no number)",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/minocin.html",
+    "confidence": "medium",
+    "note": "Label: absorption impaired by Al, Ca, Mg antacids and iron. Anti-infective failure risk."
+   },
+   {
+    "pair": [
+     "calcium carbonate",
+     "hydroxychloroquine"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Take hydroxychloroquine at least 4 hours apart from calcium carbonate.",
+    "interval": "at least 4 h apart",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": "https://www.drugs.com/pro/plaquenil.html",
+    "confidence": "medium",
+    "note": "Plaquenil 7.11 states the 4 h interval for antacids/kaolin with chloroquine-class drugs."
+   },
+   {
+    "pair": [
+     "calcium carbonate",
+     "levothyroxine"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Take levothyroxine at least 4 hours before or after calcium carbonate.",
+    "interval": "levothyroxine at least 4 h before or after",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/synthroid.html",
+    "confidence": "high",
+    "note": "Failure shows as raised TSH weeks later."
+   },
+   {
+    "pair": [
+     "calcium carbonate",
+     "iron sucrose"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "derived_rule",
+    "table_text": "Separate iron and calcium carbonate by at least 2 hours.",
+    "interval": "not applicable: IV iron has no gut interaction",
+    "separation_fixes": null,
+    "proposed_grade": "none (gate as iv_only; do not alert)",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=626dc9e5-c6b4-4f9c-9bf4-774fd3ae619a",
+    "confidence": "high",
+    "note": "Venofer label: IV only; only interaction listed is reduced absorption of oral iron."
+   },
+   {
+    "pair": [
+     "calcium carbonate",
+     "gabapentin"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "model_assessment",
+    "table_text": "Take gabapentin at least 2 hours after calcium carbonate antacid.",
+    "interval": "gabapentin at least 2 h after the antacid",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": "https://www.drugs.com/pro/neurontin.html",
+    "confidence": "medium",
+    "note": "Label studied Al/Mg antacid (about 20% lower bioavailability); calcium carbonate is extrapolated."
+   },
+   {
+    "pair": [
+     "calcium carbonate",
+     "iron"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Separate iron and calcium carbonate by at least 2 hours.",
+    "interval": "oral iron at least 2 h apart from the antacid or calcium",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": null,
+    "confidence": "low",
+    "note": "Plausible chelation/pH effect; no label read (NIH ODS fetch timed out). Table 'major' for magaldrate + iron is an over-call."
+   },
+   {
+    "pair": [
+     "calcium carbonate",
+     "rosuvastatin"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Take calcium carbonate antacid at least 2 hours after rosuvastatin.",
+    "interval": "rosuvastatin at least 2 h before the antacid",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=325a5d0e-9a72-4015-9fcd-1655fb504cee",
+    "confidence": "medium",
+    "note": "Label studied Al/Mg hydroxide antacid; calcium carbonate extrapolated."
+   },
+   {
+    "pair": [
+     "calcium carbonate",
+     "ferrous ascorbate"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "derived_rule",
+    "table_text": "Separate iron and calcium carbonate by at least 2 hours.",
+    "interval": "oral iron at least 2 h apart from the antacid or calcium",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": null,
+    "confidence": "low",
+    "note": "Plausible chelation/pH effect; no label read (NIH ODS fetch timed out). Table 'major' for magaldrate + iron is an over-call."
+   },
+   {
+    "pair": [
+     "cholestyramine resin",
+     "dexamethasone"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Give dexamethasone 1 hour before or 4 to 6 hours after cholestyramine.",
+    "interval": "other drug at least 1 h before or 4-6 h after cholestyramine",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/questran.html",
+    "confidence": "high"
+   },
+   {
+    "pair": [
+     "cholestyramine resin",
+     "folic acid"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Give folic acid at least 1 hour before or 4-6 hours after cholestyramine.",
+    "interval": "other drug at least 1 h before or 4-6 h after cholestyramine",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": "https://www.drugs.com/pro/questran.html",
+    "confidence": "high"
+   },
+   {
+    "pair": [
+     "cholestyramine resin",
+     "hydrochlorothiazide"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Give hydrochlorothiazide at least 4 hours before or 4-6 hours after cholestyramine.",
+    "interval": "other drug at least 1 h before or 4-6 h after cholestyramine",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/questran.html",
+    "confidence": "high"
+   },
+   {
+    "pair": [
+     "cholestyramine resin",
+     "methylprednisolone"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Take oral methylprednisolone at least 1 hour before or 4-6 hours after cholestyramine.",
+    "interval": "other drug at least 1 h before or 4-6 h after cholestyramine",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/questran.html",
+    "confidence": "high"
+   },
+   {
+    "pair": [
+     "cholestyramine resin",
+     "tinidazole"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Give tinidazole 1 hour before or 4 to 6 hours after cholestyramine.",
+    "interval": "other drug at least 1 h before or 4-6 h after cholestyramine",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/questran.html",
+    "confidence": "high"
+   },
+   {
+    "pair": [
+     "doxycycline",
+     "sucralfate"
+    ],
+    "table_grade": "major",
+    "table_basis": "source_stated",
+    "table_text": "Major interaction. Review before prescribing together.",
+    "interval": "the other drug 2 h before sucralfate",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/carafate.html",
+    "confidence": "high",
+    "note": "Carafate: dosing the other drug 2 h before sucralfate eliminated the interaction (fluoroquinolones studied; tetracycline absorption reduced)."
+   },
+   {
+    "pair": [
+     "famotidine",
+     "ketoconazole"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "",
+    "interval": "none effective: H2 blockade lasts most of the day",
+    "separation_fixes": false,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/ketoconazole-tablets.html",
+    "confidence": "high",
+    "note": "Label: ketoconazole absorption falls with acid suppressors. Avoid the H2 blocker or change antifungal.",
+    "display_cap": "remove absorption cap; show as moderate with the label action"
+   },
+   {
+    "pair": [
+     "famotidine",
+     "itraconazole"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Take itraconazole capsules with an acidic cola drink at least 2 hours before famotidine.",
+    "interval": "none effective: H2 blockade lasts most of the day",
+    "separation_fixes": false,
+    "proposed_grade": "moderate",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6242b7ad-eaa0-a524-b6e0-ec33e63407db",
+    "confidence": "high",
+    "note": "Label: use with caution; give itraconazole capsules with an acidic drink (non-diet cola). Consider another antifungal.",
+    "display_cap": "remove absorption cap; show as moderate with the label action"
+   },
+   {
+    "pair": [
+     "furosemide",
+     "sucralfate"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Take oral furosemide at least 2 hours apart from sucralfate.",
+    "interval": "furosemide at least 2 h before sucralfate",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": "https://www.drugs.com/pro/lasix.html",
+    "confidence": "medium",
+    "note": "Lasix label: reduced natriuretic effect; observe. Interval from Carafate general statement."
+   },
+   {
+    "pair": [
+     "iron-dextran complex",
+     "oxytetracycline"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "model_assessment",
+    "table_text": "Give oxytetracycline 2 hours before or 3 hours after any oral iron.",
+    "interval": "not applicable: IV iron has no gut interaction",
+    "separation_fixes": null,
+    "proposed_grade": "none (gate as iv_only; do not alert)",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=626dc9e5-c6b4-4f9c-9bf4-774fd3ae619a",
+    "confidence": "medium",
+    "note": "Iron dextran is parenteral; its label was not read. Gate by form."
+   },
+   {
+    "pair": [
+     "lithium",
+     "Plantago ovata seed extract"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "model_assessment",
+    "table_text": "Give Plantago ovata at least 2 hours before or after lithium; recheck serum lithium.",
+    "interval": "at least 2 h apart; recheck lithium level (table)",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/1968148/",
+    "confidence": "low",
+    "note": "Only the title of the 1990 case report was read. Lithium is narrow-index, so grade kept at moderate."
+   },
+   {
+    "pair": [
+     "magnesium",
+     "levothyroxine"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "derived_rule",
+    "table_text": "Give levothyroxine at least 4 hours apart from oral magnesium sulfate",
+    "interval": "levothyroxine at least 4 h before or after",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/synthroid.html",
+    "confidence": "high",
+    "note": "Failure shows as raised TSH weeks later."
+   },
+   {
+    "pair": [
+     "magnesium",
+     "thioctate"
+    ],
+    "table_grade": "major",
+    "table_basis": "source_stated",
+    "table_text": "Major interaction. Review before prescribing together.",
+    "interval": "thioctic acid 30 min before breakfast; metal-containing product (iron, magnesium) at a later meal, several hours apart",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": "https://info-patient.de/thioctsaeure-heumann-600-mg-filmtabletten-189348/zusammenfassende-informationen",
+    "confidence": "medium",
+    "note": "SmPC 4.5 (German): thioctic acid chelates metals; do not take at the same time as iron or magnesium products. Table 'major' is an over-call."
+   },
+   {
+    "pair": [
+     "magnesium hydroxide",
+     "phenytoin"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Give oral phenytoin at least 2 hours apart from magnesium hydroxide antacids.",
+    "interval": "phenytoin at least 2 h apart from the antacid",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/dilantin.html",
+    "confidence": "medium",
+    "note": "Dilantin: antacids may affect phenytoin absorption (no interval stated). Narrow index."
+   },
+   {
+    "pair": [
+     "magnesium hydroxide",
+     "sotalol"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Give magnesium hydroxide antacids at least 2 hours apart from oral sotalol.",
+    "interval": "sotalol not within 2 h of Al/Mg antacids",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/betapace.html",
+    "confidence": "high"
+   },
+   {
+    "pair": [
+     "magnesium sulfate",
+     "levothyroxine"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "model_assessment",
+    "table_text": "Give levothyroxine at least 4 hours apart from oral magnesium sulfate",
+    "interval": "levothyroxine at least 4 h before or after",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/synthroid.html",
+    "confidence": "high",
+    "note": "Failure shows as raised TSH weeks later."
+   },
+   {
+    "pair": [
+     "magnesium sulfate",
+     "thioctate"
+    ],
+    "table_grade": "major",
+    "table_basis": "source_stated",
+    "table_text": "Major interaction. Review before prescribing together.",
+    "interval": "thioctic acid 30 min before breakfast; metal-containing product (iron, magnesium) at a later meal, several hours apart",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": "https://info-patient.de/thioctsaeure-heumann-600-mg-filmtabletten-189348/zusammenfassende-informationen",
+    "confidence": "medium",
+    "note": "SmPC 4.5 (German): thioctic acid chelates metals; do not take at the same time as iron or magnesium products. Table 'major' is an over-call."
+   },
+   {
+    "pair": [
+     "methylcellulose",
+     "nitrofurantoin"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "model_assessment",
+    "table_text": "Take nitrofurantoin at least 2 hours apart from methylcellulose.",
+    "interval": "at least 2 h apart (table)",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": null,
+    "confidence": "low",
+    "note": "No source read."
+   },
+   {
+    "pair": [
+     "minocycline",
+     "magaldrate"
+    ],
+    "table_grade": "major",
+    "table_basis": "source_stated",
+    "table_text": "Major interaction. Review before prescribing together.",
+    "interval": "tetracycline 2 h before or 4-6 h after the cation (class convention; label gives no number)",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/minocin.html",
+    "confidence": "medium",
+    "note": "Label: absorption impaired by Al, Ca, Mg antacids and iron. Anti-infective failure risk."
+   },
+   {
+    "pair": [
+     "minocycline",
+     "ferrous ascorbate"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "derived_rule",
+    "table_text": "",
+    "interval": "tetracycline 2 h before or 4-6 h after the cation (class convention; label gives no number)",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/minocin.html",
+    "confidence": "medium",
+    "note": "Label: absorption impaired by Al, Ca, Mg antacids and iron. Anti-infective failure risk."
+   },
+   {
+    "pair": [
+     "ofloxacin",
+     "sucralfate"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Take oral ofloxacin at least 2 hours before sucralfate.",
+    "interval": "the other drug 2 h before sucralfate",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/carafate.html",
+    "confidence": "high",
+    "note": "Carafate: dosing the other drug 2 h before sucralfate eliminated the interaction (fluoroquinolones studied; tetracycline absorption reduced)."
+   },
+   {
+    "pair": [
+     "omeprazole",
+     "sucralfate"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "model_assessment",
+    "table_text": "Take omeprazole at least 30 minutes before sucralfate.",
+    "interval": "omeprazole at least 30 min before sucralfate (table)",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": null,
+    "confidence": "low",
+    "note": "Drug not in the Carafate list I read; interval from table text only."
+   },
+   {
+    "pair": [
+     "phenytoin",
+     "Nutritional"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "model_assessment",
+    "table_text": "If phenytoin is given enterally, stop feeds 2 hours before and after each dose and check levels.",
+    "interval": "enteral phenytoin: hold feeds 2 h before and after; check levels (table)",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": null,
+    "confidence": "low",
+    "note": "Dilantin label text on enteral feeds not found in my read."
+   },
+   {
+    "pair": [
+     "sucralfate",
+     "warfarin"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Give warfarin 2 hours before oral sucralfate; check INR after starting or stopping sucralfate.",
+    "interval": "warfarin 2 h before sucralfate; check INR when sucralfate starts or stops",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": "https://www.drugs.com/pro/carafate.html",
+    "confidence": "medium",
+    "note": "Label: case reports of subtherapeutic PT; two studies showed no change."
+   },
+   {
+    "pair": [
+     "sucralfate",
+     "rosuvastatin"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "model_assessment",
+    "table_text": "Take rosuvastatin at least 2 hours before oral sucralfate.",
+    "interval": "rosuvastatin at least 2 h before sucralfate (table)",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": null,
+    "confidence": "low",
+    "note": "Drug not in the Carafate list I read; interval from table text only."
+   },
+   {
+    "pair": [
+     "sucralfate",
+     "norfloxacin"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "source_stated",
+    "table_text": "Take norfloxacin at least 2 hours before sucralfate.",
+    "interval": "the other drug 2 h before sucralfate",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/carafate.html",
+    "confidence": "high",
+    "note": "Carafate: dosing the other drug 2 h before sucralfate eliminated the interaction (fluoroquinolones studied; tetracycline absorption reduced)."
+   },
+   {
+    "pair": [
+     "levothyroxine",
+     "magnesium sulfate heptahydrate"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "model_assessment",
+    "table_text": "Give levothyroxine at least 4 hours apart from oral magnesium sulfate",
+    "interval": "levothyroxine at least 4 h before or after",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/synthroid.html",
+    "confidence": "high",
+    "note": "Failure shows as raised TSH weeks later."
+   },
+   {
+    "pair": [
+     "levothyroxine",
+     "ferrous bisglycinate"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "clinician_ruling",
+    "table_text": "Take levothyroxine at least 4 hours before or after ferrous bisglycinate.",
+    "interval": "levothyroxine at least 4 h before or after",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/synthroid.html",
+    "confidence": "high",
+    "note": "Failure shows as raised TSH weeks later."
+   },
+   {
+    "pair": [
+     "levothyroxine",
+     "ferric pyrophosphate"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "clinician_ruling",
+    "table_text": "Take levothyroxine at least 4 hours before or after ferric pyrophosphate.",
+    "interval": "levothyroxine at least 4 h before or after",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/synthroid.html",
+    "confidence": "medium",
+    "note": "If the ferric pyrophosphate product is IV/dialysate, gate as iv_only."
+   },
+   {
+    "pair": [
+     "levothyroxine",
+     "ferrous ascorbate"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "derived_rule",
+    "table_text": "",
+    "interval": "levothyroxine at least 4 h before or after",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/synthroid.html",
+    "confidence": "high",
+    "note": "Failure shows as raised TSH weeks later."
+   },
+   {
+    "pair": [
+     "cefpodoxime",
+     "magaldrate"
+    ],
+    "table_grade": "major",
+    "table_basis": "source_stated",
+    "table_text": "Major interaction. Review before prescribing together.",
+    "interval": "cefpodoxime at least 2 h before the antacid",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ce5646cb-a450-4c2c-8499-6ecf71b12b0e",
+    "confidence": "medium",
+    "note": "Label: high-dose antacids (sodium bicarbonate, aluminium hydroxide) or H2 blockers cut peak levels 24-42%."
+   },
+   {
+    "pair": [
+     "cefpodoxime",
+     "sodium bicarbonate"
+    ],
+    "table_grade": "major",
+    "table_basis": "source_stated",
+    "table_text": "Major interaction. Review before prescribing together.",
+    "interval": "cefpodoxime at least 2 h before the antacid",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ce5646cb-a450-4c2c-8499-6ecf71b12b0e",
+    "confidence": "high",
+    "note": "Label: high-dose antacids (sodium bicarbonate, aluminium hydroxide) or H2 blockers cut peak levels 24-42%."
+   },
+   {
+    "pair": [
+     "iron sucrose",
+     "magaldrate"
+    ],
+    "table_grade": "major",
+    "table_basis": "derived_rule",
+    "table_text": "Major interaction. Review before prescribing together.",
+    "interval": "not applicable: IV iron has no gut interaction",
+    "separation_fixes": null,
+    "proposed_grade": "none (gate as iv_only; do not alert)",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=626dc9e5-c6b4-4f9c-9bf4-774fd3ae619a",
+    "confidence": "high",
+    "note": "Venofer label: IV only; only interaction listed is reduced absorption of oral iron."
+   },
+   {
+    "pair": [
+     "iron sucrose",
+     "thioctate"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "clinician_ruling",
+    "table_text": "Take thioctic acid in the morning and iron at least several hours later.",
+    "interval": "not applicable: IV iron has no gut interaction",
+    "separation_fixes": null,
+    "proposed_grade": "none (gate as iv_only; do not alert)",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=626dc9e5-c6b4-4f9c-9bf4-774fd3ae619a",
+    "confidence": "high",
+    "note": "Venofer label: IV only; only interaction listed is reduced absorption of oral iron."
+   },
+   {
+    "pair": [
+     "ferrous fumarate",
+     "thioctate"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "clinician_ruling",
+    "table_text": "Take thioctic acid in the morning and iron at least several hours later.",
+    "interval": "thioctic acid 30 min before breakfast; metal-containing product (iron, magnesium) at a later meal, several hours apart",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": "https://info-patient.de/thioctsaeure-heumann-600-mg-filmtabletten-189348/zusammenfassende-informationen",
+    "confidence": "medium",
+    "note": "SmPC 4.5 (German): thioctic acid chelates metals; do not take at the same time as iron or magnesium products. Table 'major' is an over-call."
+   },
+   {
+    "pair": [
+     "ferrous gluconate",
+     "thioctate"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "clinician_ruling",
+    "table_text": "Take thioctic acid in the morning and iron at least several hours later.",
+    "interval": "thioctic acid 30 min before breakfast; metal-containing product (iron, magnesium) at a later meal, several hours apart",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": "https://info-patient.de/thioctsaeure-heumann-600-mg-filmtabletten-189348/zusammenfassende-informationen",
+    "confidence": "medium",
+    "note": "SmPC 4.5 (German): thioctic acid chelates metals; do not take at the same time as iron or magnesium products. Table 'major' is an over-call."
+   },
+   {
+    "pair": [
+     "ferrous sulfate",
+     "thioctate"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "clinician_ruling",
+    "table_text": "Take thioctic acid in the morning and iron at least several hours later.",
+    "interval": "thioctic acid 30 min before breakfast; metal-containing product (iron, magnesium) at a later meal, several hours apart",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": "https://info-patient.de/thioctsaeure-heumann-600-mg-filmtabletten-189348/zusammenfassende-informationen",
+    "confidence": "medium",
+    "note": "SmPC 4.5 (German): thioctic acid chelates metals; do not take at the same time as iron or magnesium products. Table 'major' is an over-call."
+   },
+   {
+    "pair": [
+     "magaldrate",
+     "fexofenadine"
+    ],
+    "table_grade": "major",
+    "table_basis": "source_stated",
+    "table_text": "Major interaction. Review before prescribing together.",
+    "interval": "not at the same time; separate by about 2 h (label gives no number)",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": "https://www.drugs.com/pro/allegra.html",
+    "confidence": "medium",
+    "note": "Table 'major' is an over-call."
+   },
+   {
+    "pair": [
+     "magaldrate",
+     "iron"
+    ],
+    "table_grade": "major",
+    "table_basis": "source_stated",
+    "table_text": "Major interaction. Review before prescribing together.",
+    "interval": "oral iron at least 2 h apart from the antacid or calcium",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": null,
+    "confidence": "low",
+    "note": "Plausible chelation/pH effect; no label read (NIH ODS fetch timed out). Table 'major' for magaldrate + iron is an over-call."
+   },
+   {
+    "pair": [
+     "magaldrate",
+     "ferrous ascorbate"
+    ],
+    "table_grade": "major",
+    "table_basis": "derived_rule",
+    "table_text": "Major interaction. Review before prescribing together.",
+    "interval": "oral iron at least 2 h apart from the antacid or calcium",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": null,
+    "confidence": "low",
+    "note": "Plausible chelation/pH effect; no label read (NIH ODS fetch timed out). Table 'major' for magaldrate + iron is an over-call."
+   },
+   {
+    "pair": [
+     "alendronate",
+     "iron"
+    ],
+    "table_grade": "major",
+    "table_basis": "source_stated",
+    "table_text": "Major interaction. Review before prescribing together.",
+    "interval": "alendronate at least 30 min before any food, drink or other medicine",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/fosamax.html",
+    "confidence": "high",
+    "note": "Silent loss of fracture protection."
+   },
+   {
+    "pair": [
+     "alendronate",
+     "ferrous ascorbate"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "clinician_ruling",
+    "table_text": "Separate the doses: give alendronate on an empty stomach, at least thirty minutes before any oral iron.",
+    "interval": "alendronate at least 30 min before any food, drink or other medicine",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/fosamax.html",
+    "confidence": "high",
+    "note": "Silent loss of fracture protection."
+   },
+   {
+    "pair": [
+     "iron",
+     "ibandronate"
+    ],
+    "table_grade": "major",
+    "table_basis": "source_stated",
+    "table_text": "Major interaction. Review before prescribing together.",
+    "interval": "oral ibandronate at least 60 min before any food, drink or other medicine incl. calcium, antacids, iron",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a5741ef6-0599-4657-8cda-2902ded4f680",
+    "confidence": "high"
+   },
+   {
+    "pair": [
+     "iron",
+     "thioctate"
+    ],
+    "table_grade": "major",
+    "table_basis": "source_stated",
+    "table_text": "Major interaction. Review before prescribing together.",
+    "interval": "thioctic acid 30 min before breakfast; metal-containing product (iron, magnesium) at a later meal, several hours apart",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": "https://info-patient.de/thioctsaeure-heumann-600-mg-filmtabletten-189348/zusammenfassende-informationen",
+    "confidence": "medium",
+    "note": "SmPC 4.5 (German): thioctic acid chelates metals; do not take at the same time as iron or magnesium products. Table 'major' is an over-call."
+   },
+   {
+    "pair": [
+     "ibandronate",
+     "ferrous ascorbate"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "clinician_ruling",
+    "table_text": "Separate the doses: give ibandronate on an empty stomach, at least thirty minutes before any oral iron.",
+    "interval": "oral ibandronate at least 60 min before any food, drink or other medicine incl. calcium, antacids, iron",
+    "separation_fixes": true,
+    "proposed_grade": "moderate",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a5741ef6-0599-4657-8cda-2902ded4f680",
+    "confidence": "high"
+   },
+   {
+    "pair": [
+     "magnesium sulfate heptahydrate",
+     "thioctate"
+    ],
+    "table_grade": "major",
+    "table_basis": "source_stated",
+    "table_text": "Major interaction. Review before prescribing together.",
+    "interval": "thioctic acid 30 min before breakfast; metal-containing product (iron, magnesium) at a later meal, several hours apart",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": "https://info-patient.de/thioctsaeure-heumann-600-mg-filmtabletten-189348/zusammenfassende-informationen",
+    "confidence": "medium",
+    "note": "SmPC 4.5 (German): thioctic acid chelates metals; do not take at the same time as iron or magnesium products. Table 'major' is an over-call."
+   },
+   {
+    "pair": [
+     "thioctate",
+     "ferrous bisglycinate"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "clinician_ruling",
+    "table_text": "Take thioctic acid in the morning and iron at least several hours later.",
+    "interval": "thioctic acid 30 min before breakfast; metal-containing product (iron, magnesium) at a later meal, several hours apart",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": "https://info-patient.de/thioctsaeure-heumann-600-mg-filmtabletten-189348/zusammenfassende-informationen",
+    "confidence": "medium",
+    "note": "SmPC 4.5 (German): thioctic acid chelates metals; do not take at the same time as iron or magnesium products. Table 'major' is an over-call."
+   },
+   {
+    "pair": [
+     "thioctate",
+     "ferrous ascorbate"
+    ],
+    "table_grade": "moderate",
+    "table_basis": "clinician_ruling",
+    "table_text": "Take thioctic acid in the morning and iron at least several hours later.",
+    "interval": "thioctic acid 30 min before breakfast; metal-containing product (iron, magnesium) at a later meal, several hours apart",
+    "separation_fixes": true,
+    "proposed_grade": "minor",
+    "source": "https://info-patient.de/thioctsaeure-heumann-600-mg-filmtabletten-189348/zusammenfassende-informationen",
+    "confidence": "medium",
+    "note": "SmPC 4.5 (German): thioctic acid chelates metals; do not take at the same time as iron or magnesium products. Table 'major' is an over-call."
+   }
+  ],
+  "related_uncapped_pairs": [
+   {
+    "pair": [
+     "ciprofloxacin",
+     "multivalent cations (Ca, Mg, Al, Fe, Zn)"
+    ],
+    "interval": "ciprofloxacin 2 h before or 6 h after",
+    "proposed_grade": "moderate",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=888dc7f9-ad9c-4c00-8d50-8ddfd9bd27c0",
+    "confidence": "high",
+    "note": "Not in the 59-pair cap list; keep uncapped, use this interval in the action text."
+   },
+   {
+    "pair": [
+     "dolutegravir",
+     "calcium or iron supplements, antacids"
+    ],
+    "interval": "dolutegravir 2 h before or 6 h after; with food, calcium/iron may be taken together",
+    "proposed_grade": "moderate",
+    "source": "https://www.drugs.com/pro/tivicay.html",
+    "confidence": "high",
+    "note": "v7.0.2 shows major; label allows co-administration with food, so moderate with the timing action."
+   }
+  ]
+ }
+}

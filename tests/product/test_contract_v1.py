@@ -240,7 +240,10 @@ class V1RealTable(unittest.TestCase):
         return call(self.url, "POST", "/v1/check", dict(items=items, **kw), {"Authorization": "Bearer " + self.key})
 
     def test_action_missing_on_contraindicated_without_action(self):
-        st, js, _ = self.post([{"text": "ketoconazole"}, {"text": "atorvastatin"}])
+        # grading upgrade VR-B2 (Veda, approved): a regulator-only contraindication is shown as major + review, so this
+        # table-contract test asks for the v7.0.2 grading (every grading flag off) to see the raw table row
+        from engine import grading
+        st, js, _ = self.post([{"text": "ketoconazole"}, {"text": "atorvastatin"}], options={"grading_flags": grading.ALL_OFF})
         self.assertEqual(st, 200)
         self.assertEqual((js["table_id"], js["table_version"]), (Table(self.table).table_id,) * 2)
         al = [a for a in js["alerts"] if a["name_a"] == "ketoconazole" or a["name_b"] == "ketoconazole"]

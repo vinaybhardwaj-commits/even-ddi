@@ -21,6 +21,7 @@ ROSUVASTATIN_TOP = 40.0
 _NAMES = {ASPIRIN: ("aspirin", "acetylsalicylic acid", "asa"), FENOFIBRATE: ("fenofibrate",),
           ROSUVASTATIN: ("rosuvastatin",), RIVAROXABAN: ("rivaroxaban",), TICAGRELOR: ("ticagrelor",),
           APIXABAN: ("apixaban",)}
+_STAT = re.compile(r"(?<![a-z])(?:stat|single dose|one[- ]time dose|once only|only once|immediately)(?![a-z])", re.I)
 _UNIT = r"(mg|mcg|µg|μg|ug|microgram|micrograms|g|gm|gram|grams)(?![a-z])"
 _NUM = r"(\d+(?:\.\d+)?)"
 _AMOUNT = re.compile(r"(?<![\d./])" + _NUM + r"\s*" + _UNIT, re.I)
@@ -63,11 +64,45 @@ def _generics(r):
     return [x.strip() for x in re.split(r"\s*(?:\+|/|&|\band\b|;)\s*", g) if x.strip()]
 
 
+EXTRA_NAMES = {}   # mol_id -> (name, ...): every table molecule, registered by the engine (context rules read any drug)
+
+
+def register_names(mol_names):
+    for m, n in (mol_names or {}).items():
+        if n and m not in _NAMES:
+            EXTRA_NAMES[m] = (" ".join(str(n).lower().split()),)
+
+
+def _names_of(mol):
+    return _NAMES.get(mol) or EXTRA_NAMES.get(mol) or ()
+
+
+# a bare strength after a product name ("Ecosprin 75", "Atorva 40"): not a pack size, count, percentage or volume
+_BARE = re.compile(r"(?<![\d./a-z])(\d+(?:\.\d+)?)(?![\d.]|\s*(?:s\b|'s|x\b|%|ml|g\b|gm|kg|tabs?\b|caps?\b|tablets?|capsules?|strips?|iu\b|/|-|lac|lakh|k\b))", re.I)
+
+
+def _from_product_name(ln, r):
+    """GRADING strength_from_product_name: a single-ingredient line whose name carries one bare number."""
+    from . import grading
+    if not grading.on("strength_from_product_name") or len(ln.get("ingredients") or []) != 1:
+        return None
+    for src in (r.get("text"), r.get("brand")):
+        t = _norm(src)
+        if not t or _PERML.search(t):
+            continue
+        nums = {float(x) for x in _BARE.findall(t)}
+        if len(nums) == 1:
+            v = nums.pop()
+            if 0 < v <= 2000:
+                return v
+    return None
+
+
 def _position(r, mol):
     """(index, count) of `mol` among the generic names of the line, or (None, count)."""
     gs = _generics(r)
     for i, g in enumerate(gs):
-        if any(re.search(r"(?<![a-z])" + re.escape(nm) + r"(?![a-z])", g) for nm in _NAMES[mol]):
+        if any(re.search(r"(?<![a-z])" + re.escape(nm) + r"(?![a-z])", g) for nm in _names_of(mol)):
             return i, len(gs)
     return None, len(gs)
 
@@ -80,7 +115,7 @@ def strength_mg(ln, mol):
         t = _norm(src)
         if not t:
             continue
-        for nm in _NAMES[mol]:
+        for nm in _names_of(mol):
             name = r"(?<![a-z])" + re.escape(nm) + r"(?![a-z])"
             m = re.search(name + r"\W{0,3}" + _NUM + r"\s*" + _UNIT + r"(?!\s*/)", t, re.I)
             if m and not re.match(r"\s*/\s*\d", t[m.end():]):
@@ -98,6 +133,17 @@ def strength_mg(ln, mol):
             if i is not None and n == len(nums):
                 return _mg(nums[i], m.group(4))
             return None   # a pair of strengths that cannot be given to the names: unread
+        mu = re.search(r"(?<![\d.])" + _NUM + r"\s*" + _UNIT + r"\s*/\s*" + _NUM + r"\s*" + _UNIT, t, re.I)
+        if mu:             # "40mg/30mg": a strength for each ingredient, in the written order of the names; never one amount for all
+            am = re.findall(r"(?<![\d.])" + _NUM + r"\s*" + _UNIT, t, re.I)
+            i, n = _position(r, mol)
+            return _mg(*am[i]) if i is not None and n == len(am) else None
+        if "+" in t:       # "40mg+30mg" with "Pantoprazole + Domperidone": the amounts go to the names in their written order
+            am = _AMOUNT.findall(t)
+            if len(am) > 1:
+                i, n = _position(r, mol)
+                if i is not None and n == len(am):
+                    return _mg(*am[i])
         per = _PERML.search(t)
         if per:
             continue
@@ -106,7 +152,7 @@ def strength_mg(ln, mol):
             return found.pop()
         if len(found) == 1 and len(_generics(r)) <= 1 and "+" not in t:
             return found.pop()
-    return None
+    return _from_product_name(ln, r)
 
 
 def units_per_dose(ln, mol):
@@ -165,6 +211,9 @@ def schedule(ln):
         if n < 1:
             return 1, 1.0, 1.0
         return int(round(n)), 1.0, float(n)
+    for src in (r.get("frequency"), r.get("text")):
+        if src and _STAT.search(str(src)):
+            return 1, 1.0, 1.0      # a stat or single dose is one administration
     return None
 
 

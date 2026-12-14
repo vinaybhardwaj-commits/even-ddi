@@ -1,0 +1,3777 @@
+{
+ "schema_version": "1.0",
+ "title": "even-ddi fallback class rules (Veda)",
+ "created": "2026-12-14 (IST)",
+ "author": "Veda (chief resident) for Dr Vinay Bhardwaj",
+ "approval": {
+  "state": "approved",
+  "approver": "Vinay Bhardwaj",
+  "approved_by": "Vinay Bhardwaj",
+  "date": "2026-12-14",
+  "note": "Owner approved all of Veda's rules on 14 Dec 2026 and said no clinician sign-off is needed. Veda's open-check notes are kept as information only."
+ },
+ "applies_when": "Only when the ordered/unordered pair has NO row in the pair table (otherwise the pair would be not_assessed). Exception: CR-RENAL-02 is a three-drug rule and is proposed to run regardless of pair rows.",
+ "engine_contract": {
+  "grade_vocab": [
+   "contraindicated",
+   "major",
+   "moderate",
+   "minor"
+  ],
+  "tier_selection": "Evaluate tiers in listed order; first tier whose 'when' matches wins. If dose/patient data needed by a tier is missing, use the highest-grade tier that could apply and set flag 'context_unknown'.",
+  "direction": "'a_affects_b' means class_a is the precipitant and class_b the object. 'symmetric' means either order. 'three-drug' needs class_c on the same prescription.",
+  "route_default": "Both drugs must be systemic (oral, IV, IM, SC, rectal, transdermal, sublingual, nasal or inhaled when listed in local_exceptions). Local products are suppressed unless veda_upgrade_data.json#/local_exceptions lists them.",
+  "aspirin_rule": "Sum aspirin across all lines. Total <=150 mg/day = antiplatelet (B01AC06 role); >150 mg/day = NSAID role.",
+  "status_rule": "Stopped lines are dropped, except within the drug's offset window.",
+  "output": "Each fired rule records rule_id, tier, grade, confidence, citations[], and grade_basis 'class_rule_fallback'. A fallback grade never overrides a pair row.",
+  "confidence_display": "low-confidence rules display as 'information' unless grade >= major."
+ },
+ "counts": {
+  "rules": 38,
+  "by_highest_grade": {
+   "major": 20,
+   "contraindicated": 10,
+   "moderate": 8
+  },
+  "tiers_by_grade": {
+   "major": 30,
+   "moderate": 24,
+   "minor": 6,
+   "contraindicated": 12
+  }
+ },
+ "citation_catalog": {
+  "zocor": {
+   "title": "Zocor (simvastatin) US label: CI with strong CYP3A4 inhibitors; caps with verapamil/diltiazem/dronedarone 10 mg, amiodarone/amlodipine/ranolazine 20 mg",
+   "url": "https://www.drugs.com/pro/zocor.html",
+   "read": "sections 2, 4"
+  },
+  "zocor_dm": {
+   "title": "Zocor DailyMed",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f55d5de-5a4f-4a39-8c84-c53976dd6af9",
+   "read": "section 4"
+  },
+  "lipitor": {
+   "title": "Lipitor (atorvastatin) US label: max 20 mg with clarithromycin or itraconazole",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a60cc18b-0631-4cf0-b021-9f52224ece65",
+   "read": "section 2/7"
+  },
+  "crestor": {
+   "title": "Crestor (rosuvastatin) US label: give 2 h before Al/Mg antacid",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=325a5d0e-9a72-4015-9fcd-1655fb504cee",
+   "read": "section 2"
+  },
+  "biaxin": {
+   "title": "Clarithromycin US label: CI with cisapride, pimozide, colchicine in renal/hepatic impairment, lomitapide, lovastatin, simvastatin, ergots, lurasidone",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1cb8a78a-0f07-49e8-a23e-a77628006209",
+   "read": "section 4"
+  },
+  "colcrys": {
+   "title": "Colcrys (colchicine) US label: no strong CYP3A4 or P-gp inhibitor in renal/hepatic impairment; dose caps",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d6adc880-5499-4691-93f3-27c87902d5fc",
+   "read": "section 2/4/7"
+  },
+  "aldactone": {
+   "title": "Aldactone (spironolactone) US label: hyperkalaemia with K supplements, ACE-I, ARB",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0fed2822-3a03-4b64-9857-c682fcd462bc",
+   "read": "5.1"
+  },
+  "inspra": {
+   "title": "Inspra (eplerenone) US label: CI with K supplements or K-sparing diuretics (hypertension indication)",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a52bedc-8e2c-4116-a296-a87770676b4a",
+   "read": "section 4"
+  },
+  "entresto": {
+   "title": "Entresto US label: CI with ACE-I (36 h washout); CI with aliskiren in diabetes",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=000dc81d-ab91-450c-8eae-8eb74e72296f",
+   "read": "2.1, 4"
+  },
+  "bactrim": {
+   "title": "Bactrim US label: hyperkalaemia; avoid with methotrexate",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f59d0c04-9c66-4d53-a0e1-cb55570deb62",
+   "read": "Warnings, Interactions"
+  },
+  "rasuvo": {
+   "title": "Rasuvo (methotrexate) US label: NSAID and TMP-SMX toxicity",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d0075461-0e7e-4967-9c9b-d6440e912c0e",
+   "read": "Boxed warning, 7"
+  },
+  "lithium": {
+   "title": "Lithium carbonate US label: diuretics, NSAIDs, RAS antagonists raise lithium",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=266b92c5-867a-d024-e063-6394a90a3875",
+   "read": "2, 7"
+  },
+  "warfarin": {
+   "title": "Warfarin US label: CYP2C9 inhibitors (amiodarone, fluconazole, metronidazole, miconazole, cotrimoxazole, voriconazole...) and inducers (carbamazepine, phenobarbital, rifampin, bosentan)",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=26b8e43e-1a87-6655-e063-6394a90a1eaf",
+   "read": "7, Table"
+  },
+  "xarelto": {
+   "title": "Xarelto US label: avoid combined P-gp and strong CYP3A inducers; NSAIDs, antiplatelets, SSRIs/SNRIs raise bleeding",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d0e105f6-28f3-45ee-83bd-7d458835242b",
+   "read": "5, 7"
+  },
+  "eliquis": {
+   "title": "Eliquis US label: avoid combined P-gp and strong CYP3A4 inducers; aspirin, antiplatelets, SSRIs, SNRIs, NSAIDs raise bleeding",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7be1f4c1-bb2f-4ded-ae9a-515d2a22f93e",
+   "read": "2.6, 7"
+  },
+  "ketorolac": {
+   "title": "Ketorolac tablets US label: CI with aspirin or NSAIDs, probenecid, pentoxifylline",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=eda4b884-527c-42d3-971b-4d1678e5adbf",
+   "read": "Boxed, Contraindications"
+  },
+  "ibuprofen": {
+   "title": "Ibuprofen tablets US label: aspirin co-use not generally recommended; interferes with antiplatelet effect of low-dose aspirin",
+   "url": "https://www.drugs.com/pro/ibuprofen.html",
+   "read": "7"
+  },
+  "celebrex": {
+   "title": "Celebrex US label: monitor for GI bleeding with low-dose aspirin",
+   "url": "https://www.drugs.com/pro/celebrex.html",
+   "read": "5.2"
+  },
+  "viagra": {
+   "title": "Viagra US label: CI with nitrates and riociguat",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0b0be196-0c62-461c-94f4-9a35339b4501",
+   "read": "4"
+  },
+  "nitropatch": {
+   "title": "Nitroglycerin transdermal US label: do not use with PDE5 inhibitors or riociguat",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e3da9f52-d094-49d2-90d8-994bd839a4a7",
+   "read": "Contraindications"
+  },
+  "plavix": {
+   "title": "Plavix US label: avoid omeprazole or esomeprazole",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de8b0b67-eb25-4684-83b5-7ad785314227",
+   "read": "5.1"
+  },
+  "uloric": {
+   "title": "Uloric (febuxostat) US label: CI with azathioprine or mercaptopurine",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=54de10ef-fe5f-4930-b91d-6bbb04c664bd",
+   "read": "4"
+  },
+  "tizanidine": {
+   "title": "Tizanidine US label: CI with fluvoxamine, ciprofloxacin",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=72f25135-1333-4e52-83f5-7df7d90e68bb",
+   "read": "4, 7.1"
+  },
+  "lanoxin": {
+   "title": "Lanoxin (digoxin) US label: P-gp inhibitors raise digoxin; dose reduction table",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9ec84cac-6ecc-43dc-8006-6ccc029e2707",
+   "read": "7.2"
+  },
+  "verapamil": {
+   "title": "Verapamil ER US label: beta-blocker co-use, ventricular dysfunction",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18f6d349-8c5c-4443-ac65-16bf6619ecdc",
+   "read": "5, 7.4"
+  },
+  "depakote": {
+   "title": "Depakote US label: carbapenems reduce valproate to subtherapeutic levels",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=08a65cf4-7749-4ceb-6895-8f4805e2b01f",
+   "read": "5.15"
+  },
+  "corlanor": {
+   "title": "Corlanor (ivabradine) US label: CI with strong CYP3A4 inhibitors",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=92018a65-38f6-45f7-91d4-a34921b81d0d",
+   "read": "4, 7"
+  },
+  "oxycontin": {
+   "title": "OxyContin US label boxed warning: benzodiazepines/CNS depressants; CYP3A4 inhibitors",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bfdfe235-d717-4855-a3c8-a13d26dadede",
+   "read": "Boxed warning"
+  },
+  "fentanyl_td": {
+   "title": "Fentanyl transdermal US label boxed warning: CYP3A4 inhibitors; benzodiazepines",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e15a7e9b-8025-49dd-9a6d-bafcccf1959f",
+   "read": "Boxed warning"
+  },
+  "butrans": {
+   "title": "Butrans (buprenorphine patch) US label: benzodiazepines/CNS depressants; CYP3A4 inhibitors",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=794aa355-66de-41b8-aedf-f2c40f6bc664",
+   "read": "Boxed, 7"
+  },
+  "levofloxacin": {
+   "title": "Levofloxacin US label: hypo/hyperglycaemia with oral hypoglycaemics or insulin",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=794d69ae-5e24-49c5-a9ba-096e9128e8ca",
+   "read": "5"
+  },
+  "glimepiride": {
+   "title": "Glimepiride US label: fluconazole, clarithromycin, quinolones, NSAIDs, salicylates potentiate hypoglycaemia",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9b74fbac-9e04-4927-9981-1e3dace89c6d",
+   "read": "7"
+  },
+  "rifadin": {
+   "title": "Rifadin US label: hormonal contraceptives less effective; anticoagulants",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b074c23-dd35-43c9-820c-0e603481fdd3",
+   "read": "Patient info, 5"
+  },
+  "tegretol": {
+   "title": "Tegretol US label: lowers levels of hormonal contraceptives and many others",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8d409411-aa9f-4f3a-a52c-fbcb0c3ec053",
+   "read": "7"
+  },
+  "fsrh": {
+   "title": "FSRH CEU Guidance: Drug interactions with hormonal contraception (May 2022)",
+   "url": "https://www.cosrh.org/Common/Uploaded%20files/documents/drug-interactions-with-hormonal-contraception-5may2022.pdf?UNLID=",
+   "read": "enzyme inducers, 28-day rule, LNG-IUS/DMPA unaffected"
+  },
+  "nardil": {
+   "title": "Nardil (phenelzine) US label: serious reactions with serotonergic drugs",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=513a41d0-37d4-4355-8a6d-a2c643bce6fa",
+   "read": "Contraindications/Warnings"
+  },
+  "zyvox_uk": {
+   "title": "Zyvox UK SmPC 4.3: no linezolid with SSRIs, TCAs, triptans, pethidine, buspirone, sympathomimetics unless closely observed",
+   "url": "https://www.medicines.org.uk/emc/product/1688/smpc",
+   "read": "4.3"
+  },
+  "provayblue": {
+   "title": "ProvayBlue (methylene blue) boxed warning: serotonin syndrome with serotonergic drugs and opioids",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4f6848e5-35ed-4046-b13c-3032b5ba3232",
+   "read": "Boxed warning"
+  },
+  "emsam": {
+   "title": "Emsam (selegiline transdermal) US label: CI with SSRIs, SNRIs, TCAs and others",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b891bd9f-fdb8-4862-89c5-ecdd700398a3",
+   "read": "4"
+  },
+  "azilect": {
+   "title": "Azilect (rasagiline) US label: CI with meperidine, tramadol, methadone, dextromethorphan, St John's wort, cyclobenzaprine, other MAOIs; serotonin syndrome with antidepressants",
+   "url": "https://www.drugs.com/pro/azilect.html",
+   "read": "4, 5.2"
+  },
+  "ultram": {
+   "title": "Ultram (tramadol) US label: CI with MAOIs (14 days); serotonin syndrome with serotonergic drugs",
+   "url": "https://www.drugs.com/pro/ultram.html",
+   "read": "4, 5"
+  },
+  "imitrex_nasal": {
+   "title": "Imitrex nasal US label: CI with MAO-A inhibitors (2 weeks); serotonin syndrome",
+   "url": "https://www.drugs.com/pro/imitrex-nasal-spray.html",
+   "read": "4, 5.7"
+  },
+  "lisinopril": {
+   "title": "Lisinopril US label: NSAIDs raise renal impairment risk; hyperkalaemia with K-sparing/K supplements; dual RAS",
+   "url": "https://www.drugs.com/pro/lisinopril.html",
+   "read": "5, 7"
+  },
+  "lapi": {
+   "title": "Lapi F et al. BMJ 2013;346:e8525. Triple therapy NSAID+diuretic+ACE-I/ARB: AKI RR 1.31 (1.82 first 30 days); double therapy not associated",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/23299844/",
+   "read": "abstract"
+  },
+  "beers": {
+   "title": "AGS 2023 Beers Criteria: avoid opioid+benzodiazepine, opioid+gabapentinoid, >1 anticholinergic, >=3 CNS-active drugs, 2+ RAS inhibitors or RAS+K-sparing in CKD 3a+",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12478568/",
+   "read": "Table 5"
+  },
+  "cmeds": {
+   "title": "CredibleMeds: definitions of Known, Possible, Conditional risk of TdP",
+   "url": "https://crediblemeds.org/blog/clarification-crediblemedsr-tdp-risk-categories",
+   "read": "category definitions"
+  },
+  "ema_domp": {
+   "title": "EMA domperidone Art. 31 Annex III: CI with QT-prolonging drugs and potent CYP3A4 inhibitors; caution with hypokalaemia-inducing drugs",
+   "url": "https://www.ema.europa.eu/en/documents/referral/domperidone-article-31-referral-annex-iii_en.pdf",
+   "read": "4.3, 4.5"
+  },
+  "fda_cyp": {
+   "title": "FDA table of substrates, inhibitors and inducers (index inhibitors: strong clarithromycin, itraconazole; moderate erythromycin, fluconazole, verapamil)",
+   "url": "https://www.fda.gov/drugs/drug-interactions-labeling/drug-development-and-drug-interactions-table-substrates-inhibitors-and-inducers",
+   "read": "index table"
+  },
+  "norvir": {
+   "title": "Norvir US label: Cushing's syndrome and adrenal suppression with fluticasone or budesonide",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2849298e-de6e-47bb-8194-56e075b33fc3",
+   "read": "Interactions, postmarketing"
+  },
+  "pulmicort": {
+   "title": "Pulmicort Flexhaler US label 5.7: caution with ketoconazole and other strong CYP3A4 inhibitors",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ae1105cd-69fc-4c15-937f-c535304341c2",
+   "read": "5.7"
+  },
+  "serevent": {
+   "title": "Serevent Diskus US label: strong CYP3A4 inhibitors not recommended",
+   "url": "https://www.drugs.com/pro/serevent-diskus.html",
+   "read": "7.1"
+  },
+  "ddavp_nasal": {
+   "title": "DDAVP Nasal Spray US label: hyponatraemia; more monitoring with TCAs, SSRIs, chlorpromazine, opiates, NSAIDs, lamotrigine, carbamazepine",
+   "url": "https://www.drugs.com/pro/ddavp-nasal-spray.html",
+   "read": "4, 5, 7"
+  },
+  "hylek": {
+   "title": "Hylek EM et al. JAMA 1998: acetaminophen >=9,100 mg/week, INR>6 OR 10",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/9496982/",
+   "read": "abstract"
+  },
+  "ranexa": {
+   "title": "Ranexa US label: limit simvastatin 20 mg; moderate CYP3A inhibitors cap ranolazine 500 mg bd",
+   "url": "https://www.drugs.com/pro/ranexa.html",
+   "read": "2, 7"
+  },
+  "brilinta": {
+   "title": "Ticagrelor monograph: avoid potent CYP3A inhibitors; aspirin >100 mg/day reduces efficacy",
+   "url": "https://www.drugs.com/monograph/ticagrelor.html",
+   "read": "Interactions"
+  },
+  "timoptic": {
+   "title": "Timolol ophthalmic US label: CYP2D6 inhibitors potentiate systemic beta-blockade; calcium antagonists; two topical beta-blockers not recommended",
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9c14ca2d-80f3-48ef-b99a-beafaa728a24",
+   "read": "Precautions"
+  }
+ },
+ "rules": [
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-QT-01",
+   "title": "Two QT-prolonging drugs",
+   "direction": "symmetric",
+   "class_a": {
+    "label": "QT drug, CredibleMeds Known Risk (seed list)",
+    "ingredients": [
+     "amiodarone",
+     "sotalol",
+     "dronedarone",
+     "dofetilide",
+     "quinidine",
+     "disopyramide",
+     "procainamide",
+     "flecainide",
+     "ibutilide",
+     "haloperidol",
+     "chlorpromazine",
+     "thioridazine",
+     "pimozide",
+     "droperidol",
+     "levomethadyl",
+     "sulpiride",
+     "citalopram",
+     "escitalopram",
+     "azithromycin",
+     "clarithromycin",
+     "erythromycin",
+     "levofloxacin",
+     "moxifloxacin",
+     "ciprofloxacin",
+     "fluconazole",
+     "pentamidine",
+     "ondansetron",
+     "domperidone",
+     "methadone",
+     "hydroxychloroquine",
+     "chloroquine",
+     "halofantrine",
+     "cisapride",
+     "donepezil",
+     "cilostazol",
+     "anagrelide",
+     "arsenic trioxide",
+     "propofol",
+     "sevoflurane",
+     "terfenadine",
+     "astemizole"
+    ]
+   },
+   "class_b": {
+    "label": "QT drug, Known Risk or Possible/Conditional Risk (seed list)",
+    "ingredients": [
+     "amiodarone",
+     "sotalol",
+     "dronedarone",
+     "dofetilide",
+     "quinidine",
+     "disopyramide",
+     "procainamide",
+     "flecainide",
+     "ibutilide",
+     "haloperidol",
+     "chlorpromazine",
+     "thioridazine",
+     "pimozide",
+     "droperidol",
+     "levomethadyl",
+     "sulpiride",
+     "citalopram",
+     "escitalopram",
+     "azithromycin",
+     "clarithromycin",
+     "erythromycin",
+     "levofloxacin",
+     "moxifloxacin",
+     "ciprofloxacin",
+     "fluconazole",
+     "pentamidine",
+     "ondansetron",
+     "domperidone",
+     "methadone",
+     "hydroxychloroquine",
+     "chloroquine",
+     "halofantrine",
+     "cisapride",
+     "donepezil",
+     "cilostazol",
+     "anagrelide",
+     "arsenic trioxide",
+     "propofol",
+     "sevoflurane",
+     "terfenadine",
+     "astemizole",
+     "ofloxacin",
+     "granisetron",
+     "quetiapine",
+     "risperidone",
+     "olanzapine",
+     "aripiprazole",
+     "clozapine",
+     "venlafaxine",
+     "mirtazapine",
+     "trazodone",
+     "amitriptyline",
+     "nortriptyline",
+     "imipramine",
+     "clomipramine",
+     "tacrolimus",
+     "lithium",
+     "famotidine",
+     "solifenacin",
+     "mirabegron",
+     "tamoxifen",
+     "lapatinib",
+     "nilotinib",
+     "vandetanib",
+     "tizanidine",
+     "hydroxyzine",
+     "promethazine",
+     "loperamide (high dose)",
+     "metronidazole",
+     "itraconazole",
+     "voriconazole",
+     "posaconazole",
+     "efavirenz",
+     "lumefantrine",
+     "primaquine",
+     "ranolazine",
+     "ivabradine"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "KR+KR",
+     "when": "both drugs Known Risk",
+     "grade": "major"
+    },
+    {
+     "tier": "KR+PR",
+     "when": "one Known Risk, one Possible/Conditional",
+     "grade": "moderate"
+    },
+    {
+     "tier": "PR+PR",
+     "when": "both Possible/Conditional",
+     "grade": "minor"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": "ondansetron single oral dose <=8 mg: treat as Possible, not Known (Veda judgement, unsourced)",
+   "reason": "Additive QT prolongation; torsades risk rises with each Known Risk drug.",
+   "action": "Avoid if possible. If needed: baseline ECG, correct K and Mg.",
+   "citations": [
+    {
+     "key": "cmeds",
+     "title": "CredibleMeds: definitions of Known, Possible, Conditional risk of TdP",
+     "url": "https://crediblemeds.org/blog/clarification-crediblemedsr-tdp-risk-categories",
+     "read": "category definitions"
+    },
+    {
+     "key": "ema_domp",
+     "title": "EMA domperidone Art. 31 Annex III: CI with QT-prolonging drugs and potent CYP3A4 inhibitors; caution with hypokalaemia-inducing drugs",
+     "url": "https://www.ema.europa.eu/en/documents/referral/domperidone-article-31-referral-annex-iii_en.pdf",
+     "read": "4.3, 4.5"
+    }
+   ],
+   "confidence": "medium",
+   "exclusions": [
+    "domperidone pairs: use CR-QT-02",
+    "same-ingredient duplicates",
+    "topical/ophthalmic/otic forms (e.g. azithromycin eye drops, ciprofloxacin ear drops)"
+   ],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-QT-02",
+   "title": "Domperidone + QT-prolonging drug or potent CYP3A4 inhibitor",
+   "direction": "a_affects_b (precipitant = QT drug or CYP3A4 inhibitor; object = domperidone)",
+   "class_a": {
+    "label": "precipitant",
+    "ingredients": [
+     "amiodarone",
+     "sotalol",
+     "dronedarone",
+     "dofetilide",
+     "quinidine",
+     "disopyramide",
+     "procainamide",
+     "flecainide",
+     "ibutilide",
+     "haloperidol",
+     "chlorpromazine",
+     "thioridazine",
+     "pimozide",
+     "droperidol",
+     "levomethadyl",
+     "sulpiride",
+     "citalopram",
+     "escitalopram",
+     "azithromycin",
+     "clarithromycin",
+     "erythromycin",
+     "levofloxacin",
+     "moxifloxacin",
+     "ciprofloxacin",
+     "fluconazole",
+     "pentamidine",
+     "ondansetron",
+     "methadone",
+     "hydroxychloroquine",
+     "chloroquine",
+     "halofantrine",
+     "cisapride",
+     "donepezil",
+     "cilostazol",
+     "anagrelide",
+     "arsenic trioxide",
+     "propofol",
+     "sevoflurane",
+     "terfenadine",
+     "astemizole",
+     "protease inhibitors",
+     "itraconazole",
+     "ketoconazole",
+     "posaconazole",
+     "voriconazole",
+     "telithromycin",
+     "diltiazem",
+     "verapamil",
+     "roxithromycin"
+    ]
+   },
+   "class_b": {
+    "label": "object",
+    "ingredients": [
+     "domperidone"
+    ],
+    "atc": [
+     "A03FA03"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "label_CI",
+     "when": "precipitant named in EMA list (class IA/III antiarrhythmics, haloperidol, pimozide, citalopram, escitalopram, erythromycin, levofloxacin, moxifloxacin, lumefantrine, methadone) or potent CYP3A4 inhibitor (protease inhibitors, systemic azoles, erythromycin, clarithromycin, telithromycin)",
+     "grade": "contraindicated"
+    },
+    {
+     "tier": "moderate_inhibitor",
+     "when": "diltiazem, verapamil (label: not recommended)",
+     "grade": "major"
+    },
+    {
+     "tier": "caution",
+     "when": "azithromycin, roxithromycin, hypokalaemia-inducing drugs (label: caution)",
+     "grade": "moderate"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": "single fluconazole 150 mg dose: a signed context rule may lower to major (see veda_review.md)",
+   "reason": "Domperidone QT prolongation and sudden cardiac death; label contraindication.",
+   "action": "Do not combine. Use a non-QT antiemetic or prokinetic.",
+   "citations": [
+    {
+     "key": "ema_domp",
+     "title": "EMA domperidone Art. 31 Annex III: CI with QT-prolonging drugs and potent CYP3A4 inhibitors; caution with hypokalaemia-inducing drugs",
+     "url": "https://www.ema.europa.eu/en/documents/referral/domperidone-article-31-referral-annex-iii_en.pdf",
+     "read": "4.3, 4.5"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [
+    "topical forms of the precipitant"
+   ],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-SER-01",
+   "title": "MAOI, linezolid or IV methylene blue + serotonergic drug",
+   "direction": "symmetric",
+   "class_a": {
+    "label": "MAO inhibitor",
+    "atc": [
+     "N06AF",
+     "N06AG",
+     "N04BD"
+    ],
+    "ingredients": [
+     "phenelzine",
+     "tranylcypromine",
+     "isocarboxazid",
+     "moclobemide",
+     "linezolid",
+     "methylene blue (IV)",
+     "selegiline (transdermal or >10 mg/day oral)",
+     "rasagiline",
+     "safinamide",
+     "procarbazine"
+    ]
+   },
+   "class_b": {
+    "label": "serotonergic drug",
+    "ingredients": [
+     "fluoxetine",
+     "sertraline",
+     "paroxetine",
+     "citalopram",
+     "escitalopram",
+     "fluvoxamine",
+     "venlafaxine",
+     "desvenlafaxine",
+     "duloxetine",
+     "milnacipran",
+     "clomipramine",
+     "imipramine",
+     "amitriptyline",
+     "nortriptyline",
+     "vortioxetine",
+     "vilazodone",
+     "tramadol",
+     "tapentadol",
+     "pethidine",
+     "methadone",
+     "fentanyl",
+     "dextromethorphan",
+     "sumatriptan",
+     "rizatriptan",
+     "zolmitriptan",
+     "naratriptan",
+     "buspirone",
+     "lithium",
+     "st john's wort",
+     "cyclobenzaprine",
+     "trazodone"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "nonselective_MAOI_linezolid_MB",
+     "when": "phenelzine, tranylcypromine, isocarboxazid, moclobemide, linezolid, IV methylene blue, transdermal selegiline",
+     "grade": "contraindicated"
+    },
+    {
+     "tier": "MAOB_opioid_label",
+     "when": "rasagiline/selegiline/safinamide + pethidine, tramadol, methadone, dextromethorphan, St John's wort, cyclobenzaprine",
+     "grade": "contraindicated"
+    },
+    {
+     "tier": "MAOB_antidepressant",
+     "when": "oral MAO-B inhibitor + SSRI/SNRI/TCA",
+     "grade": "major"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": "MAOI exposure lasts 14 days after stop (offset window); fluoxetine needs 5 weeks before an MAOI",
+   "reason": "Serotonin syndrome and hypertensive crisis; deaths reported.",
+   "action": "Do not combine; observe washout.",
+   "citations": [
+    {
+     "key": "nardil",
+     "title": "Nardil (phenelzine) US label: serious reactions with serotonergic drugs",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=513a41d0-37d4-4355-8a6d-a2c643bce6fa",
+     "read": "Contraindications/Warnings"
+    },
+    {
+     "key": "zyvox_uk",
+     "title": "Zyvox UK SmPC 4.3: no linezolid with SSRIs, TCAs, triptans, pethidine, buspirone, sympathomimetics unless closely observed",
+     "url": "https://www.medicines.org.uk/emc/product/1688/smpc",
+     "read": "4.3"
+    },
+    {
+     "key": "provayblue",
+     "title": "ProvayBlue (methylene blue) boxed warning: serotonin syndrome with serotonergic drugs and opioids",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4f6848e5-35ed-4046-b13c-3032b5ba3232",
+     "read": "Boxed warning"
+    },
+    {
+     "key": "emsam",
+     "title": "Emsam (selegiline transdermal) US label: CI with SSRIs, SNRIs, TCAs and others",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b891bd9f-fdb8-4862-89c5-ecdd700398a3",
+     "read": "4"
+    },
+    {
+     "key": "azilect",
+     "title": "Azilect (rasagiline) US label: CI with meperidine, tramadol, methadone, dextromethorphan, St John's wort, cyclobenzaprine, other MAOIs; serotonin syndrome with antidepressants",
+     "url": "https://www.drugs.com/pro/azilect.html",
+     "read": "4, 5.2"
+    },
+    {
+     "key": "ultram",
+     "title": "Ultram (tramadol) US label: CI with MAOIs (14 days); serotonin syndrome with serotonergic drugs",
+     "url": "https://www.drugs.com/pro/ultram.html",
+     "read": "4, 5"
+    },
+    {
+     "key": "imitrex_nasal",
+     "title": "Imitrex nasal US label: CI with MAO-A inhibitors (2 weeks); serotonin syndrome",
+     "url": "https://www.drugs.com/pro/imitrex-nasal-spray.html",
+     "read": "4, 5.7"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [
+    "linezolid: UK SmPC allows use with close observation; a signed context rule may lower to major with documented monitoring"
+   ],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-SER-02",
+   "title": "SSRI/SNRI/clomipramine + serotonergic opioid",
+   "direction": "symmetric",
+   "class_a": {
+    "label": "SSRI/SNRI/clomipramine",
+    "atc": [
+     "N06AB"
+    ],
+    "ingredients": [
+     "fluoxetine",
+     "sertraline",
+     "paroxetine",
+     "citalopram",
+     "escitalopram",
+     "fluvoxamine",
+     "venlafaxine",
+     "desvenlafaxine",
+     "duloxetine",
+     "milnacipran",
+     "vortioxetine",
+     "vilazodone",
+     "clomipramine"
+    ]
+   },
+   "class_b": {
+    "label": "serotonergic opioid",
+    "ingredients": [
+     "tramadol",
+     "tapentadol",
+     "pethidine",
+     "methadone",
+     "dextromethorphan"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "all",
+     "when": "any",
+     "grade": "major"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": null,
+   "reason": "Serotonin syndrome; tramadol also lowers seizure threshold.",
+   "action": "Prefer a non-serotonergic analgesic; if used, low dose and counsel.",
+   "citations": [
+    {
+     "key": "ultram",
+     "title": "Ultram (tramadol) US label: CI with MAOIs (14 days); serotonin syndrome with serotonergic drugs",
+     "url": "https://www.drugs.com/pro/ultram.html",
+     "read": "4, 5"
+    }
+   ],
+   "confidence": "medium",
+   "exclusions": [],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-SER-03",
+   "title": "Other two-serotonergic combinations",
+   "direction": "symmetric",
+   "class_a": {
+    "label": "serotonergic",
+    "ingredients": [
+     "fluoxetine",
+     "sertraline",
+     "paroxetine",
+     "citalopram",
+     "escitalopram",
+     "fluvoxamine",
+     "venlafaxine",
+     "desvenlafaxine",
+     "duloxetine",
+     "milnacipran",
+     "clomipramine",
+     "imipramine",
+     "amitriptyline",
+     "nortriptyline",
+     "vortioxetine",
+     "vilazodone",
+     "tramadol",
+     "tapentadol",
+     "pethidine",
+     "methadone",
+     "fentanyl",
+     "dextromethorphan",
+     "sumatriptan",
+     "rizatriptan",
+     "zolmitriptan",
+     "naratriptan",
+     "buspirone",
+     "lithium",
+     "st john's wort",
+     "cyclobenzaprine",
+     "trazodone"
+    ]
+   },
+   "class_b": {
+    "label": "serotonergic",
+    "ingredients": [
+     "fluoxetine",
+     "sertraline",
+     "paroxetine",
+     "citalopram",
+     "escitalopram",
+     "fluvoxamine",
+     "venlafaxine",
+     "desvenlafaxine",
+     "duloxetine",
+     "milnacipran",
+     "clomipramine",
+     "imipramine",
+     "amitriptyline",
+     "nortriptyline",
+     "vortioxetine",
+     "vilazodone",
+     "tramadol",
+     "tapentadol",
+     "pethidine",
+     "methadone",
+     "fentanyl",
+     "dextromethorphan",
+     "sumatriptan",
+     "rizatriptan",
+     "zolmitriptan",
+     "naratriptan",
+     "buspirone",
+     "lithium",
+     "st john's wort",
+     "cyclobenzaprine",
+     "trazodone",
+     "mirtazapine",
+     "ondansetron",
+     "granisetron",
+     "metoclopramide"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "all",
+     "when": "pairs not covered by CR-SER-01/02",
+     "grade": "moderate"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": null,
+   "reason": "Low absolute risk of serotonin syndrome; counsel on symptoms.",
+   "action": "Counsel; review if symptoms.",
+   "citations": [
+    {
+     "key": "ultram",
+     "title": "Ultram (tramadol) US label: CI with MAOIs (14 days); serotonin syndrome with serotonergic drugs",
+     "url": "https://www.drugs.com/pro/ultram.html",
+     "read": "4, 5"
+    },
+    {
+     "key": "imitrex_nasal",
+     "title": "Imitrex nasal US label: CI with MAO-A inhibitors (2 weeks); serotonin syndrome",
+     "url": "https://www.drugs.com/pro/imitrex-nasal-spray.html",
+     "read": "4, 5.7"
+    }
+   ],
+   "confidence": "low",
+   "exclusions": [
+    "same-class duplicate (two SSRIs): duplicate alert type, not interaction"
+   ],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-NSAID-01",
+   "title": "Ketorolac + any NSAID or aspirin; probenecid; pentoxifylline",
+   "direction": "symmetric",
+   "class_a": {
+    "label": "ketorolac",
+    "ingredients": [
+     "ketorolac"
+    ],
+    "atc": [
+     "M01AB15"
+    ]
+   },
+   "class_b": {
+    "label": "NSAID or aspirin at any dose; probenecid; pentoxifylline",
+    "ingredients": [
+     "ibuprofen",
+     "diclofenac",
+     "aceclofenac",
+     "naproxen",
+     "ketoprofen",
+     "dexketoprofen",
+     "flurbiprofen",
+     "indomethacin",
+     "mefenamic acid",
+     "piroxicam",
+     "meloxicam",
+     "lornoxicam",
+     "tenoxicam",
+     "nimesulide",
+     "etoricoxib",
+     "celecoxib",
+     "etodolac",
+     "nabumetone",
+     "aspirin (any dose)",
+     "probenecid",
+     "pentoxifylline"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "all",
+     "when": "systemic ketorolac",
+     "grade": "contraindicated"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": "aspirin at any dose (label: 'currently receiving aspirin or NSAIDs')",
+   "reason": "Cumulative risk of serious GI bleeding and renal injury; label contraindication.",
+   "action": "Do not combine.",
+   "citations": [
+    {
+     "key": "ketorolac",
+     "title": "Ketorolac tablets US label: CI with aspirin or NSAIDs, probenecid, pentoxifylline",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=eda4b884-527c-42d3-971b-4d1678e5adbf",
+     "read": "Boxed, Contraindications"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [
+    "ketorolac eye drops (local; suppress)"
+   ],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-NSAID-02",
+   "title": "Two systemic NSAIDs (non-ketorolac), including analgesic-dose aspirin",
+   "direction": "symmetric",
+   "class_a": {
+    "atc": [
+     "M01AA",
+     "M01AB",
+     "M01AC",
+     "M01AE",
+     "M01AG",
+     "M01AH",
+     "M01AX01"
+    ],
+    "ingredients": [
+     "ibuprofen",
+     "diclofenac",
+     "aceclofenac",
+     "naproxen",
+     "ketoprofen",
+     "dexketoprofen",
+     "flurbiprofen",
+     "indomethacin",
+     "ketorolac",
+     "mefenamic acid",
+     "piroxicam",
+     "meloxicam",
+     "lornoxicam",
+     "tenoxicam",
+     "nimesulide",
+     "etoricoxib",
+     "celecoxib",
+     "etodolac",
+     "nabumetone",
+     "aspirin (>150 mg/day only)"
+    ],
+    "route": "systemic (oral, IM, IV, rectal)"
+   },
+   "class_b": {
+    "atc": [
+     "M01AA",
+     "M01AB",
+     "M01AC",
+     "M01AE",
+     "M01AG",
+     "M01AH",
+     "M01AX01"
+    ],
+    "ingredients": [
+     "ibuprofen",
+     "diclofenac",
+     "aceclofenac",
+     "naproxen",
+     "ketoprofen",
+     "dexketoprofen",
+     "flurbiprofen",
+     "indomethacin",
+     "ketorolac",
+     "mefenamic acid",
+     "piroxicam",
+     "meloxicam",
+     "lornoxicam",
+     "tenoxicam",
+     "nimesulide",
+     "etoricoxib",
+     "celecoxib",
+     "etodolac",
+     "nabumetone",
+     "aspirin (>150 mg/day only)"
+    ],
+    "route": "systemic (oral, IM, IV, rectal)"
+   },
+   "tiers": [
+    {
+     "tier": "two_NSAIDs",
+     "when": "two systemic NSAIDs, or NSAID + aspirin >150 mg/day",
+     "grade": "major"
+    },
+    {
+     "tier": "NSAID_plus_low_aspirin",
+     "when": "NSAID + aspirin <=150 mg/day (antiplatelet)",
+     "grade": "moderate"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions",
+    "note": "topical NSAID + oral NSAID: not this rule (label: topical diclofenac ~17x lower exposure)"
+   },
+   "dose": "aspirin <=150 mg/day is antiplatelet, not NSAID; sum all aspirin lines",
+   "reason": "Additive GI bleeding and renal toxicity with no added analgesia; ibuprofen can block the antiplatelet effect of low-dose aspirin.",
+   "action": "Use one NSAID. With low-dose aspirin, prefer a non-interfering analgesic and add gastroprotection.",
+   "citations": [
+    {
+     "key": "ibuprofen",
+     "title": "Ibuprofen tablets US label: aspirin co-use not generally recommended; interferes with antiplatelet effect of low-dose aspirin",
+     "url": "https://www.drugs.com/pro/ibuprofen.html",
+     "read": "7"
+    },
+    {
+     "key": "celebrex",
+     "title": "Celebrex US label: monitor for GI bleeding with low-dose aspirin",
+     "url": "https://www.drugs.com/pro/celebrex.html",
+     "read": "5.2"
+    }
+   ],
+   "confidence": "medium",
+   "exclusions": [
+    "same ingredient: duplicate alert",
+    "paracetamol is not an NSAID"
+   ],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-BLEED-01",
+   "title": "Systemic NSAID + anticoagulant",
+   "direction": "symmetric",
+   "class_a": {
+    "atc": [
+     "M01AA",
+     "M01AB",
+     "M01AC",
+     "M01AE",
+     "M01AG",
+     "M01AH",
+     "M01AX01"
+    ],
+    "ingredients": [
+     "ibuprofen",
+     "diclofenac",
+     "aceclofenac",
+     "naproxen",
+     "ketoprofen",
+     "dexketoprofen",
+     "flurbiprofen",
+     "indomethacin",
+     "ketorolac",
+     "mefenamic acid",
+     "piroxicam",
+     "meloxicam",
+     "lornoxicam",
+     "tenoxicam",
+     "nimesulide",
+     "etoricoxib",
+     "celecoxib",
+     "etodolac",
+     "nabumetone",
+     "aspirin (>150 mg/day only)"
+    ],
+    "route": "systemic (oral, IM, IV, rectal)"
+   },
+   "class_b": {
+    "atc": [
+     "B01AA",
+     "B01AB",
+     "B01AE",
+     "B01AF"
+    ],
+    "ingredients": [
+     "warfarin",
+     "acenocoumarol",
+     "phenprocoumon",
+     "heparin",
+     "enoxaparin",
+     "dalteparin",
+     "fondaparinux",
+     "dabigatran",
+     "rivaroxaban",
+     "apixaban",
+     "edoxaban"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "all",
+     "when": "any",
+     "grade": "major"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": "aspirin <=150 mg/day falls under CR-BLEED-02",
+   "reason": "Major bleeding risk rises: NSAID GI injury plus anticoagulation.",
+   "action": "Avoid; use paracetamol; if unavoidable, shortest course plus PPI.",
+   "citations": [
+    {
+     "key": "xarelto",
+     "title": "Xarelto US label: avoid combined P-gp and strong CYP3A inducers; NSAIDs, antiplatelets, SSRIs/SNRIs raise bleeding",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d0e105f6-28f3-45ee-83bd-7d458835242b",
+     "read": "5, 7"
+    },
+    {
+     "key": "eliquis",
+     "title": "Eliquis US label: avoid combined P-gp and strong CYP3A4 inducers; aspirin, antiplatelets, SSRIs, SNRIs, NSAIDs raise bleeding",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7be1f4c1-bb2f-4ded-ae9a-515d2a22f93e",
+     "read": "2.6, 7"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [
+    "topical NSAID small area (see local_exceptions; large area is a low-confidence alert)"
+   ],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-BLEED-02",
+   "title": "Antiplatelet + anticoagulant",
+   "direction": "symmetric",
+   "class_a": {
+    "atc": [
+     "B01AC"
+    ],
+    "ingredients": [
+     "aspirin (<=150 mg/day)",
+     "clopidogrel",
+     "prasugrel",
+     "ticagrelor",
+     "cilostazol",
+     "dipyridamole",
+     "ticlopidine"
+    ]
+   },
+   "class_b": {
+    "atc": [
+     "B01AA",
+     "B01AB",
+     "B01AE",
+     "B01AF"
+    ],
+    "ingredients": [
+     "warfarin",
+     "acenocoumarol",
+     "phenprocoumon",
+     "heparin",
+     "enoxaparin",
+     "dalteparin",
+     "fondaparinux",
+     "dabigatran",
+     "rivaroxaban",
+     "apixaban",
+     "edoxaban"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "all",
+     "when": "any",
+     "grade": "major"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": "intended regimens (e.g. rivaroxaban 2.5 mg bd + aspirin <=100 mg) need a signed context rule to lower to moderate",
+   "reason": "Additive bleeding; combination is sometimes intended but must be deliberate and time-limited.",
+   "action": "Confirm indication and planned duration; add PPI.",
+   "citations": [
+    {
+     "key": "xarelto",
+     "title": "Xarelto US label: avoid combined P-gp and strong CYP3A inducers; NSAIDs, antiplatelets, SSRIs/SNRIs raise bleeding",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d0e105f6-28f3-45ee-83bd-7d458835242b",
+     "read": "5, 7"
+    },
+    {
+     "key": "eliquis",
+     "title": "Eliquis US label: avoid combined P-gp and strong CYP3A4 inducers; aspirin, antiplatelets, SSRIs, SNRIs, NSAIDs raise bleeding",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7be1f4c1-bb2f-4ded-ae9a-515d2a22f93e",
+     "read": "2.6, 7"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [
+    "heparin line flushes"
+   ],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-BLEED-03",
+   "title": "SSRI/SNRI + anticoagulant or antiplatelet",
+   "direction": "symmetric",
+   "class_a": {
+    "label": "SSRI/SNRI",
+    "ingredients": [
+     "fluoxetine",
+     "sertraline",
+     "paroxetine",
+     "citalopram",
+     "escitalopram",
+     "fluvoxamine",
+     "venlafaxine",
+     "desvenlafaxine",
+     "duloxetine",
+     "milnacipran",
+     "vortioxetine",
+     "vilazodone",
+     "clomipramine"
+    ]
+   },
+   "class_b": {
+    "label": "anticoagulant or antiplatelet",
+    "ingredients": [
+     "warfarin",
+     "acenocoumarol",
+     "phenprocoumon",
+     "heparin",
+     "enoxaparin",
+     "dalteparin",
+     "fondaparinux",
+     "dabigatran",
+     "rivaroxaban",
+     "apixaban",
+     "edoxaban",
+     "aspirin (<=150 mg/day)",
+     "clopidogrel",
+     "prasugrel",
+     "ticagrelor",
+     "cilostazol",
+     "dipyridamole",
+     "ticlopidine"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "anticoagulant",
+     "when": "SSRI/SNRI + anticoagulant",
+     "grade": "moderate"
+    },
+    {
+     "tier": "antiplatelet",
+     "when": "SSRI/SNRI + antiplatelet",
+     "grade": "minor"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "reason": "Serotonin reuptake inhibition impairs platelet function; DOAC labels list SSRIs/SNRIs as bleeding-risk co-medication.",
+   "action": "Monitor for bleeding; consider PPI.",
+   "citations": [
+    {
+     "key": "eliquis",
+     "title": "Eliquis US label: avoid combined P-gp and strong CYP3A4 inducers; aspirin, antiplatelets, SSRIs, SNRIs, NSAIDs raise bleeding",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7be1f4c1-bb2f-4ded-ae9a-515d2a22f93e",
+     "read": "2.6, 7"
+    },
+    {
+     "key": "xarelto",
+     "title": "Xarelto US label: avoid combined P-gp and strong CYP3A inducers; NSAIDs, antiplatelets, SSRIs/SNRIs raise bleeding",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d0e105f6-28f3-45ee-83bd-7d458835242b",
+     "read": "5, 7"
+    }
+   ],
+   "confidence": "medium",
+   "exclusions": [],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-RENAL-01",
+   "title": "Systemic NSAID + ACE-I/ARB/ARNI (double)",
+   "direction": "symmetric",
+   "class_a": {
+    "atc": [
+     "M01AA",
+     "M01AB",
+     "M01AC",
+     "M01AE",
+     "M01AG",
+     "M01AH",
+     "M01AX01"
+    ],
+    "ingredients": [
+     "ibuprofen",
+     "diclofenac",
+     "aceclofenac",
+     "naproxen",
+     "ketoprofen",
+     "dexketoprofen",
+     "flurbiprofen",
+     "indomethacin",
+     "ketorolac",
+     "mefenamic acid",
+     "piroxicam",
+     "meloxicam",
+     "lornoxicam",
+     "tenoxicam",
+     "nimesulide",
+     "etoricoxib",
+     "celecoxib",
+     "etodolac",
+     "nabumetone",
+     "aspirin (>150 mg/day only)"
+    ],
+    "route": "systemic (oral, IM, IV, rectal)"
+   },
+   "class_b": {
+    "atc": [
+     "C09A",
+     "C09B",
+     "C09C",
+     "C09D",
+     "C09XA"
+    ],
+    "ingredients": [
+     "enalapril",
+     "ramipril",
+     "lisinopril",
+     "perindopril",
+     "captopril",
+     "telmisartan",
+     "losartan",
+     "olmesartan",
+     "valsartan",
+     "irbesartan",
+     "candesartan",
+     "azilsartan",
+     "sacubitril/valsartan",
+     "aliskiren"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "double",
+     "when": "no diuretic on the prescription",
+     "grade": "moderate"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": "aspirin <=150 mg/day excluded",
+   "reason": "NSAIDs reduce renal perfusion and blunt BP control; AKI excess is clear only when a diuretic is added.",
+   "action": "Short course; check creatinine and BP in high-risk patients.",
+   "citations": [
+    {
+     "key": "lisinopril",
+     "title": "Lisinopril US label: NSAIDs raise renal impairment risk; hyperkalaemia with K-sparing/K supplements; dual RAS",
+     "url": "https://www.drugs.com/pro/lisinopril.html",
+     "read": "5, 7"
+    },
+    {
+     "key": "lapi",
+     "title": "Lapi F et al. BMJ 2013;346:e8525. Triple therapy NSAID+diuretic+ACE-I/ARB: AKI RR 1.31 (1.82 first 30 days); double therapy not associated",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/23299844/",
+     "read": "abstract"
+    }
+   ],
+   "confidence": "medium",
+   "exclusions": [
+    "aspirin <=150 mg/day",
+    "topical NSAID"
+   ],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-RENAL-02",
+   "title": "Triple whammy: systemic NSAID + ACE-I/ARB/ARNI + diuretic",
+   "direction": "three-drug",
+   "class_a": {
+    "atc": [
+     "M01AA",
+     "M01AB",
+     "M01AC",
+     "M01AE",
+     "M01AG",
+     "M01AH",
+     "M01AX01"
+    ],
+    "ingredients": [
+     "ibuprofen",
+     "diclofenac",
+     "aceclofenac",
+     "naproxen",
+     "ketoprofen",
+     "dexketoprofen",
+     "flurbiprofen",
+     "indomethacin",
+     "ketorolac",
+     "mefenamic acid",
+     "piroxicam",
+     "meloxicam",
+     "lornoxicam",
+     "tenoxicam",
+     "nimesulide",
+     "etoricoxib",
+     "celecoxib",
+     "etodolac",
+     "nabumetone",
+     "aspirin (>150 mg/day only)"
+    ],
+    "route": "systemic (oral, IM, IV, rectal)"
+   },
+   "class_b": {
+    "atc": [
+     "C09A",
+     "C09B",
+     "C09C",
+     "C09D",
+     "C09XA"
+    ],
+    "ingredients": [
+     "enalapril",
+     "ramipril",
+     "lisinopril",
+     "perindopril",
+     "captopril",
+     "telmisartan",
+     "losartan",
+     "olmesartan",
+     "valsartan",
+     "irbesartan",
+     "candesartan",
+     "azilsartan",
+     "sacubitril/valsartan",
+     "aliskiren"
+    ]
+   },
+   "class_c": {
+    "label": "diuretic (thiazide, loop or K-sparing)",
+    "atc": [
+     "C03"
+    ],
+    "ingredients": [
+     "hydrochlorothiazide",
+     "chlorthalidone",
+     "indapamide",
+     "metolazone",
+     "furosemide",
+     "torsemide",
+     "bumetanide",
+     "spironolactone",
+     "eplerenone",
+     "finerenone",
+     "amiloride",
+     "triamterene"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "triple",
+     "when": "all three present",
+     "grade": "major"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": "aspirin <=150 mg/day excluded; highest risk in the first 30 days",
+   "reason": "AKI rate ratio 1.31 overall and 1.82 in the first 30 days of triple therapy.",
+   "action": "Avoid the NSAID; if needed, check creatinine within 1 week.",
+   "citations": [
+    {
+     "key": "lapi",
+     "title": "Lapi F et al. BMJ 2013;346:e8525. Triple therapy NSAID+diuretic+ACE-I/ARB: AKI RR 1.31 (1.82 first 30 days); double therapy not associated",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/23299844/",
+     "read": "abstract"
+    }
+   ],
+   "confidence": "medium",
+   "exclusions": [
+    "aspirin <=150 mg/day"
+   ],
+   "notes": "Needs a three-line evaluator; the pairwise engine cannot express it. Proposed to fire even when the NSAID+RAAS pair has a row.",
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-CNS-01",
+   "title": "Opioid + benzodiazepine or Z-drug",
+   "direction": "symmetric",
+   "class_a": {
+    "atc": [
+     "N02A",
+     "N07BC02",
+     "R05DA"
+    ],
+    "ingredients": [
+     "morphine",
+     "oxycodone",
+     "hydrocodone",
+     "fentanyl",
+     "buprenorphine",
+     "methadone",
+     "tramadol",
+     "tapentadol",
+     "codeine",
+     "dihydrocodeine",
+     "pethidine",
+     "hydromorphone",
+     "pentazocine",
+     "butorphanol",
+     "nalbuphine"
+    ]
+   },
+   "class_b": {
+    "label": "benzodiazepine or Z-drug",
+    "atc": [
+     "N05BA",
+     "N05CD",
+     "N03AE01",
+     "N05CF"
+    ],
+    "ingredients": [
+     "alprazolam",
+     "clonazepam",
+     "diazepam",
+     "lorazepam",
+     "chlordiazepoxide",
+     "clobazam",
+     "midazolam",
+     "nitrazepam",
+     "etizolam",
+     "oxazepam",
+     "temazepam",
+     "zolpidem",
+     "zopiclone",
+     "eszopiclone"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "all",
+     "when": "any",
+     "grade": "major"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions",
+    "note": "transdermal fentanyl/buprenorphine and nasal opioids count as systemic"
+   },
+   "reason": "FDA boxed warning: profound sedation, respiratory depression, coma and death.",
+   "action": "Avoid; if needed, lowest doses, shortest time, counsel, naloxone access.",
+   "citations": [
+    {
+     "key": "oxycontin",
+     "title": "OxyContin US label boxed warning: benzodiazepines/CNS depressants; CYP3A4 inhibitors",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bfdfe235-d717-4855-a3c8-a13d26dadede",
+     "read": "Boxed warning"
+    },
+    {
+     "key": "fentanyl_td",
+     "title": "Fentanyl transdermal US label boxed warning: CYP3A4 inhibitors; benzodiazepines",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e15a7e9b-8025-49dd-9a6d-bafcccf1959f",
+     "read": "Boxed warning"
+    },
+    {
+     "key": "butrans",
+     "title": "Butrans (buprenorphine patch) US label: benzodiazepines/CNS depressants; CYP3A4 inhibitors",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=794aa355-66de-41b8-aedf-f2c40f6bc664",
+     "read": "Boxed, 7"
+    },
+    {
+     "key": "beers",
+     "title": "AGS 2023 Beers Criteria: avoid opioid+benzodiazepine, opioid+gabapentinoid, >1 anticholinergic, >=3 CNS-active drugs, 2+ RAS inhibitors or RAS+K-sparing in CKD 3a+",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12478568/",
+     "read": "Table 5"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-CNS-02",
+   "title": "Opioid + gabapentinoid or other CNS depressant",
+   "direction": "symmetric",
+   "class_a": {
+    "atc": [
+     "N02A",
+     "N07BC02",
+     "R05DA"
+    ],
+    "ingredients": [
+     "morphine",
+     "oxycodone",
+     "hydrocodone",
+     "fentanyl",
+     "buprenorphine",
+     "methadone",
+     "tramadol",
+     "tapentadol",
+     "codeine",
+     "dihydrocodeine",
+     "pethidine",
+     "hydromorphone",
+     "pentazocine",
+     "butorphanol",
+     "nalbuphine"
+    ]
+   },
+   "class_b": {
+    "label": "gabapentinoid, sedating antihistamine, antipsychotic, muscle relaxant, barbiturate",
+    "ingredients": [
+     "gabapentin",
+     "pregabalin",
+     "phenobarbital",
+     "promethazine",
+     "hydroxyzine",
+     "chlorpheniramine",
+     "diphenhydramine",
+     "quetiapine",
+     "olanzapine",
+     "chlorpromazine",
+     "cyclobenzaprine",
+     "baclofen",
+     "tizanidine",
+     "carisoprodol",
+     "mirtazapine",
+     "trazodone"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "gabapentinoid",
+     "when": "gabapentin or pregabalin",
+     "grade": "major"
+    },
+    {
+     "tier": "other",
+     "when": "others",
+     "grade": "moderate"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "reason": "Additive respiratory and CNS depression; Beers 2023: avoid opioid + gabapentinoid.",
+   "action": "Lowest doses; counsel on sedation.",
+   "citations": [
+    {
+     "key": "oxycontin",
+     "title": "OxyContin US label boxed warning: benzodiazepines/CNS depressants; CYP3A4 inhibitors",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bfdfe235-d717-4855-a3c8-a13d26dadede",
+     "read": "Boxed warning"
+    },
+    {
+     "key": "beers",
+     "title": "AGS 2023 Beers Criteria: avoid opioid+benzodiazepine, opioid+gabapentinoid, >1 anticholinergic, >=3 CNS-active drugs, 2+ RAS inhibitors or RAS+K-sparing in CKD 3a+",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12478568/",
+     "read": "Table 5"
+    }
+   ],
+   "confidence": "medium",
+   "exclusions": [],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-CNS-03",
+   "title": "Benzodiazepine + other non-opioid CNS depressant; three or more CNS-active drugs",
+   "direction": "symmetric",
+   "class_a": {
+    "atc": [
+     "N05BA",
+     "N05CD",
+     "N03AE01"
+    ],
+    "ingredients": [
+     "alprazolam",
+     "clonazepam",
+     "diazepam",
+     "lorazepam",
+     "chlordiazepoxide",
+     "clobazam",
+     "midazolam",
+     "nitrazepam",
+     "etizolam",
+     "oxazepam",
+     "temazepam"
+    ]
+   },
+   "class_b": {
+    "label": "Z-drug, gabapentinoid, sedating antihistamine, antipsychotic, muscle relaxant",
+    "ingredients": [
+     "zolpidem",
+     "zopiclone",
+     "gabapentin",
+     "pregabalin",
+     "promethazine",
+     "hydroxyzine",
+     "chlorpheniramine",
+     "quetiapine",
+     "olanzapine",
+     "baclofen",
+     "tizanidine",
+     "mirtazapine",
+     "trazodone"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "pair",
+     "when": "two drugs",
+     "grade": "moderate"
+    },
+    {
+     "tier": "three_or_more_age65",
+     "when": ">=3 CNS-active drugs and age >=65 (if age known)",
+     "grade": "major"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "reason": "Sedation, falls and fractures; Beers 2023 avoids >=3 CNS-active drugs in older adults.",
+   "action": "Reduce the count; counsel on falls.",
+   "citations": [
+    {
+     "key": "beers",
+     "title": "AGS 2023 Beers Criteria: avoid opioid+benzodiazepine, opioid+gabapentinoid, >1 anticholinergic, >=3 CNS-active drugs, 2+ RAS inhibitors or RAS+K-sparing in CKD 3a+",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12478568/",
+     "read": "Table 5"
+    }
+   ],
+   "confidence": "medium",
+   "exclusions": [],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-STAT-01",
+   "title": "Statin + CYP3A4 inhibitor (tiered by statin and inhibitor)",
+   "direction": "a_affects_b (precipitant = CYP3A4 inhibitor; object = statin)",
+   "class_a": {
+    "label": "CYP3A4 inhibitor or label-listed interactor",
+    "ingredients": [
+     "clarithromycin",
+     "telithromycin",
+     "itraconazole",
+     "ketoconazole",
+     "posaconazole",
+     "voriconazole",
+     "ritonavir",
+     "cobicistat",
+     "lopinavir/ritonavir",
+     "saquinavir",
+     "nelfinavir",
+     "indinavir",
+     "nefazodone",
+     "idelalisib",
+     "ceritinib",
+     "tucatinib",
+     "erythromycin",
+     "fluconazole",
+     "verapamil",
+     "diltiazem",
+     "dronedarone",
+     "aprepitant",
+     "ciprofloxacin",
+     "imatinib",
+     "crizotinib",
+     "amiodarone",
+     "amlodipine",
+     "ranolazine",
+     "cyclosporine",
+     "danazol",
+     "gemfibrozil"
+    ]
+   },
+   "class_b": {
+    "label": "CYP3A4-dependent statin",
+    "atc": [
+     "C10AA01",
+     "C10AA02",
+     "C10AA05"
+    ],
+    "ingredients": [
+     "simvastatin",
+     "lovastatin",
+     "atorvastatin"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "simva_lova_strong",
+     "when": "simvastatin/lovastatin + strong CYP3A4 inhibitor, cyclosporine, danazol or gemfibrozil",
+     "grade": "contraindicated"
+    },
+    {
+     "tier": "simva_over_cap",
+     "when": "simvastatin >10 mg + verapamil/diltiazem/dronedarone, or >20 mg + amiodarone/amlodipine/ranolazine",
+     "grade": "major"
+    },
+    {
+     "tier": "simva_within_cap",
+     "when": "same partners, simvastatin dose within the label cap",
+     "grade": "minor"
+    },
+    {
+     "tier": "atorva_over_cap",
+     "when": "atorvastatin >20 mg + clarithromycin or itraconazole; atorvastatin + ritonavir-boosted PIs",
+     "grade": "major"
+    },
+    {
+     "tier": "atorva_within_cap",
+     "when": "atorvastatin <=20 mg + clarithromycin or itraconazole",
+     "grade": "moderate"
+    },
+    {
+     "tier": "atorva_moderate_inhibitor",
+     "when": "atorvastatin + moderate CYP3A4 inhibitor",
+     "grade": "minor"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": "statin dose read from the line; unknown dose -> higher tier, flagged 'dose unknown'",
+   "reason": "CYP3A4 inhibition raises simvastatin/lovastatin/atorvastatin exposure; myopathy and rhabdomyolysis.",
+   "action": "Hold simvastatin during short macrolide/azole courses, or switch to rosuvastatin/pravastatin.",
+   "citations": [
+    {
+     "key": "zocor",
+     "title": "Zocor (simvastatin) US label: CI with strong CYP3A4 inhibitors; caps with verapamil/diltiazem/dronedarone 10 mg, amiodarone/amlodipine/ranolazine 20 mg",
+     "url": "https://www.drugs.com/pro/zocor.html",
+     "read": "sections 2, 4"
+    },
+    {
+     "key": "zocor_dm",
+     "title": "Zocor DailyMed",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f55d5de-5a4f-4a39-8c84-c53976dd6af9",
+     "read": "section 4"
+    },
+    {
+     "key": "lipitor",
+     "title": "Lipitor (atorvastatin) US label: max 20 mg with clarithromycin or itraconazole",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a60cc18b-0631-4cf0-b021-9f52224ece65",
+     "read": "section 2/7"
+    },
+    {
+     "key": "ranexa",
+     "title": "Ranexa US label: limit simvastatin 20 mg; moderate CYP3A inhibitors cap ranolazine 500 mg bd",
+     "url": "https://www.drugs.com/pro/ranexa.html",
+     "read": "2, 7"
+    },
+    {
+     "key": "fda_cyp",
+     "title": "FDA table of substrates, inhibitors and inducers (index inhibitors: strong clarithromycin, itraconazole; moderate erythromycin, fluconazole, verapamil)",
+     "url": "https://www.fda.gov/drugs/drug-interactions-labeling/drug-development-and-drug-interactions-table-substrates-inhibitors-and-inducers",
+     "read": "index table"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [
+    "rosuvastatin, pravastatin, pitavastatin, fluvastatin: no CYP3A4 class alert (pair rows still apply)"
+   ],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-3A4-01",
+   "title": "Strong CYP3A4 inhibitor + narrow-index CYP3A4 substrate",
+   "direction": "a_affects_b (precipitant = inhibitor; object = substrate)",
+   "class_a": {
+    "label": "strong CYP3A4 inhibitor",
+    "ingredients": [
+     "clarithromycin",
+     "telithromycin",
+     "itraconazole",
+     "ketoconazole",
+     "posaconazole",
+     "voriconazole",
+     "ritonavir",
+     "cobicistat",
+     "lopinavir/ritonavir",
+     "saquinavir",
+     "nelfinavir",
+     "indinavir",
+     "nefazodone",
+     "idelalisib",
+     "ceritinib",
+     "tucatinib"
+    ]
+   },
+   "class_b": {
+    "label": "narrow-index or high-risk substrate",
+    "ingredients": [
+     "ergotamine",
+     "dihydroergotamine",
+     "pimozide",
+     "cisapride",
+     "lurasidone",
+     "lomitapide",
+     "ivabradine",
+     "colchicine",
+     "tacrolimus",
+     "cyclosporine",
+     "sirolimus",
+     "everolimus",
+     "fentanyl",
+     "oxycodone",
+     "salmeterol",
+     "midazolam (oral)",
+     "triazolam",
+     "ticagrelor",
+     "ranolazine",
+     "apixaban",
+     "rivaroxaban"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "label_CI",
+     "when": "ergots, pimozide, cisapride, lurasidone, lomitapide, ivabradine; colchicine with renal or hepatic impairment (if known)",
+     "grade": "contraindicated"
+    },
+    {
+     "tier": "major",
+     "when": "colchicine (renal status unknown or normal: label dose cap), tacrolimus/cyclosporine/sirolimus/everolimus, fentanyl, oxycodone, salmeterol, oral midazolam, triazolam, ticagrelor, ranolazine, rivaroxaban/apixaban",
+     "grade": "major"
+    },
+    {
+     "tier": "moderate_inhibitor",
+     "when": "moderate CYP3A4 inhibitor + same substrates",
+     "grade": "moderate"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": "colchicine dose caps per label; known renal impairment raises the tier",
+   "reason": "Large rises in substrate exposure: ergotism, QT/torsades, bradycardia, colchicine toxicity, respiratory depression, bleeding.",
+   "action": "Avoid, or follow the label dose cap; prefer azithromycin over clarithromycin.",
+   "citations": [
+    {
+     "key": "biaxin",
+     "title": "Clarithromycin US label: CI with cisapride, pimozide, colchicine in renal/hepatic impairment, lomitapide, lovastatin, simvastatin, ergots, lurasidone",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1cb8a78a-0f07-49e8-a23e-a77628006209",
+     "read": "section 4"
+    },
+    {
+     "key": "colcrys",
+     "title": "Colcrys (colchicine) US label: no strong CYP3A4 or P-gp inhibitor in renal/hepatic impairment; dose caps",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d6adc880-5499-4691-93f3-27c87902d5fc",
+     "read": "section 2/4/7"
+    },
+    {
+     "key": "corlanor",
+     "title": "Corlanor (ivabradine) US label: CI with strong CYP3A4 inhibitors",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=92018a65-38f6-45f7-91d4-a34921b81d0d",
+     "read": "4, 7"
+    },
+    {
+     "key": "fentanyl_td",
+     "title": "Fentanyl transdermal US label boxed warning: CYP3A4 inhibitors; benzodiazepines",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e15a7e9b-8025-49dd-9a6d-bafcccf1959f",
+     "read": "Boxed warning"
+    },
+    {
+     "key": "oxycontin",
+     "title": "OxyContin US label boxed warning: benzodiazepines/CNS depressants; CYP3A4 inhibitors",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bfdfe235-d717-4855-a3c8-a13d26dadede",
+     "read": "Boxed warning"
+    },
+    {
+     "key": "serevent",
+     "title": "Serevent Diskus US label: strong CYP3A4 inhibitors not recommended",
+     "url": "https://www.drugs.com/pro/serevent-diskus.html",
+     "read": "7.1"
+    },
+    {
+     "key": "brilinta",
+     "title": "Ticagrelor monograph: avoid potent CYP3A inhibitors; aspirin >100 mg/day reduces efficacy",
+     "url": "https://www.drugs.com/monograph/ticagrelor.html",
+     "read": "Interactions"
+    },
+    {
+     "key": "ranexa",
+     "title": "Ranexa US label: limit simvastatin 20 mg; moderate CYP3A inhibitors cap ranolazine 500 mg bd",
+     "url": "https://www.drugs.com/pro/ranexa.html",
+     "read": "2, 7"
+    },
+    {
+     "key": "xarelto",
+     "title": "Xarelto US label: avoid combined P-gp and strong CYP3A inducers; NSAIDs, antiplatelets, SSRIs/SNRIs raise bleeding",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d0e105f6-28f3-45ee-83bd-7d458835242b",
+     "read": "5, 7"
+    },
+    {
+     "key": "eliquis",
+     "title": "Eliquis US label: avoid combined P-gp and strong CYP3A4 inducers; aspirin, antiplatelets, SSRIs, SNRIs, NSAIDs raise bleeding",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7be1f4c1-bb2f-4ded-ae9a-515d2a22f93e",
+     "read": "2.6, 7"
+    },
+    {
+     "key": "fda_cyp",
+     "title": "FDA table of substrates, inhibitors and inducers (index inhibitors: strong clarithromycin, itraconazole; moderate erythromycin, fluconazole, verapamil)",
+     "url": "https://www.fda.gov/drugs/drug-interactions-labeling/drug-development-and-drug-interactions-table-substrates-inhibitors-and-inducers",
+     "read": "index table"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [
+    "topical/vaginal azoles (low systemic exposure), except miconazole oral gel (see local_exceptions)"
+   ],
+   "notes": "Calcineurin/mTOR inhibitors, triazolam and midazolam tiers are from clinical knowledge; their own labels were not read in this run.",
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-IND-01",
+   "title": "Strong enzyme inducer + DOAC",
+   "direction": "a_affects_b (precipitant = inducer; object = DOAC)",
+   "class_a": {
+    "label": "strong inducer",
+    "ingredients": [
+     "rifampicin",
+     "rifampin",
+     "carbamazepine",
+     "phenytoin",
+     "fosphenytoin",
+     "phenobarbital",
+     "primidone",
+     "enzalutamide",
+     "apalutamide",
+     "mitotane",
+     "st john's wort"
+    ]
+   },
+   "class_b": {
+    "label": "DOAC",
+    "ingredients": [
+     "rivaroxaban",
+     "apixaban",
+     "edoxaban",
+     "dabigatran"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "all",
+     "when": "any",
+     "grade": "major"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": "induction persists about 2 weeks after stop (offset window)",
+   "reason": "Combined P-gp and CYP3A induction lowers DOAC levels; stroke and VTE risk.",
+   "action": "Avoid; use another anticoagulant.",
+   "citations": [
+    {
+     "key": "xarelto",
+     "title": "Xarelto US label: avoid combined P-gp and strong CYP3A inducers; NSAIDs, antiplatelets, SSRIs/SNRIs raise bleeding",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d0e105f6-28f3-45ee-83bd-7d458835242b",
+     "read": "5, 7"
+    },
+    {
+     "key": "eliquis",
+     "title": "Eliquis US label: avoid combined P-gp and strong CYP3A4 inducers; aspirin, antiplatelets, SSRIs, SNRIs, NSAIDs raise bleeding",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7be1f4c1-bb2f-4ded-ae9a-515d2a22f93e",
+     "read": "2.6, 7"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [],
+   "notes": "Edoxaban/dabigatran labels not read; extended by P-gp mechanism.",
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-IND-02",
+   "title": "Enzyme inducer + hormonal contraceptive",
+   "direction": "a_affects_b",
+   "class_a": {
+    "label": "enzyme inducer",
+    "ingredients": [
+     "rifampicin",
+     "rifampin",
+     "carbamazepine",
+     "phenytoin",
+     "fosphenytoin",
+     "phenobarbital",
+     "primidone",
+     "enzalutamide",
+     "apalutamide",
+     "mitotane",
+     "st john's wort",
+     "rifabutin",
+     "oxcarbazepine",
+     "topiramate (>200 mg/day)",
+     "efavirenz",
+     "modafinil"
+    ]
+   },
+   "class_b": {
+    "label": "hormonal contraceptive",
+    "atc": [
+     "G03A"
+    ],
+    "ingredients": [
+     "combined oral contraceptives",
+     "progestogen-only pill",
+     "etonogestrel implant",
+     "contraceptive patch",
+     "vaginal ring",
+     "levonorgestrel emergency",
+     "ulipristal"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "all",
+     "when": "any",
+     "grade": "major"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": "extra contraception continues 28 days after inducer stop",
+   "reason": "Contraceptive failure and unplanned pregnancy, often on teratogenic drugs.",
+   "action": "Use Cu-IUD, LNG-IUS or DMPA; or add condoms plus 28 days.",
+   "citations": [
+    {
+     "key": "fsrh",
+     "title": "FSRH CEU Guidance: Drug interactions with hormonal contraception (May 2022)",
+     "url": "https://www.cosrh.org/Common/Uploaded%20files/documents/drug-interactions-with-hormonal-contraception-5may2022.pdf?UNLID=",
+     "read": "enzyme inducers, 28-day rule, LNG-IUS/DMPA unaffected"
+    },
+    {
+     "key": "tegretol",
+     "title": "Tegretol US label: lowers levels of hormonal contraceptives and many others",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8d409411-aa9f-4f3a-a52c-fbcb0c3ec053",
+     "read": "7"
+    },
+    {
+     "key": "rifadin",
+     "title": "Rifadin US label: hormonal contraceptives less effective; anticoagulants",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b074c23-dd35-43c9-820c-0e603481fdd3",
+     "read": "Patient info, 5"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [
+    "LNG-IUS, copper IUD, DMPA injection: not affected (FSRH)"
+   ],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-IND-03",
+   "title": "Strong enzyme inducer + narrow-index CYP3A4 substrate",
+   "direction": "a_affects_b",
+   "class_a": {
+    "label": "strong inducer",
+    "ingredients": [
+     "rifampicin",
+     "rifampin",
+     "carbamazepine",
+     "phenytoin",
+     "fosphenytoin",
+     "phenobarbital",
+     "primidone",
+     "enzalutamide",
+     "apalutamide",
+     "mitotane",
+     "st john's wort"
+    ]
+   },
+   "class_b": {
+    "label": "substrate",
+    "ingredients": [
+     "tacrolimus",
+     "cyclosporine",
+     "sirolimus",
+     "everolimus",
+     "ticagrelor",
+     "ivabradine",
+     "lurasidone",
+     "quetiapine",
+     "methadone",
+     "oxycodone",
+     "fentanyl"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "all",
+     "when": "any",
+     "grade": "major"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "reason": "Loss of substrate effect: rejection, thrombosis, opioid withdrawal.",
+   "action": "Avoid, or monitor levels and adjust.",
+   "citations": [
+    {
+     "key": "tegretol",
+     "title": "Tegretol US label: lowers levels of hormonal contraceptives and many others",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8d409411-aa9f-4f3a-a52c-fbcb0c3ec053",
+     "read": "7"
+    },
+    {
+     "key": "oxycontin",
+     "title": "OxyContin US label boxed warning: benzodiazepines/CNS depressants; CYP3A4 inhibitors",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bfdfe235-d717-4855-a3c8-a13d26dadede",
+     "read": "Boxed warning"
+    },
+    {
+     "key": "fda_cyp",
+     "title": "FDA table of substrates, inhibitors and inducers (index inhibitors: strong clarithromycin, itraconazole; moderate erythromycin, fluconazole, verapamil)",
+     "url": "https://www.fda.gov/drugs/drug-interactions-labeling/drug-development-and-drug-interactions-table-substrates-inhibitors-and-inducers",
+     "read": "index table"
+    }
+   ],
+   "confidence": "medium",
+   "exclusions": [],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-K-01",
+   "title": "Potassium-raising combinations",
+   "direction": "symmetric",
+   "class_a": {
+    "label": "ACE-I/ARB/ARNI/aliskiren",
+    "atc": [
+     "C09A",
+     "C09B",
+     "C09C",
+     "C09D",
+     "C09XA"
+    ],
+    "ingredients": [
+     "enalapril",
+     "ramipril",
+     "lisinopril",
+     "perindopril",
+     "captopril",
+     "telmisartan",
+     "losartan",
+     "olmesartan",
+     "valsartan",
+     "irbesartan",
+     "candesartan",
+     "azilsartan",
+     "sacubitril/valsartan",
+     "aliskiren"
+    ]
+   },
+   "class_b": {
+    "label": "K-sparing diuretic/MRA, K supplement, trimethoprim",
+    "atc": [
+     "C03DA",
+     "C03DB",
+     "A12BA",
+     "J01EA01",
+     "J01EE01"
+    ],
+    "ingredients": [
+     "spironolactone",
+     "eplerenone",
+     "finerenone",
+     "amiloride",
+     "triamterene",
+     "potassium chloride",
+     "potassium citrate",
+     "trimethoprim",
+     "co-trimoxazole"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "eplerenone_K",
+     "when": "eplerenone + K supplement or K-sparing diuretic (any pair, not RAAS-dependent)",
+     "grade": "contraindicated"
+    },
+    {
+     "tier": "RAAS_MRA_or_K",
+     "when": "RAAS + MRA, amiloride, triamterene or K supplement",
+     "grade": "major"
+    },
+    {
+     "tier": "RAAS_trimethoprim",
+     "when": "RAAS + trimethoprim/co-trimoxazole",
+     "grade": "major"
+    },
+    {
+     "tier": "spironolactone_HF_low",
+     "when": "spironolactone <=25 mg/day with HFrEF indication (signed context rule only)",
+     "grade": "moderate"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": "ORS sachets (low K) excluded",
+   "reason": "Hyperkalaemia and arrhythmia; worse with CKD, diabetes, age.",
+   "action": "Check K and creatinine at 3-7 days; avoid K supplements.",
+   "citations": [
+    {
+     "key": "aldactone",
+     "title": "Aldactone (spironolactone) US label: hyperkalaemia with K supplements, ACE-I, ARB",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0fed2822-3a03-4b64-9857-c682fcd462bc",
+     "read": "5.1"
+    },
+    {
+     "key": "inspra",
+     "title": "Inspra (eplerenone) US label: CI with K supplements or K-sparing diuretics (hypertension indication)",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a52bedc-8e2c-4116-a296-a87770676b4a",
+     "read": "section 4"
+    },
+    {
+     "key": "lisinopril",
+     "title": "Lisinopril US label: NSAIDs raise renal impairment risk; hyperkalaemia with K-sparing/K supplements; dual RAS",
+     "url": "https://www.drugs.com/pro/lisinopril.html",
+     "read": "5, 7"
+    },
+    {
+     "key": "bactrim",
+     "title": "Bactrim US label: hyperkalaemia; avoid with methotrexate",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f59d0c04-9c66-4d53-a0e1-cb55570deb62",
+     "read": "Warnings, Interactions"
+    },
+    {
+     "key": "beers",
+     "title": "AGS 2023 Beers Criteria: avoid opioid+benzodiazepine, opioid+gabapentinoid, >1 anticholinergic, >=3 CNS-active drugs, 2+ RAS inhibitors or RAS+K-sparing in CKD 3a+",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12478568/",
+     "read": "Table 5"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [
+    "topical/eye forms",
+    "ORS"
+   ],
+   "notes": "Eplerenone CI applies to the hypertension indication in the US label; the engine cannot see indication, so CI holds unless a signed context rule lowers it.",
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-K-02",
+   "title": "Dual RAAS blockade",
+   "direction": "symmetric",
+   "class_a": {
+    "atc": [
+     "C09A",
+     "C09B",
+     "C09C",
+     "C09D",
+     "C09XA"
+    ],
+    "ingredients": [
+     "enalapril",
+     "ramipril",
+     "lisinopril",
+     "perindopril",
+     "captopril",
+     "telmisartan",
+     "losartan",
+     "olmesartan",
+     "valsartan",
+     "irbesartan",
+     "candesartan",
+     "azilsartan",
+     "sacubitril/valsartan",
+     "aliskiren"
+    ]
+   },
+   "class_b": {
+    "atc": [
+     "C09A",
+     "C09B",
+     "C09C",
+     "C09D",
+     "C09XA"
+    ],
+    "ingredients": [
+     "enalapril",
+     "ramipril",
+     "lisinopril",
+     "perindopril",
+     "captopril",
+     "telmisartan",
+     "losartan",
+     "olmesartan",
+     "valsartan",
+     "irbesartan",
+     "candesartan",
+     "azilsartan",
+     "sacubitril/valsartan",
+     "aliskiren"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "ARNI_ACEI",
+     "when": "sacubitril/valsartan + ACE-I (36 h washout)",
+     "grade": "contraindicated"
+    },
+    {
+     "tier": "aliskiren_ARNI_diabetes",
+     "when": "aliskiren + sacubitril/valsartan in diabetes (if known)",
+     "grade": "contraindicated"
+    },
+    {
+     "tier": "ACEI_ARB",
+     "when": "ACE-I + ARB, or aliskiren + ACE-I/ARB/ARNI (diabetes unknown)",
+     "grade": "major"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "reason": "Angioedema (ARNI + ACE-I); hyperkalaemia, hypotension, AKI.",
+   "action": "Do not combine; observe 36 h washout.",
+   "citations": [
+    {
+     "key": "entresto",
+     "title": "Entresto US label: CI with ACE-I (36 h washout); CI with aliskiren in diabetes",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=000dc81d-ab91-450c-8eae-8eb74e72296f",
+     "read": "2.1, 4"
+    },
+    {
+     "key": "lisinopril",
+     "title": "Lisinopril US label: NSAIDs raise renal impairment risk; hyperkalaemia with K-sparing/K supplements; dual RAS",
+     "url": "https://www.drugs.com/pro/lisinopril.html",
+     "read": "5, 7"
+    },
+    {
+     "key": "beers",
+     "title": "AGS 2023 Beers Criteria: avoid opioid+benzodiazepine, opioid+gabapentinoid, >1 anticholinergic, >=3 CNS-active drugs, 2+ RAS inhibitors or RAS+K-sparing in CKD 3a+",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12478568/",
+     "read": "Table 5"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [
+    "same-ingredient duplicates"
+   ],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-HYPO-01",
+   "title": "Sulfonylurea or insulin + glucose-disturbing anti-infective",
+   "direction": "a_affects_b",
+   "class_a": {
+    "label": "precipitant",
+    "ingredients": [
+     "ciprofloxacin",
+     "levofloxacin",
+     "moxifloxacin",
+     "ofloxacin",
+     "norfloxacin",
+     "prulifloxacin",
+     "gemifloxacin",
+     "clarithromycin",
+     "fluconazole",
+     "co-trimoxazole"
+    ]
+   },
+   "class_b": {
+    "label": "hypoglycaemic",
+    "atc": [
+     "A10BB",
+     "A10A"
+    ],
+    "ingredients": [
+     "glimepiride",
+     "gliclazide",
+     "glibenclamide",
+     "glipizide",
+     "insulin (all)"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "SU_FQ",
+     "when": "sulfonylurea + fluoroquinolone",
+     "grade": "major"
+    },
+    {
+     "tier": "SU_other",
+     "when": "sulfonylurea + clarithromycin, fluconazole or co-trimoxazole",
+     "grade": "moderate"
+    },
+    {
+     "tier": "insulin_FQ",
+     "when": "insulin + fluoroquinolone",
+     "grade": "moderate"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "reason": "Severe hypoglycaemia (dysglycaemia with fluoroquinolones), worst in elderly and renal impairment.",
+   "action": "Choose another antibiotic, or warn and check glucose.",
+   "citations": [
+    {
+     "key": "levofloxacin",
+     "title": "Levofloxacin US label: hypo/hyperglycaemia with oral hypoglycaemics or insulin",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=794d69ae-5e24-49c5-a9ba-096e9128e8ca",
+     "read": "5"
+    },
+    {
+     "key": "glimepiride",
+     "title": "Glimepiride US label: fluconazole, clarithromycin, quinolones, NSAIDs, salicylates potentiate hypoglycaemia",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9b74fbac-9e04-4927-9981-1e3dace89c6d",
+     "read": "7"
+    }
+   ],
+   "confidence": "medium",
+   "exclusions": [
+    "ophthalmic/otic quinolones"
+   ],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-VKA-01",
+   "title": "Warfarin/acenocoumarol + CYP2C9 inhibitor or inducer",
+   "direction": "a_affects_b (precipitant = modulator; object = VKA)",
+   "class_a": {
+    "label": "CYP2C9 inhibitor or inducer (warfarin label list)",
+    "ingredients": [
+     "amiodarone",
+     "fluconazole",
+     "miconazole (all routes incl. oral gel and vaginal)",
+     "voriconazole",
+     "metronidazole",
+     "co-trimoxazole",
+     "fluvoxamine",
+     "capecitabine",
+     "etravirine",
+     "sulfinpyrazone",
+     "zafirlukast",
+     "oxandrolone",
+     "fluvastatin",
+     "tigecycline",
+     "rifampicin",
+     "carbamazepine",
+     "phenobarbital",
+     "bosentan",
+     "aprepitant"
+    ]
+   },
+   "class_b": {
+    "label": "VKA",
+    "atc": [
+     "B01AA"
+    ],
+    "ingredients": [
+     "warfarin",
+     "acenocoumarol",
+     "phenprocoumon"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "warfarin_modulator",
+     "when": "warfarin + listed inhibitor or inducer",
+     "grade": "major"
+    },
+    {
+     "tier": "other_VKA",
+     "when": "acenocoumarol or phenprocoumon + same modulators",
+     "grade": "major",
+     "confidence": "medium"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions",
+    "note": "miconazole oral gel and vaginal forms count as systemic for this rule"
+   },
+   "dose": "amiodarone effect persists weeks to months (offset window)",
+   "reason": "Large INR rise and bleeding (inhibitors) or loss of anticoagulation (inducers).",
+   "action": "Avoid, or reduce the VKA dose ahead; INR within 3-5 days.",
+   "citations": [
+    {
+     "key": "warfarin",
+     "title": "Warfarin US label: CYP2C9 inhibitors (amiodarone, fluconazole, metronidazole, miconazole, cotrimoxazole, voriconazole...) and inducers (carbamazepine, phenobarbital, rifampin, bosentan)",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=26b8e43e-1a87-6655-e063-6394a90a1eaf",
+     "read": "7, Table"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [],
+   "notes": "Phenytoin left out: its effect on warfarin is biphasic and it is not in the label CYP2C9 inducer list I read. Acenocoumarol tier extends by shared mechanism; no acenocoumarol label read.",
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-QT-03",
+   "title": "Known-Risk QT drug + hypokalaemia-inducing drug",
+   "direction": "a_affects_b",
+   "class_a": {
+    "label": "hypokalaemia-inducing",
+    "ingredients": [
+     "furosemide",
+     "torsemide",
+     "bumetanide",
+     "hydrochlorothiazide",
+     "chlorthalidone",
+     "indapamide",
+     "metolazone",
+     "amphotericin B",
+     "high-dose systemic corticosteroids",
+     "stimulant laxatives (regular use)",
+     "salbutamol (nebulised high dose)"
+    ]
+   },
+   "class_b": {
+    "label": "QT Known Risk",
+    "ingredients": [
+     "amiodarone",
+     "sotalol",
+     "dronedarone",
+     "dofetilide",
+     "quinidine",
+     "disopyramide",
+     "procainamide",
+     "flecainide",
+     "ibutilide",
+     "haloperidol",
+     "chlorpromazine",
+     "thioridazine",
+     "pimozide",
+     "droperidol",
+     "levomethadyl",
+     "sulpiride",
+     "citalopram",
+     "escitalopram",
+     "azithromycin",
+     "clarithromycin",
+     "erythromycin",
+     "levofloxacin",
+     "moxifloxacin",
+     "ciprofloxacin",
+     "fluconazole",
+     "pentamidine",
+     "ondansetron",
+     "domperidone",
+     "methadone",
+     "hydroxychloroquine",
+     "chloroquine",
+     "halofantrine",
+     "cisapride",
+     "donepezil",
+     "cilostazol",
+     "anagrelide",
+     "arsenic trioxide",
+     "propofol",
+     "sevoflurane",
+     "terfenadine",
+     "astemizole"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "all",
+     "when": "any",
+     "grade": "moderate"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "reason": "Hypokalaemia is the main modifiable trigger of torsades with QT drugs (CredibleMeds 'conditional risk' concept).",
+   "action": "Check K and Mg; keep K above 4.0 mmol/L.",
+   "citations": [
+    {
+     "key": "cmeds",
+     "title": "CredibleMeds: definitions of Known, Possible, Conditional risk of TdP",
+     "url": "https://crediblemeds.org/blog/clarification-crediblemedsr-tdp-risk-categories",
+     "read": "category definitions"
+    },
+    {
+     "key": "ema_domp",
+     "title": "EMA domperidone Art. 31 Annex III: CI with QT-prolonging drugs and potent CYP3A4 inhibitors; caution with hypokalaemia-inducing drugs",
+     "url": "https://www.ema.europa.eu/en/documents/referral/domperidone-article-31-referral-annex-iii_en.pdf",
+     "read": "4.3, 4.5"
+    }
+   ],
+   "confidence": "medium",
+   "exclusions": [
+    "a K-sparing diuretic on the same prescription",
+    "inhaled salbutamol at normal doses"
+   ],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-ACH-01",
+   "title": "Anticholinergic burden: two or more strongly anticholinergic drugs",
+   "direction": "symmetric",
+   "class_a": {
+    "label": "strong anticholinergic (Beers seed)",
+    "ingredients": [
+     "amitriptyline",
+     "imipramine",
+     "clomipramine",
+     "nortriptyline",
+     "doxepin (>6 mg/day)",
+     "paroxetine",
+     "chlorpheniramine",
+     "pheniramine",
+     "diphenhydramine",
+     "hydroxyzine",
+     "promethazine",
+     "cyproheptadine",
+     "dimenhydrinate",
+     "meclizine",
+     "doxylamine",
+     "oxybutynin",
+     "tolterodine",
+     "solifenacin",
+     "darifenacin",
+     "fesoterodine",
+     "trospium",
+     "flavoxate",
+     "benztropine",
+     "trihexyphenidyl",
+     "dicyclomine",
+     "hyoscine butylbromide",
+     "hyoscyamine",
+     "scopolamine",
+     "atropine (systemic)",
+     "olanzapine",
+     "clozapine",
+     "quetiapine",
+     "chlorpromazine",
+     "cyclobenzaprine",
+     "orphenadrine"
+    ]
+   },
+   "class_b": {
+    "label": "strong anticholinergic",
+    "ingredients": [
+     "amitriptyline",
+     "imipramine",
+     "clomipramine",
+     "nortriptyline",
+     "doxepin (>6 mg/day)",
+     "paroxetine",
+     "chlorpheniramine",
+     "pheniramine",
+     "diphenhydramine",
+     "hydroxyzine",
+     "promethazine",
+     "cyproheptadine",
+     "dimenhydrinate",
+     "meclizine",
+     "doxylamine",
+     "oxybutynin",
+     "tolterodine",
+     "solifenacin",
+     "darifenacin",
+     "fesoterodine",
+     "trospium",
+     "flavoxate",
+     "benztropine",
+     "trihexyphenidyl",
+     "dicyclomine",
+     "hyoscine butylbromide",
+     "hyoscyamine",
+     "scopolamine",
+     "atropine (systemic)",
+     "olanzapine",
+     "clozapine",
+     "quetiapine",
+     "chlorpromazine",
+     "cyclobenzaprine",
+     "orphenadrine"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "age65",
+     "when": "age >=65 (if known)",
+     "grade": "moderate"
+    },
+    {
+     "tier": "other",
+     "when": "age <65 or unknown",
+     "grade": "minor"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions",
+    "note": "transdermal scopolamine counts as systemic"
+   },
+   "reason": "Delirium, cognitive decline, falls, urinary retention, constipation.",
+   "action": "Reduce to one; choose low-anticholinergic alternatives.",
+   "citations": [
+    {
+     "key": "beers",
+     "title": "AGS 2023 Beers Criteria: avoid opioid+benzodiazepine, opioid+gabapentinoid, >1 anticholinergic, >=3 CNS-active drugs, 2+ RAS inhibitors or RAS+K-sparing in CKD 3a+",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12478568/",
+     "read": "Table 5"
+    }
+   ],
+   "confidence": "medium",
+   "exclusions": [
+    "ophthalmic atropine/cyclopentolate in adults (local)",
+    "inhaled tiotropium/ipratropium (low systemic exposure)"
+   ],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-MTX-01",
+   "title": "Methotrexate + trimethoprim or NSAID",
+   "direction": "a_affects_b (precipitant = TMP/NSAID; object = methotrexate)",
+   "class_a": {
+    "label": "precipitant",
+    "ingredients": [
+     "trimethoprim",
+     "co-trimoxazole",
+     "ibuprofen",
+     "diclofenac",
+     "aceclofenac",
+     "naproxen",
+     "ketoprofen",
+     "dexketoprofen",
+     "flurbiprofen",
+     "indomethacin",
+     "ketorolac",
+     "mefenamic acid",
+     "piroxicam",
+     "meloxicam",
+     "lornoxicam",
+     "tenoxicam",
+     "nimesulide",
+     "etoricoxib",
+     "celecoxib",
+     "etodolac",
+     "nabumetone",
+     "aspirin (>150 mg/day only)",
+     "PPIs (high-dose methotrexate only)"
+    ]
+   },
+   "class_b": {
+    "label": "methotrexate",
+    "atc": [
+     "L01BA01",
+     "L04AX03"
+    ],
+    "ingredients": [
+     "methotrexate"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "TMP_any",
+     "when": "trimethoprim/co-trimoxazole + methotrexate at any dose",
+     "grade": "major"
+    },
+    {
+     "tier": "NSAID_high",
+     "when": "NSAID + methotrexate >25 mg/week or oncology dosing",
+     "grade": "major"
+    },
+    {
+     "tier": "NSAID_low",
+     "when": "NSAID + methotrexate <=25 mg/week",
+     "grade": "moderate"
+    },
+    {
+     "tier": "PPI_high",
+     "when": "PPI + high-dose methotrexate",
+     "grade": "moderate"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": "weekly methotrexate dose parsed; unknown -> higher tier",
+   "reason": "Reduced methotrexate clearance: pancytopenia and mucositis; trimethoprim harm occurs even at low dose.",
+   "action": "Avoid trimethoprim; with NSAIDs monitor FBC and creatinine.",
+   "citations": [
+    {
+     "key": "rasuvo",
+     "title": "Rasuvo (methotrexate) US label: NSAID and TMP-SMX toxicity",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d0075461-0e7e-4967-9c9b-d6440e912c0e",
+     "read": "Boxed warning, 7"
+    },
+    {
+     "key": "bactrim",
+     "title": "Bactrim US label: hyperkalaemia; avoid with methotrexate",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f59d0c04-9c66-4d53-a0e1-cb55570deb62",
+     "read": "Warnings, Interactions"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [
+    "topical NSAID"
+   ],
+   "notes": "PPI tier from clinical knowledge; the methotrexate label text I read covered NSAIDs and TMP-SMX.",
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-LI-01",
+   "title": "Lithium + drugs that raise lithium",
+   "direction": "a_affects_b",
+   "class_a": {
+    "label": "precipitant",
+    "ingredients": [
+     "hydrochlorothiazide",
+     "chlorthalidone",
+     "indapamide",
+     "metolazone",
+     "furosemide",
+     "torsemide",
+     "bumetanide",
+     "enalapril",
+     "ramipril",
+     "lisinopril",
+     "perindopril",
+     "captopril",
+     "telmisartan",
+     "losartan",
+     "olmesartan",
+     "valsartan",
+     "irbesartan",
+     "candesartan",
+     "azilsartan",
+     "sacubitril/valsartan",
+     "aliskiren",
+     "ibuprofen",
+     "diclofenac",
+     "aceclofenac",
+     "naproxen",
+     "ketoprofen",
+     "dexketoprofen",
+     "flurbiprofen",
+     "indomethacin",
+     "ketorolac",
+     "mefenamic acid",
+     "piroxicam",
+     "meloxicam",
+     "lornoxicam",
+     "tenoxicam",
+     "nimesulide",
+     "etoricoxib",
+     "celecoxib",
+     "etodolac",
+     "nabumetone",
+     "aspirin (>150 mg/day only)",
+     "metronidazole"
+    ]
+   },
+   "class_b": {
+    "label": "lithium",
+    "atc": [
+     "N05AN01"
+    ],
+    "ingredients": [
+     "lithium carbonate",
+     "lithium citrate"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "thiazide_RAAS_NSAID",
+     "when": "thiazide or thiazide-like diuretic, ACE-I/ARB/ARNI, systemic NSAID",
+     "grade": "major"
+    },
+    {
+     "tier": "loop_metronidazole",
+     "when": "loop diuretic or metronidazole",
+     "grade": "moderate"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": "aspirin <=150 mg/day excluded",
+   "reason": "Lithium toxicity (narrow index).",
+   "action": "Avoid, or check lithium level at 5-7 days and after each dose change.",
+   "citations": [
+    {
+     "key": "lithium",
+     "title": "Lithium carbonate US label: diuretics, NSAIDs, RAS antagonists raise lithium",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=266b92c5-867a-d024-e063-6394a90a3875",
+     "read": "2, 7"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [
+    "topical NSAID"
+   ],
+   "notes": "Thiazide vs loop split is clinical judgement; label groups all diuretics.",
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-PDE5-01",
+   "title": "PDE5 inhibitor + nitrate or riociguat",
+   "direction": "symmetric",
+   "class_a": {
+    "label": "PDE5 inhibitor",
+    "atc": [
+     "G04BE03",
+     "G04BE08",
+     "G04BE09"
+    ],
+    "ingredients": [
+     "sildenafil",
+     "tadalafil",
+     "vardenafil",
+     "avanafil"
+    ]
+   },
+   "class_b": {
+    "label": "nitrate/NO donor or riociguat",
+    "atc": [
+     "C01DA"
+    ],
+    "ingredients": [
+     "glyceryl trinitrate (all routes incl. patch, spray)",
+     "isosorbide mononitrate",
+     "isosorbide dinitrate",
+     "nicorandil",
+     "amyl nitrite",
+     "riociguat"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "all",
+     "when": "any",
+     "grade": "contraindicated"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "any (patch, spray, sublingual are systemic)"
+   },
+   "reason": "Profound hypotension, MI, death.",
+   "action": "Do not combine.",
+   "citations": [
+    {
+     "key": "viagra",
+     "title": "Viagra US label: CI with nitrates and riociguat",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0b0be196-0c62-461c-94f4-9a35339b4501",
+     "read": "4"
+    },
+    {
+     "key": "nitropatch",
+     "title": "Nitroglycerin transdermal US label: do not use with PDE5 inhibitors or riociguat",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e3da9f52-d094-49d2-90d8-994bd839a4a7",
+     "read": "Contraindications"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [],
+   "notes": "Nicorandil included for its nitrate moiety; nicorandil label not read here.",
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-MISC-01",
+   "title": "Febuxostat + azathioprine or mercaptopurine",
+   "direction": "a_affects_b",
+   "class_a": {
+    "label": "febuxostat",
+    "ingredients": [
+     "febuxostat"
+    ]
+   },
+   "class_b": {
+    "label": "thiopurine",
+    "ingredients": [
+     "azathioprine",
+     "mercaptopurine"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "all",
+     "when": "any",
+     "grade": "contraindicated"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "reason": "Xanthine oxidase block raises thiopurine levels; marrow failure.",
+   "action": "Do not combine.",
+   "citations": [
+    {
+     "key": "uloric",
+     "title": "Uloric (febuxostat) US label: CI with azathioprine or mercaptopurine",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=54de10ef-fe5f-4930-b91d-6bbb04c664bd",
+     "read": "4"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [],
+   "notes": "Allopurinol + thiopurine (major, dose cut) is a candidate; its source was not read in this run, so it is not added.",
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-MISC-02",
+   "title": "Tizanidine + strong CYP1A2 inhibitor",
+   "direction": "a_affects_b",
+   "class_a": {
+    "label": "strong CYP1A2 inhibitor",
+    "ingredients": [
+     "fluvoxamine",
+     "ciprofloxacin"
+    ]
+   },
+   "class_b": {
+    "label": "tizanidine",
+    "ingredients": [
+     "tizanidine"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "all",
+     "when": "any",
+     "grade": "contraindicated"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "reason": "Large rise in tizanidine; severe hypotension and sedation.",
+   "action": "Do not combine.",
+   "citations": [
+    {
+     "key": "tizanidine",
+     "title": "Tizanidine US label: CI with fluvoxamine, ciprofloxacin",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=72f25135-1333-4e52-83f5-7df7d90e68bb",
+     "read": "4, 7.1"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [
+    "ciprofloxacin eye/ear drops"
+   ],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-MISC-03",
+   "title": "Digoxin + P-gp inhibitor",
+   "direction": "a_affects_b",
+   "class_a": {
+    "label": "P-gp inhibitor",
+    "ingredients": [
+     "amiodarone",
+     "propafenone",
+     "quinidine",
+     "ritonavir",
+     "verapamil",
+     "spironolactone",
+     "mirabegron",
+     "dronedarone",
+     "clarithromycin",
+     "itraconazole"
+    ]
+   },
+   "class_b": {
+    "label": "digoxin",
+    "ingredients": [
+     "digoxin"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "label_30_50pct_cut",
+     "when": "amiodarone, propafenone, quinidine, ritonavir",
+     "grade": "major"
+    },
+    {
+     "tier": "label_15_30pct_cut",
+     "when": "verapamil, spironolactone, mirabegron",
+     "grade": "moderate"
+    },
+    {
+     "tier": "not_in_table_read",
+     "when": "dronedarone, clarithromycin, itraconazole",
+     "grade": "moderate",
+     "confidence": "low"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "reason": "Digoxin levels rise; toxicity (arrhythmia, nausea, visual change).",
+   "action": "Measure digoxin before starting; reduce dose per label table.",
+   "citations": [
+    {
+     "key": "lanoxin",
+     "title": "Lanoxin (digoxin) US label: P-gp inhibitors raise digoxin; dose reduction table",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9ec84cac-6ecc-43dc-8006-6ccc029e2707",
+     "read": "7.2"
+    }
+   ],
+   "confidence": "medium",
+   "exclusions": [],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-MISC-04",
+   "title": "Beta-blocker + verapamil or diltiazem",
+   "direction": "symmetric",
+   "class_a": {
+    "label": "beta-blocker",
+    "atc": [
+     "C07A",
+     "S01ED"
+    ],
+    "ingredients": [
+     "metoprolol",
+     "atenolol",
+     "bisoprolol",
+     "propranolol",
+     "carvedilol",
+     "nebivolol",
+     "labetalol",
+     "sotalol",
+     "timolol (incl. eye drops)",
+     "betaxolol (incl. eye drops)"
+    ]
+   },
+   "class_b": {
+    "label": "non-DHP CCB",
+    "ingredients": [
+     "verapamil",
+     "diltiazem"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "all",
+     "when": "any",
+     "grade": "major"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions",
+    "note": "timolol/betaxolol eye drops still alert (local_exceptions)"
+   },
+   "reason": "Bradycardia, AV block, heart failure.",
+   "action": "Avoid in LV dysfunction or conduction disease; monitor HR and ECG.",
+   "citations": [
+    {
+     "key": "verapamil",
+     "title": "Verapamil ER US label: beta-blocker co-use, ventricular dysfunction",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18f6d349-8c5c-4443-ac65-16bf6619ecdc",
+     "read": "5, 7.4"
+    },
+    {
+     "key": "timoptic",
+     "title": "Timolol ophthalmic US label: CYP2D6 inhibitors potentiate systemic beta-blockade; calcium antagonists; two topical beta-blockers not recommended",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9c14ca2d-80f3-48ef-b99a-beafaa728a24",
+     "read": "Precautions"
+    }
+   ],
+   "confidence": "medium",
+   "exclusions": [],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-MISC-05",
+   "title": "Valproate + carbapenem",
+   "direction": "a_affects_b",
+   "class_a": {
+    "label": "carbapenem",
+    "atc": [
+     "J01DH"
+    ],
+    "ingredients": [
+     "meropenem",
+     "imipenem",
+     "ertapenem",
+     "doripenem"
+    ]
+   },
+   "class_b": {
+    "label": "valproate",
+    "ingredients": [
+     "valproic acid",
+     "sodium valproate",
+     "divalproex"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "all",
+     "when": "any",
+     "grade": "major"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "reason": "Valproate falls to subtherapeutic levels; breakthrough seizures.",
+   "action": "Use another antibiotic, or bridge with another antiseizure drug.",
+   "citations": [
+    {
+     "key": "depakote",
+     "title": "Depakote US label: carbapenems reduce valproate to subtherapeutic levels",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=08a65cf4-7749-4ceb-6895-8f4805e2b01f",
+     "read": "5.15"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-MISC-06",
+   "title": "Clopidogrel + omeprazole or esomeprazole",
+   "direction": "a_affects_b",
+   "class_a": {
+    "label": "CYP2C19-inhibiting PPI",
+    "ingredients": [
+     "omeprazole",
+     "esomeprazole"
+    ]
+   },
+   "class_b": {
+    "label": "clopidogrel",
+    "ingredients": [
+     "clopidogrel"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "all",
+     "when": "any",
+     "grade": "moderate"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "reason": "Less active clopidogrel metabolite; label says avoid; clinical outcome data are mixed.",
+   "action": "Use pantoprazole or rabeprazole.",
+   "citations": [
+    {
+     "key": "plavix",
+     "title": "Plavix US label: avoid omeprazole or esomeprazole",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de8b0b67-eb25-4684-83b5-7ad785314227",
+     "read": "5.1"
+    }
+   ],
+   "confidence": "medium",
+   "exclusions": [
+    "pantoprazole, rabeprazole"
+   ],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-MISC-07",
+   "title": "Inhaled/nasal corticosteroid + strong CYP3A4 inhibitor",
+   "direction": "a_affects_b",
+   "class_a": {
+    "label": "strong CYP3A4 inhibitor",
+    "ingredients": [
+     "ritonavir",
+     "cobicistat",
+     "itraconazole",
+     "ketoconazole",
+     "posaconazole",
+     "voriconazole",
+     "clarithromycin"
+    ]
+   },
+   "class_b": {
+    "label": "inhaled/nasal corticosteroid",
+    "ingredients": [
+     "fluticasone",
+     "budesonide",
+     "mometasone",
+     "ciclesonide",
+     "beclomethasone"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "booster",
+     "when": "ritonavir or cobicistat + fluticasone/budesonide/mometasone",
+     "grade": "major"
+    },
+    {
+     "tier": "other",
+     "when": "other strong inhibitors; beclomethasone/ciclesonide with boosters",
+     "grade": "moderate"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "inhaled or nasal: do NOT suppress"
+   },
+   "reason": "Iatrogenic Cushing's syndrome and adrenal suppression.",
+   "action": "Switch to low-dose beclomethasone, or monitor for adrenal suppression.",
+   "citations": [
+    {
+     "key": "norvir",
+     "title": "Norvir US label: Cushing's syndrome and adrenal suppression with fluticasone or budesonide",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2849298e-de6e-47bb-8194-56e075b33fc3",
+     "read": "Interactions, postmarketing"
+    },
+    {
+     "key": "pulmicort",
+     "title": "Pulmicort Flexhaler US label 5.7: caution with ketoconazole and other strong CYP3A4 inhibitors",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ae1105cd-69fc-4c15-937f-c535304341c2",
+     "read": "5.7"
+    }
+   ],
+   "confidence": "high",
+   "exclusions": [],
+   "notes": "Mometasone/ciclesonide/beclomethasone tiers from clinical knowledge; labels not read.",
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-MISC-08",
+   "title": "Desmopressin + drugs that raise hyponatraemia risk",
+   "direction": "a_affects_b",
+   "class_a": {
+    "label": "precipitant",
+    "ingredients": [
+     "SSRIs",
+     "TCAs",
+     "chlorpromazine",
+     "opioids",
+     "ibuprofen",
+     "diclofenac",
+     "aceclofenac",
+     "naproxen",
+     "ketoprofen",
+     "dexketoprofen",
+     "flurbiprofen",
+     "indomethacin",
+     "ketorolac",
+     "mefenamic acid",
+     "piroxicam",
+     "meloxicam",
+     "lornoxicam",
+     "tenoxicam",
+     "nimesulide",
+     "etoricoxib",
+     "celecoxib",
+     "etodolac",
+     "nabumetone",
+     "aspirin (>150 mg/day only)",
+     "lamotrigine",
+     "oxybutynin",
+     "carbamazepine"
+    ]
+   },
+   "class_b": {
+    "label": "desmopressin (oral, nasal, sublingual)",
+    "ingredients": [
+     "desmopressin"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "all",
+     "when": "any",
+     "grade": "moderate"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "nasal and oral are systemic"
+   },
+   "reason": "Water intoxication and hyponatraemic seizures.",
+   "action": "Check sodium; counsel on fluid restriction.",
+   "citations": [
+    {
+     "key": "ddavp_nasal",
+     "title": "DDAVP Nasal Spray US label: hyponatraemia; more monitoring with TCAs, SSRIs, chlorpromazine, opiates, NSAIDs, lamotrigine, carbamazepine",
+     "url": "https://www.drugs.com/pro/ddavp-nasal-spray.html",
+     "read": "4, 5, 7"
+    }
+   ],
+   "confidence": "medium",
+   "exclusions": [],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  },
+  {
+   "applies_when": "no_pair_row",
+   "status": "approved",
+   "rule_id": "CR-MISC-09",
+   "title": "Regular high-dose acetaminophen + warfarin/acenocoumarol",
+   "direction": "a_affects_b",
+   "class_a": {
+    "label": "acetaminophen",
+    "ingredients": [
+     "paracetamol",
+     "acetaminophen"
+    ]
+   },
+   "class_b": {
+    "label": "VKA",
+    "ingredients": [
+     "warfarin",
+     "acenocoumarol"
+    ]
+   },
+   "tiers": [
+    {
+     "tier": "high",
+     "when": ">=1,300 mg/day regular (>=9,100 mg/week)",
+     "grade": "moderate"
+    },
+    {
+     "tier": "low",
+     "when": "lower dose or PRN",
+     "grade": "minor"
+    }
+   ],
+   "route": {
+    "a": "systemic",
+    "b": "systemic",
+    "local_exceptions": "veda_upgrade_data.json#/local_exceptions"
+   },
+   "dose": "sum all paracetamol lines incl. FDCs; PRN -> stated maximum",
+   "reason": "INR >6 was ten times more likely at >=9,100 mg/week.",
+   "action": "Check INR within 3-5 days of regular use.",
+   "citations": [
+    {
+     "key": "hylek",
+     "title": "Hylek EM et al. JAMA 1998: acetaminophen >=9,100 mg/week, INR>6 OR 10",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/9496982/",
+     "read": "abstract"
+    }
+   ],
+   "confidence": "medium",
+   "exclusions": [],
+   "approved_by": "Vinay Bhardwaj",
+   "approved_date": "2026-12-14"
+  }
+ ]
+}

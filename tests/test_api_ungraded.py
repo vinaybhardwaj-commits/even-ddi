@@ -8,6 +8,7 @@ import unittest
 
 from api.serve import load_service
 from tests.test_api_support import FIXTURE, real_table
+from tests.grading_legacy import legacy
 
 
 def post(svc, *texts):
@@ -81,6 +82,8 @@ class ThreeStatesFixture(unittest.TestCase):
         o = post(self.svc, "quercetin", "warfarin")
         self.assertEqual(o["ungraded_pairs"], [])
         self.assertEqual(nodata(o), {"quercetin": "no graded table rows"})
+
+    @legacy
 
     def test_no_data(self):
         o = post(self.svc, "dabigatran", "aspirin")

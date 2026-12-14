@@ -4,6 +4,7 @@ import re
 import unittest
 
 from tests.test_base502 import Real, grades
+from tests.grading_legacy import legacy
 
 
 class TestFix4(Real):
@@ -108,6 +109,8 @@ class TestFix4(Real):
                 self.assertIn(self.NOTE, a["form_note"])
                 self.assertEqual(a["inherited_from"], "warfarin")
                 self.assertNotIn("inherited_from", w)
+
+    @legacy
 
     def test_acenocoumarol_own_row_is_kept(self):
         out = self.two("Acitrom 2", "aspirin 75")

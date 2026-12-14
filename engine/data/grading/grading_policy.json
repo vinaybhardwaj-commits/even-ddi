@@ -1,0 +1,1208 @@
+{
+ "schema_version": "1.0",
+ "title": "even-ddi grading upgrade policy (machine-readable layer over Veda's rules)",
+ "created": "2026-12-14",
+ "approval": {
+  "state": "approved",
+  "approver": "Vinay Bhardwaj",
+  "approved_by": "Vinay Bhardwaj",
+  "date": "2026-12-14",
+  "note": "Owner approved all of Veda's rules on 14 Dec 2026 and said no clinician sign-off is needed. Veda's open-check notes are kept as information only."
+ },
+ "sources": [
+  "/workspace/ddi-grade-rules/veda_logic_review.md (Veda, 14 Dec 2026)",
+  "/workspace/ddi-contra-review/veda_review.md (Veda, 14 Dec 2026)",
+  "class_rules.json and upgrade_data.json (Veda, 14 Dec 2026)",
+  "Owner rulings 14 Dec 2026: SOS/PRN carried-forward lines never pair; honour prescribed duration (Binita)."
+ ],
+ "flags": {
+  "drop_stopped_lines": "A line with status 'stopped' (or a stop date before as_of) takes part in no pair, except inside the drug's offset window.",
+  "carried_forward_duration_or_30d": "A carried-forward (C) line counts only while start + prescribed duration covers as_of; with no readable duration, only for 30 days after start.",
+  "carried_forward_prn_never": "A carried-forward SOS/PRN line never takes part in a pair, at any age (owner ruling 14 Dec 2026).",
+  "carried_forward_pair_needs_new_line": "A pair (or three-drug alert) needs at least one newly written (L) line.",
+  "carried_forward_from_line_id_prefix": "With no explicit 'origin' field, line ids C<n> are carried forward and L<n> newly written (the shadow poller's convention).",
+  "topical_active_ingredients_only": "The local rule judges active ingredients only: excipients and ingredients with no ATC code are ignored, and the allowlist of low-absorption topical actives counts as locally acting.",
+  "topical_line_words_v2": "LINE_WORDS adds gel, wash, paint, serum, topical, vaginal capsule, eye gel; drops and spray take their kind from the route.",
+  "topical_route_as_form_source": "A local Pulse route gives the line its local kind even when the form word came from the text (not only a veto).",
+  "topical_local_exceptions": "Veda's local-product exceptions (LX-01..LX-28) keep a pair that local suppression would hide.",
+  "topical_reclassify_systemic": "Transdermal, rectal, nasal-systemic, sublingual/buccal and oromucosal miconazole products of listed systemic drugs are never local.",
+  "topical_cap_needs_form_or_route": "The topical display cap needs a form or route signal, never the product name alone.",
+  "absorption_per_pair_intervals": "The 59 absorption pairs use Veda's per-pair interval and display grade instead of minor + '2 h'.",
+  "iv_iron_gate": "Absorption pairs with an IV-only iron product raise no alert.",
+  "regulator_only_contraindicated_to_major": "A contraindicated grade resting only on a regulator level (ANSM), unsigned and with no label floor, shows major + review.",
+  "label_floor": "Pair-specific label clauses set a contraindicated floor (EMA domperidone list, ketorolac, isotretinoin + tetracyclines, ...).",
+  "context_rules": "Veda's pair context rules (domperidone + fluconazole, fibrate + rosuvastatin, atorvastatin + strong inhibitor, linezolid + tricyclic, azithromycin + ergot, LABA duplicate, DOAC + aspirin cap).",
+  "strength_from_product_name": "Strength is read from a single-ingredient product name ('Ecosprin 75', 'Rivaflo 2.5mg').",
+  "daily_dose_sum_across_lines": "Dose rules sum the daily dose of the same drug over every line of the prescription.",
+  "not_assessed_pairs": "A pair with no table row is reported as not_assessed (counted; named when a drug is high-alert).",
+  "class_fallback": "Veda's 38 class rules grade a pair with no table row (basis class_fallback, with citations).",
+  "three_drug_rules": "CR-RENAL-02 (NSAID + ACE-I/ARB/ARNI + diuretic) is an additive three-drug alert, even when the pair has a row.",
+  "triple_antithrombotic_flag": "Anticoagulant + aspirin + P2Y12 inhibitor: the anticoagulant + aspirin alert is tagged triple therapy.",
+  "display_caps_display_only": "Caps change the shown tier only; stored_grade keeps the clinical grade and merging uses it.",
+  "overlay_tags": "DR overlay grades are tagged single_source/unreviewed; AI and panel grades unreviewed.",
+  "grade_trail": "Every alert carries grade_trail (step, grade_before, grade_after, rule_id, note) and source_citation.",
+  "insufficient_as_unknown": "An insufficient pair is shown as 'unknown: not enough evidence to grade', never as safe.",
+  "fenofibrate_rosuvastatin_no_alert": "Fenofibrate + rosuvastatin raises no alert at any dose, with or without a written dose (Vinay Bhardwaj, 14 Dec 2026: standard practice in India). Overrides D-228 and CTX-02 for this pair only; gemfibrozil + statin rules are unchanged.",
+  "india_practice_regrade": "Veda's India-practice regrade (engine/india_practice.py, rule data india_practice.json): lowers or removes the alert of 246 listed pairs when the dose, age, route, eGFR or history condition holds and can be checked; a condition that cannot be read keeps the grade. Signed pairs and the locked contraindicated list are never touched (Vinay Bhardwaj, 14 Dec 2026, Veda's regrade)."
+ },
+ "carried_forward": {
+  "max_age_days_without_duration": 30,
+  "prn_pattern": "\\b(?:sos|s\\.o\\.s|prn|p\\.r\\.n|as needed|as required|when required|if needed|if required|when needed|on demand)\\b",
+  "line_id_carried": "^C\\d+",
+  "line_id_new": "^L\\d+",
+  "origin_carried_values": [
+   "carried_forward",
+   "carried",
+   "current",
+   "continuing"
+  ],
+  "origin_new_values": [
+   "new",
+   "written",
+   "new_prescription"
+  ]
+ },
+ "stopped_offsets": [
+  {
+   "drugs": [
+    "phenelzine",
+    "tranylcypromine",
+    "isocarboxazid",
+    "moclobemide",
+    "selegiline",
+    "rasagiline",
+    "linezolid",
+    "safinamide"
+   ],
+   "days": 14,
+   "why": "MAOI-type effect lasts 14 days after stop",
+   "source": "Veda logic review E3/Q7; S21"
+  },
+  {
+   "drugs": [
+    "fluoxetine"
+   ],
+   "days": 35,
+   "why": "fluoxetine needs 5 weeks before an MAOI",
+   "source": "class_rules CR-SER-01 dose note"
+  },
+  {
+   "drugs": [
+    "rifampin",
+    "carbamazepine",
+    "phenytoin",
+    "phenobarbital",
+    "primidone",
+    "rifabutin",
+    "st. john's wort"
+   ],
+   "days": 14,
+   "why": "induction persists about 2 weeks after stop",
+   "source": "class_rules CR-IND-01 dose note"
+  },
+  {
+   "drugs": [
+    "amiodarone"
+   ],
+   "days": 90,
+   "why": "half-life 15 to 142 days; interactions persist weeks to months (90 days is the engineering window for 'weeks to months')",
+   "source": "Veda logic review S20"
+  }
+ ],
+ "topical": {
+  "line_words_v2": {
+   "gel": "skin",
+   "wash": "skin",
+   "paint": "skin",
+   "mouth paint": "mouth_throat",
+   "serum": "skin",
+   "topical": "skin",
+   "vaginal capsule": "vaginal",
+   "vaginal capsules": "vaginal",
+   "eye gel": "eye",
+   "dusting powder": "skin",
+   "rectal gel": "skin"
+  },
+  "route_kind_words": [
+   "drops",
+   "drop",
+   "spray"
+  ],
+  "routes_v2": {
+   "local on the skin": "skin",
+   "topical local application": "skin",
+   "apply on affected area": "skin",
+   "apply on the affected area": "skin",
+   "apply locally on affected area": "skin",
+   "bath daily": "skin",
+   "external application": "skin",
+   "for external application": "skin",
+   "local on skin": "skin"
+  },
+  "excipients": [
+   "linseed oil",
+   "mineral oil",
+   "glycerin",
+   "aloe vera",
+   "menthol",
+   "camphor",
+   "eucalyptus oil",
+   "peppermint oil",
+   "sodium citrate",
+   "vitamin e",
+   "tocopherol",
+   "alpha tocopherol",
+   "wintergreen oil",
+   "clove oil",
+   "turpentine oil",
+   "lactic acid",
+   "propylene glycol",
+   "cetyl alcohol",
+   "dimethicone",
+   "shea butter",
+   "jojoba oil",
+   "almond oil",
+   "paraffin",
+   "white soft paraffin",
+   "benzyl alcohol",
+   "allantoin",
+   "niacinamide",
+   "hyaluronic acid",
+   "ceramide"
+  ],
+  "allowlist": {
+   "skin": [
+    "diclofenac",
+    "lidocaine",
+    "gabapentin",
+    "baclofen",
+    "ketoprofen",
+    "piroxicam",
+    "ibuprofen",
+    "aceclofenac",
+    "etoricoxib",
+    "thiocolchicoside",
+    "methyl salicylate",
+    "capsaicin",
+    "nifedipine",
+    "diltiazem",
+    "betamethasone",
+    "hydrocortisone",
+    "clobetasol",
+    "mometasone",
+    "salicylic acid",
+    "benzocaine",
+    "prilocaine",
+    "heparin",
+    "minoxidil",
+    "nimesulide",
+    "naproxen",
+    "flurbiprofen",
+    "indomethacin",
+    "chlorphenesin",
+    "ketoconazole",
+    "clotrimazole",
+    "terbinafine",
+    "luliconazole",
+    "sertaconazole",
+    "mupirocin",
+    "fusidic acid",
+    "silver sulfadiazine",
+    "framycetin",
+    "clobetasone",
+    "doxepin",
+    "tacrolimus",
+    "pimecrolimus"
+   ],
+   "nose": [
+    "fluticasone",
+    "mometasone",
+    "budesonide",
+    "beclomethasone",
+    "azelastine",
+    "olopatadine",
+    "oxymetazoline",
+    "xylometazoline",
+    "naphazoline",
+    "sodium chloride"
+   ],
+   "eye": [
+    "ciprofloxacin",
+    "ofloxacin",
+    "moxifloxacin",
+    "tobramycin",
+    "chloramphenicol",
+    "azithromycin",
+    "ketorolac",
+    "nepafenac",
+    "bromfenac",
+    "carboxymethylcellulose",
+    "hypromellose",
+    "sodium chloride",
+    "dexamethasone",
+    "prednisolone",
+    "fluorometholone",
+    "loteprednol"
+   ],
+   "ear": [
+    "ciprofloxacin",
+    "ofloxacin",
+    "neomycin",
+    "clotrimazole",
+    "lidocaine",
+    "beclomethasone",
+    "chloramphenicol",
+    "polymyxin b"
+   ],
+   "mouth_throat": [
+    "chlorhexidine",
+    "povidone-iodine",
+    "benzydamine",
+    "nystatin",
+    "choline salicylate",
+    "lidocaine",
+    "clotrimazole"
+   ],
+   "vaginal": [
+    "clotrimazole",
+    "metronidazole",
+    "clindamycin",
+    "lactobacillus"
+   ]
+  },
+  "reclassify_systemic": {
+   "transdermal_words": [
+    "patch",
+    "patches",
+    "transdermal",
+    "td system"
+   ],
+   "transdermal_drugs": [
+    "fentanyl",
+    "buprenorphine",
+    "rivastigmine",
+    "nitroglycerin",
+    "isosorbide dinitrate",
+    "clonidine",
+    "estradiol",
+    "selegiline",
+    "methylphenidate",
+    "scopolamine",
+    "nicotine",
+    "rotigotine",
+    "testosterone",
+    "granisetron",
+    "oxybutynin",
+    "ethinyl estradiol",
+    "norelgestromin",
+    "lidocaine"
+   ],
+   "rectal_words": [
+    "suppository",
+    "suppositories",
+    "enema",
+    "per rectal",
+    "rectal"
+   ],
+   "rectal_drugs": [
+    "diclofenac",
+    "indomethacin",
+    "acetaminophen",
+    "diazepam",
+    "domperidone",
+    "ketoprofen",
+    "ondansetron",
+    "bisacodyl"
+   ],
+   "nasal_drugs": [
+    "desmopressin",
+    "sumatriptan",
+    "zolmitriptan",
+    "fentanyl",
+    "butorphanol",
+    "ketorolac",
+    "midazolam",
+    "calcitonin",
+    "oxytocin",
+    "esketamine",
+    "ketamine",
+    "nicotine"
+   ],
+   "sublingual_words": [
+    "sublingual",
+    "buccal",
+    "sl tab",
+    "under the tongue"
+   ],
+   "oromucosal_drugs": [
+    "miconazole"
+   ]
+  },
+  "lx_members": {
+   "LX-01": {
+    "local": [
+     "timolol"
+    ],
+    "kinds": [
+     "eye"
+    ],
+    "partners": [
+     "fluoxetine",
+     "paroxetine",
+     "bupropion",
+     "quinidine",
+     "verapamil",
+     "diltiazem",
+     "digoxin",
+     "clonidine"
+    ],
+    "partner_atc": [
+     "C07A"
+    ]
+   },
+   "LX-02": {
+    "local": [
+     "betaxolol"
+    ],
+    "kinds": [
+     "eye"
+    ],
+    "partners": [
+     "verapamil",
+     "diltiazem",
+     "reserpine"
+    ],
+    "partner_atc": [
+     "C07A"
+    ]
+   },
+   "LX-03": {
+    "local": [
+     "levobunolol",
+     "carteolol"
+    ],
+    "kinds": [
+     "eye"
+    ],
+    "partners": [
+     "fluoxetine",
+     "paroxetine",
+     "bupropion",
+     "quinidine",
+     "verapamil",
+     "diltiazem",
+     "digoxin",
+     "clonidine"
+    ],
+    "partner_atc": [
+     "C07A"
+    ]
+   },
+   "LX-04": {
+    "local": [
+     "brimonidine"
+    ],
+    "kinds": [
+     "eye"
+    ],
+    "partners": [
+     "phenelzine",
+     "tranylcypromine",
+     "isocarboxazid",
+     "selegiline",
+     "rasagiline",
+     "linezolid"
+    ],
+    "partner_atc": [
+     "N06AF",
+     "N06AA"
+    ]
+   },
+   "LX-05": {
+    "local": [
+     "cyclopentolate",
+     "atropine"
+    ],
+    "kinds": [
+     "eye"
+    ],
+    "partners": [],
+    "partner_atc": [],
+    "condition": "children only: not enforced without age < 6; adults suppress"
+   },
+   "LX-14": {
+    "local": [
+     "testosterone"
+    ],
+    "kinds": [
+     "skin"
+    ],
+    "partners": [
+     "warfarin",
+     "acenocoumarol"
+    ],
+    "partner_atc": [
+     "A10"
+    ]
+   },
+   "LX-17": {
+    "local": [
+     "miconazole"
+    ],
+    "kinds": [
+     "mouth_throat"
+    ],
+    "partners": [
+     "warfarin",
+     "acenocoumarol",
+     "simvastatin",
+     "lovastatin",
+     "pimozide",
+     "quinidine",
+     "ergotamine",
+     "midazolam",
+     "triazolam"
+    ],
+    "partner_atc": []
+   },
+   "LX-18": {
+    "local": [
+     "miconazole"
+    ],
+    "kinds": [
+     "vaginal"
+    ],
+    "partners": [
+     "warfarin",
+     "acenocoumarol"
+    ],
+    "partner_atc": []
+   },
+   "LX-20": {
+    "local": [
+     "fluticasone",
+     "budesonide",
+     "mometasone"
+    ],
+    "kinds": [
+     "nose"
+    ],
+    "partners": [
+     "ritonavir",
+     "cobicistat",
+     "itraconazole",
+     "ketoconazole",
+     "clarithromycin",
+     "voriconazole",
+     "posaconazole"
+    ],
+    "partner_atc": []
+   },
+   "LX-22": {
+    "local": [
+     "desmopressin"
+    ],
+    "kinds": [
+     "nose"
+    ],
+    "partners": [],
+    "partner_atc": [
+     "N06AB",
+     "N03AF",
+     "C03"
+    ]
+   },
+   "LX-23": {
+    "local": [
+     "sumatriptan",
+     "zolmitriptan"
+    ],
+    "kinds": [
+     "nose"
+    ],
+    "partners": [
+     "phenelzine",
+     "tranylcypromine",
+     "isocarboxazid",
+     "moclobemide",
+     "linezolid"
+    ],
+    "partner_atc": [
+     "N06AB",
+     "N06AX"
+    ]
+   },
+   "LX-25": {
+    "local": [
+     "diclofenac",
+     "ketoprofen",
+     "piroxicam",
+     "ibuprofen",
+     "aceclofenac",
+     "etoricoxib",
+     "nimesulide",
+     "naproxen",
+     "flurbiprofen",
+     "indomethacin"
+    ],
+    "kinds": [
+     "skin"
+    ],
+    "partners": [],
+    "partner_atc": [
+     "B01A"
+    ],
+    "display_grade": "minor",
+    "note": "large-area use cannot be seen on the line: kept and shown as information"
+   },
+   "LX-26": {
+    "local": [
+     "methyl salicylate"
+    ],
+    "kinds": [
+     "skin"
+    ],
+    "partners": [
+     "warfarin",
+     "acenocoumarol"
+    ],
+    "partner_atc": [
+     "B01AA"
+    ]
+   },
+   "LX-28": {
+    "local": [
+     "dexamethasone",
+     "prednisolone",
+     "fluorometholone"
+    ],
+    "kinds": [
+     "eye"
+    ],
+    "partners": [
+     "ritonavir",
+     "cobicistat"
+    ],
+    "partner_atc": []
+   }
+  }
+ },
+ "absorption": {
+  "iv_only_iron": [
+   "iron sucrose",
+   "iron-dextran complex",
+   "ferric carboxymaltose",
+   "ferumoxytol",
+   "iron isomaltoside",
+   "ferric derisomaltose",
+   "sodium ferric gluconate complex"
+  ]
+ },
+ "label_floor": {
+  "note": "Pair-specific label clauses that set a contraindicated floor (Veda logic review B2/B5/Q2; veda_review.md pairs 3, 8, 11, 14, 18, 20, 22). A context rule may lower with a rule id.",
+  "pairs": [
+   {
+    "a": [
+     "domperidone"
+    ],
+    "b": [
+     "amiodarone",
+     "sotalol",
+     "haloperidol",
+     "moxifloxacin",
+     "methadone",
+     "escitalopram",
+     "citalopram",
+     "pimozide",
+     "levofloxacin",
+     "erythromycin",
+     "clarithromycin",
+     "itraconazole",
+     "ketoconazole",
+     "posaconazole",
+     "voriconazole",
+     "fluconazole",
+     "ritonavir",
+     "lopinavir",
+     "atazanavir",
+     "darunavir",
+     "saquinavir",
+     "telithromycin",
+     "lumefantrine"
+    ],
+    "clause": "Domperidone SmPC 4.3 (EMA Art. 31 Annex III): contraindicated with QT-prolonging drugs and potent CYP3A4 inhibitors (protease inhibitors, systemic azoles, erythromycin, clarithromycin, telithromycin).",
+    "source": "https://www.ema.europa.eu/en/documents/referral/domperidone-article-31-referral-annex-iii_en.pdf",
+    "rule_id": "LF-DOMP"
+   },
+   {
+    "a": [
+     "ketorolac"
+    ],
+    "b": [
+     "aspirin",
+     "ibuprofen",
+     "aceclofenac",
+     "diclofenac",
+     "naproxen",
+     "indomethacin",
+     "piroxicam",
+     "meloxicam",
+     "etoricoxib",
+     "celecoxib",
+     "nimesulide",
+     "mefenamic acid",
+     "ketoprofen",
+     "flurbiprofen",
+     "etodolac",
+     "lornoxicam",
+     "probenecid",
+     "pentoxifylline"
+    ],
+    "clause": "Ketorolac label: contraindicated in patients currently receiving aspirin or NSAIDs; probenecid; pentoxifylline.",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=ketorolac",
+    "rule_id": "LF-KETO"
+   },
+   {
+    "a": [
+     "isotretinoin",
+     "acitretin"
+    ],
+    "b": [
+     "doxycycline",
+     "minocycline",
+     "tetracycline",
+     "oxytetracycline",
+     "lymecycline"
+    ],
+    "clause": "Isotretinoin SmPC 4.3: concomitant tetracyclines contraindicated (benign intracranial hypertension).",
+    "source": "Roaccutane SmPC (veda_review.md ref 31)",
+    "rule_id": "LF-RETINOID"
+   },
+   {
+    "a": [
+     "sildenafil",
+     "tadalafil",
+     "vardenafil",
+     "avanafil"
+    ],
+    "b": [
+     "nitroglycerin",
+     "isosorbide mononitrate",
+     "isosorbide dinitrate",
+     "nicorandil",
+     "riociguat"
+    ],
+    "clause": "PDE5 inhibitor labels: contraindicated with nitrates / NO donors and riociguat.",
+    "source": "class_rules CR-PDE5-01 citations",
+    "rule_id": "LF-PDE5"
+   }
+  ]
+ },
+ "regulator_only": {
+  "basis": "regulator_source",
+  "rule_id": "VR-B2",
+  "text": "Contraindicated only by a regulator level (ANSM Thesaurus, frozen 15 Sep 2023) with no pair-specific label clause: shown as major + review until a clinician checks the label.",
+  "keep_contraindicated": {
+   "note": "The canary's locked signed floors (canary/__main__.py LOCKED) win over VR-B2: these regulator-only pairs stay contraindicated.",
+   "any_partner": [
+    "linezolid",
+    "sildenafil"
+   ],
+   "pairs": [
+    [
+     "methotrexate",
+     "trimethoprim"
+    ],
+    [
+     "clarithromycin",
+     "colchicine"
+    ]
+   ]
+  }
+ },
+ "high_alert": {
+  "atc": [
+   "B01A",
+   "C01B",
+   "C01AA",
+   "N05AN",
+   "L01BA01",
+   "L04A",
+   "N03A",
+   "J01G",
+   "A10A",
+   "N02A",
+   "N06AF",
+   "H03A"
+  ],
+  "names": [
+   "amiodarone",
+   "sotalol",
+   "dronedarone",
+   "dofetilide",
+   "quinidine",
+   "disopyramide",
+   "procainamide",
+   "flecainide",
+   "ibutilide",
+   "haloperidol",
+   "chlorpromazine",
+   "thioridazine",
+   "pimozide",
+   "droperidol",
+   "sulpiride",
+   "citalopram",
+   "escitalopram",
+   "azithromycin",
+   "clarithromycin",
+   "erythromycin",
+   "levofloxacin",
+   "moxifloxacin",
+   "ciprofloxacin",
+   "fluconazole",
+   "pentamidine",
+   "ondansetron",
+   "domperidone",
+   "methadone",
+   "hydroxychloroquine",
+   "chloroquine",
+   "halofantrine",
+   "cisapride",
+   "donepezil",
+   "cilostazol",
+   "anagrelide",
+   "arsenic trioxide",
+   "propofol",
+   "sevoflurane",
+   "terfenadine",
+   "astemizole"
+  ]
+ },
+ "context": {
+  "qt_known_risk": [
+   "amiodarone",
+   "sotalol",
+   "dronedarone",
+   "dofetilide",
+   "quinidine",
+   "disopyramide",
+   "procainamide",
+   "flecainide",
+   "ibutilide",
+   "haloperidol",
+   "chlorpromazine",
+   "thioridazine",
+   "pimozide",
+   "droperidol",
+   "sulpiride",
+   "citalopram",
+   "escitalopram",
+   "azithromycin",
+   "clarithromycin",
+   "erythromycin",
+   "levofloxacin",
+   "moxifloxacin",
+   "ciprofloxacin",
+   "fluconazole",
+   "pentamidine",
+   "ondansetron",
+   "domperidone",
+   "methadone",
+   "hydroxychloroquine",
+   "chloroquine",
+   "halofantrine",
+   "cisapride",
+   "donepezil",
+   "cilostazol",
+   "anagrelide",
+   "arsenic trioxide",
+   "propofol",
+   "sevoflurane",
+   "terfenadine",
+   "astemizole"
+  ],
+  "tricyclics": [
+   "amitriptyline",
+   "nortriptyline",
+   "imipramine",
+   "dosulepin",
+   "dothiepin",
+   "doxepin",
+   "desipramine",
+   "trimipramine"
+  ],
+  "fibrates": [
+   "fenofibrate",
+   "fenofibric acid",
+   "choline fenofibrate",
+   "bezafibrate",
+   "gemfibrozil",
+   "ciprofibrate"
+  ],
+  "strong_3a4_atorva": [
+   "itraconazole",
+   "clarithromycin"
+  ],
+  "ergots": [
+   "ergotamine",
+   "dihydroergotamine",
+   "methylergometrine",
+   "methylergonovine"
+  ],
+  "weak_macrolides": [
+   "azithromycin",
+   "roxithromycin"
+  ],
+  "labas": [
+   "formoterol",
+   "salmeterol",
+   "indacaterol",
+   "vilanterol",
+   "olodaterol",
+   "arformoterol"
+  ],
+  "doacs": [
+   "apixaban",
+   "rivaroxaban",
+   "dabigatran",
+   "edoxaban"
+  ],
+  "anticoagulants": [
+   "warfarin",
+   "acenocoumarol",
+   "apixaban",
+   "rivaroxaban",
+   "dabigatran",
+   "edoxaban",
+   "heparin",
+   "enoxaparin",
+   "fondaparinux"
+  ],
+  "p2y12": [
+   "clopidogrel",
+   "prasugrel",
+   "ticagrelor"
+  ]
+ },
+ "class_tier_members": {
+  "CR-QT-02.label_CI": [
+   "amiodarone",
+   "sotalol",
+   "dronedarone",
+   "quinidine",
+   "disopyramide",
+   "procainamide",
+   "dofetilide",
+   "ibutilide",
+   "haloperidol",
+   "pimozide",
+   "citalopram",
+   "escitalopram",
+   "erythromycin",
+   "levofloxacin",
+   "moxifloxacin",
+   "lumefantrine",
+   "methadone",
+   "ritonavir",
+   "lopinavir",
+   "atazanavir",
+   "darunavir",
+   "saquinavir",
+   "indinavir",
+   "nelfinavir",
+   "ketoconazole",
+   "itraconazole",
+   "posaconazole",
+   "voriconazole",
+   "fluconazole",
+   "clarithromycin",
+   "telithromycin"
+  ],
+  "CR-QT-02.moderate_inhibitor": [
+   "diltiazem",
+   "verapamil"
+  ],
+  "CR-SER-01.nonselective": [
+   "phenelzine",
+   "tranylcypromine",
+   "isocarboxazid",
+   "moclobemide",
+   "linezolid",
+   "methylene blue"
+  ],
+  "CR-SER-01.maob": [
+   "rasagiline",
+   "selegiline",
+   "safinamide"
+  ],
+  "CR-SER-01.maob_opioid_partners": [
+   "meperidine",
+   "tramadol",
+   "methadone",
+   "dextromethorphan",
+   "st. john's wort",
+   "cyclobenzaprine"
+  ],
+  "CR-SER-01.antidepressant_atc": [
+   "N06AB",
+   "N06AX16",
+   "N06AX21",
+   "N06AA"
+  ],
+  "CR-NSAID.aspirin": [
+   "aspirin"
+  ],
+  "CR-CNS.gabapentinoids": [
+   "gabapentin",
+   "pregabalin"
+  ],
+  "CR-STAT.simva_lova": [
+   "simvastatin",
+   "lovastatin"
+  ],
+  "CR-STAT.atorva": [
+   "atorvastatin"
+  ],
+  "CR-STAT.strong": [
+   "clarithromycin",
+   "telithromycin",
+   "itraconazole",
+   "ketoconazole",
+   "posaconazole",
+   "voriconazole",
+   "ritonavir",
+   "cobicistat",
+   "nefazodone",
+   "nelfinavir",
+   "saquinavir",
+   "indinavir",
+   "lopinavir",
+   "atazanavir",
+   "darunavir",
+   "cyclosporine",
+   "danazol",
+   "gemfibrozil"
+  ],
+  "CR-STAT.simva_cap10": [
+   "verapamil",
+   "diltiazem",
+   "dronedarone"
+  ],
+  "CR-STAT.simva_cap20": [
+   "amiodarone",
+   "amlodipine",
+   "ranolazine"
+  ],
+  "CR-STAT.atorva_cap20": [
+   "clarithromycin",
+   "itraconazole"
+  ],
+  "CR-STAT.boosted": [
+   "ritonavir",
+   "cobicistat",
+   "lopinavir",
+   "atazanavir",
+   "darunavir",
+   "saquinavir"
+  ],
+  "CR-3A4.label_CI": [
+   "ergotamine",
+   "dihydroergotamine",
+   "pimozide",
+   "cisapride",
+   "lurasidone",
+   "lomitapide",
+   "ivabradine"
+  ],
+  "CR-K.eplerenone": [
+   "eplerenone"
+  ],
+  "CR-K.k_partners": [
+   "potassium chloride",
+   "potassium citrate",
+   "potassium bicarbonate",
+   "amiloride",
+   "triamterene",
+   "spironolactone"
+  ],
+  "CR-K.trimethoprim": [
+   "trimethoprim",
+   "sulfamethoxazole"
+  ],
+  "CR-K2.arni": [
+   "sacubitril"
+  ],
+  "CR-K2.acei_atc": [
+   "C09A",
+   "C09B"
+  ],
+  "CR-K2.arb_atc": [
+   "C09C",
+   "C09D"
+  ],
+  "CR-K2.aliskiren": [
+   "aliskiren"
+  ],
+  "CR-HYPO.su_atc": [
+   "A10BB"
+  ],
+  "CR-HYPO.insulin_atc": [
+   "A10A"
+  ],
+  "CR-HYPO.fq_atc": [
+   "J01MA"
+  ],
+  "CR-HYPO.su_other": [
+   "clarithromycin",
+   "fluconazole",
+   "trimethoprim",
+   "sulfamethoxazole"
+  ],
+  "CR-QT03.k_sparing": [
+   "spironolactone",
+   "eplerenone",
+   "amiloride",
+   "triamterene"
+  ],
+  "CR-MTX.tmp": [
+   "trimethoprim",
+   "sulfamethoxazole"
+  ],
+  "CR-MTX.ppi_atc": [
+   "A02BC"
+  ],
+  "CR-LI.major_atc": [
+   "C03A",
+   "C03BA",
+   "C09",
+   "M01A"
+  ],
+  "CR-LI.moderate": [
+   "furosemide",
+   "torsemide",
+   "bumetanide",
+   "metronidazole"
+  ],
+  "CR-MISC03.major": [
+   "amiodarone",
+   "propafenone",
+   "quinidine",
+   "ritonavir"
+  ],
+  "CR-MISC07.booster": [
+   "ritonavir",
+   "cobicistat"
+  ],
+  "CR-MISC07.strong_steroids": [
+   "fluticasone",
+   "budesonide",
+   "mometasone"
+  ],
+  "CR-SSRI_SNRI_atc": [
+   "N06AB",
+   "N06AX16",
+   "N06AX21"
+  ]
+ },
+ "class_name_aliases": {
+  "paracetamol": [
+   "acetaminophen"
+  ],
+  "glibenclamide": [
+   "glyburide"
+  ],
+  "rifampicin": [
+   "rifampin"
+  ],
+  "pethidine": [
+   "meperidine"
+  ],
+  "co-trimoxazole": [
+   "sulfamethoxazole",
+   "trimethoprim"
+  ],
+  "sodium valproate": [
+   "valproic acid"
+  ],
+  "divalproex": [
+   "valproic acid"
+  ],
+  "glyceryl trinitrate (all routes incl. patch, spray)": [
+   "nitroglycerin"
+  ],
+  "lopinavir/ritonavir": [
+   "lopinavir",
+   "ritonavir"
+  ],
+  "sacubitril/valsartan": [
+   "sacubitril"
+  ],
+  "insulin (all)": [
+   "atc:A10A"
+  ],
+  "opioids": [
+   "atc:N02A"
+  ],
+  "SSRIs": [
+   "atc:N06AB"
+  ],
+  "TCAs": [
+   "atc:N06AA"
+  ],
+  "protease inhibitors": [
+   "atc:J05AE"
+  ],
+  "PPIs (high-dose methotrexate only)": [
+   "atc:A02BC"
+  ],
+  "combined oral contraceptives": [
+   "atc:G03AA",
+   "atc:G03AB"
+  ],
+  "progestogen-only pill": [
+   "atc:G03AC"
+  ],
+  "methylene blue (IV)": [
+   "methylene blue"
+  ],
+  "midazolam (oral)": [
+   "midazolam"
+  ],
+  "timolol (incl. eye drops)": [
+   "timolol"
+  ],
+  "betaxolol (incl. eye drops)": [
+   "betaxolol"
+  ],
+  "atropine (systemic)": [
+   "atropine"
+  ],
+  "miconazole (all routes incl. oral gel and vaginal)": [
+   "miconazole"
+  ],
+  "selegiline (transdermal or >10 mg/day oral)": [
+   "selegiline"
+  ],
+  "hyoscine butylbromide": [
+   "hyoscine butylbromide"
+  ],
+  "st john's wort": [
+   "st. john's wort"
+  ]
+ },
+ "owner_no_alert_pairs": {
+  "fenofibrate_rosuvastatin": {
+   "a": [
+    "fenofibrate",
+    "fenofibric acid"
+   ],
+   "b": [
+    "rosuvastatin"
+   ],
+   "reason": "owner_decision_no_alert",
+   "decided_by": "Vinay Bhardwaj",
+   "date": "2026-12-14",
+   "note": "fenofibrate + rosuvastatin is standard practice in India; no alert at any dose"
+  }
+ }
+}

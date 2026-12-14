@@ -161,7 +161,7 @@ A line can be sent three ways:
 
 ### Patient fields and dose advice
 
-All patient fields go in `context`. **All are optional.** They are used only for `dose_advice`: they never change an alert or a grade. A value that cannot be read does not fail the request; `dose_advice_context.notes` says so. Notes never repeat a value that was refused. The checker calls no other system: everything it uses is in the request.
+All patient fields go in `context`. **All are optional.** They are used for `dose_advice`. Four of them (`age_years`, `egfr`, `crcl` and `diagnoses`) and `specialty` are also read by the grading rules of [docs/GRADING.md](GRADING.md), which can lower an alert's grade; nothing else in `context` changes a grade. A value that cannot be read does not fail the request; `dose_advice_context.notes` says so. Notes never repeat a value that was refused. The checker calls no other system: everything it uses is in the request.
 
 | `context` field | Form |
 |---|---|
@@ -175,6 +175,7 @@ All patient fields go in `context`. **All are optional.** They are used only for
 | `potassium`, `sodium` | Numbers, mmol per L. Accepted; **no rule uses them yet.** |
 | `diagnoses` | List of `{"code": "N18.4", "text": "CKD stage 4"}` (ICD-10 code, text, or both) or plain strings. Accepted; **no rule uses them yet.** |
 | `vitals` | `{"systolic_bp": 130, "diastolic_bp": 80, "heart_rate": 72}`. Accepted; **no rule uses them yet.** |
+| `specialty` | Text, optional: the prescriber's specialty, for example `gynaecology`, `obstetrics and gynaecology`, `reproductive medicine`, `IVF`. Read only by the India-practice regrade (letrozole with an oestrogen or a progestin, see [docs/GRADING.md](GRADING.md)); absent or any other specialty keeps the earlier grade. |
 | `pregnant`, `lactating` | `true` or `false`. Not checked. |
 
 **Current medicines and start dates** are not `context` fields. Send each current medicine as an item beside the new ones, with `"status": "active"` and `"start": "2026-10-01"`. Status and start are echoed back and change nothing in the check.
@@ -444,7 +445,7 @@ Every entry of `alerts`, `information`, `ungraded_pairs` and `suppressed_pairs` 
 
 | Field | Meaning |
 |---|---|
-| `text_basis` | Where the action text came from. `model_drafted`: written by an AI model, not copied from a source. `source`: from a source. `clinician_signed`: signed. `generic`: the standard sentence. `none`: no text. `table`: on an alert, the table does not say. |
+| `text_basis` | Where the action text came from. `model_drafted`: written by an AI model, not copied from a source. `source`: from a source. `clinician_signed`: signed. `generic`: the standard sentence. `none`: no text. `table`: on an alert, the table does not say. `class_rule`: a class-fallback alert (no pair row; see docs/GRADING.md). |
 | `severity_basis`, `evidence_strength` | How the severity was reached and how strong the evidence is. |
 | `source`, `source_edition`, `source_maintained` | The source of the row, its edition, and whether it is still maintained. `null` means the table does not say. |
 | `evidence_verified` | `true`, `false` or `null`. |
