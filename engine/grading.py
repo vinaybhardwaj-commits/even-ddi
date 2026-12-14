@@ -113,7 +113,7 @@ class Names:
         for m, n in engine.mol_names.items():
             if n:
                 self.by_name.setdefault(" ".join(n.lower().split()), set()).add(m)
-        path = os.path.join(engine.table_dir, "aliases.csv")
+        path = os.path.join(engine.table_dir, "aliases.csv") if getattr(engine, "table_dir", None) else ""
         self.alias = {}
         if os.path.exists(path):
             import csv
