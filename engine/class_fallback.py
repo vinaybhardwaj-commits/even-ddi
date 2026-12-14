@@ -6,6 +6,8 @@ fire, the strictest grade wins and the others are kept under merged_rows. Each a
 fires even when the pair has a row. Tier membership subsets live in grading_policy.json (class_tier_members); the
 'when' text of each tier is implemented below, one function per rule.
 """
+import re
+
 from . import dose_rules as D
 from . import grading as G
 
@@ -52,7 +54,11 @@ class Ctx:
         self.lines = lines
         self.age = (context or {}).get("age_years") if isinstance(context, dict) else None
         diags = (context or {}).get("diagnoses") if isinstance(context, dict) else None
-        self.diabetes = None if not diags else any("diabet" in str(d).lower() for d in diags)
+        # a diagnosis may be written as text ("type 2 diabetes") or as an ICD-10 code (E10 to E14)
+        def _diabetic(d):
+            return any("diabet" in v.lower() or re.match(r"\s*E1[0-4](?![0-9])", v, re.I)
+                       for v in (d.values() if isinstance(d, dict) else [d]) if isinstance(v, str))
+        self.diabetes = None if not diags else any(_diabetic(d) for d in diags)
         self.mols = {int(i["mol_id"]) for ln in lines for i in ln.get("ingredients") or []}
         self._asa = "unset"
 

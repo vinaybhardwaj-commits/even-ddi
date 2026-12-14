@@ -137,7 +137,8 @@ class Names:
                 out |= {m for m, cs in self.e.mol_atc.items() if any(c.startswith(p) for c in cs)}
                 continue
             key = " ".join(re.sub(r"\([^)]*\)", " ", nm).lower().split())
-            got = self.by_name.get(key) or self.alias.get(key) or set()
+            raw = " ".join(nm.lower().split())     # a name whose own brackets are part of it: "Rho(D) immune globulin"
+            got = self.by_name.get(raw) or self.by_name.get(key) or self.alias.get(key) or set()
             out |= got
         if not out:
             self.unresolved.add(name)

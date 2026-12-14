@@ -1291,6 +1291,8 @@ class Resolver(BrandForm):
             if len(full) > 1:
                 st.setdefault("candidates", []).extend(sorted(m for m in full if m)[:6])
                 return _Hit(None, "ambiguous")
+        if self._family_form_contradicts(rows, st):
+            return None
         if len(sets) == 1:
             core = next(iter(sets))
             isets = self._item_good().get(key, ()) if key else ()
@@ -1304,6 +1306,24 @@ class Resolver(BrandForm):
                                               next(iter(routes)) if len(routes) == 1 else None))
         st.setdefault("candidates", []).extend(sorted(sets)[:6])
         return _Hit(None, "ambiguous")
+
+    _ORAL_SOLID_WORDS = frozenset({"tablet", "tablets", "tab", "tabs", "capsule", "capsules", "cap", "caps"})
+    _NON_ORAL_FORMS = frozenset({"cream", "ointment", "gel", "lotion", "shampoo", "soap", "injection", "infusion", "eye drops",
+                                 "ear drops", "nasal spray", "nasal drops", "topical", "ophthalmic", "otic", "pessary"})
+    _NON_ORAL_ROUTES = frozenset({"topical", "skin", "ophthalmic", "otic", "nasal", "vaginal", "intravenous", "intramuscular",
+                                  "subcutaneous", "injection"})
+
+    def _family_form_contradicts(self, rows, st):
+        """A brand family whose every product is a cream, injection or other non-oral form, read for a line that writes an
+        oral solid ('Fluo 20mg Tablet' is not the fluorouracil cream 'Fluo Cream'): the family is no reading of that line."""
+        toks = set((st.get("orig_line") or st.get("line") or "").split())
+        if not (toks & self._ORAL_SOLID_WORDS) or not rows:
+            return False
+        for j in rows:
+            f, _, r = self._bform[j].partition(",")
+            if not (N.canonical_form(f) in self._NON_ORAL_FORMS or (N.canonical_route(r) or r) in self._NON_ORAL_ROUTES):
+                return False
+        return True
 
     def _form_picks_base(self, toks, base, pf):
         """res11d (C): the line names a form ('Amlozaar TAB') and a row of the exact stem has that form: the line is that
@@ -1469,7 +1489,7 @@ class Resolver(BrandForm):
 
     def _stem_rules(self, folded):
         """The earlier (non-stem) rules' answer for the bare stem of the line."""
-        return self._resolve(N.brand_stem(folded), _use_stem=False)
+        return self._resolve(N.brand_stem(folded), _use_stem=False, _orig=folded)
 
     def _stem_allowed(self, folded, mols):
         """v101: a stem may name its set only where the earlier rules, asked about the bare stem itself, do not know it
@@ -3044,11 +3064,13 @@ class Resolver(BrandForm):
             res["code_unknown"] = True
         return res
 
-    def _resolve(self, text, code=None, form=None, route=None, _use_stem=True, _verify=True):
+    def _resolve(self, text, code=None, form=None, route=None, _use_stem=True, _verify=True, _orig=None):
         s = text if isinstance(text, str) else ("" if text is None else str(text))
         folded = self._unglue(N.fold(s))
         ftoks = N.light(folded).split()
         st = {"line": N.light(folded), "multi": self._line_multi(folded), "strip": N.light(N.strip_text(folded))}
+        if _orig:
+            st["orig_line"] = N.light(_orig)            # the stem is asked about for this whole line: its written form still counts
         mols, tier, reason, brand, item, extras = (), None, None, None, None, {}
         full = False
         pf = N.parse_form(ftoks)

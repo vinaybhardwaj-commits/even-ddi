@@ -21,6 +21,7 @@ ROSUVASTATIN_TOP = 40.0
 _NAMES = {ASPIRIN: ("aspirin", "acetylsalicylic acid", "asa"), FENOFIBRATE: ("fenofibrate",),
           ROSUVASTATIN: ("rosuvastatin",), RIVAROXABAN: ("rivaroxaban",), TICAGRELOR: ("ticagrelor",),
           APIXABAN: ("apixaban",)}
+_STAT = re.compile(r"(?<![a-z])(?:stat|single dose|one[- ]time dose|once only|only once|immediately)(?![a-z])", re.I)
 _UNIT = r"(mg|mcg|µg|μg|ug|microgram|micrograms|g|gm|gram|grams)(?![a-z])"
 _NUM = r"(\d+(?:\.\d+)?)"
 _AMOUNT = re.compile(r"(?<![\d./])" + _NUM + r"\s*" + _UNIT, re.I)
@@ -132,6 +133,17 @@ def strength_mg(ln, mol):
             if i is not None and n == len(nums):
                 return _mg(nums[i], m.group(4))
             return None   # a pair of strengths that cannot be given to the names: unread
+        mu = re.search(r"(?<![\d.])" + _NUM + r"\s*" + _UNIT + r"\s*/\s*" + _NUM + r"\s*" + _UNIT, t, re.I)
+        if mu:             # "40mg/30mg": a strength for each ingredient, in the written order of the names; never one amount for all
+            am = re.findall(r"(?<![\d.])" + _NUM + r"\s*" + _UNIT, t, re.I)
+            i, n = _position(r, mol)
+            return _mg(*am[i]) if i is not None and n == len(am) else None
+        if "+" in t:       # "40mg+30mg" with "Pantoprazole + Domperidone": the amounts go to the names in their written order
+            am = _AMOUNT.findall(t)
+            if len(am) > 1:
+                i, n = _position(r, mol)
+                if i is not None and n == len(am):
+                    return _mg(*am[i])
         per = _PERML.search(t)
         if per:
             continue
@@ -199,6 +211,9 @@ def schedule(ln):
         if n < 1:
             return 1, 1.0, 1.0
         return int(round(n)), 1.0, float(n)
+    for src in (r.get("frequency"), r.get("text")):
+        if src and _STAT.search(str(src)):
+            return 1, 1.0, 1.0      # a stat or single dose is one administration
     return None
 
 

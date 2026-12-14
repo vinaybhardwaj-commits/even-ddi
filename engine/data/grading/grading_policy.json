@@ -42,7 +42,8 @@
   "overlay_tags": "DR overlay grades are tagged single_source/unreviewed; AI and panel grades unreviewed.",
   "grade_trail": "Every alert carries grade_trail (step, grade_before, grade_after, rule_id, note) and source_citation.",
   "insufficient_as_unknown": "An insufficient pair is shown as 'unknown: not enough evidence to grade', never as safe.",
-  "fenofibrate_rosuvastatin_no_alert": "Fenofibrate + rosuvastatin raises no alert at any dose, with or without a written dose (Vinay Bhardwaj, 14 Dec 2026: standard practice in India). Overrides D-228 and CTX-02 for this pair only; gemfibrozil + statin rules are unchanged."
+  "fenofibrate_rosuvastatin_no_alert": "Fenofibrate + rosuvastatin raises no alert at any dose, with or without a written dose (Vinay Bhardwaj, 14 Dec 2026: standard practice in India). Overrides D-228 and CTX-02 for this pair only; gemfibrozil + statin rules are unchanged.",
+  "india_practice_regrade": "Veda's India-practice regrade (engine/india_practice.py, rule data india_practice.json): lowers or removes the alert of 246 listed pairs when the dose, age, route, eGFR or history condition holds and can be checked; a condition that cannot be read keeps the grade. Signed pairs and the locked contraindicated list are never touched (Vinay Bhardwaj, 14 Dec 2026, Veda's regrade)."
  },
  "carried_forward": {
   "max_age_days_without_duration": 30,

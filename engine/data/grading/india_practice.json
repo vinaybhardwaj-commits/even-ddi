@@ -1,0 +1,8856 @@
+{
+ "schema": "india_practice/1",
+ "title": "India-practice regrade (Veda)",
+ "approval": {
+  "state": "approved",
+  "approver": "Vinay Bhardwaj",
+  "date": "2026-12-14",
+  "note": "Veda's India-practice regrade, shipped on the owner's say-so without clinician review (Vinay Bhardwaj, 14 Dec 2026)."
+ },
+ "lists": {
+  "tca": [
+   "amitriptyline",
+   "nortriptyline",
+   "imipramine",
+   "dosulepin",
+   "dothiepin",
+   "doxepin",
+   "desipramine",
+   "trimipramine",
+   "clomipramine"
+  ],
+  "steroid": [
+   "hydrocortisone",
+   "prednisolone",
+   "prednisone",
+   "methylprednisolone",
+   "dexamethasone",
+   "betamethasone",
+   "deflazacort",
+   "triamcinolone",
+   "fludrocortisone",
+   "fluticasone",
+   "budesonide",
+   "beclomethasone",
+   "mometasone",
+   "clobetasol",
+   "ciclesonide"
+  ],
+  "mra": [
+   "spironolactone",
+   "eplerenone"
+  ],
+  "potassium": [
+   "potassium chloride",
+   "potassium citrate",
+   "potassium bicarbonate",
+   "potassium gluconate",
+   "potassium acetate"
+  ],
+  "antiplatelet": [
+   "aspirin",
+   "clopidogrel",
+   "prasugrel",
+   "ticagrelor",
+   "dipyridamole",
+   "cilostazol",
+   "ticlopidine",
+   "vorapaxar"
+  ],
+  "oestrogen": [
+   "estradiol",
+   "ethinyl estradiol",
+   "estriol",
+   "estrone",
+   "mestranol",
+   "conjugated estrogens",
+   "estradiol valerate"
+  ],
+  "cns_depressant": [
+   "morphine",
+   "codeine",
+   "tramadol",
+   "tapentadol",
+   "fentanyl",
+   "oxycodone",
+   "pethidine",
+   "meperidine",
+   "buprenorphine",
+   "methadone",
+   "alprazolam",
+   "clonazepam",
+   "diazepam",
+   "lorazepam",
+   "chlordiazepoxide",
+   "midazolam",
+   "nitrazepam",
+   "clobazam",
+   "oxazepam",
+   "zolpidem",
+   "zopiclone",
+   "eszopiclone",
+   "phenobarbital",
+   "quetiapine",
+   "olanzapine",
+   "risperidone",
+   "haloperidol",
+   "chlorpromazine",
+   "promethazine",
+   "hydroxyzine",
+   "cyproheptadine",
+   "baclofen",
+   "tizanidine",
+   "cyclobenzaprine",
+   "methocarbamol",
+   "carisoprodol",
+   "trazodone",
+   "mirtazapine",
+   "amitriptyline",
+   "nortriptyline",
+   "doxepin",
+   "imipramine",
+   "dosulepin",
+   "gabapentin",
+   "pregabalin"
+  ]
+ },
+ "specialty_words": [
+  "gynaecolog",
+  "gynecolog",
+  "obstetric",
+  "obgyn",
+  "ob-gyn",
+  "ob/gyn",
+  "obg",
+  "reproductive",
+  "fertility",
+  "infertility",
+  "ivf",
+  "assisted reproduction",
+  "andrology"
+ ],
+ "history": {
+  "copd": {
+   "codes": [
+    "J41",
+    "J42",
+    "J43",
+    "J44"
+   ],
+   "words": [
+    "copd",
+    "chronic obstructive"
+   ]
+  },
+  "sleep_apnoea": {
+   "codes": [
+    "G473"
+   ],
+   "words": [
+    "sleep apnoea",
+    "sleep apnea",
+    "osa"
+   ]
+  },
+  "seizure": {
+   "codes": [
+    "G40",
+    "G41",
+    "R56"
+   ],
+   "words": [
+    "seizure",
+    "epilep",
+    "convuls"
+   ]
+  },
+  "thrombosis": {
+   "codes": [
+    "I26",
+    "I80",
+    "I81",
+    "I82"
+   ],
+   "words": [
+    "thrombo",
+    "embol",
+    "dvt"
+   ]
+  },
+  "breast_cancer": {
+   "codes": [
+    "C50",
+    "D05"
+   ],
+   "words": [
+    "breast cancer",
+    "breast carcinoma",
+    "ca breast"
+   ]
+  }
+ },
+ "citations": {
+  "SIP": "standard Indian practice",
+  "CMEDS": "CredibleMeds QTdrugs categories (KR/PR/CR), as listed in Vandael E et al., J Clin Psychopharmacol 2017;37(5), supplementary table",
+  "EMA_DOMP": "EMA domperidone Article 31 referral, Annex III (SmPC 4.3, 4.5): contraindicated with QT-prolonging drugs and potent CYP3A4 inhibitors",
+  "NSAID_ASA": "Ibuprofen US label section 7 (aspirin); Celebrex US label section 5.2 (low-dose aspirin: monitor for GI bleeding)",
+  "ULTRAM_SERO": "Ultram US label sections 5.8 (serotonin syndrome: TCAs, SSRIs, SNRIs, 5-HT3 antagonists) and 5.9 (seizure risk); 5.6 and 7 (CYP2D6 inhibitors)",
+  "BEERS": "AGS 2023 Beers Criteria, Table 5: avoid opioid + gabapentinoid and opioid + benzodiazepine in older adults",
+  "ESC_ACS": "2023 ESC ACS Guidelines, Table 6 (aspirin maintenance 75-100 mg o.d.) and DAPT recommendations",
+  "ESC_ACS_PPI": "2023 ESC ACS Guidelines section 13.3.7 (omeprazole and esomeprazole reduce clopidogrel response; no PPI interaction with aspirin, prasugrel, ticagrelor); Plavix US label section 5.1",
+  "BRILINTA": "Ticagrelor label, Boxed Warning: aspirin maintenance dose above 100 mg/day reduces ticagrelor effectiveness",
+  "XARELTO": "Xarelto US label (2.5 mg b.i.d. with aspirin 75-100 mg for CAD/PAD); Xarelto label section 7 (antiplatelets raise bleeding)",
+  "ESC_ACS_OAC": "2023 ESC ACS Guidelines: patients who need oral anticoagulation, short triple therapy then OAC + clopidogrel",
+  "NICORANDIL": "Nicorandil UK SmPC (emc 12663) sections 4.4 and 4.5: caution with aspirin, NSAIDs and corticosteroids (GI ulceration, perforation)",
+  "ESC_HF": "2021 ESC Heart Failure Guidelines: MRA recommended in HFrEF (class I A); sacubitril/valsartan recommended as replacement for ACE-I (class I B); Aldactone US label section 5.1 (hyperkalaemia)",
+  "CATAPRES": "Catapres US label, Warnings: withdraw the beta-blocker several days before stopping clonidine",
+  "UROCITK": "Urocit-K US label section 7.3 (RAAS inhibitors: monitor potassium) and 7.2 (anticholinergics: GI irritation with solid potassium tablets)",
+  "CRESTOR_FEBUX": "Crestor US label (2026, FDA 021366s048) sections 2 and 7: with febuxostat, do not exceed rosuvastatin 20 mg once daily",
+  "CRESTOR_FIB": "Crestor US label (2026) section 7: fenofibrates, consider benefit against myopathy risk (no contraindication); ESC/EAS 2019 Dyslipidaemia Guidelines: fenofibrate with statin may be considered (IIb)",
+  "ESC_EAS": "2019 ESC/EAS Dyslipidaemia Guidelines: statin + ezetimibe is recommended when the LDL-C goal is not met",
+  "ZETIA": "Zetia US label section 1: approved in combination with fenofibrate",
+  "LIPITOR": "Lipitor US label sections 2 and 7: atorvastatin 20 mg/day at most with clarithromycin or itraconazole",
+  "ALLEGRA": "Allegra US label section 7.1: interaction shown only for aluminium and magnesium antacids",
+  "NEURONTIN": "Neurontin US label section 7: interaction shown for aluminium/magnesium antacid",
+  "LYSTEDA": "Tranexamic acid tablets (Lysteda) US label sections 4 and 5.1: contraindicated with combined hormonal contraceptives",
+  "FEMARA": "Femara UK SmPC section 4.4: avoid oestrogen-containing therapies (breast cancer indication; they oppose letrozole)",
+  "LEVOFLOX": "Levofloxacin US label, Boxed Warning and sections 5.2, 8.5: tendon rupture risk higher with corticosteroids and age over 60",
+  "LEVOFLOX_GLU": "Levofloxacin US label section 5: dysglycaemia with oral hypoglycaemics or insulin",
+  "GLIMEPIRIDE": "Glimepiride US label section 7: fluconazole, quinolones and other drugs potentiate hypoglycaemia",
+  "CYMBALTA": "Cymbalta US label sections 5.4 and 7 (serotonin syndrome with TCAs, tramadol, tryptophan; CYP1A2 inhibitors such as ciprofloxacin raise duloxetine)",
+  "FARXIGA": "Farxiga US label section 5.2: assess volume status in patients on diuretics",
+  "LOPERAMIDE": "FDA Drug Safety Communication, 7 June 2016: loperamide cardiac events at higher than recommended doses and with interacting drugs",
+  "RASUVO": "Rasuvo (methotrexate) US label, Boxed Warning and section 7: NSAIDs and trimethoprim-sulfamethoxazole raise methotrexate toxicity"
+ },
+ "rules": [
+  {
+   "id": "IP-001",
+   "veda_reason": "Domperidone is Known risk; ofloxacin is Possible risk only. Short O2-plus-domperidone courses are routine. Check potassium if diarrhoea is severe. Most alerts are domperidone SR 30 mg b.d. (60 mg/day): that is above the EMA maximum, so those stay major.",
+   "a": [
+    "domperidone"
+   ],
+   "b": [
+    "ofloxacin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "Domperidone total dose 30 mg/day or less, oral, course 7 days or less. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "domperidone",
+       30
+      ],
+      [
+       "oral",
+       "domperidone"
+      ],
+      [
+       "course_le",
+       "domperidone",
+       7
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Domperidone total dose 30 mg/day or less, oral, course 7 days or less.",
+   "citations": [
+    "SIP",
+    "CMEDS"
+   ],
+   "alert_count": 102
+  },
+  {
+   "id": "IP-002",
+   "veda_reason": "Gabapentinoid plus tramadol is routine for neuropathic and back pain. The box names benzodiazepines, muscle relaxants and hypnotics, not gabapentinoids.",
+   "a": [
+    "pregabalin"
+   ],
+   "b": [
+    "tramadol"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-OPI-GABA",
+   "condition": "Age under 65, no third CNS depressant, no COPD or sleep apnoea. Age 65 or more: keep major (Beers).",
+   "branches": [
+    {
+     "when": [
+      [
+       "age_lt",
+       65
+      ],
+      [
+       "no_cns3"
+      ],
+      [
+       "no_dx",
+       "copd"
+      ],
+      [
+       "no_dx",
+       "sleep_apnoea"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Age under 65, no third CNS depressant, no COPD or sleep apnoea.",
+   "citations": [
+    "SIP",
+    "BEERS"
+   ],
+   "alert_count": 68
+  },
+  {
+   "id": "IP-003",
+   "veda_reason": "Vinay precedent: standard Indian practice. Overrides D-228 and my earlier dose rule (contraindicated at 40 mg). Crestor label does not contraindicate fenofibrate.",
+   "a": [
+    "fenofibrate"
+   ],
+   "b": [
+    "rosuvastatin"
+   ],
+   "current_grade": "contraindicated",
+   "new_grade": "none",
+   "veda_rule": "R-STATIN-FIB",
+   "condition": "Any dose, including rosuvastatin 40 mg and FDCs.",
+   "branches": [
+    {
+     "when": [],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Any dose, including rosuvastatin 40 mg and FDCs.",
+   "citations": [
+    "SIP",
+    "CRESTOR_FIB"
+   ],
+   "alert_count": 64
+  },
+  {
+   "id": "IP-004",
+   "veda_reason": "Ofloxacin is Possible risk only. Routine pair for acute gastroenteritis.",
+   "a": [
+    "ofloxacin"
+   ],
+   "b": [
+    "ondansetron"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "Ondansetron 16 mg/day or less. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "ondansetron",
+       16
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Ondansetron 16 mg/day or less.",
+   "citations": [
+    "SIP",
+    "CMEDS"
+   ],
+   "alert_count": 61
+  },
+  {
+   "id": "IP-005",
+   "veda_reason": "The product is an alginate + sodium bicarbonate + calcium carbonate antacid. The label shows the effect with Al/Mg antacids only. Spacing fixes it. Same as my absorption data.",
+   "a": [
+    "fexofenadine"
+   ],
+   "b": [
+    "sodium bicarbonate"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-ABS",
+   "condition": "Take fexofenadine 2 h apart from the antacid.",
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": "Take fexofenadine 2 hours apart from the antacid.",
+   "note": "Take fexofenadine 2 hours apart from the antacid.",
+   "citations": [
+    "ALLEGRA"
+   ],
+   "alert_count": 55
+  },
+  {
+   "id": "IP-006",
+   "veda_reason": "Label caps rosuvastatin at 20 mg with febuxostat; below the cap the pair is routine.",
+   "a": [
+    "febuxostat"
+   ],
+   "b": [
+    "rosuvastatin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-STATIN",
+   "condition": "Rosuvastatin 20 mg/day or less. Rosuvastatin 40 mg: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "rosuvastatin",
+       20
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Rosuvastatin 20 mg/day or less.",
+   "citations": [
+    "CRESTOR_FEBUX"
+   ],
+   "alert_count": 55
+  },
+  {
+   "id": "IP-007",
+   "veda_reason": "DAPT is the standard of care after ACS or PCI.",
+   "a": [
+    "aspirin"
+   ],
+   "b": [
+    "ticagrelor"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-DAPT",
+   "condition": "Aspirin 100 mg/day or less. Aspirin above 100 mg/day: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "aspirin",
+       100
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Aspirin 100 mg/day or less.",
+   "citations": [
+    "ESC_ACS",
+    "BRILINTA"
+   ],
+   "alert_count": 53
+  },
+  {
+   "id": "IP-008",
+   "veda_reason": "Gabapentinoid plus tramadol is routine for neuropathic and back pain. The box names benzodiazepines, muscle relaxants and hypnotics, not gabapentinoids.",
+   "a": [
+    "gabapentin"
+   ],
+   "b": [
+    "tramadol"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-OPI-GABA",
+   "condition": "Age under 65, no third CNS depressant, no COPD or sleep apnoea. Age 65 or more: keep major (Beers).",
+   "branches": [
+    {
+     "when": [
+      [
+       "age_lt",
+       65
+      ],
+      [
+       "no_cns3"
+      ],
+      [
+       "no_dx",
+       "copd"
+      ],
+      [
+       "no_dx",
+       "sleep_apnoea"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Age under 65, no third CNS depressant, no COPD or sleep apnoea.",
+   "citations": [
+    "SIP",
+    "BEERS"
+   ],
+   "alert_count": 53
+  },
+  {
+   "id": "IP-009",
+   "veda_reason": "Cough-dose dextromethorphan with a 5-HT3 blocker. Serotonin toxicity is rare. Routine in cough FDCs.",
+   "a": [
+    "dextromethorphan"
+   ],
+   "b": [
+    "ondansetron"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-SERO-LOW",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Cough-dose dextromethorphan with a 5-HT3 blocker.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 52
+  },
+  {
+   "id": "IP-010",
+   "veda_reason": "Low-dose TCA with an SSRI or SNRI is routine in pain and headache practice. Watch for serotonin toxicity.",
+   "a": [
+    "duloxetine"
+   ],
+   "b": [
+    "nortriptyline"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-AD-LOWTCA",
+   "condition": "TCA 25 mg/day or less. Higher TCA dose: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "@tca",
+       25
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: TCA 25 mg/day or less.",
+   "citations": [
+    "SIP",
+    "CYMBALTA"
+   ],
+   "alert_count": 46
+  },
+  {
+   "id": "IP-011",
+   "veda_reason": "Amitriptyline is Conditional risk at analgesic doses.",
+   "a": [
+    "amitriptyline"
+   ],
+   "b": [
+    "domperidone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "Amitriptyline 25 mg/day or less and domperidone 30 mg/day or less. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "amitriptyline",
+       25
+      ],
+      [
+       "daily_le",
+       "domperidone",
+       30
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Amitriptyline 25 mg/day or less and domperidone 30 mg/day or less.",
+   "citations": [
+    "CMEDS"
+   ],
+   "alert_count": 42
+  },
+  {
+   "id": "IP-012",
+   "veda_reason": "Loperamide is Conditional risk; cardiac events occur above label dose.",
+   "a": [
+    "domperidone"
+   ],
+   "b": [
+    "loperamide"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "Loperamide 16 mg/day or less (label maximum) and domperidone total dose 30 mg/day or less, oral, course 7 days or less. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "loperamide",
+       16
+      ],
+      [
+       "daily_le",
+       "domperidone",
+       30
+      ],
+      [
+       "oral",
+       "domperidone"
+      ],
+      [
+       "course_le",
+       "domperidone",
+       7
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Loperamide 16 mg/day or less (label maximum) and domperidone total dose 30 mg/day or less, oral, course 7 days or less.",
+   "citations": [
+    "CMEDS",
+    "LOPERAMIDE"
+   ],
+   "alert_count": 37
+  },
+  {
+   "id": "IP-013",
+   "veda_reason": "Low-dose TCA with tramadol is routine. Serotonin and seizure risk is dose related.",
+   "a": [
+    "nortriptyline"
+   ],
+   "b": [
+    "tramadol"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-OPI-TCA",
+   "condition": "Nortriptyline or amitriptyline 25 mg/day or less, no seizure history. Higher TCA dose: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "@tca",
+       25
+      ],
+      [
+       "no_dx",
+       "seizure"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Nortriptyline or amitriptyline 25 mg/day or less, no seizure history.",
+   "citations": [
+    "ULTRAM_SERO"
+   ],
+   "alert_count": 36
+  },
+  {
+   "id": "IP-014",
+   "veda_reason": "The tranexamic acid contraindication is for combined (oestrogen) contraceptives. Progestin + TXA for heavy bleeding is routine.",
+   "a": [
+    "medroxyprogesterone"
+   ],
+   "b": [
+    "tranexamic acid"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-TXA-PROG",
+   "condition": "Progestin-only product, no thrombosis history. With an oestrogen product: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "no_drug",
+       "@oestrogen"
+      ],
+      [
+       "no_dx",
+       "thrombosis"
+      ]
+     ],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Minor in Indian practice: Progestin-only product, no thrombosis history.",
+   "citations": [
+    "SIP",
+    "LYSTEDA"
+   ],
+   "alert_count": 35
+  },
+  {
+   "id": "IP-015",
+   "veda_reason": "Routine anti-anginal set. Label says caution, not avoid.",
+   "a": [
+    "aspirin"
+   ],
+   "b": [
+    "nicorandil"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-NICORANDIL",
+   "condition": "Aspirin 150 mg/day or less.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "aspirin",
+       150
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Aspirin 150 mg/day or less.",
+   "citations": [
+    "NICORANDIL"
+   ],
+   "alert_count": 34
+  },
+  {
+   "id": "IP-016",
+   "veda_reason": "The tranexamic acid contraindication is for combined (oestrogen) contraceptives. Progestin + TXA for heavy bleeding is routine. Norethisterone 10-20 mg/day doses: keep a moderate note.",
+   "a": [
+    "norethindrone"
+   ],
+   "b": [
+    "tranexamic acid"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-TXA-PROG",
+   "condition": "Progestin-only product, no thrombosis history. With an oestrogen product: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "no_drug",
+       "@oestrogen"
+      ],
+      [
+       "no_dx",
+       "thrombosis"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Progestin-only product, no thrombosis history.",
+   "citations": [
+    "SIP",
+    "LYSTEDA"
+   ],
+   "alert_count": 28
+  },
+  {
+   "id": "IP-017",
+   "veda_reason": "The table text says single-dose mifepristone needs no change. All alerts are gynaecology MTP sets.",
+   "a": [
+    "mifepristone"
+   ],
+   "b": [
+    "tramadol"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-MIFE-SINGLE",
+   "condition": "Single-dose mifepristone 200 mg (medical termination). Daily mifepristone: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "single_dose",
+       "mifepristone"
+      ],
+      [
+       "per_dose_eq",
+       "mifepristone",
+       200
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Single-dose mifepristone 200 mg (medical termination).",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 26
+  },
+  {
+   "id": "IP-018",
+   "veda_reason": "Ebastine QT signal needs a CYP3A4 inhibitor. Azithromycin does not inhibit CYP3A4. Ebastine is not on the CredibleMeds list.",
+   "a": [
+    "azithromycin"
+   ],
+   "b": [
+    "ebastine"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-QT-NONE",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Ebastine QT signal needs a CYP3A4 inhibitor.",
+   "citations": [
+    "SIP",
+    "CMEDS"
+   ],
+   "alert_count": 23
+  },
+  {
+   "id": "IP-019",
+   "veda_reason": "Low-dose TCA with an SSRI or SNRI is routine in pain and headache practice. Watch for serotonin toxicity.",
+   "a": [
+    "amitriptyline"
+   ],
+   "b": [
+    "duloxetine"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-AD-LOWTCA",
+   "condition": "TCA 25 mg/day or less. Higher TCA dose: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "@tca",
+       25
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: TCA 25 mg/day or less.",
+   "citations": [
+    "SIP",
+    "CYMBALTA"
+   ],
+   "alert_count": 22
+  },
+  {
+   "id": "IP-020",
+   "veda_reason": "Duplicate vitamin D. Check total weekly dose.",
+   "a": [
+    "cholecalciferol"
+   ],
+   "b": [
+    "ergocalciferol"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-DUP",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Duplicate vitamin D.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 20
+  },
+  {
+   "id": "IP-021",
+   "veda_reason": "Urine alkalinisation matters only at anti-inflammatory salicylate doses.",
+   "a": [
+    "aspirin"
+   ],
+   "b": [
+    "sodium bicarbonate"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-MISC",
+   "condition": "Aspirin 325 mg/day or less.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "aspirin",
+       325
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Aspirin 325 mg/day or less.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 20
+  },
+  {
+   "id": "IP-022",
+   "veda_reason": "The table text says single-dose mifepristone needs no change. All alerts are gynaecology MTP sets.",
+   "a": [
+    "mifepristone"
+   ],
+   "b": [
+    "ondansetron"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-MIFE-SINGLE",
+   "condition": "Single-dose mifepristone 200 mg (medical termination). Daily mifepristone: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "single_dose",
+       "mifepristone"
+      ],
+      [
+       "per_dose_eq",
+       "mifepristone",
+       200
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Single-dose mifepristone 200 mg (medical termination).",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 19
+  },
+  {
+   "id": "IP-023",
+   "veda_reason": "Low-dose aspirin with a systemic steroid (for example antenatal steroids with preeclampsia aspirin) is routine. Consider a PPI.",
+   "a": [
+    "aspirin"
+   ],
+   "b": [
+    "prednisolone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-ASA-STEROID",
+   "condition": "Aspirin 150 mg/day or less. Topical steroid: no alert. Analgesic-dose aspirin: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "@steroid"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [
+      [
+       "daily_le",
+       "aspirin",
+       150
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Aspirin 150 mg/day or less. Topical steroid: no alert.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 18
+  },
+  {
+   "id": "IP-024",
+   "veda_reason": "Routine resistant-hypertension combination. Risk is rebound on abrupt stop of the central agent.",
+   "a": [
+    "metoprolol"
+   ],
+   "b": [
+    "moxonidine"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-BB-CENTRAL",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Routine resistant-hypertension combination.",
+   "citations": [
+    "CATAPRES"
+   ],
+   "alert_count": 17
+  },
+  {
+   "id": "IP-025",
+   "veda_reason": "No PK interaction. Single-dose syndromic kit is routine in gynaecology.",
+   "a": [
+    "azithromycin"
+   ],
+   "b": [
+    "fluconazole"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KIT",
+   "condition": "Both single doses (vaginal-discharge kit: fluconazole 150 mg once + azithromycin 1 g once). Daily or repeat courses: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "single_dose",
+       "fluconazole"
+      ],
+      [
+       "single_dose",
+       "azithromycin"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Both single doses (vaginal-discharge kit: fluconazole 150 mg once + azithromycin 1 g once).",
+   "citations": [
+    "SIP",
+    "CMEDS"
+   ],
+   "alert_count": 16
+  },
+  {
+   "id": "IP-026",
+   "veda_reason": "Prochlorperazine is not a Known-risk drug. Short antiemetic use. Watch for extrapyramidal effects.",
+   "a": [
+    "domperidone"
+   ],
+   "b": [
+    "prochlorperazine"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "Domperidone total dose 30 mg/day or less, oral, course 7 days or less. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "domperidone",
+       30
+      ],
+      [
+       "oral",
+       "domperidone"
+      ],
+      [
+       "course_le",
+       "domperidone",
+       7
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Domperidone total dose 30 mg/day or less, oral, course 7 days or less.",
+   "citations": [
+    "SIP",
+    "CMEDS"
+   ],
+   "alert_count": 16
+  },
+  {
+   "id": "IP-027",
+   "veda_reason": "Lidocaine gel or jelly. No systemic level.",
+   "a": [
+    "lidocaine"
+   ],
+   "b": [
+    "tramadol"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of lidocaine. If lidocaine is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "lidocaine"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of lidocaine.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 16
+  },
+  {
+   "id": "IP-028",
+   "veda_reason": "RAS blocker or ARNI plus MRA is guideline HFrEF therapy. Check potassium and creatinine at 1 week.",
+   "a": [
+    "spironolactone"
+   ],
+   "b": [
+    "telmisartan"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-RAS-MRA",
+   "condition": "Spironolactone 50 mg/day or less (eplerenone 50 mg/day or less), eGFR 30 or more, no potassium supplement. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "@mra",
+       50
+      ],
+      [
+       "egfr_ge",
+       30
+      ],
+      [
+       "no_drug",
+       "@potassium"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Spironolactone 50 mg/day or less (eplerenone 50 mg/day or less), eGFR 30 or more, no potassium supplement.",
+   "citations": [
+    "ESC_HF"
+   ],
+   "alert_count": 16
+  },
+  {
+   "id": "IP-029",
+   "veda_reason": "RAS blocker or ARNI plus MRA is guideline HFrEF therapy. Check potassium and creatinine at 1 week.",
+   "a": [
+    "sacubitril"
+   ],
+   "b": [
+    "spironolactone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-RAS-MRA",
+   "condition": "Spironolactone 50 mg/day or less (eplerenone 50 mg/day or less), eGFR 30 or more, no potassium supplement. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "@mra",
+       50
+      ],
+      [
+       "egfr_ge",
+       30
+      ],
+      [
+       "no_drug",
+       "@potassium"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Spironolactone 50 mg/day or less (eplerenone 50 mg/day or less), eGFR 30 or more, no potassium supplement.",
+   "citations": [
+    "ESC_HF"
+   ],
+   "alert_count": 15
+  },
+  {
+   "id": "IP-030",
+   "veda_reason": "RAS blocker or ARNI plus MRA is guideline HFrEF therapy. Check potassium and creatinine at 1 week.",
+   "a": [
+    "spironolactone"
+   ],
+   "b": [
+    "valsartan"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-RAS-MRA",
+   "condition": "Spironolactone 50 mg/day or less (eplerenone 50 mg/day or less), eGFR 30 or more, no potassium supplement. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "@mra",
+       50
+      ],
+      [
+       "egfr_ge",
+       30
+      ],
+      [
+       "no_drug",
+       "@potassium"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Spironolactone 50 mg/day or less (eplerenone 50 mg/day or less), eGFR 30 or more, no potassium supplement.",
+   "citations": [
+    "ESC_HF"
+   ],
+   "alert_count": 14
+  },
+  {
+   "id": "IP-031",
+   "veda_reason": "The label warning is for breast cancer. In ovulation induction and FET protocols the drugs are given in sequence.",
+   "a": [
+    "estradiol"
+   ],
+   "b": [
+    "letrozole"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-FERT",
+   "condition": "Fertility prescription (gynaecologist), drugs used in sequence. Breast cancer patient on letrozole: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "specialty",
+       "fertility"
+      ],
+      [
+       "no_dx_lenient",
+       "breast_cancer"
+      ]
+     ],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Minor in Indian practice: Fertility prescription (gynaecologist), drugs used in sequence.",
+   "citations": [
+    "SIP",
+    "FEMARA"
+   ],
+   "alert_count": 14
+  },
+  {
+   "id": "IP-032",
+   "veda_reason": "Two anticholinergic drugs for a short course.",
+   "a": [
+    "butylscopolamine"
+   ],
+   "b": [
+    "chlorpheniramine"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-ACH",
+   "condition": "Age under 65. Age 65 or more: moderate (Beers anticholinergic burden).",
+   "branches": [
+    {
+     "when": [
+      [
+       "age_lt",
+       65
+      ]
+     ],
+     "grade": "minor"
+    },
+    {
+     "when": [
+      [
+       "age_ge",
+       65
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Minor in Indian practice: Age under 65. Age 65 or more: moderate (Beers anticholinergic burden).",
+   "citations": [
+    "BEERS"
+   ],
+   "alert_count": 13
+  },
+  {
+   "id": "IP-033",
+   "veda_reason": "All 13 alerts are ketoconazole cream, soap or shampoo. No systemic exposure.",
+   "a": [
+    "domperidone"
+   ],
+   "b": [
+    "ketoconazole"
+   ],
+   "current_grade": "contraindicated",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of ketoconazole. If ketoconazole is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "ketoconazole"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of ketoconazole.",
+   "citations": [
+    "EMA_DOMP"
+   ],
+   "alert_count": 13
+  },
+  {
+   "id": "IP-034",
+   "veda_reason": "DAPT is the standard of care. Indian low-dose aspirin is 75 or 150 mg.",
+   "a": [
+    "aspirin"
+   ],
+   "b": [
+    "clopidogrel"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-DAPT",
+   "condition": "Aspirin 150 mg/day or less.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "aspirin",
+       150
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Aspirin 150 mg/day or less.",
+   "citations": [
+    "ESC_ACS"
+   ],
+   "alert_count": 13
+  },
+  {
+   "id": "IP-035",
+   "veda_reason": "Same precedent as fenofibrate + rosuvastatin.",
+   "a": [
+    "atorvastatin"
+   ],
+   "b": [
+    "fenofibrate"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-STATIN-FIB",
+   "condition": "Any dose.",
+   "branches": [
+    {
+     "when": [],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Any dose.",
+   "citations": [
+    "SIP",
+    "CRESTOR_FIB"
+   ],
+   "alert_count": 13
+  },
+  {
+   "id": "IP-036",
+   "veda_reason": "Low-dose aspirin plus LMWH is standard in ACS and in obstetric antiphospholipid care.",
+   "a": [
+    "aspirin"
+   ],
+   "b": [
+    "enoxaparin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-ANTITHROMB",
+   "condition": "Aspirin 150 mg/day or less with prophylactic enoxaparin (40 mg/day or less) or ACS treatment dose on a cardiology or obstetric set. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "aspirin",
+       150
+      ],
+      [
+       "daily_le",
+       "enoxaparin",
+       40
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Aspirin 150 mg/day or less with prophylactic enoxaparin (40 mg/day or less) or ACS treatment dose on a cardiology or obstetric set.",
+   "citations": [
+    "SIP",
+    "ESC_ACS"
+   ],
+   "alert_count": 12
+  },
+  {
+   "id": "IP-037",
+   "veda_reason": "The table text says single-dose mifepristone needs no change. All alerts are gynaecology MTP sets.",
+   "a": [
+    "azithromycin"
+   ],
+   "b": [
+    "mifepristone"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-MIFE-SINGLE",
+   "condition": "Single-dose mifepristone 200 mg (medical termination). Daily mifepristone: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "single_dose",
+       "mifepristone"
+      ],
+      [
+       "per_dose_eq",
+       "mifepristone",
+       200
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Single-dose mifepristone 200 mg (medical termination).",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 12
+  },
+  {
+   "id": "IP-038",
+   "veda_reason": "Orlistat lowers fat-soluble vitamin absorption.",
+   "a": [
+    "cholecalciferol"
+   ],
+   "b": [
+    "orlistat"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-ABS",
+   "condition": "Take the vitamin 2 h apart from orlistat.",
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": "Take the vitamin 2 hours apart from orlistat.",
+   "note": "Take the vitamin 2 hours apart from orlistat.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 11
+  },
+  {
+   "id": "IP-039",
+   "veda_reason": "Low-dose TCA with tramadol is routine. Serotonin and seizure risk is dose related.",
+   "a": [
+    "amitriptyline"
+   ],
+   "b": [
+    "tramadol"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-OPI-TCA",
+   "condition": "Nortriptyline or amitriptyline 25 mg/day or less, no seizure history. Higher TCA dose: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "@tca",
+       25
+      ],
+      [
+       "no_dx",
+       "seizure"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Nortriptyline or amitriptyline 25 mg/day or less, no seizure history.",
+   "citations": [
+    "ULTRAM_SERO"
+   ],
+   "alert_count": 11
+  },
+  {
+   "id": "IP-040",
+   "veda_reason": "Oestrogen is given on purpose to offset clomiphene endometrial thinning. No safety interaction.",
+   "a": [
+    "clomiphene"
+   ],
+   "b": [
+    "estradiol"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-FERT",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Oestrogen is given on purpose to offset clomiphene endometrial thinning.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 11
+  },
+  {
+   "id": "IP-041",
+   "veda_reason": "Interaction applies to IV lidocaine only. Alerts are local gel or jelly.",
+   "a": [
+    "lidocaine"
+   ],
+   "b": [
+    "propranolol"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of lidocaine. If lidocaine is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "lidocaine"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of lidocaine.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 11
+  },
+  {
+   "id": "IP-042",
+   "veda_reason": "Loop diuretic hypokalaemia with amiodarone. Check potassium and magnesium at 1 week.",
+   "a": [
+    "amiodarone"
+   ],
+   "b": [
+    "torsemide"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-K",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Loop diuretic hypokalaemia with amiodarone.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 11
+  },
+  {
+   "id": "IP-043",
+   "veda_reason": "Alerts are topical or local forms; no systemic exposure.",
+   "a": [
+    "acetaminophen"
+   ],
+   "b": [
+    "ethanol"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of ethanol. If ethanol is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "ethanol"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of ethanol.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 11
+  },
+  {
+   "id": "IP-044",
+   "veda_reason": "Alerts are topical or local forms; no systemic exposure.",
+   "a": [
+    "bromelains"
+   ],
+   "b": [
+    "mupirocin"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of mupirocin. If mupirocin is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "mupirocin"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of mupirocin.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 10
+  },
+  {
+   "id": "IP-045",
+   "veda_reason": "Low-dose aspirin with a short NSAID course. Same as class rule NSAID + aspirin.",
+   "a": [
+    "aceclofenac"
+   ],
+   "b": [
+    "aspirin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-NSAID-ASA",
+   "condition": "Aspirin 150 mg/day or less (antiplatelet dose). Analgesic-dose aspirin: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "aspirin",
+       150
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Aspirin 150 mg/day or less (antiplatelet dose).",
+   "citations": [
+    "NSAID_ASA"
+   ],
+   "alert_count": 10
+  },
+  {
+   "id": "IP-046",
+   "veda_reason": "Additive sedation. Amitriptyline + chlordiazepoxide is a marketed Indian FDC.",
+   "a": [
+    "amitriptyline"
+   ],
+   "b": [
+    "clonazepam"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-CNS",
+   "condition": "Age under 65. Age 65 or more: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "age_lt",
+       65
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Age under 65.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 10
+  },
+  {
+   "id": "IP-047",
+   "veda_reason": "Alkali for stones with an ARB is routine. Check potassium at 1 week.",
+   "a": [
+    "potassium citrate"
+   ],
+   "b": [
+    "telmisartan"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-K",
+   "condition": "eGFR 30 or more. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "egfr_ge",
+       30
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: eGFR 30 or more.",
+   "citations": [
+    "UROCITK"
+   ],
+   "alert_count": 10
+  },
+  {
+   "id": "IP-048",
+   "veda_reason": "Low-dose aspirin with a systemic steroid (for example antenatal steroids with preeclampsia aspirin) is routine. Consider a PPI.",
+   "a": [
+    "aspirin"
+   ],
+   "b": [
+    "betamethasone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-ASA-STEROID",
+   "condition": "Aspirin 150 mg/day or less. Topical steroid: no alert. Analgesic-dose aspirin: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "@steroid"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [
+      [
+       "daily_le",
+       "aspirin",
+       150
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Aspirin 150 mg/day or less. Topical steroid: no alert.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 10
+  },
+  {
+   "id": "IP-049",
+   "veda_reason": "Labelled combination.",
+   "a": [
+    "ezetimibe"
+   ],
+   "b": [
+    "fenofibrate"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-STATIN-FIB",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "Labelled combination.",
+   "citations": [
+    "ZETIA"
+   ],
+   "alert_count": 9
+  },
+  {
+   "id": "IP-050",
+   "veda_reason": "Clopidogrel inhibits CYP2C8. Routine diabetic cardiac set.",
+   "a": [
+    "clopidogrel"
+   ],
+   "b": [
+    "pioglitazone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-MISC",
+   "condition": "Pioglitazone 15 mg/day or less.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "pioglitazone",
+       15
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Pioglitazone 15 mg/day or less.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 9
+  },
+  {
+   "id": "IP-051",
+   "veda_reason": "5-HT3 blocker with tramadol: less analgesia and a small serotonin risk. Routine peri-op pair.",
+   "a": [
+    "ondansetron"
+   ],
+   "b": [
+    "tramadol"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-OPI-TCA",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "5-HT3 blocker with tramadol: less analgesia and a small serotonin risk.",
+   "citations": [
+    "ULTRAM_SERO"
+   ],
+   "alert_count": 9
+  },
+  {
+   "id": "IP-052",
+   "veda_reason": "Low-dose aspirin with a short NSAID course. Same as class rule NSAID + aspirin.",
+   "a": [
+    "aspirin"
+   ],
+   "b": [
+    "etoricoxib"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-NSAID-ASA",
+   "condition": "Aspirin 150 mg/day or less (antiplatelet dose). Analgesic-dose aspirin: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "aspirin",
+       150
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Aspirin 150 mg/day or less (antiplatelet dose).",
+   "citations": [
+    "NSAID_ASA"
+   ],
+   "alert_count": 9
+  },
+  {
+   "id": "IP-053",
+   "veda_reason": "Sulfamethoxazole is not a Known-risk QT drug and not a potent CYP3A4 inhibitor.",
+   "a": [
+    "domperidone"
+   ],
+   "b": [
+    "sulfamethoxazole"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "Domperidone total dose 30 mg/day or less, oral, course 7 days or less. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "domperidone",
+       30
+      ],
+      [
+       "oral",
+       "domperidone"
+      ],
+      [
+       "course_le",
+       "domperidone",
+       7
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Domperidone total dose 30 mg/day or less, oral, course 7 days or less.",
+   "citations": [
+    "CMEDS"
+   ],
+   "alert_count": 8
+  },
+  {
+   "id": "IP-054",
+   "veda_reason": "Alerts are topical or local forms; no systemic exposure.",
+   "a": [
+    "alginic acid"
+   ],
+   "b": [
+    "ketoconazole"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of ketoconazole. If ketoconazole is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "ketoconazole"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of ketoconazole.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 8
+  },
+  {
+   "id": "IP-055",
+   "veda_reason": "Low-dose TCA with an SSRI or SNRI is routine in pain and headache practice. Watch for serotonin toxicity.",
+   "a": [
+    "amitriptyline"
+   ],
+   "b": [
+    "escitalopram"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-AD-LOWTCA",
+   "condition": "TCA 25 mg/day or less. Higher TCA dose: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "@tca",
+       25
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: TCA 25 mg/day or less.",
+   "citations": [
+    "SIP",
+    "CYMBALTA"
+   ],
+   "alert_count": 8
+  },
+  {
+   "id": "IP-056",
+   "veda_reason": "Inhaled steroid does not change glucose control in a relevant way.",
+   "a": [
+    "beclomethasone"
+   ],
+   "b": [
+    "metformin"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Inhaled, nasal or topical beclomethasone.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "beclomethasone"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Inhaled, nasal or topical beclomethasone.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 8
+  },
+  {
+   "id": "IP-057",
+   "veda_reason": "RAS blocker or ARNI plus MRA is guideline HFrEF therapy. Check potassium and creatinine at 1 week.",
+   "a": [
+    "ramipril"
+   ],
+   "b": [
+    "spironolactone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-RAS-MRA",
+   "condition": "Spironolactone 50 mg/day or less (eplerenone 50 mg/day or less), eGFR 30 or more, no potassium supplement. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "@mra",
+       50
+      ],
+      [
+       "egfr_ge",
+       30
+      ],
+      [
+       "no_drug",
+       "@potassium"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Spironolactone 50 mg/day or less (eplerenone 50 mg/day or less), eGFR 30 or more, no potassium supplement.",
+   "citations": [
+    "ESC_HF"
+   ],
+   "alert_count": 8
+  },
+  {
+   "id": "IP-058",
+   "veda_reason": "CYP2C19 effect is real. Same as class rule; pantoprazole is the fix.",
+   "a": [
+    "clopidogrel"
+   ],
+   "b": [
+    "esomeprazole"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-PPI-CLOP",
+   "condition": "Message: switch to pantoprazole.",
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": "Switch the proton pump inhibitor to pantoprazole.",
+   "note": "Switch the proton pump inhibitor to pantoprazole.",
+   "citations": [
+    "ESC_ACS_PPI"
+   ],
+   "alert_count": 8
+  },
+  {
+   "id": "IP-059",
+   "veda_reason": "Cough-dose dextromethorphan or tryptophan with an SSRI or SNRI. Serotonin toxicity is uncommon at these doses.",
+   "a": [
+    "dextromethorphan"
+   ],
+   "b": [
+    "duloxetine"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-AD",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Cough-dose dextromethorphan or tryptophan with an SSRI or SNRI.",
+   "citations": [
+    "SIP",
+    "CYMBALTA"
+   ],
+   "alert_count": 8
+  },
+  {
+   "id": "IP-060",
+   "veda_reason": "Cushing syndrome needs long exposure to a strong inhibitor.",
+   "a": [
+    "clarithromycin"
+   ],
+   "b": [
+    "fluticasone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-STEROID-3A4",
+   "condition": "Clarithromycin course 14 days or less with inhaled or nasal steroid.",
+   "branches": [
+    {
+     "when": [
+      [
+       "course_le",
+       "clarithromycin",
+       14
+      ],
+      [
+       "local",
+       "@steroid"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Clarithromycin course 14 days or less with inhaled or nasal steroid.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 8
+  },
+  {
+   "id": "IP-061",
+   "veda_reason": "No systemic steroid effect at inhaled doses.",
+   "a": [
+    "aspirin"
+   ],
+   "b": [
+    "budesonide"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Inhaled or nasal budesonide. Oral budesonide: moderate.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "budesonide"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [
+      [
+       "oral",
+       "budesonide"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Inhaled or nasal budesonide. Oral budesonide: moderate.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 8
+  },
+  {
+   "id": "IP-062",
+   "veda_reason": "Trimethoprim is not a Known-risk QT drug and not a potent CYP3A4 inhibitor.",
+   "a": [
+    "domperidone"
+   ],
+   "b": [
+    "trimethoprim"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "Domperidone total dose 30 mg/day or less, oral, course 7 days or less. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "domperidone",
+       30
+      ],
+      [
+       "oral",
+       "domperidone"
+      ],
+      [
+       "course_le",
+       "domperidone",
+       7
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Domperidone total dose 30 mg/day or less, oral, course 7 days or less.",
+   "citations": [
+    "CMEDS"
+   ],
+   "alert_count": 7
+  },
+  {
+   "id": "IP-063",
+   "veda_reason": "Standard first-line TB regimen; LFT monitoring is part of the regimen.",
+   "a": [
+    "pyrazinamide"
+   ],
+   "b": [
+    "rifampin"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "Standard first-line TB regimen; LFT monitoring is part of the regimen.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 7
+  },
+  {
+   "id": "IP-064",
+   "veda_reason": "Steroid fluid retention may raise BP. No PK interaction.",
+   "a": [
+    "amlodipine"
+   ],
+   "b": [
+    "prednisolone"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Steroid fluid retention may raise BP.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 7
+  },
+  {
+   "id": "IP-065",
+   "veda_reason": "The tranexamic acid contraindication is for combined (oestrogen) contraceptives. Progestin + TXA for heavy bleeding is routine.",
+   "a": [
+    "levonorgestrel"
+   ],
+   "b": [
+    "tranexamic acid"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-TXA-PROG",
+   "condition": "Progestin-only product, no thrombosis history. With an oestrogen product: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "no_drug",
+       "@oestrogen"
+      ],
+      [
+       "no_dx",
+       "thrombosis"
+      ]
+     ],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Minor in Indian practice: Progestin-only product, no thrombosis history.",
+   "citations": [
+    "SIP",
+    "LYSTEDA"
+   ],
+   "alert_count": 7
+  },
+  {
+   "id": "IP-066",
+   "veda_reason": "Labelled CAD/PAD regimen. Consistent with the earlier grade.",
+   "a": [
+    "aspirin"
+   ],
+   "b": [
+    "rivaroxaban"
+   ],
+   "current_grade": "contraindicated",
+   "new_grade": "moderate",
+   "veda_rule": "R-ANTITHROMB",
+   "condition": "Rivaroxaban 2.5 mg b.i.d. with aspirin 100 mg/day or less (vascular-protection dose). Other doses: major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "per_dose_eq",
+       "rivaroxaban",
+       2.5
+      ],
+      [
+       "admin_eq",
+       "rivaroxaban",
+       2
+      ],
+      [
+       "daily_le",
+       "aspirin",
+       100
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Rivaroxaban 2.5 mg b.i.d. with aspirin 100 mg/day or less (vascular-protection dose). Other doses: major.",
+   "citations": [
+    "XARELTO"
+   ],
+   "alert_count": 7
+  },
+  {
+   "id": "IP-067",
+   "veda_reason": "Most alerts are dermatology nicotinamide.",
+   "a": [
+    "niacin"
+   ],
+   "b": [
+    "rosuvastatin"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-STATIN",
+   "condition": "Niacin or nicotinamide below 1 g/day (vitamin or dermatology dose). Lipid-dose niacin 1 g/day or more: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_lt",
+       "niacin|nicotinamide",
+       1000
+      ]
+     ],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Minor in Indian practice: Niacin or nicotinamide below 1 g/day (vitamin or dermatology dose).",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 7
+  },
+  {
+   "id": "IP-068",
+   "veda_reason": "The label warning is for breast cancer. In ovulation induction and FET protocols the drugs are given in sequence.",
+   "a": [
+    "ethinyl estradiol"
+   ],
+   "b": [
+    "letrozole"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-FERT",
+   "condition": "Fertility prescription (gynaecologist), drugs used in sequence. Breast cancer patient on letrozole: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "specialty",
+       "fertility"
+      ],
+      [
+       "no_dx_lenient",
+       "breast_cancer"
+      ]
+     ],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Minor in Indian practice: Fertility prescription (gynaecologist), drugs used in sequence.",
+   "citations": [
+    "SIP",
+    "FEMARA"
+   ],
+   "alert_count": 7
+  },
+  {
+   "id": "IP-069",
+   "veda_reason": "Co-trimoxazole raises sulfonylurea hypoglycaemia; check glucose.",
+   "a": [
+    "gliclazide"
+   ],
+   "b": [
+    "trimethoprim"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-DM",
+   "condition": "Age under 65 and eGFR 30 or more. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "age_lt",
+       65
+      ],
+      [
+       "egfr_ge",
+       30
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Age under 65 and eGFR 30 or more.",
+   "citations": [
+    "SIP",
+    "GLIMEPIRIDE"
+   ],
+   "alert_count": 7
+  },
+  {
+   "id": "IP-070",
+   "veda_reason": "Citrate raises aluminium absorption; matters in renal impairment.",
+   "a": [
+    "aluminum hydroxide"
+   ],
+   "b": [
+    "sodium citrate"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-ABS",
+   "condition": "eGFR 30 or more. CKD: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "egfr_ge",
+       30
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: eGFR 30 or more.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 6
+  },
+  {
+   "id": "IP-071",
+   "veda_reason": "Interaction applies to IV lidocaine only. Alerts are local gel or jelly.",
+   "a": [
+    "atenolol"
+   ],
+   "b": [
+    "lidocaine"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of lidocaine. If lidocaine is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "lidocaine"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of lidocaine.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 6
+  },
+  {
+   "id": "IP-072",
+   "veda_reason": "Thiazide-like diuretic slightly raises glucose. Routine diabetic hypertension set.",
+   "a": [
+    "chlorthalidone"
+   ],
+   "b": [
+    "sitagliptin"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Thiazide-like diuretic slightly raises glucose.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 6
+  },
+  {
+   "id": "IP-073",
+   "veda_reason": "Guideline combination.",
+   "a": [
+    "atorvastatin"
+   ],
+   "b": [
+    "ezetimibe"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-STATIN-FIB",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "Guideline combination.",
+   "citations": [
+    "ESC_EAS"
+   ],
+   "alert_count": 6
+  },
+  {
+   "id": "IP-074",
+   "veda_reason": "Small rise in atorvastatin exposure.",
+   "a": [
+    "atorvastatin"
+   ],
+   "b": [
+    "ranolazine"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-STATIN",
+   "condition": "Atorvastatin 40 mg/day or less.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "atorvastatin",
+       40
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Atorvastatin 40 mg/day or less.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 6
+  },
+  {
+   "id": "IP-075",
+   "veda_reason": "Label studied Al/Mg antacid only.",
+   "a": [
+    "gabapentin"
+   ],
+   "b": [
+    "sodium bicarbonate"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-ABS",
+   "condition": "Take gabapentin 2 h after an antacid.",
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": "Take gabapentin 2 hours after the antacid.",
+   "note": "Take gabapentin 2 hours after the antacid.",
+   "citations": [
+    "NEURONTIN"
+   ],
+   "alert_count": 6
+  },
+  {
+   "id": "IP-076",
+   "veda_reason": "Routine resistant-hypertension combination. Risk is rebound on abrupt stop of the central agent.",
+   "a": [
+    "clonidine"
+   ],
+   "b": [
+    "metoprolol"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-BB-CENTRAL",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Routine resistant-hypertension combination.",
+   "citations": [
+    "CATAPRES"
+   ],
+   "alert_count": 5
+  },
+  {
+   "id": "IP-077",
+   "veda_reason": "TCA potentiates pressor effect. Oral cold-FDC dose is small.",
+   "a": [
+    "nortriptyline"
+   ],
+   "b": [
+    "phenylephrine"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-PRESSOR",
+   "condition": "Oral phenylephrine 10 mg/dose or less in a cold FDC, TCA 25 mg/day or less. IV phenylephrine: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "oral",
+       "phenylephrine"
+      ],
+      [
+       "per_dose_le",
+       "phenylephrine",
+       10
+      ],
+      [
+       "daily_le",
+       "@tca",
+       25
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Oral phenylephrine 10 mg/dose or less in a cold FDC, TCA 25 mg/day or less.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 5
+  },
+  {
+   "id": "IP-078",
+   "veda_reason": "CYP2D6 inhibition lowers tramadol analgesia. No serotonergic load. Review pain control.",
+   "a": [
+    "mirabegron"
+   ],
+   "b": [
+    "tramadol"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-OPI-2D6",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "CYP2D6 inhibition lowers tramadol analgesia.",
+   "citations": [
+    "ULTRAM_SERO"
+   ],
+   "alert_count": 5
+  },
+  {
+   "id": "IP-079",
+   "veda_reason": "Additive volume depletion. Check volume status, mainly in the elderly.",
+   "a": [
+    "chlorthalidone"
+   ],
+   "b": [
+    "dapagliflozin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Additive volume depletion.",
+   "citations": [
+    "FARXIGA"
+   ],
+   "alert_count": 5
+  },
+  {
+   "id": "IP-080",
+   "veda_reason": "Small rise in amitriptyline. Routine migraine prophylaxis pair.",
+   "a": [
+    "amitriptyline"
+   ],
+   "b": [
+    "topiramate"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-CNS",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Small rise in amitriptyline.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 5
+  },
+  {
+   "id": "IP-081",
+   "veda_reason": "Hydroxyzine is not a Known-risk QT drug and not a potent CYP3A4 inhibitor.",
+   "a": [
+    "domperidone"
+   ],
+   "b": [
+    "hydroxyzine"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "Domperidone total dose 30 mg/day or less, oral, course 7 days or less. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "domperidone",
+       30
+      ],
+      [
+       "oral",
+       "domperidone"
+      ],
+      [
+       "course_le",
+       "domperidone",
+       7
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Domperidone total dose 30 mg/day or less, oral, course 7 days or less.",
+   "citations": [
+    "CMEDS"
+   ],
+   "alert_count": 5
+  },
+  {
+   "id": "IP-082",
+   "veda_reason": "Small glucose effect, not consistent.",
+   "a": [
+    "glucosamine"
+   ],
+   "b": [
+    "metformin"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Small glucose effect, not consistent.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 5
+  },
+  {
+   "id": "IP-083",
+   "veda_reason": "Low-dose aspirin with a short NSAID course. Same as class rule NSAID + aspirin.",
+   "a": [
+    "aspirin"
+   ],
+   "b": [
+    "naproxen"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-NSAID-ASA",
+   "condition": "Aspirin 150 mg/day or less (antiplatelet dose). Analgesic-dose aspirin: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "aspirin",
+       150
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Aspirin 150 mg/day or less (antiplatelet dose).",
+   "citations": [
+    "NSAID_ASA"
+   ],
+   "alert_count": 5
+  },
+  {
+   "id": "IP-084",
+   "veda_reason": "All alerts are topical ketoconazole.",
+   "a": [
+    "atorvastatin"
+   ],
+   "b": [
+    "ketoconazole"
+   ],
+   "current_grade": "contraindicated",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of ketoconazole. If ketoconazole is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "ketoconazole"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of ketoconazole.",
+   "citations": [
+    "LIPITOR"
+   ],
+   "alert_count": 5
+  },
+  {
+   "id": "IP-085",
+   "veda_reason": "One dose has little effect on glimepiride.",
+   "a": [
+    "fluconazole"
+   ],
+   "b": [
+    "glimepiride"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-DM",
+   "condition": "Single fluconazole 150 mg dose. Daily course: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "single_dose",
+       "fluconazole"
+      ],
+      [
+       "per_dose_eq",
+       "fluconazole",
+       150
+      ]
+     ],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Minor in Indian practice: Single fluconazole 150 mg dose.",
+   "citations": [
+    "GLIMEPIRIDE"
+   ],
+   "alert_count": 5
+  },
+  {
+   "id": "IP-086",
+   "veda_reason": "Steroid fluid retention may raise BP.",
+   "a": [
+    "amlodipine"
+   ],
+   "b": [
+    "hydrocortisone"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": "Topical hydrocortisone: no alert.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "hydrocortisone"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Minor in Indian practice: Topical hydrocortisone: no alert.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 5
+  },
+  {
+   "id": "IP-087",
+   "veda_reason": "Consistent with the earlier grade.",
+   "a": [
+    "calcium"
+   ],
+   "b": [
+    "calcium polystyrene sulfonate"
+   ],
+   "current_grade": "contraindicated",
+   "new_grade": "minor",
+   "veda_rule": "R-ABS",
+   "condition": "Separate by 3 h; check calcium.",
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": "Separate the two by 3 hours and check the calcium level.",
+   "note": "Separate the two by 3 hours and check the calcium level.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 5
+  },
+  {
+   "id": "IP-088",
+   "veda_reason": "Orlistat does not affect vitamin B12.",
+   "a": [
+    "mecobalamin"
+   ],
+   "b": [
+    "orlistat"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-ABS",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "Orlistat does not affect vitamin B12.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 5
+  },
+  {
+   "id": "IP-089",
+   "veda_reason": "RAS blocker or ARNI plus MRA is guideline HFrEF therapy. Check potassium and creatinine at 1 week.",
+   "a": [
+    "eplerenone"
+   ],
+   "b": [
+    "telmisartan"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-RAS-MRA",
+   "condition": "Spironolactone 50 mg/day or less (eplerenone 50 mg/day or less), eGFR 30 or more, no potassium supplement. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "@mra",
+       50
+      ],
+      [
+       "egfr_ge",
+       30
+      ],
+      [
+       "no_drug",
+       "@potassium"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Spironolactone 50 mg/day or less (eplerenone 50 mg/day or less), eGFR 30 or more, no potassium supplement.",
+   "citations": [
+    "ESC_HF"
+   ],
+   "alert_count": 5
+  },
+  {
+   "id": "IP-090",
+   "veda_reason": "OAC plus clopidogrel is the default regimen after short triple therapy in AF with ACS or PCI.",
+   "a": [
+    "apixaban"
+   ],
+   "b": [
+    "clopidogrel"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-ANTITHROMB",
+   "condition": "No aspirin or other antiplatelet on the same prescription. Triple therapy: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "no_drug",
+       "@antiplatelet"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: No aspirin or other antiplatelet on the same prescription.",
+   "citations": [
+    "ESC_ACS_OAC"
+   ],
+   "alert_count": 5
+  },
+  {
+   "id": "IP-091",
+   "veda_reason": "Steroid fluid retention may raise BP. No PK interaction.",
+   "a": [
+    "amlodipine"
+   ],
+   "b": [
+    "methylprednisolone"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Steroid fluid retention may raise BP.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 5
+  },
+  {
+   "id": "IP-092",
+   "veda_reason": "Alerts are topical or local forms; no systemic exposure.",
+   "a": [
+    "ketoconazole"
+   ],
+   "b": [
+    "silodosin"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of ketoconazole. If ketoconazole is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "ketoconazole"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of ketoconazole.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 5
+  },
+  {
+   "id": "IP-093",
+   "veda_reason": "5-HT3 blocker with a triptan. Weak serotonergic load. Routine in migraine with nausea.",
+   "a": [
+    "ondansetron"
+   ],
+   "b": [
+    "sumatriptan"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-SERO-LOW",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "5-HT3 blocker with a triptan.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 4
+  },
+  {
+   "id": "IP-094",
+   "veda_reason": "Low-dose TCA with an SSRI or SNRI is routine in pain and headache practice. Watch for serotonin toxicity.",
+   "a": [
+    "amitriptyline"
+   ],
+   "b": [
+    "sertraline"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-AD-LOWTCA",
+   "condition": "TCA 25 mg/day or less. Higher TCA dose: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "@tca",
+       25
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: TCA 25 mg/day or less.",
+   "citations": [
+    "SIP",
+    "CYMBALTA"
+   ],
+   "alert_count": 4
+  },
+  {
+   "id": "IP-095",
+   "veda_reason": "Low-dose TCA with an SSRI or SNRI is routine in pain and headache practice. Watch for serotonin toxicity.",
+   "a": [
+    "escitalopram"
+   ],
+   "b": [
+    "nortriptyline"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-AD-LOWTCA",
+   "condition": "TCA 25 mg/day or less. Higher TCA dose: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "@tca",
+       25
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: TCA 25 mg/day or less.",
+   "citations": [
+    "SIP",
+    "CYMBALTA"
+   ],
+   "alert_count": 4
+  },
+  {
+   "id": "IP-096",
+   "veda_reason": "Tendon rupture risk rises with steroid and age. Many alerts are ENT drop combinations.",
+   "a": [
+    "ciprofloxacin"
+   ],
+   "b": [
+    "hydrocortisone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-FQ-STEROID",
+   "condition": "Age under 60 and short steroid course. Ear, eye or skin drops: no alert. Age 60 or more: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local_any"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [
+      [
+       "age_lt",
+       60
+      ],
+      [
+       "course_le",
+       "@steroid",
+       14
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Age under 60 and short steroid course. Ear, eye or skin drops: no alert.",
+   "citations": [
+    "LEVOFLOX"
+   ],
+   "alert_count": 4
+  },
+  {
+   "id": "IP-097",
+   "veda_reason": "Quinolone dysglycaemia. Check glucose during the course.",
+   "a": [
+    "insulin glargine"
+   ],
+   "b": [
+    "levofloxacin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-DM",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Quinolone dysglycaemia.",
+   "citations": [
+    "LEVOFLOX_GLU",
+    "GLIMEPIRIDE"
+   ],
+   "alert_count": 4
+  },
+  {
+   "id": "IP-098",
+   "veda_reason": "Additive hyperkalaemia. Check potassium.",
+   "a": [
+    "enalapril"
+   ],
+   "b": [
+    "tacrolimus"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-K",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Additive hyperkalaemia.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 4
+  },
+  {
+   "id": "IP-099",
+   "veda_reason": "Alerts are topical or local forms; no systemic exposure.",
+   "a": [
+    "chloramphenicol"
+   ],
+   "b": [
+    "mecobalamin"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of chloramphenicol. If chloramphenicol is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "chloramphenicol"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of chloramphenicol.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 4
+  },
+  {
+   "id": "IP-100",
+   "veda_reason": "Routine epilepsy combination. Watch for sedation and absence status.",
+   "a": [
+    "clonazepam"
+   ],
+   "b": [
+    "valproate"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-CNS",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Routine epilepsy combination.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 4
+  },
+  {
+   "id": "IP-101",
+   "veda_reason": "The label warning is for breast cancer. In ovulation induction and FET protocols the drugs are given in sequence.",
+   "a": [
+    "drospirenone"
+   ],
+   "b": [
+    "letrozole"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-FERT",
+   "condition": "Fertility prescription (gynaecologist), drugs used in sequence. Breast cancer patient on letrozole: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "specialty",
+       "fertility"
+      ],
+      [
+       "no_dx_lenient",
+       "breast_cancer"
+      ]
+     ],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Minor in Indian practice: Fertility prescription (gynaecologist), drugs used in sequence.",
+   "citations": [
+    "SIP",
+    "FEMARA"
+   ],
+   "alert_count": 4
+  },
+  {
+   "id": "IP-102",
+   "veda_reason": "Alerts are betamethasone ear or eye drops.",
+   "a": [
+    "betamethasone"
+   ],
+   "b": [
+    "metformin"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical betamethasone (drops, cream). Systemic: moderate.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "betamethasone"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical betamethasone (drops, cream). Systemic: moderate.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 4
+  },
+  {
+   "id": "IP-103",
+   "veda_reason": "Added infection risk. Steroid with a JAK inhibitor is routine in RA.",
+   "a": [
+    "deflazacort"
+   ],
+   "b": [
+    "tofacitinib"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-IMM",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Added infection risk.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 4
+  },
+  {
+   "id": "IP-104",
+   "veda_reason": "TCA potentiates pressor effect. Oral cold-FDC dose is small.",
+   "a": [
+    "amitriptyline"
+   ],
+   "b": [
+    "phenylephrine"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-PRESSOR",
+   "condition": "Oral phenylephrine 10 mg/dose or less in a cold FDC, TCA 25 mg/day or less. IV phenylephrine: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "oral",
+       "phenylephrine"
+      ],
+      [
+       "per_dose_le",
+       "phenylephrine",
+       10
+      ],
+      [
+       "daily_le",
+       "@tca",
+       25
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Oral phenylephrine 10 mg/dose or less in a cold FDC, TCA 25 mg/day or less.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 4
+  },
+  {
+   "id": "IP-105",
+   "veda_reason": "Low-dose aspirin with a short NSAID course. Same as class rule NSAID + aspirin.",
+   "a": [
+    "aspirin"
+   ],
+   "b": [
+    "polmacoxib"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-NSAID-ASA",
+   "condition": "Aspirin 150 mg/day or less (antiplatelet dose). Analgesic-dose aspirin: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "aspirin",
+       150
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Aspirin 150 mg/day or less (antiplatelet dose).",
+   "citations": [
+    "NSAID_ASA"
+   ],
+   "alert_count": 4
+  },
+  {
+   "id": "IP-106",
+   "veda_reason": "Cushing syndrome needs long exposure to a strong inhibitor.",
+   "a": [
+    "budesonide"
+   ],
+   "b": [
+    "clarithromycin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-STEROID-3A4",
+   "condition": "Clarithromycin course 14 days or less with inhaled or nasal steroid.",
+   "branches": [
+    {
+     "when": [
+      [
+       "course_le",
+       "clarithromycin",
+       14
+      ],
+      [
+       "local",
+       "@steroid"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Clarithromycin course 14 days or less with inhaled or nasal steroid.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 4
+  },
+  {
+   "id": "IP-107",
+   "veda_reason": "Alerts are topical or local forms; no systemic exposure.",
+   "a": [
+    "ethanol"
+   ],
+   "b": [
+    "metformin"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of ethanol. If ethanol is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "ethanol"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of ethanol.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 4
+  },
+  {
+   "id": "IP-108",
+   "veda_reason": "Routine ward combination under drug-level monitoring.",
+   "a": [
+    "amikacin"
+   ],
+   "b": [
+    "vancomycin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-MISC",
+   "condition": "With trough levels and creatinine at least twice a week.",
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": "Check trough levels and creatinine at least twice a week.",
+   "note": "Check trough levels and creatinine at least twice a week.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 4
+  },
+  {
+   "id": "IP-109",
+   "veda_reason": "Serotonin syndrome warning. Tapentadol has no CYP2D6 step.",
+   "a": [
+    "duloxetine"
+   ],
+   "b": [
+    "tapentadol"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-OPI-TCA",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Serotonin syndrome warning.",
+   "citations": [
+    "CYMBALTA"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-110",
+   "veda_reason": "Vitamin A is a body wash; consistent with the earlier grade.",
+   "a": [
+    "doxycycline"
+   ],
+   "b": [
+    "vitamin A"
+   ],
+   "current_grade": "contraindicated",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of vitamin A. If vitamin A is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "vitamin A"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of vitamin A.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-111",
+   "veda_reason": "Dietary-dose tryptophan with ondansetron. Weak serotonergic load.",
+   "a": [
+    "ondansetron"
+   ],
+   "b": [
+    "tryptophan"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-SERO-LOW",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Dietary-dose tryptophan with ondansetron.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-112",
+   "veda_reason": "No mechanism. Luteal progestin after letrozole is routine.",
+   "a": [
+    "dydrogesterone"
+   ],
+   "b": [
+    "letrozole"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-FERT",
+   "condition": "Fertility prescription (gynaecologist).",
+   "branches": [
+    {
+     "when": [
+      [
+       "specialty",
+       "fertility"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Fertility prescription (gynaecologist).",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-113",
+   "veda_reason": "Both lower seizure threshold. Short course risk is low.",
+   "a": [
+    "ofloxacin"
+   ],
+   "b": [
+    "tramadol"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-OPI-SEIZ",
+   "condition": "No seizure history and eGFR 30 or more. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "no_dx",
+       "seizure"
+      ],
+      [
+       "egfr_ge",
+       30
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: No seizure history and eGFR 30 or more.",
+   "citations": [
+    "ULTRAM_SERO"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-114",
+   "veda_reason": "Lower montelukast level; clinical effect small.",
+   "a": [
+    "montelukast"
+   ],
+   "b": [
+    "rifampin"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Lower montelukast level; clinical effect small.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-115",
+   "veda_reason": "Alerts are the cyclobenzaprine topical spray (strength in % w/v).",
+   "a": [
+    "cyclobenzaprine"
+   ],
+   "b": [
+    "sertraline"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of cyclobenzaprine. If cyclobenzaprine is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "cyclobenzaprine"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of cyclobenzaprine.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-116",
+   "veda_reason": "Same precedent as fenofibrate + rosuvastatin.",
+   "a": [
+    "fenofibrate"
+   ],
+   "b": [
+    "pitavastatin"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-STATIN-FIB",
+   "condition": "Any dose.",
+   "branches": [
+    {
+     "when": [],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Any dose.",
+   "citations": [
+    "SIP",
+    "CRESTOR_FIB"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-117",
+   "veda_reason": "Inhaled steroid does not change glucose control in a relevant way.",
+   "a": [
+    "beclomethasone"
+   ],
+   "b": [
+    "glimepiride"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Inhaled, nasal or topical beclomethasone.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "beclomethasone"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Inhaled, nasal or topical beclomethasone.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-118",
+   "veda_reason": "Low-dose aspirin with a short NSAID course. Same as class rule NSAID + aspirin.",
+   "a": [
+    "aspirin"
+   ],
+   "b": [
+    "diclofenac"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-NSAID-ASA",
+   "condition": "Aspirin 150 mg/day or less (antiplatelet dose). Analgesic-dose aspirin: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "aspirin",
+       150
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Aspirin 150 mg/day or less (antiplatelet dose).",
+   "citations": [
+    "NSAID_ASA"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-119",
+   "veda_reason": "No mechanism. Luteal progestin after letrozole is routine.",
+   "a": [
+    "letrozole"
+   ],
+   "b": [
+    "medroxyprogesterone"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-FERT",
+   "condition": "Fertility prescription (gynaecologist).",
+   "branches": [
+    {
+     "when": [
+      [
+       "specialty",
+       "fertility"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Fertility prescription (gynaecologist).",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-120",
+   "veda_reason": "Label permits atorvastatin up to 20 mg with clarithromycin.",
+   "a": [
+    "atorvastatin"
+   ],
+   "b": [
+    "clarithromycin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-STATIN",
+   "condition": "Atorvastatin 20 mg/day or less. Above 20 mg: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "atorvastatin",
+       20
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Atorvastatin 20 mg/day or less.",
+   "citations": [
+    "LIPITOR"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-121",
+   "veda_reason": "Additive sedation. Amitriptyline + chlordiazepoxide is a marketed Indian FDC.",
+   "a": [
+    "amitriptyline"
+   ],
+   "b": [
+    "chlordiazepoxide"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-CNS",
+   "condition": "Age under 65. Age 65 or more: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "age_lt",
+       65
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Age under 65.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-122",
+   "veda_reason": "Low-dose TCA with tramadol is routine. Serotonin and seizure risk is dose related.",
+   "a": [
+    "nortriptyline"
+   ],
+   "b": [
+    "tapentadol"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-OPI-TCA",
+   "condition": "Nortriptyline or amitriptyline 25 mg/day or less, no seizure history. Higher TCA dose: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "@tca",
+       25
+      ],
+      [
+       "no_dx",
+       "seizure"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Nortriptyline or amitriptyline 25 mg/day or less, no seizure history.",
+   "citations": [
+    "ULTRAM_SERO"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-123",
+   "veda_reason": "Fluoxetine raises atomoxetine (CYP2D6). Start low and titrate. Dose adjustment, not avoidance.",
+   "a": [
+    "atomoxetine"
+   ],
+   "b": [
+    "fluoxetine"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-AD",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Fluoxetine raises atomoxetine (CYP2D6).",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-124",
+   "veda_reason": "Fluoxetine is not a Known-risk QT drug and not a potent CYP3A4 inhibitor.",
+   "a": [
+    "domperidone"
+   ],
+   "b": [
+    "fluoxetine"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "Domperidone total dose 30 mg/day or less, oral, course 7 days or less. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "domperidone",
+       30
+      ],
+      [
+       "oral",
+       "domperidone"
+      ],
+      [
+       "course_le",
+       "domperidone",
+       7
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Domperidone total dose 30 mg/day or less, oral, course 7 days or less.",
+   "citations": [
+    "CMEDS"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-125",
+   "veda_reason": "Interaction applies to IV lidocaine only. Alerts are local gel or jelly.",
+   "a": [
+    "bisoprolol"
+   ],
+   "b": [
+    "lidocaine"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of lidocaine. If lidocaine is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "lidocaine"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of lidocaine.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-126",
+   "veda_reason": "No known mechanism.",
+   "a": [
+    "gliclazide"
+   ],
+   "b": [
+    "pancreatin"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No known mechanism.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-127",
+   "veda_reason": "Fluvoxamine raises melatonin many fold (CYP1A2). Use low melatonin dose.",
+   "a": [
+    "fluvoxamine"
+   ],
+   "b": [
+    "melatonin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-CNS",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Fluvoxamine raises melatonin many fold (CYP1A2).",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-128",
+   "veda_reason": "Additive sedation only.",
+   "a": [
+    "cyproheptadine"
+   ],
+   "b": [
+    "topiramate"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-CNS",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Additive sedation only.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-129",
+   "veda_reason": "No mechanism. Luteal progestin after letrozole is routine.",
+   "a": [
+    "desogestrel"
+   ],
+   "b": [
+    "letrozole"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-FERT",
+   "condition": "Fertility prescription (gynaecologist).",
+   "branches": [
+    {
+     "when": [
+      [
+       "specialty",
+       "fertility"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Fertility prescription (gynaecologist).",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-130",
+   "veda_reason": "No clear mechanism.",
+   "a": [
+    "prednisolone"
+   ],
+   "b": [
+    "vonoprazan"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "No clear mechanism.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-131",
+   "veda_reason": "The label warning is for breast cancer. In ovulation induction and FET protocols the drugs are given in sequence.",
+   "a": [
+    "estriol"
+   ],
+   "b": [
+    "letrozole"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-FERT",
+   "condition": "Fertility prescription (gynaecologist), drugs used in sequence. Breast cancer patient on letrozole: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "specialty",
+       "fertility"
+      ],
+      [
+       "no_dx_lenient",
+       "breast_cancer"
+      ]
+     ],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Minor in Indian practice: Fertility prescription (gynaecologist), drugs used in sequence.",
+   "citations": [
+    "SIP",
+    "FEMARA"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-132",
+   "veda_reason": "Oestrogen is given on purpose to offset clomiphene endometrial thinning. No safety interaction.",
+   "a": [
+    "clomiphene"
+   ],
+   "b": [
+    "estriol"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-FERT",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Oestrogen is given on purpose to offset clomiphene endometrial thinning.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 3
+  },
+  {
+   "id": "IP-133",
+   "veda_reason": "Alerts are the cyclobenzaprine topical spray (strength in % w/v).",
+   "a": [
+    "cyclobenzaprine"
+   ],
+   "b": [
+    "nortriptyline"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of cyclobenzaprine. If cyclobenzaprine is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "cyclobenzaprine"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of cyclobenzaprine.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-134",
+   "veda_reason": "Alerts are topical or local forms; no systemic exposure.",
+   "a": [
+    "clotrimazole"
+   ],
+   "b": [
+    "levosulpiride"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of clotrimazole. If clotrimazole is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "clotrimazole"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of clotrimazole.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-135",
+   "veda_reason": "Alerts are topical or local forms; no systemic exposure.",
+   "a": [
+    "ketoconazole"
+   ],
+   "b": [
+    "mometasone"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of ketoconazole. If ketoconazole is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "ketoconazole"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of ketoconazole.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-136",
+   "veda_reason": "Interaction applies to IV lidocaine only. Alerts are local gel or jelly.",
+   "a": [
+    "labetalol"
+   ],
+   "b": [
+    "lidocaine"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of lidocaine. If lidocaine is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "lidocaine"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of lidocaine.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-137",
+   "veda_reason": "Alerts are topical or local forms; no systemic exposure.",
+   "a": [
+    "clotrimazole"
+   ],
+   "b": [
+    "eplerenone"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of clotrimazole. If clotrimazole is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "clotrimazole"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of clotrimazole.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-138",
+   "veda_reason": "Alerts are topical or local forms; no systemic exposure.",
+   "a": [
+    "clotrimazole"
+   ],
+   "b": [
+    "ergotamine"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of clotrimazole. If clotrimazole is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "clotrimazole"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of clotrimazole.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-139",
+   "veda_reason": "Inhaled steroid does not change glucose control in a relevant way.",
+   "a": [
+    "beclomethasone"
+   ],
+   "b": [
+    "vildagliptin"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Inhaled, nasal or topical beclomethasone.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "beclomethasone"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Inhaled, nasal or topical beclomethasone.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-140",
+   "veda_reason": "Alerts are topical or local forms; no systemic exposure.",
+   "a": [
+    "ketoconazole"
+   ],
+   "b": [
+    "loperamide"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of ketoconazole. If ketoconazole is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "ketoconazole"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of ketoconazole.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-141",
+   "veda_reason": "Alerts are topical or local forms; no systemic exposure.",
+   "a": [
+    "ketoconazole"
+   ],
+   "b": [
+    "nifedipine"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of ketoconazole. If ketoconazole is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "ketoconazole"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of ketoconazole.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-142",
+   "veda_reason": "Alerts are topical or local forms; no systemic exposure.",
+   "a": [
+    "chloramphenicol"
+   ],
+   "b": [
+    "ferrous ascorbate"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of chloramphenicol. If chloramphenicol is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "chloramphenicol"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of chloramphenicol.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-143",
+   "veda_reason": "Diltiazem gel for fissure; consistent with the earlier grade.",
+   "a": [
+    "diltiazem"
+   ],
+   "b": [
+    "nifedipine"
+   ],
+   "current_grade": "contraindicated",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of diltiazem. If diltiazem is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "diltiazem"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of diltiazem.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-144",
+   "veda_reason": "Alerts are topical or local forms; no systemic exposure.",
+   "a": [
+    "ketoconazole"
+   ],
+   "b": [
+    "tamsulosin"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of ketoconazole. If ketoconazole is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "ketoconazole"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of ketoconazole.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-145",
+   "veda_reason": "Alerts are topical or local forms; no systemic exposure.",
+   "a": [
+    "fluticasone"
+   ],
+   "b": [
+    "ketoconazole"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of ketoconazole. If ketoconazole is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "ketoconazole"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of ketoconazole.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-146",
+   "veda_reason": "Alerts are topical or local forms; no systemic exposure.",
+   "a": [
+    "ketoconazole"
+   ],
+   "b": [
+    "tacrolimus"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of ketoconazole. If ketoconazole is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "ketoconazole"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of ketoconazole.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-147",
+   "veda_reason": "Inhaled steroid does not change glucose control in a relevant way.",
+   "a": [
+    "beclomethasone"
+   ],
+   "b": [
+    "sitagliptin"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Inhaled, nasal or topical beclomethasone.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "beclomethasone"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Inhaled, nasal or topical beclomethasone.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-148",
+   "veda_reason": "Alerts are the cyclobenzaprine topical spray (strength in % w/v).",
+   "a": [
+    "cyclobenzaprine"
+   ],
+   "b": [
+    "escitalopram"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical, skin, eye, ear, nasal or vaginal form of cyclobenzaprine. If cyclobenzaprine is systemic, keep the current grade.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "cyclobenzaprine"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical, skin, eye, ear, nasal or vaginal form of cyclobenzaprine.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-149",
+   "veda_reason": "Alerts are topical or local forms; no systemic exposure.",
+   "a": [
+    "clotrimazole"
+   ],
+   "b": [
+    "tacrolimus"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical or vaginal clotrimazole. Clotrimazole troche (oral lozenge) raises tacrolimus: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "clotrimazole"
+      ],
+      [
+       "no_words",
+       "clotrimazole",
+       "troche|lozenge|oral"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical or vaginal clotrimazole.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-150",
+   "veda_reason": "No systemic exposure.",
+   "a": [
+    "aspirin"
+   ],
+   "b": [
+    "clobetasol"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-TOPICAL",
+   "condition": "Topical clobetasol.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "clobetasol"
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Topical clobetasol.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-151",
+   "veda_reason": "Herbal ginkgo with an NSAID: weak bleeding signal.",
+   "a": [
+    "Ginkgo biloba leaf extract"
+   ],
+   "b": [
+    "mefenamate"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Herbal ginkgo with an NSAID: weak bleeding signal.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-152",
+   "veda_reason": "Herbal ginkgo with an NSAID: weak bleeding signal.",
+   "a": [
+    "Ginkgo biloba leaf extract"
+   ],
+   "b": [
+    "ibuprofen"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Herbal ginkgo with an NSAID: weak bleeding signal.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-153",
+   "veda_reason": "Beta-blocker can mask hypoglycaemia symptoms.",
+   "a": [
+    "atenolol"
+   ],
+   "b": [
+    "glimepiride"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Beta-blocker can mask hypoglycaemia symptoms.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-154",
+   "veda_reason": "Herbal ginkgo with an NSAID: weak bleeding signal.",
+   "a": [
+    "Ginkgo biloba leaf extract"
+   ],
+   "b": [
+    "diclofenac"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Herbal ginkgo with an NSAID: weak bleeding signal.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-155",
+   "veda_reason": "Beta-blocker can mask hypoglycaemia symptoms.",
+   "a": [
+    "atenolol"
+   ],
+   "b": [
+    "gliclazide"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Beta-blocker can mask hypoglycaemia symptoms.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-156",
+   "veda_reason": "Additive hypotension or sedation only.",
+   "a": [
+    "amlodipine"
+   ],
+   "b": [
+    "tizanidine"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Additive hypotension or sedation only.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-157",
+   "veda_reason": "Small rise in steroid exposure over a short course.",
+   "a": [
+    "clarithromycin"
+   ],
+   "b": [
+    "deflazacort"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Small rise in steroid exposure over a short course.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-158",
+   "veda_reason": "Additive hypotension or sedation only.",
+   "a": [
+    "telmisartan"
+   ],
+   "b": [
+    "tizanidine"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Additive hypotension or sedation only.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-159",
+   "veda_reason": "Additive hypotension or sedation only.",
+   "a": [
+    "amlodipine"
+   ],
+   "b": [
+    "lemborexant"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Additive hypotension or sedation only.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-160",
+   "veda_reason": "Thiazide-like diuretic slightly raises glucose. Routine diabetic hypertension set.",
+   "a": [
+    "chlorthalidone"
+   ],
+   "b": [
+    "linagliptin"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Thiazide-like diuretic slightly raises glucose.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-161",
+   "veda_reason": "Steroid raises glucose.",
+   "a": [
+    "acarbose"
+   ],
+   "b": [
+    "hydrocortisone"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Steroid raises glucose.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-162",
+   "veda_reason": "Herbal ginkgo with an NSAID: weak bleeding signal.",
+   "a": [
+    "Ginkgo biloba leaf extract"
+   ],
+   "b": [
+    "aceclofenac"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Herbal ginkgo with an NSAID: weak bleeding signal.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-163",
+   "veda_reason": "Thiazide-like diuretic slightly raises glucose. Routine diabetic hypertension set.",
+   "a": [
+    "chlorthalidone"
+   ],
+   "b": [
+    "vildagliptin"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Thiazide-like diuretic slightly raises glucose.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-164",
+   "veda_reason": "Additive hypotension or sedation only.",
+   "a": [
+    "azilsartan"
+   ],
+   "b": [
+    "tizanidine"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Additive hypotension or sedation only.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-165",
+   "veda_reason": "Additive hypotension or sedation only.",
+   "a": [
+    "caffeine"
+   ],
+   "b": [
+    "tizanidine"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Additive hypotension or sedation only.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-166",
+   "veda_reason": "Small rise in steroid exposure over a short course.",
+   "a": [
+    "clarithromycin"
+   ],
+   "b": [
+    "dexamethasone"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Small rise in steroid exposure over a short course.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-167",
+   "veda_reason": "Small rise in steroid exposure over a short course.",
+   "a": [
+    "clarithromycin"
+   ],
+   "b": [
+    "prednisolone"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Small rise in steroid exposure over a short course.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-168",
+   "veda_reason": "Azithromycin is not a relevant CYP3A4 inhibitor.",
+   "a": [
+    "azithromycin"
+   ],
+   "b": [
+    "cabergoline"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Azithromycin is not a relevant CYP3A4 inhibitor.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-169",
+   "veda_reason": "Solifenacin is not a Known-risk QT drug and not a potent CYP3A4 inhibitor.",
+   "a": [
+    "domperidone"
+   ],
+   "b": [
+    "solifenacin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "Domperidone total dose 30 mg/day or less, oral, course 7 days or less. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "domperidone",
+       30
+      ],
+      [
+       "oral",
+       "domperidone"
+      ],
+      [
+       "course_le",
+       "domperidone",
+       7
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Domperidone total dose 30 mg/day or less, oral, course 7 days or less.",
+   "citations": [
+    "CMEDS"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-170",
+   "veda_reason": "One Known-risk drug with a Possible or Conditional-risk drug. Check QT risk factors.",
+   "a": [
+    "escitalopram"
+   ],
+   "b": [
+    "trazodone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "No other QT drug on the prescription. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "no_other_qt"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: No other QT drug on the prescription.",
+   "citations": [
+    "CMEDS"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-171",
+   "veda_reason": "One Known-risk drug with a Possible or Conditional-risk drug. Check QT risk factors.",
+   "a": [
+    "hydroxyzine"
+   ],
+   "b": [
+    "ondansetron"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "No other QT drug on the prescription. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "no_other_qt"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: No other QT drug on the prescription.",
+   "citations": [
+    "CMEDS"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-172",
+   "veda_reason": "One Known-risk drug with a Possible or Conditional-risk drug. Check QT risk factors.",
+   "a": [
+    "fluconazole"
+   ],
+   "b": [
+    "nortriptyline"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "No other QT drug on the prescription. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "no_other_qt"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: No other QT drug on the prescription.",
+   "citations": [
+    "CMEDS"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-173",
+   "veda_reason": "One Known-risk drug with a Possible or Conditional-risk drug. Check QT risk factors.",
+   "a": [
+    "ondansetron"
+   ],
+   "b": [
+    "sertraline"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "No other QT drug on the prescription. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "no_other_qt"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: No other QT drug on the prescription.",
+   "citations": [
+    "CMEDS"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-174",
+   "veda_reason": "Atomoxetine is not a Known-risk QT drug and not a potent CYP3A4 inhibitor.",
+   "a": [
+    "atomoxetine"
+   ],
+   "b": [
+    "domperidone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "Domperidone total dose 30 mg/day or less, oral, course 7 days or less. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "domperidone",
+       30
+      ],
+      [
+       "oral",
+       "domperidone"
+      ],
+      [
+       "course_le",
+       "domperidone",
+       7
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Domperidone total dose 30 mg/day or less, oral, course 7 days or less.",
+   "citations": [
+    "CMEDS"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-175",
+   "veda_reason": "One Known-risk drug with a Possible or Conditional-risk drug. Check QT risk factors.",
+   "a": [
+    "escitalopram"
+   ],
+   "b": [
+    "quetiapine"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "No other QT drug on the prescription. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "no_other_qt"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: No other QT drug on the prescription.",
+   "citations": [
+    "CMEDS"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-176",
+   "veda_reason": "Dothiepin is not a Known-risk QT drug and not a potent CYP3A4 inhibitor.",
+   "a": [
+    "domperidone"
+   ],
+   "b": [
+    "dothiepin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "Domperidone total dose 30 mg/day or less, oral, course 7 days or less. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "domperidone",
+       30
+      ],
+      [
+       "oral",
+       "domperidone"
+      ],
+      [
+       "course_le",
+       "domperidone",
+       7
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Domperidone total dose 30 mg/day or less, oral, course 7 days or less.",
+   "citations": [
+    "CMEDS"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-177",
+   "veda_reason": "One Known-risk drug with a Possible or Conditional-risk drug. Check QT risk factors.",
+   "a": [
+    "mirtazapine"
+   ],
+   "b": [
+    "ondansetron"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "No other QT drug on the prescription. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "no_other_qt"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: No other QT drug on the prescription.",
+   "citations": [
+    "CMEDS"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-178",
+   "veda_reason": "One Known-risk drug with a Possible or Conditional-risk drug. Check QT risk factors.",
+   "a": [
+    "fluconazole"
+   ],
+   "b": [
+    "hydroxyzine"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "No other QT drug on the prescription. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "no_other_qt"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: No other QT drug on the prescription.",
+   "citations": [
+    "CMEDS"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-179",
+   "veda_reason": "One Known-risk drug with a Possible or Conditional-risk drug. Check QT risk factors.",
+   "a": [
+    "escitalopram"
+   ],
+   "b": [
+    "risperidone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-QT-KP",
+   "condition": "No other QT drug on the prescription. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "no_other_qt"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: No other QT drug on the prescription.",
+   "citations": [
+    "CMEDS"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-180",
+   "veda_reason": "Tendon rupture risk rises with steroid and age. Many alerts are ENT drop combinations.",
+   "a": [
+    "betamethasone"
+   ],
+   "b": [
+    "levofloxacin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-FQ-STEROID",
+   "condition": "Age under 60 and short steroid course. Ear, eye or skin drops: no alert. Age 60 or more: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local_any"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [
+      [
+       "age_lt",
+       60
+      ],
+      [
+       "course_le",
+       "@steroid",
+       14
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Age under 60 and short steroid course. Ear, eye or skin drops: no alert.",
+   "citations": [
+    "LEVOFLOX"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-181",
+   "veda_reason": "Tendon rupture risk rises with steroid and age. Many alerts are ENT drop combinations.",
+   "a": [
+    "betamethasone"
+   ],
+   "b": [
+    "ciprofloxacin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-FQ-STEROID",
+   "condition": "Age under 60 and short steroid course. Ear, eye or skin drops: no alert. Age 60 or more: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local_any"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [
+      [
+       "age_lt",
+       60
+      ],
+      [
+       "course_le",
+       "@steroid",
+       14
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Age under 60 and short steroid course. Ear, eye or skin drops: no alert.",
+   "citations": [
+    "LEVOFLOX"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-182",
+   "veda_reason": "Tendon rupture risk rises with steroid and age. Many alerts are ENT drop combinations.",
+   "a": [
+    "deflazacort"
+   ],
+   "b": [
+    "levofloxacin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-FQ-STEROID",
+   "condition": "Age under 60 and short steroid course. Ear, eye or skin drops: no alert. Age 60 or more: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local_any"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [
+      [
+       "age_lt",
+       60
+      ],
+      [
+       "course_le",
+       "@steroid",
+       14
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Age under 60 and short steroid course. Ear, eye or skin drops: no alert.",
+   "citations": [
+    "LEVOFLOX"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-183",
+   "veda_reason": "Tendon rupture risk rises with steroid and age. Many alerts are ENT drop combinations.",
+   "a": [
+    "hydrocortisone"
+   ],
+   "b": [
+    "ofloxacin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-FQ-STEROID",
+   "condition": "Age under 60 and short steroid course. Ear, eye or skin drops: no alert. Age 60 or more: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local_any"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [
+      [
+       "age_lt",
+       60
+      ],
+      [
+       "course_le",
+       "@steroid",
+       14
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Age under 60 and short steroid course. Ear, eye or skin drops: no alert.",
+   "citations": [
+    "LEVOFLOX"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-184",
+   "veda_reason": "Tendon rupture risk rises with steroid and age. Many alerts are ENT drop combinations.",
+   "a": [
+    "ciprofloxacin"
+   ],
+   "b": [
+    "methylprednisolone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-FQ-STEROID",
+   "condition": "Age under 60 and short steroid course. Ear, eye or skin drops: no alert. Age 60 or more: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local_any"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [
+      [
+       "age_lt",
+       60
+      ],
+      [
+       "course_le",
+       "@steroid",
+       14
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Age under 60 and short steroid course. Ear, eye or skin drops: no alert.",
+   "citations": [
+    "LEVOFLOX"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-185",
+   "veda_reason": "Tendon rupture risk rises with steroid and age. Many alerts are ENT drop combinations.",
+   "a": [
+    "dexamethasone"
+   ],
+   "b": [
+    "ofloxacin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-FQ-STEROID",
+   "condition": "Age under 60 and short steroid course. Ear, eye or skin drops: no alert. Age 60 or more: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local_any"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [
+      [
+       "age_lt",
+       60
+      ],
+      [
+       "course_le",
+       "@steroid",
+       14
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Age under 60 and short steroid course. Ear, eye or skin drops: no alert.",
+   "citations": [
+    "LEVOFLOX"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-186",
+   "veda_reason": "Tendon rupture risk rises with steroid and age. Many alerts are ENT drop combinations.",
+   "a": [
+    "levofloxacin"
+   ],
+   "b": [
+    "methylprednisolone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-FQ-STEROID",
+   "condition": "Age under 60 and short steroid course. Ear, eye or skin drops: no alert. Age 60 or more: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local_any"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [
+      [
+       "age_lt",
+       60
+      ],
+      [
+       "course_le",
+       "@steroid",
+       14
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Age under 60 and short steroid course. Ear, eye or skin drops: no alert.",
+   "citations": [
+    "LEVOFLOX"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-187",
+   "veda_reason": "Tendon rupture risk rises with steroid and age. Many alerts are ENT drop combinations.",
+   "a": [
+    "ciprofloxacin"
+   ],
+   "b": [
+    "dexamethasone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-FQ-STEROID",
+   "condition": "Age under 60 and short steroid course. Ear, eye or skin drops: no alert. Age 60 or more: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local_any"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [
+      [
+       "age_lt",
+       60
+      ],
+      [
+       "course_le",
+       "@steroid",
+       14
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Age under 60 and short steroid course. Ear, eye or skin drops: no alert.",
+   "citations": [
+    "LEVOFLOX"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-188",
+   "veda_reason": "Standard RA combination therapy.",
+   "a": [
+    "methotrexate"
+   ],
+   "b": [
+    "upadacitinib"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-IMM",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "Standard RA combination therapy.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-189",
+   "veda_reason": "Standard RA combination therapy.",
+   "a": [
+    "methotrexate"
+   ],
+   "b": [
+    "sulfasalazine"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-IMM",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "Standard RA combination therapy.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-190",
+   "veda_reason": "Standard RA combination therapy.",
+   "a": [
+    "methotrexate"
+   ],
+   "b": [
+    "tofacitinib"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-IMM",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "Standard RA combination therapy.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-191",
+   "veda_reason": "The table text says single-dose mifepristone needs no change. All alerts are gynaecology MTP sets.",
+   "a": [
+    "mifepristone"
+   ],
+   "b": [
+    "prednisolone"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-MIFE-SINGLE",
+   "condition": "Single-dose mifepristone 200 mg (medical termination). Daily mifepristone: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "single_dose",
+       "mifepristone"
+      ],
+      [
+       "per_dose_eq",
+       "mifepristone",
+       200
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Single-dose mifepristone 200 mg (medical termination).",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-192",
+   "veda_reason": "The table text says single-dose mifepristone needs no change. All alerts are gynaecology MTP sets.",
+   "a": [
+    "medroxyprogesterone"
+   ],
+   "b": [
+    "mifepristone"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-MIFE-SINGLE",
+   "condition": "Single-dose mifepristone 200 mg (medical termination). Daily mifepristone: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "single_dose",
+       "mifepristone"
+      ],
+      [
+       "per_dose_eq",
+       "mifepristone",
+       200
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Single-dose mifepristone 200 mg (medical termination).",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-193",
+   "veda_reason": "The table text says single-dose mifepristone needs no change. All alerts are gynaecology MTP sets.",
+   "a": [
+    "drospirenone"
+   ],
+   "b": [
+    "mifepristone"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-MIFE-SINGLE",
+   "condition": "Single-dose mifepristone 200 mg (medical termination). Daily mifepristone: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "single_dose",
+       "mifepristone"
+      ],
+      [
+       "per_dose_eq",
+       "mifepristone",
+       200
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Single-dose mifepristone 200 mg (medical termination).",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-194",
+   "veda_reason": "Clarithromycin raises amlodipine: hypotension. Prefer azithromycin in the elderly.",
+   "a": [
+    "amlodipine"
+   ],
+   "b": [
+    "clarithromycin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Clarithromycin raises amlodipine: hypotension.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-195",
+   "veda_reason": "Moderate CYP3A4 inhibitor raises nifedipine. Watch BP.",
+   "a": [
+    "erythromycin"
+   ],
+   "b": [
+    "nifedipine"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate CYP3A4 inhibitor raises nifedipine.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-196",
+   "veda_reason": "Additive hypotension. Routine BPH pair.",
+   "a": [
+    "alfuzosin"
+   ],
+   "b": [
+    "tadalafil"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Additive hypotension.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-197",
+   "veda_reason": "No mechanism. Table artefact.",
+   "a": [
+    "Rho(D) immune globulin"
+   ],
+   "b": [
+    "mefenamate"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No mechanism.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-198",
+   "veda_reason": "No clear mechanism.",
+   "a": [
+    "pioglitazone"
+   ],
+   "b": [
+    "vonoprazan"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No clear mechanism.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-199",
+   "veda_reason": "No relevant interaction for amlodipine with nasal or inhaled fluticasone.",
+   "a": [
+    "amlodipine"
+   ],
+   "b": [
+    "fluticasone"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-MISC",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No relevant interaction for amlodipine with nasal or inhaled fluticasone.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-200",
+   "veda_reason": "Quinolone dysglycaemia. Check glucose during the course.",
+   "a": [
+    "ciprofloxacin"
+   ],
+   "b": [
+    "gliclazide"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-DM",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Quinolone dysglycaemia.",
+   "citations": [
+    "LEVOFLOX_GLU",
+    "GLIMEPIRIDE"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-201",
+   "veda_reason": "Quinolone dysglycaemia. Check glucose during the course.",
+   "a": [
+    "ciprofloxacin"
+   ],
+   "b": [
+    "glimepiride"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-DM",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Quinolone dysglycaemia.",
+   "citations": [
+    "LEVOFLOX_GLU",
+    "GLIMEPIRIDE"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-202",
+   "veda_reason": "Quinolone dysglycaemia. Check glucose during the course.",
+   "a": [
+    "glimepiride"
+   ],
+   "b": [
+    "ofloxacin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-DM",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Quinolone dysglycaemia.",
+   "citations": [
+    "LEVOFLOX_GLU",
+    "GLIMEPIRIDE"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-203",
+   "veda_reason": "Quinolone dysglycaemia. Check glucose during the course.",
+   "a": [
+    "insulin, regular, human"
+   ],
+   "b": [
+    "levofloxacin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-DM",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Quinolone dysglycaemia.",
+   "citations": [
+    "LEVOFLOX_GLU",
+    "GLIMEPIRIDE"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-204",
+   "veda_reason": "Low-dose weekly methotrexate with an NSAID is routine in RA. Check creatinine and CBC.",
+   "a": [
+    "methotrexate"
+   ],
+   "b": [
+    "naproxen"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-MTX-LOW",
+   "condition": "Methotrexate 25 mg/week or less (rheumatology dose). Oncology dose: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "weekly_le",
+       "methotrexate",
+       25
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Methotrexate 25 mg/week or less (rheumatology dose).",
+   "citations": [
+    "SIP",
+    "RASUVO"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-205",
+   "veda_reason": "Low-dose weekly methotrexate with an NSAID is routine in RA. Check creatinine and CBC.",
+   "a": [
+    "etoricoxib"
+   ],
+   "b": [
+    "methotrexate"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-MTX-LOW",
+   "condition": "Methotrexate 25 mg/week or less (rheumatology dose). Oncology dose: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "weekly_le",
+       "methotrexate",
+       25
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Methotrexate 25 mg/week or less (rheumatology dose).",
+   "citations": [
+    "SIP",
+    "RASUVO"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-206",
+   "veda_reason": "Low-dose weekly methotrexate with an NSAID is routine in RA. Check creatinine and CBC.",
+   "a": [
+    "celecoxib"
+   ],
+   "b": [
+    "methotrexate"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-MTX-LOW",
+   "condition": "Methotrexate 25 mg/week or less (rheumatology dose). Oncology dose: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "weekly_le",
+       "methotrexate",
+       25
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Methotrexate 25 mg/week or less (rheumatology dose).",
+   "citations": [
+    "SIP",
+    "RASUVO"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-207",
+   "veda_reason": "Serotonergic or seizure-threshold pair with tramadol. Monitor.",
+   "a": [
+    "donepezil"
+   ],
+   "b": [
+    "tramadol"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-OPI-TCA",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Serotonergic or seizure-threshold pair with tramadol.",
+   "citations": [
+    "ULTRAM_SERO"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-208",
+   "veda_reason": "Serotonergic or seizure-threshold pair with tramadol. Monitor.",
+   "a": [
+    "buspirone"
+   ],
+   "b": [
+    "tramadol"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-OPI-TCA",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Serotonergic or seizure-threshold pair with tramadol.",
+   "citations": [
+    "ULTRAM_SERO"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-209",
+   "veda_reason": "Serotonergic or seizure-threshold pair with tramadol. Monitor.",
+   "a": [
+    "tramadol"
+   ],
+   "b": [
+    "zolmitriptan"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-OPI-TCA",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Serotonergic or seizure-threshold pair with tramadol.",
+   "citations": [
+    "ULTRAM_SERO"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-210",
+   "veda_reason": "5-HT3 blocker with tramadol: less analgesia and a small serotonin risk. Routine peri-op pair.",
+   "a": [
+    "ondansetron"
+   ],
+   "b": [
+    "tapentadol"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-OPI-TCA",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "5-HT3 blocker with tramadol: less analgesia and a small serotonin risk.",
+   "citations": [
+    "ULTRAM_SERO"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-211",
+   "veda_reason": "Added infection risk.",
+   "a": [
+    "hydrocortisone"
+   ],
+   "b": [
+    "upadacitinib"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-IMM",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Added infection risk.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-212",
+   "veda_reason": "Routine RA combination. Check LFT monthly.",
+   "a": [
+    "leflunomide"
+   ],
+   "b": [
+    "methotrexate"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-IMM",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Routine RA combination.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-213",
+   "veda_reason": "GI lesion risk is with solid potassium tablets and slow transit; alerts are oral solution.",
+   "a": [
+    "potassium citrate"
+   ],
+   "b": [
+    "solifenacin"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-K",
+   "condition": "Liquid potassium citrate. Solid potassium tablet: moderate.",
+   "branches": [
+    {
+     "when": [
+      [
+       "liquid",
+       "potassium citrate"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [
+      [
+       "solid",
+       "potassium citrate"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Liquid potassium citrate. Solid potassium tablet: moderate.",
+   "citations": [
+    "UROCITK"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-214",
+   "veda_reason": "GI lesion risk is with solid potassium tablets and slow transit; alerts are oral solution.",
+   "a": [
+    "chlorpheniramine"
+   ],
+   "b": [
+    "potassium citrate"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-K",
+   "condition": "Liquid potassium citrate. Solid potassium tablet: moderate.",
+   "branches": [
+    {
+     "when": [
+      [
+       "liquid",
+       "potassium citrate"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [
+      [
+       "solid",
+       "potassium citrate"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Liquid potassium citrate. Solid potassium tablet: moderate.",
+   "citations": [
+    "UROCITK"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-215",
+   "veda_reason": "Routine resistant-hypertension combination. Risk is rebound on abrupt stop of the central agent.",
+   "a": [
+    "moxonidine"
+   ],
+   "b": [
+    "nebivolol"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-BB-CENTRAL",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Routine resistant-hypertension combination.",
+   "citations": [
+    "CATAPRES"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-216",
+   "veda_reason": "Routine resistant-hypertension combination. Risk is rebound on abrupt stop of the central agent.",
+   "a": [
+    "bisoprolol"
+   ],
+   "b": [
+    "clonidine"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-BB-CENTRAL",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Routine resistant-hypertension combination.",
+   "citations": [
+    "CATAPRES"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-217",
+   "veda_reason": "Fluconazole is a moderate CYP3A4 inhibitor; strong inhibitors are the contraindication.",
+   "a": [
+    "eplerenone"
+   ],
+   "b": [
+    "fluconazole"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-K",
+   "condition": "Eplerenone 25 mg/day or less.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "eplerenone",
+       25
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Eplerenone 25 mg/day or less.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-218",
+   "veda_reason": "Trimethoprim retains potassium. Check potassium.",
+   "a": [
+    "potassium citrate"
+   ],
+   "b": [
+    "trimethoprim"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-K",
+   "condition": "eGFR 30 or more.",
+   "branches": [
+    {
+     "when": [
+      [
+       "egfr_ge",
+       30
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: eGFR 30 or more.",
+   "citations": [
+    "UROCITK"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-219",
+   "veda_reason": "Orlistat lowers fat-soluble vitamin absorption.",
+   "a": [
+    "calcitriol"
+   ],
+   "b": [
+    "orlistat"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-ABS",
+   "condition": "Take the vitamin 2 h apart from orlistat.",
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": "Take the vitamin 2 hours apart from orlistat.",
+   "note": "Take the vitamin 2 hours apart from orlistat.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-220",
+   "veda_reason": "Orlistat lowers fat-soluble vitamin absorption.",
+   "a": [
+    "orlistat"
+   ],
+   "b": [
+    "vitamin K"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-ABS",
+   "condition": "Take the vitamin 2 h apart from orlistat.",
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": "Take the vitamin 2 hours apart from orlistat.",
+   "note": "Take the vitamin 2 hours apart from orlistat.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-221",
+   "veda_reason": "Orlistat lowers fat-soluble vitamin absorption.",
+   "a": [
+    "orlistat"
+   ],
+   "b": [
+    "vitamin E"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-ABS",
+   "condition": "Take the vitamin 2 h apart from orlistat.",
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": "Take the vitamin 2 hours apart from orlistat.",
+   "note": "Take the vitamin 2 hours apart from orlistat.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-222",
+   "veda_reason": "Cough-dose dextromethorphan or tryptophan with an SSRI or SNRI. Serotonin toxicity is uncommon at these doses.",
+   "a": [
+    "sertraline"
+   ],
+   "b": [
+    "tryptophan"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-AD",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Cough-dose dextromethorphan or tryptophan with an SSRI or SNRI.",
+   "citations": [
+    "SIP",
+    "CYMBALTA"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-223",
+   "veda_reason": "Cough-dose dextromethorphan or tryptophan with an SSRI or SNRI. Serotonin toxicity is uncommon at these doses.",
+   "a": [
+    "dextromethorphan"
+   ],
+   "b": [
+    "sertraline"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-AD",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Cough-dose dextromethorphan or tryptophan with an SSRI or SNRI.",
+   "citations": [
+    "SIP",
+    "CYMBALTA"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-224",
+   "veda_reason": "Cough-dose dextromethorphan or tryptophan with an SSRI or SNRI. Serotonin toxicity is uncommon at these doses.",
+   "a": [
+    "dextromethorphan"
+   ],
+   "b": [
+    "escitalopram"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-AD",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Cough-dose dextromethorphan or tryptophan with an SSRI or SNRI.",
+   "citations": [
+    "SIP",
+    "CYMBALTA"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-225",
+   "veda_reason": "Fluconazole is a moderate CYP3A4 inhibitor.",
+   "a": [
+    "atorvastatin"
+   ],
+   "b": [
+    "fluconazole"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-STATIN",
+   "condition": "Atorvastatin 40 mg/day or less.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "atorvastatin",
+       40
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Atorvastatin 40 mg/day or less.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-226",
+   "veda_reason": "Label permits atorvastatin up to 20 mg with itraconazole.",
+   "a": [
+    "atorvastatin"
+   ],
+   "b": [
+    "itraconazole"
+   ],
+   "current_grade": "contraindicated",
+   "new_grade": "moderate",
+   "veda_rule": "R-STATIN",
+   "condition": "Atorvastatin 20 mg/day or less. Above 20 mg: major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "atorvastatin",
+       20
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Atorvastatin 20 mg/day or less.",
+   "citations": [
+    "LIPITOR"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-227",
+   "veda_reason": "Rifampin lowers atorvastatin when doses are separated.",
+   "a": [
+    "atorvastatin"
+   ],
+   "b": [
+    "rifampin"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-STATIN",
+   "condition": "Give both at the same time.",
+   "branches": [
+    {
+     "when": [],
+     "grade": "moderate"
+    }
+   ],
+   "advice": "Give both medicines at the same time.",
+   "note": "Give both medicines at the same time.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-228",
+   "veda_reason": "Small added hepatic or GI risk.",
+   "a": [
+    "leflunomide"
+   ],
+   "b": [
+    "sulfasalazine"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-IMM",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Small added hepatic or GI risk.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-229",
+   "veda_reason": "Small added hepatic or GI risk.",
+   "a": [
+    "leflunomide"
+   ],
+   "b": [
+    "pioglitazone"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-IMM",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Small added hepatic or GI risk.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-230",
+   "veda_reason": "Small added hepatic or GI risk.",
+   "a": [
+    "celecoxib"
+   ],
+   "b": [
+    "leflunomide"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-IMM",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Small added hepatic or GI risk.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-231",
+   "veda_reason": "Both lower seizure threshold. Short course risk is low.",
+   "a": [
+    "ciprofloxacin"
+   ],
+   "b": [
+    "tramadol"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-OPI-SEIZ",
+   "condition": "No seizure history and eGFR 30 or more. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "no_dx",
+       "seizure"
+      ],
+      [
+       "egfr_ge",
+       30
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: No seizure history and eGFR 30 or more.",
+   "citations": [
+    "ULTRAM_SERO"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-232",
+   "veda_reason": "Nasal decongestant drops with an ergot: small vasoconstrictor load.",
+   "a": [
+    "ergotamine"
+   ],
+   "b": [
+    "oxymetazoline"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-PRESSOR",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Nasal decongestant drops with an ergot: small vasoconstrictor load.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-233",
+   "veda_reason": "Low-dose aspirin with a short NSAID course. Same as class rule NSAID + aspirin.",
+   "a": [
+    "aspirin"
+   ],
+   "b": [
+    "mefenamate"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-NSAID-ASA",
+   "condition": "Aspirin 150 mg/day or less (antiplatelet dose). Analgesic-dose aspirin: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "aspirin",
+       150
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Aspirin 150 mg/day or less (antiplatelet dose).",
+   "citations": [
+    "NSAID_ASA"
+   ],
+   "alert_count": 2
+  },
+  {
+   "id": "IP-234",
+   "veda_reason": "Additive sedation only.",
+   "a": [
+    "quetiapine"
+   ],
+   "b": [
+    "valproate"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-CNS",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Additive sedation only.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-235",
+   "veda_reason": "Additive sedation only.",
+   "a": [
+    "prochlorperazine"
+   ],
+   "b": [
+    "topiramate"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-CNS",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "Additive sedation only.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-236",
+   "veda_reason": "Gabapentinoid plus tramadol is routine for neuropathic and back pain. The box names benzodiazepines, muscle relaxants and hypnotics, not gabapentinoids.",
+   "a": [
+    "gabapentin"
+   ],
+   "b": [
+    "tapentadol"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-OPI-GABA",
+   "condition": "Age under 65, no third CNS depressant, no COPD or sleep apnoea. Age 65 or more: keep major (Beers).",
+   "branches": [
+    {
+     "when": [
+      [
+       "age_lt",
+       65
+      ],
+      [
+       "no_cns3"
+      ],
+      [
+       "no_dx",
+       "copd"
+      ],
+      [
+       "no_dx",
+       "sleep_apnoea"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Age under 65, no third CNS depressant, no COPD or sleep apnoea.",
+   "citations": [
+    "SIP",
+    "BEERS"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-237",
+   "veda_reason": "Gabapentinoid plus tramadol is routine for neuropathic and back pain. The box names benzodiazepines, muscle relaxants and hypnotics, not gabapentinoids.",
+   "a": [
+    "pregabalin"
+   ],
+   "b": [
+    "tapentadol"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-OPI-GABA",
+   "condition": "Age under 65, no third CNS depressant, no COPD or sleep apnoea. Age 65 or more: keep major (Beers).",
+   "branches": [
+    {
+     "when": [
+      [
+       "age_lt",
+       65
+      ],
+      [
+       "no_cns3"
+      ],
+      [
+       "no_dx",
+       "copd"
+      ],
+      [
+       "no_dx",
+       "sleep_apnoea"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Age under 65, no third CNS depressant, no COPD or sleep apnoea.",
+   "citations": [
+    "SIP",
+    "BEERS"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-238",
+   "veda_reason": "Low-dose aspirin with a systemic steroid (for example antenatal steroids with preeclampsia aspirin) is routine. Consider a PPI.",
+   "a": [
+    "aspirin"
+   ],
+   "b": [
+    "hydrocortisone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-ASA-STEROID",
+   "condition": "Aspirin 150 mg/day or less. Topical steroid: no alert. Analgesic-dose aspirin: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "@steroid"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [
+      [
+       "daily_le",
+       "aspirin",
+       150
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Aspirin 150 mg/day or less. Topical steroid: no alert.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-239",
+   "veda_reason": "Low-dose aspirin with a systemic steroid (for example antenatal steroids with preeclampsia aspirin) is routine. Consider a PPI.",
+   "a": [
+    "aspirin"
+   ],
+   "b": [
+    "dexamethasone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-ASA-STEROID",
+   "condition": "Aspirin 150 mg/day or less. Topical steroid: no alert. Analgesic-dose aspirin: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "local",
+       "@steroid"
+      ]
+     ],
+     "grade": null
+    },
+    {
+     "when": [
+      [
+       "daily_le",
+       "aspirin",
+       150
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Aspirin 150 mg/day or less. Topical steroid: no alert.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-240",
+   "veda_reason": "RAS blocker or ARNI plus MRA is guideline HFrEF therapy. Check potassium and creatinine at 1 week.",
+   "a": [
+    "enalapril"
+   ],
+   "b": [
+    "spironolactone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-RAS-MRA",
+   "condition": "Spironolactone 50 mg/day or less (eplerenone 50 mg/day or less), eGFR 30 or more, no potassium supplement. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "@mra",
+       50
+      ],
+      [
+       "egfr_ge",
+       30
+      ],
+      [
+       "no_drug",
+       "@potassium"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Spironolactone 50 mg/day or less (eplerenone 50 mg/day or less), eGFR 30 or more, no potassium supplement.",
+   "citations": [
+    "ESC_HF"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-241",
+   "veda_reason": "RAS blocker or ARNI plus MRA is guideline HFrEF therapy. Check potassium and creatinine at 1 week.",
+   "a": [
+    "azilsartan"
+   ],
+   "b": [
+    "spironolactone"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-RAS-MRA",
+   "condition": "Spironolactone 50 mg/day or less (eplerenone 50 mg/day or less), eGFR 30 or more, no potassium supplement. Otherwise keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "daily_le",
+       "@mra",
+       50
+      ],
+      [
+       "egfr_ge",
+       30
+      ],
+      [
+       "no_drug",
+       "@potassium"
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: Spironolactone 50 mg/day or less (eplerenone 50 mg/day or less), eGFR 30 or more, no potassium supplement.",
+   "citations": [
+    "ESC_HF"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-242",
+   "veda_reason": "Two anticholinergic drugs for a short course.",
+   "a": [
+    "dicyclomine"
+   ],
+   "b": [
+    "pheniramine"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-ACH",
+   "condition": "Age under 65. Age 65 or more: moderate (Beers anticholinergic burden).",
+   "branches": [
+    {
+     "when": [
+      [
+       "age_lt",
+       65
+      ]
+     ],
+     "grade": "minor"
+    },
+    {
+     "when": [
+      [
+       "age_ge",
+       65
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Minor in Indian practice: Age under 65. Age 65 or more: moderate (Beers anticholinergic burden).",
+   "citations": [
+    "BEERS"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-243",
+   "veda_reason": "Two anticholinergic drugs for a short course.",
+   "a": [
+    "chlorpheniramine"
+   ],
+   "b": [
+    "mebeverine"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-ACH",
+   "condition": "Age under 65. Age 65 or more: moderate (Beers anticholinergic burden).",
+   "branches": [
+    {
+     "when": [
+      [
+       "age_lt",
+       65
+      ]
+     ],
+     "grade": "minor"
+    },
+    {
+     "when": [
+      [
+       "age_ge",
+       65
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Minor in Indian practice: Age under 65. Age 65 or more: moderate (Beers anticholinergic burden).",
+   "citations": [
+    "BEERS"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-244",
+   "veda_reason": "Citrate raises aluminium absorption; matters in renal impairment.",
+   "a": [
+    "aluminum hydroxide"
+   ],
+   "b": [
+    "citric acid"
+   ],
+   "current_grade": "major",
+   "new_grade": "moderate",
+   "veda_rule": "R-ABS",
+   "condition": "eGFR 30 or more. CKD: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "egfr_ge",
+       30
+      ]
+     ],
+     "grade": "moderate"
+    }
+   ],
+   "advice": null,
+   "note": "Moderate in Indian practice: eGFR 30 or more.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-245",
+   "veda_reason": "PPI effect on methotrexate clearance matters at high dose only.",
+   "a": [
+    "esomeprazole"
+   ],
+   "b": [
+    "methotrexate"
+   ],
+   "current_grade": "major",
+   "new_grade": "none",
+   "veda_rule": "R-MTX-LOW",
+   "condition": "Methotrexate 25 mg/week or less. High-dose methotrexate: keep major.",
+   "branches": [
+    {
+     "when": [
+      [
+       "weekly_le",
+       "methotrexate",
+       25
+      ]
+     ],
+     "grade": null
+    }
+   ],
+   "advice": null,
+   "note": "No alert in Indian practice: Methotrexate 25 mg/week or less.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  },
+  {
+   "id": "IP-246",
+   "veda_reason": "5-HT3 blocker with an SNRI. Weak serotonergic load.",
+   "a": [
+    "duloxetine"
+   ],
+   "b": [
+    "ondansetron"
+   ],
+   "current_grade": "major",
+   "new_grade": "minor",
+   "veda_rule": "R-SERO-LOW",
+   "condition": null,
+   "branches": [
+    {
+     "when": [],
+     "grade": "minor"
+    }
+   ],
+   "advice": null,
+   "note": "5-HT3 blocker with an SNRI.",
+   "citations": [
+    "SIP"
+   ],
+   "alert_count": 1
+  }
+ ],
+ "not_implemented": [
+  {
+   "a": "fluorouracil",
+   "b": "folic acid",
+   "current_grade": "major",
+   "new_grade": "none",
+   "condition": "Fix the resolver: the source line is fluoxetine, not fluorouracil.",
+   "why": "not a grading condition: the resolver fix covers it"
+  }
+ ],
+ "kept": [
+  {
+   "a": "clarithromycin",
+   "b": "ondansetron",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "fluconazole",
+   "b": "levofloxacin",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "levofloxacin",
+   "b": "ondansetron",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "moxifloxacin",
+   "b": "ondansetron",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "domperidone",
+   "b": "moxifloxacin",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "ciprofloxacin",
+   "b": "levofloxacin",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "azithromycin",
+   "b": "moxifloxacin",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "azithromycin",
+   "b": "levofloxacin",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "domperidone",
+   "b": "donepezil",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "amiodarone",
+   "b": "domperidone",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "ciprofloxacin",
+   "b": "clarithromycin",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "escitalopram",
+   "b": "ondansetron",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "azithromycin",
+   "b": "erythromycin",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "clopidogrel",
+   "b": "rivaroxaban",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "enoxaparin",
+   "b": "mifepristone",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "aspirin",
+   "b": "dabigatran etexilate",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "aceclofenac",
+   "b": "rivaroxaban",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "aceclofenac",
+   "b": "enoxaparin",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "apixaban",
+   "b": "naproxen",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "rivaroxaban",
+   "b": "ticagrelor",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "dabigatran etexilate",
+   "b": "naproxen",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "aspirin",
+   "b": "heparin",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "metaxalone",
+   "b": "tramadol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "clobazam",
+   "b": "tramadol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "quetiapine",
+   "b": "tramadol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "clonazepam",
+   "b": "tramadol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "buprenorphine",
+   "b": "tapentadol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "hydroxyzine",
+   "b": "tramadol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "baclofen",
+   "b": "buprenorphine",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "buprenorphine",
+   "b": "gabapentin",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "chlorzoxazone",
+   "b": "lemborexant",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "prochlorperazine",
+   "b": "tramadol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "diclofenac",
+   "b": "etodolac",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "aceclofenac",
+   "b": "meloxicam",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "etodolac",
+   "b": "polmacoxib",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "ibuprofen",
+   "b": "piroxicam",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "etoricoxib",
+   "b": "piroxicam",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "naproxen",
+   "b": "polmacoxib",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "aceclofenac",
+   "b": "indomethacin",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "etodolac",
+   "b": "indomethacin",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "etodolac",
+   "b": "etoricoxib",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "diclofenac",
+   "b": "indomethacin",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "isoniazid",
+   "b": "itraconazole",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "itraconazole",
+   "b": "rifampin",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "doxycycline",
+   "b": "isotretinoin",
+   "grade": "contraindicated",
+   "condition": null
+  },
+  {
+   "a": "cabergoline",
+   "b": "clarithromycin",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "neomycin",
+   "b": "torsemide",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "carbamazepine",
+   "b": "nifedipine",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "azithromycin",
+   "b": "ergotamine",
+   "grade": "contraindicated",
+   "condition": "Keep. My earlier review lowers it to major only (split macrolide class)."
+  },
+  {
+   "a": "rifampin",
+   "b": "tolvaptan",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "dextromethorphan",
+   "b": "linezolid",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "amitriptyline",
+   "b": "linezolid",
+   "grade": "contraindicated",
+   "condition": "Keep. My earlier review allows major (not lower) for TCA 25 mg/day or less."
+  },
+  {
+   "a": "duloxetine",
+   "b": "tedizolid",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "amitriptyline",
+   "b": "tedizolid",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "linezolid",
+   "b": "nortriptyline",
+   "grade": "contraindicated",
+   "condition": "Keep. My earlier review allows major (not lower) for TCA 25 mg/day or less."
+  },
+  {
+   "a": "azithromycin",
+   "b": "hydroxychloroquine",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "hydroxychloroquine",
+   "b": "tramadol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "fluconazole",
+   "b": "hydroxychloroquine",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "ciprofloxacin",
+   "b": "hydroxychloroquine",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "fluticasone",
+   "b": "itraconazole",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "itraconazole",
+   "b": "mometasone",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "levalbuterol",
+   "b": "propranolol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "carvedilol",
+   "b": "levalbuterol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "labetalol",
+   "b": "levalbuterol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "aceclofenac",
+   "b": "nicorandil",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "itraconazole",
+   "b": "loperamide",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "domperidone",
+   "b": "erythromycin",
+   "grade": "contraindicated",
+   "condition": null
+  },
+  {
+   "a": "ibuprofen",
+   "b": "ketorolac",
+   "grade": "contraindicated",
+   "condition": null
+  },
+  {
+   "a": "aceclofenac",
+   "b": "ketorolac",
+   "grade": "contraindicated",
+   "condition": null
+  },
+  {
+   "a": "ciprofloxacin",
+   "b": "duloxetine",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "duloxetine",
+   "b": "escitalopram",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "diltiazem",
+   "b": "propranolol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "formoterol",
+   "b": "salmeterol",
+   "grade": "contraindicated",
+   "condition": "Keep. My earlier review labels it duplicate LABA at major."
+  },
+  {
+   "a": "fluoxetine",
+   "b": "tramadol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "cabergoline",
+   "b": "phenylephrine",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "aceclofenac",
+   "b": "etoricoxib",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "domperidone",
+   "b": "ondansetron",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "azithromycin",
+   "b": "domperidone",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "domperidone",
+   "b": "fluconazole",
+   "grade": "contraindicated",
+   "condition": "Keep contraindicated. My earlier review allows major (not lower) for a single fluconazole 150 mg dose with domperidone 30 mg/day or less."
+  },
+  {
+   "a": "ibuprofen",
+   "b": "mefenamate",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "aceclofenac",
+   "b": "diclofenac",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "diclofenac",
+   "b": "etoricoxib",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "aceclofenac",
+   "b": "naproxen",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "chlorzoxazone",
+   "b": "tramadol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "aceclofenac",
+   "b": "ibuprofen",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "aceclofenac",
+   "b": "mefenamate",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "duloxetine",
+   "b": "tramadol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "ciprofloxacin",
+   "b": "domperidone",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "ethinyl estradiol",
+   "b": "tranexamic acid",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "azithromycin",
+   "b": "ondansetron",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "etoricoxib",
+   "b": "naproxen",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "mefenamate",
+   "b": "naproxen",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "diclofenac",
+   "b": "naproxen",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "etoricoxib",
+   "b": "ibuprofen",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "etoricoxib",
+   "b": "mefenamate",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "ibuprofen",
+   "b": "naproxen",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "tramadol",
+   "b": "zolpidem",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "clarithromycin",
+   "b": "domperidone",
+   "grade": "contraindicated",
+   "condition": null
+  },
+  {
+   "a": "baclofen",
+   "b": "tramadol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "domperidone",
+   "b": "levofloxacin",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "diclofenac",
+   "b": "ibuprofen",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "apixaban",
+   "b": "aspirin",
+   "grade": "contraindicated",
+   "condition": "Keep. My earlier review caps it at major with a triple-therapy flag."
+  },
+  {
+   "a": "diclofenac",
+   "b": "mefenamate",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "domperidone",
+   "b": "levosulpiride",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "ciprofloxacin",
+   "b": "ondansetron",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "linezolid",
+   "b": "tramadol",
+   "grade": "contraindicated",
+   "condition": null
+  },
+  {
+   "a": "aceclofenac",
+   "b": "polmacoxib",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "domperidone",
+   "b": "itraconazole",
+   "grade": "contraindicated",
+   "condition": null
+  },
+  {
+   "a": "domperidone",
+   "b": "escitalopram",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "domperidone",
+   "b": "hydroxychloroquine",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "estradiol",
+   "b": "tranexamic acid",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "etoricoxib",
+   "b": "polmacoxib",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "aceclofenac",
+   "b": "etodolac",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "drospirenone",
+   "b": "tranexamic acid",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "ciprofloxacin",
+   "b": "fluconazole",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "cyclobenzaprine",
+   "b": "tramadol",
+   "grade": "major",
+   "condition": "Keep if cyclobenzaprine is oral. If it is the topical spray (strength in % w/v), give no alert."
+  },
+  {
+   "a": "escitalopram",
+   "b": "fluconazole",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "azithromycin",
+   "b": "ciprofloxacin",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "buprenorphine",
+   "b": "zolpidem",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "tedizolid",
+   "b": "tramadol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "hydroxychloroquine",
+   "b": "nortriptyline",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "clarithromycin",
+   "b": "levofloxacin",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "aceclofenac",
+   "b": "piroxicam",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "diclofenac",
+   "b": "nicorandil",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "alprazolam",
+   "b": "tramadol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "linezolid",
+   "b": "phenylephrine",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "aspirin",
+   "b": "ketorolac",
+   "grade": "contraindicated",
+   "condition": null
+  },
+  {
+   "a": "magnesium sulfate",
+   "b": "neomycin",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "ibuprofen",
+   "b": "polmacoxib",
+   "grade": "major",
+   "condition": "Keep major when both are systemic. If one is a gel, spray or patch, give no alert (route rule)."
+  },
+  {
+   "a": "escitalopram",
+   "b": "sertraline",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "buprenorphine",
+   "b": "tramadol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "propranolol",
+   "b": "terbutaline",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "formoterol",
+   "b": "propranolol",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "clarithromycin",
+   "b": "ebastine",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "amitriptyline",
+   "b": "hydroxychloroquine",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "levosulpiride",
+   "b": "ondansetron",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "metoclopramide",
+   "b": "promethazine",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "escitalopram",
+   "b": "levofloxacin",
+   "grade": "major",
+   "condition": null
+  }
+ ]
+}

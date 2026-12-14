@@ -72,6 +72,7 @@ name), `resolver/normalise.py` (v2 line words and route strings) and `api/core.p
 | `grade_trail` | Every alert carries grade_trail (step, grade_before, grade_after, rule_id, note) and source_citation. |
 | `insufficient_as_unknown` | An insufficient pair is shown as 'unknown: not enough evidence to grade', never as safe. |
 | `fenofibrate_rosuvastatin_no_alert` | Fenofibrate + rosuvastatin raises no alert at any dose, with or without a written dose (Vinay Bhardwaj, 14 Dec 2026: standard practice in India). Overrides D-228 and CTX-02 for this pair only; gemfibrozil + statin rules are unchanged. |
+| `india_practice_regrade` | Veda's India-practice regrade: 246 listed pairs go to no alert, minor or moderate when the dose, age, route, eGFR, history or specialty condition of the rule holds and can be checked. Default on. Never raises a grade; signed pairs are never lowered below their signed grade and the locked contraindicated list wins (Vinay Bhardwaj, 14 Dec 2026, Veda's regrade). |
 
 Turn flags off for a process with `DDI_GRADING_FLAGS="name=0,other=0"` (`all=0` turns every flag off, then later names
 turn single flags back on), or for one request with `options.grading_flags: {"name": false}`. With every flag off the
@@ -84,6 +85,83 @@ answer is the v7.0.2 answer apart from the added `grading` summary.
   beside the other drug. It shows in `suppressed_pairs` with reason `owner_decision_no_alert`. Gemfibrozil + statin
   rules are unchanged. Flag `fenofibrate_rosuvastatin_no_alert` (default on); rule data: `owner_no_alert_pairs` in
   `grading_policy.json`.
+
+## India-practice regrade (flag `india_practice_regrade`, default on)
+
+**Approval:** Vinay Bhardwaj, 14 Dec 2026, Veda's India-practice regrade, shipped without clinician review at the owner's request.
+
+Veda's regrade covers 385 pairs: 66 go to no alert, 59 to minor, 122 to moderate and 138 are kept. The layer
+(`engine/india_practice.py`, rule data `engine/data/grading/india_practice.json`, ids `IP-001` to `IP-246`) runs after the
+context rules (step 6, trail step `6_india_practice`) and before the display caps, so `stored_grade` holds the regraded grade.
+
+- **A rule** names a pair, the grade it lowers to and one or more branches. A branch lists conditions; the first branch whose
+  conditions are **all true** decides. Where the data says "otherwise keep", a rule whose conditions do not hold keeps the current grade.
+- **A condition that cannot be checked keeps the current grade.** A dose that cannot be read (no strength, no frequency, a
+  product name with several strengths and no generic names to give them to), an age or eGFR that is absent, a `diagnoses`
+  list that is absent, a course length that is absent, or a `specialty` that is absent are all "cannot be checked".
+  A branch with one unknown condition is never passed over in favour of a later branch.
+- **Never raises.** A rule applies only when its grade is less severe than the alert's grade at that point.
+- **No alert** removes the alert. The pair is listed in `suppressed_pairs` with reason `india_practice_no_alert` (counted in
+  `suppressed`); its `action_text` starts with the rule id.
+- **A regraded alert** carries `india_practice: {rule_id, from, to}`, the trail step `6_india_practice`, the rule's
+  `action_text` (or its advice sentence) with `text_basis: "india_practice"`, and `source_citation` with
+  `basis: "india_practice"` and Veda's citations as `{key, text}`.
+- **Precedence.** The locked contraindicated list is never touched. A pair with a clinician-signed grade is lowered at most to
+  its signed grade and never removed: of the 246 pairs, four signed major pairs (ofloxacin + ondansetron, azithromycin +
+  fluconazole, budesonide + clarithromycin, ketoconazole + tacrolimus) keep their signed grade; ofloxacin + domperidone is signed
+  moderate and follows its rule. Fenofibrate + rosuvastatin stays with the owner's own no-alert record
+  (`owner_decision_no_alert`); its rule IP-003 is recorded but not indexed. Class-fallback and three-drug alerts have no table
+  row and are not touched.
+
+### Conditions
+
+| Condition | How it is read |
+|---|---|
+| Dose a day ("25 mg a day or less") | Daily dose of that drug, summed over every line of the prescription (`daily_dose_sum_across_lines`). Statin lines without a schedule are read once daily. "Below 1 g" is strict. |
+| Dose per administration, administrations | Strength x units per dose x the largest slot of the grid; number of administrations on a dosing day. |
+| Dose a week (methotrexate) | Only for a line with a weekly frequency ("once a week", "twice weekly"); a daily or unreadable frequency is unknown. |
+| Single dose | `stat`, "single dose", a duration of one day, "once" with no duration. More than one day or more than one administration is false. |
+| Age | `context.age_years`. |
+| eGFR | `context.egfr`, else `context.crcl`. |
+| Course length | The item's `duration`. Absent is unknown. |
+| Topical, skin, eye, ear, nasal, vaginal, inhaled | **Positive evidence** only: the engine's known local kind, a local route or form, or a local word on the line (cream, gel, drops, spray, rotacap, a percent strength). An injection or a tablet is never local. No evidence is "not local", so the alert stays. Liquid or solid potassium citrate is read from form words in the same way. |
+| "Oral" | The line is not local and not an injection. A line with no form words is oral. |
+| No other QT drug | No other line holds a `qt_known_risk` drug of `grading_policy.json` (known-risk list only). |
+| No antiplatelet, potassium supplement, oestrogen, third CNS depressant | Lists in `india_practice.json` (`lists`); the two drugs of the pair are left out. |
+| History (COPD, sleep apnoea, seizure, thrombosis, breast cancer) | `context.diagnoses`, by ICD-10 prefix or by word, in plain strings or `{code, text}`. **If `diagnoses` is absent the condition is unknown and the grade is kept.** A `diagnoses` list that is present and holds none of them is "no history". |
+| Fertility specialty | `context.specialty` (new, optional text, see below). |
+
+### `context.specialty` (new, optional)
+
+Letrozole with an oestrogen or a progestin is regraded only for a fertility prescription: `context.specialty` containing
+gynaecology, gynecology, obstetrics, reproductive, fertility, infertility, IVF, ob-gyn, assisted reproduction or andrology.
+Absent, or any other specialty (oncology and so on), keeps the current grade. For the oestrogen rows a breast cancer diagnosis
+(C50, "breast cancer") also keeps the grade; an absent `diagnoses` list does not. The field is listed in `docs/API.md`.
+
+### Readings made in building the rules (each is a reading of Veda's text, not a new clinical rule)
+
+- "Short steroid course" is 14 days or less. "Ear, eye or skin drops: no alert" is read as: either drug of the pair is a local form.
+- Amlodipine + hydrocortisone: topical gives no alert, otherwise minor.
+- Aspirin + enoxaparin: only the prophylactic part (aspirin 150 mg a day or less and enoxaparin 40 mg a day or less) is checked;
+  the alternative "ACS treatment dose on a cardiology or obstetric set" cannot be checked from a request and is dropped.
+- Letrozole "drugs used in sequence" cannot be checked; the fertility specialty stands in for it.
+- Vaginal-discharge kit (fluconazole + azithromycin): both lines must be single doses; the amounts are not checked.
+- Rows whose condition is advice only ("take 2 hours apart", "switch to pantoprazole", "give at the same time", "check trough
+  levels") apply their grade unconditionally and show the advice as `action_text`.
+- Fluorouracil + folic acid ("none, resolver error") is **not** a grading rule: the resolver bug is fixed instead (below). A blanket
+  no-alert would hide real fluorouracil + folic acid pairs.
+- The 138 kept pairs are recorded in the data file (`kept`) and changed by nothing. Where a "keep" row says "if one is a gel, no
+  alert", the existing topical rule decides, not this layer.
+
+### Related fixes in the same change
+
+- Resolver: a brand family whose every product is a cream, ointment, injection or other non-oral form no longer reads a line that
+  writes a tablet or capsule. "Fluo 20mg Tablet" no longer resolves to fluorouracil (it is left unresolved); "Fluoxetine 20 mg" and
+  "Fluo cream" are unchanged.
+- Dose reading: a plus-separated strength ("40mg+30mg") and a slash strength with a unit on each number ("40mg/30mg") go to the
+  generic names in their written order and are unread when there are none (before, the first number was given to every drug); a
+  `stat` or single-dose frequency counts as one administration.
+- `diagnoses` written as ICD-10 codes E10 to E14 now count as diabetes in the class-fallback rules, as plain strings and as `{code, text}`.
 
 ## New response fields
 

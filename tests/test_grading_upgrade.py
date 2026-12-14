@@ -283,6 +283,19 @@ class RealCases(unittest.TestCase):
         for a in b["alerts"]:
             self.assertTrue(a.get("grade_trail"), a["id"])
 
+    def test_fluoxetine_lines_never_resolve_to_fluorouracil(self):
+        def names(text, **extra):
+            b = self.run_([dict({"line_id": "L1", "text": text, "frequency": "1-0-0"}, **extra)])
+            return [i.get("name") for l in b.get("resolved", []) for i in l.get("ingredients", [])]
+        self.assertEqual(names("Fluoxetine 20 mg"), ["fluoxetine"])
+        self.assertEqual(names("Fluox 20 mg tab"), ["fluoxetine"])
+        # "Fluo" is only a fluorouracil CREAM brand: a tablet or capsule line is no reading of it
+        self.assertNotIn("fluorouracil", names("Fluo 20mg Tablet"))
+        self.assertNotIn("fluorouracil", names("Fluo 20mg Capsule"))
+        self.assertEqual(names("Fluo 20mg Tablet", generic="Fluoxetine"), ["fluoxetine"])
+        self.assertEqual(names("Fluo cream"), ["fluorouracil"])
+        self.assertEqual(names("Flu 20mg"), ["fluconazole"])
+
 
 if __name__ == "__main__":
     unittest.main()

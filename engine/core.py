@@ -801,6 +801,7 @@ DUPLICATE_THERAPY_TEXT = "two medicines of the same therapy on one prescription 
 from . import grading as G  # noqa: E402
 from . import topical_policy as TP  # noqa: E402
 from . import context_rules as CR  # noqa: E402
+from . import india_practice as IP  # noqa: E402
 from . import class_fallback as CF  # noqa: E402
 
 
@@ -1650,14 +1651,25 @@ class Engine:
         alerts = kept_alerts
         alerts = self._dose_rules(alerts, lines, norm, sup, sp)
         by_lid = {str(ln["line_id"]): ln for ln in lines}
+        regraded = []
         for a in alerts:
             g0 = a["grade"]
             CR.apply(self, a, by_lid, lines, context)
             if a["grade"] != g0:
                 G.keep_signed_floor(self, a, g0)
+            g1 = a["grade"]
+            if IP.apply(self, a, by_lid, lines, context) == "removed":  # India-practice regrade: no alert
+                rule = a.pop("_ip_removed")
+                sup[IP.REASON] = sup.get(IP.REASON, 0) + 1
+                d = self._sp(a["mol_a"], a["mol_b"], a["line_a"], a["line_b"], g1, IP.REASON)
+                d["action_text"] = "%s: %s" % (rule["id"], rule.get("note") or "")
+                sp.append(self._carry((a["mol_a"], a["mol_b"]), d))
+                continue
+            regraded.append(a)
             G.overlay_tags(a)
             if G.on("display_caps_display_only"):
                 a["stored_grade"] = a["grade"]
+        alerts = regraded
         capped = []
         for a in alerts:
             c = self._cap(a, topical, kept)
