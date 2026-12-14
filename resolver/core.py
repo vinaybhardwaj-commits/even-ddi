@@ -1291,8 +1291,8 @@ class Resolver(BrandForm):
             if len(full) > 1:
                 st.setdefault("candidates", []).extend(sorted(m for m in full if m)[:6])
                 return _Hit(None, "ambiguous")
-        if self._family_form_contradicts(rows, st):
-            return None
+        if self._family_form_contradicts(rows, st):      # the line's oral solid is no product of this family: could not check
+            return _Hit(None, "ambiguous")
         if len(sets) == 1:
             core = next(iter(sets))
             isets = self._item_good().get(key, ()) if key else ()
