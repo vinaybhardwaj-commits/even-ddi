@@ -206,6 +206,10 @@ class RealCases(unittest.TestCase):
         self.assertNotEqual(a["grade"], "minor")  # separating the doses does not help: no cap
         self.assertIn("does not fix", a["action_text"])
 
+    def test_antacid_gel_is_still_swallowed(self):
+        b = self.run_([{"line_id": "L1", "text": "Aluminium Hydroxide Gel", "frequency": "1-1-1"}])
+        self.assertEqual((b["resolved"][0]["form"], b["resolved"][0]["route"]), ("oral gel", "oral"))
+
     def test_clopilet_a_is_one_combination_line(self):
         b = self.run_([{"line_id": "L1", "text": "Clopilet A 75", "frequency": "0-1-0"}])
         self.assertEqual(sorted(i["name"] for i in b["resolved"][0]["ingredients"]), ["aspirin", "clopidogrel"])
@@ -246,6 +250,32 @@ class RealCases(unittest.TestCase):
         a = self.pairs(b).get(frozenset(("aspirin", "rivaroxaban")))
         self.assertIsNotNone(a)
         self.assertNotIn(a["grade"], ("contraindicated", "major"))
+
+    def test_fenofibrate_rosuvastatin_never_alerts(self):
+        """Vinay Bhardwaj, 14 Dec 2026: standard practice in India; no alert at any dose, written or not, nor in a combination."""
+        def run(*lines):
+            return self.run_([dict({"line_id": "L%d" % i}, **x) for i, x in enumerate(lines, 1)])
+        key = frozenset(("fenofibrate", "rosuvastatin"))
+        for ros in ({"text": "Rosuvastatin 40mg", "frequency": "0-0-1"}, {"text": "Rosuvastatin 10mg", "frequency": "0-0-1"},
+                    {"text": "Rosuvastatin 40mg"}, {"text": "Rosuvastatin"}):
+            b = run({"text": "Fenofibrate 160mg", "frequency": "1-0-0"}, ros)
+            self.assertNotIn(key, self.pairs(b), ros)
+            self.assertIn("owner_decision_no_alert", {d["reason"] for d in b["suppressed_pairs"]}, ros)
+        for combo in ("Rosuvastatin 20 mg + Fenofibrate 160 mg", "Rosuvastatin 40 mg + Fenofibrate 160 mg"):
+            self.assertNotIn(key, self.pairs(run({"text": combo, "frequency": "0-0-1"})), combo)
+            self.assertNotIn(key, self.pairs(run({"text": combo, "frequency": "0-0-1"}, {"text": "Fenofibrate 160mg"})), combo)
+        # flag off: the pair alerts again; gemfibrozil + rosuvastatin is untouched
+        b = self.run_([{"line_id": "L1", "text": "Fenofibrate 160mg", "frequency": "1-0-0"},
+                       {"line_id": "L2", "text": "Rosuvastatin 40mg", "frequency": "0-0-1"}],
+                      grading_flags={"fenofibrate_rosuvastatin_no_alert": False})
+        self.assertIn(key, self.pairs(b))
+        b = run({"text": "Gemfibrozil 600mg", "frequency": "1-0-1"}, {"text": "Rosuvastatin 10mg", "frequency": "0-0-1"})
+        self.assertIn(frozenset(("gemfibrozil", "rosuvastatin")), self.pairs(b))
+
+    def test_signed_and_locked_floors_hold(self):
+        b = self.run_([{"line_id": "L1", "text": "Clarithromycin 500mg", "frequency": "1-0-1"},
+                       {"line_id": "L2", "text": "Colchicine 0.5mg", "frequency": "1-0-1"}])
+        self.assertEqual(self.pairs(b)[frozenset(("clarithromycin", "colchicine"))]["grade"], "contraindicated")
 
     def test_every_alert_has_a_grade_trail(self):
         b = self.run_([{"line_id": "L1", "text": "Fluconazole 150mg", "frequency": "1-0-0"},

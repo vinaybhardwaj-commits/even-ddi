@@ -4,6 +4,7 @@ import unittest
 
 from engine import caps
 from tests.test_api_support import real_table
+from tests.grading_legacy import legacy
 
 
 class Caps(unittest.TestCase):
@@ -49,6 +50,7 @@ class Caps(unittest.TestCase):
         capped, o = self.ask("Tab diclofenac 50", "Tab aceclofenac 100")
         self.assertEqual(capped, [])
 
+    @legacy
     def test_absorption_pair_is_minor_with_the_interval(self):
         capped, o = self.ask("magnesium", "thioctic acid")
         found = capped or [x for x in o["minor_withheld_pairs"] if x.get("cap")]

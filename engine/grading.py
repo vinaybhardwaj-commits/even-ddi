@@ -265,8 +265,14 @@ def trail(a, step, before, after, rule=None, reason=None):
     if not on("grade_trail"):
         return a
     a.setdefault("grade_trail", []).append({"step": step, "grade_before": before, "grade_after": after,
-                                            "rule_id": rule, "reason": reason})
+                                            "rule_id": rule, "note": reason})
     return a
+
+
+def public_citations(cits):
+    """Citations as shown in an answer: key and title only. URLs stay in the rule data files (the release gate keeps
+    links and paths out of answers; tests/test_no_internal_strings.py)."""
+    return [{"key": c.get("key"), "text": c.get("title")} for c in (cits or []) if isinstance(c, dict)]
 
 
 def citation_for_row(a, table_id):
@@ -290,12 +296,77 @@ def label_floor_map(engine):
     return lf
 
 
+def owner_no_alert(engine, k):
+    """The pair rule (a, b) names an owner decision of 'no alert' (flag fenofibrate_rosuvastatin_no_alert) -> its record or None."""
+    if not on("fenofibrate_rosuvastatin_no_alert"):
+        return None
+    m = getattr(engine, "_g_owner_no", None)
+    if m is None:
+        nm = names(engine)
+        m = []
+        for rec in policy().get("owner_no_alert_pairs", {}).values():
+            m.append((nm.many(rec["a"]), nm.many(rec["b"]), rec))
+        engine._g_owner_no = m
+    for A, B, rec in m:
+        if (k[0] in A and k[1] in B) or (k[1] in A and k[0] in B):
+            return rec
+    return None
+
+
+def signed_map(engine):
+    """{(mol_a, mol_b): signed grade} from the table's signed_set: no grading-upgrade step goes below it."""
+    m = getattr(engine, "_g_signed_map", None)
+    if m is None:
+        m = {}
+        for r in getattr(engine, "signed_set", None) or []:
+            try:
+                x, y = int(r["mol_a"]), int(r["mol_b"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            g = r.get("signed_grade")
+            if g in RANK:
+                m[(min(x, y), max(x, y))] = g
+        engine._g_signed_map = m
+    return m
+
+
+def _locked_floor(engine, k):
+    keep = policy()["regulator_only"].get("keep_contraindicated") or {}
+    m = getattr(engine, "_g_locked", None)
+    if m is None:
+        nm = names(engine)
+        anyp = set(nm.many(keep.get("any_partner", [])))
+        pairs = set()
+        for x, y in keep.get("pairs", []):
+            for i in nm.ids(x):
+                for j in nm.ids(y):
+                    pairs.add((min(i, j), max(i, j)))
+        m = engine._g_locked = (anyp, pairs)
+    return k[0] in m[0] or k[1] in m[0] or (min(k), max(k)) in m[1]
+
+
+def keep_signed_floor(engine, a, before):
+    """A grading-upgrade step lowered the grade: never below the clinician-signed grade of the pair."""
+    s = signed_map(engine).get((min(a["mol_a"], a["mol_b"]), max(a["mol_a"], a["mol_b"])))
+    if s is None or a["grade"] not in RANK or RANK[a["grade"]] <= RANK[s]:
+        return a
+    floor = s if RANK[s] >= RANK.get(before, 0) else before
+    lowered = a["grade"]
+    a["grade"] = floor
+    if floor == "contraindicated":
+        a["action"] = "avoid"
+    a.pop("review", None) if a.get("contraindicated_basis") == "regulator_only" else None
+    a.pop("contraindicated_basis", None) if a.get("contraindicated_basis") == "regulator_only" else None
+    trail(a, "5_signed_floor", lowered, floor, "signed_set", "the pair has a clinician-signed grade; no rule goes below it")
+    return a
+
+
 def floor_and_regulator(engine, a, raw_row):
     k = (a["mol_a"], a["mol_b"])
     g = a["grade"]
     lf = label_floor_map(engine).get(k) if on("label_floor") else None
     if lf is not None:
-        a["label_clause"] = {"text": lf["clause"], "source": lf["source"], "rule_id": lf["rule_id"]}
+        a["label_clause"] = {"text": lf["clause"], "rule_id": lf["rule_id"]}  # the link stays in grading_policy.json
         if g != "contraindicated":
             a["grade"] = "contraindicated"
             a["action"] = "avoid"
@@ -304,7 +375,7 @@ def floor_and_regulator(engine, a, raw_row):
         return a
     if (on("regulator_only_contraindicated_to_major") and g == "contraindicated"
             and a.get("grade_basis") == policy()["regulator_only"]["basis"] and a.get("signed") is not True
-            and k not in getattr(engine, "signed_set", set())):
+            and (min(k), max(k)) not in signed_map(engine) and not _locked_floor(engine, k)):
         ro = policy()["regulator_only"]
         a["grade"] = "major"
         a["review"] = True

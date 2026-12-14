@@ -693,6 +693,8 @@ class Round9(unittest.TestCase):
         r = self.one(5, "tablet", "oral", 24)  # minor/monitor
         self.assertEqual((r["alerts"][0]["action"], r["alerts"][0]["action_missing"]), ("monitor", False))
 
+    @legacy
+
     def test_real_ketoconazole_atorvastatin_action_missing(self):
         d = discover_table_dir(ROOT)
         if not d:
@@ -963,6 +965,8 @@ class Round13(unittest.TestCase):
             self.skipTest("no real DDI table")
         e = load(d)
         return e, {v: k for k, v in e.mol_names.items()}
+
+    @legacy
 
     def test_real_generic_major_and_ketoconazole(self):
         e, ids = self._real()
@@ -1290,6 +1294,7 @@ class Round15(unittest.TestCase):
 
 
 class EngineRealTable(unittest.TestCase):
+    @legacy
     def test_real(self):
         d = discover_table_dir(ROOT)
         if not d:

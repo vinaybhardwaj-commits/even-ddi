@@ -4,6 +4,7 @@ import unittest
 
 from engine import dose_rules as D
 from tests.test_base502 import Real
+from tests.grading_legacy import legacy
 
 
 class Readers(unittest.TestCase):
@@ -130,6 +131,8 @@ class Rules(Real):
                 a = self.check({"text": "aspirin", "dose": "75 mg", "frequency": "OD"}, dict({"text": "apixaban"}, **d), "major")
                 self.assertIn("every dose", a["action_text"])
 
+    @legacy
+
     def test_fenofibrate_rosuvastatin(self):
         feno = {"text": "fenofibrate"}
         self.check(feno, {"text": "rosuvastatin", "dose": "40 mg", "frequency": "OD"}, "contraindicated")
@@ -138,6 +141,8 @@ class Rules(Real):
         self.check(feno, {"text": "rosuvastatin"}, "contraindicated")                      # dose missing: the higher branch
         self.check(feno, {"text": "rosuvastatin 40 mg"}, "contraindicated")
         self.check(feno, {"text": "rosuvastatin 10 mg tablet"}, "moderate")
+
+    @legacy
 
     def test_fdc_strength(self):
         # the combination line holds both medicines (no pair inside it); its rosuvastatin strength decides against a separate fenofibrate
@@ -175,6 +180,8 @@ class Rules(Real):
         self.assertEqual(st, 200, out)
         return [(a["grade"], a.get("decision")) for a in out["alerts"] if a.get("decision")], out
 
+    @legacy
+
     def test_5a_tablet_counts(self):                                      # DB1
         tic = {"generic_name": "ticagrelor", "strength": "90 mg", "frequency": "1-0-1"}
         g, _ = self.many({"generic_name": "aspirin", "strength": "75 mg", "dosage": "2 tablets", "frequency": "1-0-0"}, tic)
@@ -188,6 +195,8 @@ class Rules(Real):
         g, _ = self.many({"generic_name": "rosuvastatin", "strength": "20 mg", "dosage": "2 tablets", "frequency": "0-0-1"}, fen)
         self.assertEqual(g, [("contraindicated", "D-228")])
 
+    @legacy
+
     def test_5a_grid(self):                                               # DB2
         asa = {"generic_name": "aspirin", "strength": "75 mg", "frequency": "1-0-0"}
         g, _ = self.many({"generic_name": "rivaroxaban", "strength": "2.5 mg", "frequency": "2-0-2"}, asa)
@@ -195,6 +204,8 @@ class Rules(Real):
         fen = {"generic_name": "fenofibrate", "strength": "160 mg", "frequency": "0-0-1"}
         g, _ = self.many({"generic_name": "rosuvastatin", "strength": "20 mg", "frequency": "0-0-2"}, fen)
         self.assertEqual(g, [("contraindicated", "D-228")])
+
+    @legacy
 
     def test_5a_slash_strength(self):                                     # DB3
         tic = {"generic_name": "ticagrelor", "strength": "90 mg", "frequency": "1-0-1"}

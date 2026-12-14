@@ -38,7 +38,7 @@ name), `resolver/normalise.py` (v2 line words and route strings) and `api/core.p
    does not fix the problem keep their grade.
 7. Display caps change only what is shown; `stored_grade` keeps the clinical grade, and merging picks the strictest
    stored grade.
-8. Every alert carries `grade_trail` (step, before, after, rule, reason) and `source_citation`. An insufficient-evidence
+8. Every alert carries `grade_trail` (step, grade_before, grade_after, rule_id, note) and `source_citation`. An insufficient-evidence
    pair is shown as `unknown` with a sentence, not dropped silently.
 
 ## Flags (all default ON)
@@ -69,12 +69,21 @@ name), `resolver/normalise.py` (v2 line words and route strings) and `api/core.p
 | `triple_antithrombotic_flag` | Anticoagulant + aspirin + P2Y12 inhibitor: the anticoagulant + aspirin alert is tagged triple therapy. |
 | `display_caps_display_only` | Caps change the shown tier only; stored_grade keeps the clinical grade and merging uses it. |
 | `overlay_tags` | DR overlay grades are tagged single_source/unreviewed; AI and panel grades unreviewed. |
-| `grade_trail` | Every alert carries grade_trail (step, before, after, rule, reason) and source_citation. |
+| `grade_trail` | Every alert carries grade_trail (step, grade_before, grade_after, rule_id, note) and source_citation. |
 | `insufficient_as_unknown` | An insufficient pair is shown as 'unknown: not enough evidence to grade', never as safe. |
+| `fenofibrate_rosuvastatin_no_alert` | Fenofibrate + rosuvastatin raises no alert at any dose, with or without a written dose (Vinay Bhardwaj, 14 Dec 2026: standard practice in India). Overrides D-228 and CTX-02 for this pair only; gemfibrozil + statin rules are unchanged. |
 
 Turn flags off for a process with `DDI_GRADING_FLAGS="name=0,other=0"` (`all=0` turns every flag off, then later names
 turn single flags back on), or for one request with `options.grading_flags: {"name": false}`. With every flag off the
 answer is the v7.0.2 answer apart from the added `grading` summary.
+
+## Owner decisions that override a rule
+
+- Vinay Bhardwaj, 14 Dec 2026: fenofibrate + rosuvastatin is standard practice in India; no alert at any dose. The pair is
+  removed before D-228 and CTX-02 run, whatever the dose, with or without a written dose, and for a fixed-dose combination
+  beside the other drug. It shows in `suppressed_pairs` with reason `owner_decision_no_alert`. Gemfibrozil + statin
+  rules are unchanged. Flag `fenofibrate_rosuvastatin_no_alert` (default on); rule data: `owner_no_alert_pairs` in
+  `grading_policy.json`.
 
 ## New response fields
 

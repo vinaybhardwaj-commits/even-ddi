@@ -1637,10 +1637,24 @@ class Engine:
         for a in alerts:
             G.trail(a, "4_base", None, a["grade"], a.get("grade_basis"), "table row")
             G.floor_and_regulator(self, a, None)
+        kept_alerts = []
+        for a in alerts:
+            rec = G.owner_no_alert(self, (a["mol_a"], a["mol_b"]))
+            if rec is None:
+                kept_alerts.append(a)
+                continue
+            sup[rec["reason"]] = sup.get(rec["reason"], 0) + 1
+            d = self._sp(a["mol_a"], a["mol_b"], a["line_a"], a["line_b"], a["grade"], rec["reason"])
+            d["action_text"] = rec["note"]
+            sp.append(self._carry((a["mol_a"], a["mol_b"]), d))
+        alerts = kept_alerts
         alerts = self._dose_rules(alerts, lines, norm, sup, sp)
         by_lid = {str(ln["line_id"]): ln for ln in lines}
         for a in alerts:
+            g0 = a["grade"]
             CR.apply(self, a, by_lid, lines, context)
+            if a["grade"] != g0:
+                G.keep_signed_floor(self, a, g0)
             G.overlay_tags(a)
             if G.on("display_caps_display_only"):
                 a["stored_grade"] = a["grade"]
@@ -1773,12 +1787,12 @@ class Engine:
              "action_missing": False, "action_text": r.get("action"), "text_basis": "class_rule", "mechanism": r.get("reason"),
              "evidence": ["class_rule:" + r["rule_id"]], "form_condition": "", "form_note": None if fk else APPLIES_NOTE,
              "form_known": fk, "review_v": None,
-             "class_rule": {"rule_id": r["rule_id"], "title": r.get("title"), "tier": best["tier"],
+             "class_rule": {"rule_id": r["rule_id"], "statement": r.get("title"), "tier": best["tier"],
                             "confidence": r.get("confidence"), "direction": r.get("direction"),
                             "precipitant": best["precipitant"], "object": best["object"],
                             "context_unknown": best["context_unknown"], "status": r.get("status"),
                             "approved_by": r.get("approved_by")},
-             "source_citation": {"basis": "class_fallback", "rule_id": r["rule_id"], "citations": r.get("citations") or []}}
+             "source_citation": {"basis": "class_fallback", "rule_id": r["rule_id"], "citations": G.public_citations(r.get("citations"))}}
         a = carry(a, self.pair_columns, None)
         G.trail(a, "3_lookup", None, None, "not_assessed", "no pair row in the table")
         G.trail(a, "3_class_fallback", None, g, r["rule_id"], "%s (tier %s)" % (r.get("title"), best["tier"]))
@@ -1802,10 +1816,10 @@ class Engine:
              "action": "review", "action_missing": False, "action_text": rule.get("action"), "text_basis": "class_rule",
              "mechanism": rule.get("reason"), "evidence": ["class_rule:" + rule["rule_id"]], "form_condition": "",
              "form_note": None, "form_known": all(bool(fk_of.get(l)) for l in (a3[0], b3[0], c3[0])), "review_v": None,
-             "class_rule": {"rule_id": rule["rule_id"], "title": rule.get("title"), "tier": t["tier"],
+             "class_rule": {"rule_id": rule["rule_id"], "statement": rule.get("title"), "tier": t["tier"],
                             "confidence": rule.get("confidence"), "direction": "three-drug", "status": rule.get("status"),
                             "approved_by": rule.get("approved_by")},
-             "source_citation": {"basis": "class_fallback", "rule_id": rule["rule_id"], "citations": rule.get("citations") or []}}
+             "source_citation": {"basis": "class_fallback", "rule_id": rule["rule_id"], "citations": G.public_citations(rule.get("citations"))}}
         a = carry(a, self.pair_columns, None)
         G.trail(a, "6_three_drug", None, g, rule["rule_id"], rule.get("title"))
         return a
@@ -1878,7 +1892,7 @@ class Engine:
             show = pg if RANK.get(pg, 3) >= RANK[a["grade"]] else a["grade"]  # a cap never raises
             out = dict(a)
             out["cap"] = {"rule": "absorption_interval", "grade_before": a["grade"], "action_before": a.get("action"),
-                          "action_text_before": a.get("action_text"), "source": it.get("source")}
+                          "action_text_before": a.get("action_text"), "source": "absorption_interval_review"}  # link in upgrade_data.json
             out.update(grade=show, action="separate_timing", action_text="Separate doses: " + text, interval=it["interval"],
                        action_missing=False)
             return G.trail(out, "8_display", a["grade"], show, "VR-E6", "per-pair absorption interval (display only)")

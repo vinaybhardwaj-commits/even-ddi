@@ -40,8 +40,9 @@
   "triple_antithrombotic_flag": "Anticoagulant + aspirin + P2Y12 inhibitor: the anticoagulant + aspirin alert is tagged triple therapy.",
   "display_caps_display_only": "Caps change the shown tier only; stored_grade keeps the clinical grade and merging uses it.",
   "overlay_tags": "DR overlay grades are tagged single_source/unreviewed; AI and panel grades unreviewed.",
-  "grade_trail": "Every alert carries grade_trail (step, before, after, rule, reason) and source_citation.",
-  "insufficient_as_unknown": "An insufficient pair is shown as 'unknown: not enough evidence to grade', never as safe."
+  "grade_trail": "Every alert carries grade_trail (step, grade_before, grade_after, rule_id, note) and source_citation.",
+  "insufficient_as_unknown": "An insufficient pair is shown as 'unknown: not enough evidence to grade', never as safe.",
+  "fenofibrate_rosuvastatin_no_alert": "Fenofibrate + rosuvastatin raises no alert at any dose, with or without a written dose (Vinay Bhardwaj, 14 Dec 2026: standard practice in India). Overrides D-228 and CTX-02 for this pair only; gemfibrozil + statin rules are unchanged."
  },
  "carried_forward": {
   "max_age_days_without_duration": 30,
@@ -699,7 +700,24 @@
  "regulator_only": {
   "basis": "regulator_source",
   "rule_id": "VR-B2",
-  "text": "Contraindicated only by a regulator level (ANSM Thesaurus, frozen 15 Sep 2023) with no pair-specific label clause: shown as major + review until a clinician checks the label."
+  "text": "Contraindicated only by a regulator level (ANSM Thesaurus, frozen 15 Sep 2023) with no pair-specific label clause: shown as major + review until a clinician checks the label.",
+  "keep_contraindicated": {
+   "note": "The canary's locked signed floors (canary/__main__.py LOCKED) win over VR-B2: these regulator-only pairs stay contraindicated.",
+   "any_partner": [
+    "linezolid",
+    "sildenafil"
+   ],
+   "pairs": [
+    [
+     "methotrexate",
+     "trimethoprim"
+    ],
+    [
+     "clarithromycin",
+     "colchicine"
+    ]
+   ]
+  }
  },
  "high_alert": {
   "atc": [
@@ -1170,5 +1188,20 @@
   "st john's wort": [
    "st. john's wort"
   ]
+ },
+ "owner_no_alert_pairs": {
+  "fenofibrate_rosuvastatin": {
+   "a": [
+    "fenofibrate",
+    "fenofibric acid"
+   ],
+   "b": [
+    "rosuvastatin"
+   ],
+   "reason": "owner_decision_no_alert",
+   "decided_by": "Vinay Bhardwaj",
+   "date": "2026-12-14",
+   "note": "fenofibrate + rosuvastatin is standard practice in India; no alert at any dose"
+  }
  }
 }

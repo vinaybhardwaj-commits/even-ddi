@@ -3260,6 +3260,8 @@ class Resolver(BrandForm):
             out_route = None             # an ambiguous line yields no route from its own words either
         else:
             out_route = N.parse_route(ftoks, out_form if (form_source == "line_word" and lw_state != "ok") else pf)
+        if out_form == "oral gel" and out_route is None and form_source == "line_word":
+            out_route = "oral"                   # GRADING v2 line words: an antacid gel read by its 'gel' word is still swallowed
         if form_source == "none":
             if route is not None and (N.canonical_route(route) or junk_route):
                 form_source = "request"
@@ -3272,6 +3274,9 @@ class Resolver(BrandForm):
             out_route = out_form                 # site words win over the table's generic "topical"
         if out_route is None and out_form in ("topical", "ophthalmic", "otic", "nasal"):
             out_route = out_form if out_form != "topical" else "topical"
+        if (out_form == "gel" and form_source == "line_word" and out_route is None
+                and (set(ftoks) & _ORAL_WORDS or _GEL_CAP.search(N.light(folded)))):
+            form_source = "none"             # GRADING v2: 'gel caps' / 'gel tab' is a swallowed product, never local by 'gel'
         if form_source == "none":
             out_route = None                 # no known form -> no route derived from the line's own words
         if (mols and out_form == "gel" and form_source == "line_word" and out_route is None

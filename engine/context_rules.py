@@ -21,8 +21,9 @@ def _ids(engine, key):
     return G.names(engine).many(_ctx()[key])
 
 
-def total_daily(lines, mol, only=None):
-    """mg/day of mol over the prescription (None when any holding line is unreadable)."""
+def total_daily(lines, mol, only=None, once_daily=False):
+    """mg/day of mol over the prescription (None when any holding line is unreadable). once_daily: a statin line with a
+    strength but no schedule is read as one dose a day (statins are taken once daily)."""
     use = lines if G.on("daily_dose_sum_across_lines") or only is None else [only]
     tot, seen = 0.0, False
     for ln in use:
@@ -32,6 +33,8 @@ def total_daily(lines, mol, only=None):
             continue
         seen = True
         d = D.daily_mg(ln, mol)
+        if d is None and once_daily and D.schedule(ln) is None:
+            d = D.per_dose_mg(ln, mol)
         if d is None:
             return None
         tot += d
@@ -124,7 +127,7 @@ def apply(engine, a, by_lid, lines, context):
     p = pair(["rosuvastatin"], _ctx()["fibrates"])
     if p:
         ros, fib = p
-        rd = total_daily(lines, ros, line_of[ros])
+        rd = total_daily(lines, ros, line_of[ros], once_daily=True)
         gem = fib in ids("gemfibrozil")
         fd = total_daily(lines, fib, line_of[fib])
         if rd is not None and rd >= 40:
@@ -146,7 +149,7 @@ def apply(engine, a, by_lid, lines, context):
     p = pair(["atorvastatin"], _ctx()["strong_3a4_atorva"])
     if p and a["grade"] in ("contraindicated", "major", "moderate"):
         at = p[0]
-        d = total_daily(lines, at, line_of[at])
+        d = total_daily(lines, at, line_of[at], once_daily=True)
         if d is not None and d <= 20:
             return _set(a, "moderate", "Atorvastatin 20 mg a day or less with itraconazole or clarithromycin: within the label cap; "
                         "watch for muscle symptoms.", "CTX-03", "atorvastatin %.0f mg/day" % d)

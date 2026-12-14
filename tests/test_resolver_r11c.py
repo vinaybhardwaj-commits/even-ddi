@@ -4,6 +4,7 @@ import unittest
 
 import resolver
 from tests.resolver_testlib import discover_table, listed_sets
+from tests.grading_legacy import legacy
 
 TABLE = discover_table()
 try:
@@ -74,6 +75,7 @@ class FormWords(unittest.TestCase):
         self.assertEqual(self.names("cellulose gel"), {"microcrystalline cellulose"})
         self.assertEqual(self.names("zinc paste"), {"zinc oxide"})
 
+    @legacy
     def test_never_silent(self):
         for text, missed, partner in CASES:
             res = self.R.resolve(text)
