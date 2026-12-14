@@ -21,6 +21,18 @@ class C5Route(unittest.TestCase):
         self.assertEqual(v6.route_kind(["diclofenac 1% gel"], None, []), "skin")
         self.assertIsNone(v6.route_kind(["tizanidine 2 mg"], None, []))
 
+    def test_topical_local_route_variants(self):
+        from resolver import normalise as N
+        for r in ("LOCALLY", "LOCAL", "LOCALLY,ON SKIN", "LOCALLY, ON SKIN", "Topical bath daily",
+                  "on skin", "local application", "external use"):
+            with self.subTest(route=r):
+                self.assertEqual(N.canonical_route(r), "topical")
+                self.assertEqual(v6.route_field_kind(r), ("local", "skin"))
+        for r in ("local anaesthetic injection", "local infiltration", "LOCALLY, ORAL", "oral", "iv"):
+            with self.subTest(non_skin=r):
+                self.assertNotEqual(N.canonical_route(r), "topical")
+                self.assertNotEqual(v6.route_field_kind(r), ("local", "skin"))
+
 
 if __name__ == "__main__":
     unittest.main()

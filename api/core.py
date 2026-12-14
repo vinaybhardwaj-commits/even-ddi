@@ -641,6 +641,12 @@ class Service:
                 if v is not None and not isinstance(v, str):
                     raise BadRequest("items[%d].%s must be a string or null" % (i, k))
                 rec[k] = v
+            if not (rec.get("route") or "").strip():
+                for rk in _RX_ALIASES["route"]:
+                    rv = it.get(rk)
+                    if isinstance(rv, str) and rv.strip():
+                        rec["route"] = rv.strip()
+                        break
             st = it.get("status")
             if v6 and isinstance(st, str) and st.strip().lower() in ITEM_STATUSES:
                 st = st.strip().lower()      # C1: V6 path reads "Active" / " ACTIVE " as active

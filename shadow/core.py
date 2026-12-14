@@ -187,7 +187,8 @@ def replay_prescriptions(rxs, resolver, engine):
     for rx in rxs:
         lines, unres = [], {}
         for i, it in enumerate(rx["items"]):
-            x = res.resolve(it["text"], code=it.get("code"), form=it.get("form"), route=it.get("route"))
+            x = res.resolve(it["text"], code=it.get("code"), form=it.get("form"),
+                            route=it.get("route") or it.get("route_of_administration"))
             if _usable(x):
                 lines.append(_line("L%d" % i, x, it.get("dose")))
             else:
