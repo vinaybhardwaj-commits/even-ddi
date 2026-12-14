@@ -444,7 +444,7 @@ Every entry of `alerts`, `information`, `ungraded_pairs` and `suppressed_pairs` 
 
 | Field | Meaning |
 |---|---|
-| `text_basis` | Where the action text came from. `model_drafted`: written by an AI model, not copied from a source. `source`: from a source. `clinician_signed`: signed. `generic`: the standard sentence. `none`: no text. `table`: on an alert, the table does not say. |
+| `text_basis` | Where the action text came from. `model_drafted`: written by an AI model, not copied from a source. `source`: from a source. `clinician_signed`: signed. `generic`: the standard sentence. `none`: no text. `table`: on an alert, the table does not say. `class_rule`: a class-fallback alert (no pair row; see docs/GRADING.md). |
 | `severity_basis`, `evidence_strength` | How the severity was reached and how strong the evidence is. |
 | `source`, `source_edition`, `source_maintained` | The source of the row, its edition, and whether it is still maintained. `null` means the table does not say. |
 | `evidence_verified` | `true`, `false` or `null`. |

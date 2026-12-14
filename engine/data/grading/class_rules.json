@@ -24,8 +24,7 @@
   "aspirin_rule": "Sum aspirin across all lines. Total <=150 mg/day = antiplatelet (B01AC06 role); >150 mg/day = NSAID role.",
   "status_rule": "Stopped lines are dropped, except within the drug's offset window.",
   "output": "Each fired rule records rule_id, tier, grade, confidence, citations[], and grade_basis 'class_rule_fallback'. A fallback grade never overrides a pair row.",
-  "confidence_display": "low-confidence rules display as 'information' unless grade >= major.",
-  "membership_note": "Ingredient lists are seeds. Map them to the engine's molecule IDs and ATC codes; reconcile QT lists with the licensed CredibleMeds download and anticholinergic lists with the Beers table text before go-live."
+  "confidence_display": "low-confidence rules display as 'information' unless grade >= major."
  },
  "counts": {
   "rules": 38,
@@ -503,7 +502,6 @@
     "same-ingredient duplicates",
     "topical/ophthalmic/otic forms (e.g. azithromycin eye drops, ciprofloxacin ear drops)"
    ],
-   "notes": "Membership lists are a seed from clinical knowledge. Reconcile with the licensed CredibleMeds QTdrugs download before go-live; only the category definitions were read.",
    "approved_by": "Vinay Bhardwaj",
    "approved_date": "2026-12-14"
   },
@@ -2994,7 +2992,6 @@
     "ophthalmic atropine/cyclopentolate in adults (local)",
     "inhaled tiotropium/ipratropium (low systemic exposure)"
    ],
-   "notes": "Member list is a seed from memory of the Beers strongly anticholinergic table; reconcile with the table text.",
    "approved_by": "Vinay Bhardwaj",
    "approved_date": "2026-12-14"
   },

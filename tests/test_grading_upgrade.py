@@ -192,6 +192,20 @@ class RealCases(unittest.TestCase):
         for a in lev:
             self.assertNotEqual(a["grade"], "minor", a)
 
+    def test_absorption_interval_per_pair(self):
+        b = self.run_([{"line_id": "L1", "text": "Phenytoin 100mg", "frequency": "1-0-1"},
+                       {"line_id": "L2", "text": "Aluminium hydroxide gel", "frequency": "1-1-1"}])
+        a = self.pairs(b).get(frozenset(("aluminum hydroxide", "phenytoin")))
+        self.assertIsNotNone(a)
+        self.assertEqual(a["cap"]["rule"], "absorption_interval")
+        self.assertIn("2 h", a["action_text"])
+        b = self.run_([{"line_id": "L1", "text": "Ketoconazole 200mg", "frequency": "1-0-0"},
+                       {"line_id": "L2", "text": "Famotidine 20mg", "frequency": "1-0-1"}])
+        a = self.pairs(b).get(frozenset(("famotidine", "ketoconazole")))
+        self.assertIsNotNone(a)
+        self.assertNotEqual(a["grade"], "minor")  # separating the doses does not help: no cap
+        self.assertIn("does not fix", a["action_text"])
+
     def test_clopilet_a_is_one_combination_line(self):
         b = self.run_([{"line_id": "L1", "text": "Clopilet A 75", "frequency": "0-1-0"}])
         self.assertEqual(sorted(i["name"] for i in b["resolved"][0]["ingredients"]), ["aspirin", "clopidogrel"])

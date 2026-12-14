@@ -1868,7 +1868,7 @@ class Engine:
             if it is None:
                 return caps.apply(a, "absorption")
             pg = str(it["proposed_grade"]).split()[0]
-            text = "%s. %s" % (it["interval"][0].upper() + it["interval"][1:], (it.get("note") or "")).strip()
+            text = ("%s. %s" % (it["interval"][0].upper() + it["interval"][1:], it.get("note") or "")).strip()
             if pg == "none":
                 return None
             if not it["separation_fixes"]:
