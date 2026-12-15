@@ -1,0 +1,272 @@
+key	match	brand	table_reading	dr_composition
+vibact	first_word	vibact	Bifidobacterium animalis	bacillus mesentericus to a jpc + clostridium butryricum to a + probiotics + streptococcus faecalis t 110 jpc
+sporolab	first_word	sporolab	Bifidobacterium animalis	Lactobacillus
+candiforce	first_word	candiforce	itraconazole	beclomethasone + clotrimazole + neomycin
+rebagen	first_word	rebagen	thioctate	rebamipide
+regen	first_word	regen	nepidermin	beta_carotene + copper sulfate + equivalent to elemental copper + equivalent to elemental manganese + excipients + manganese sulfate + selenium + vitamin_e + zinc
+haem	first_word	haem	copper sulfate	ascorbic acid + caronyl iron + folic acid + vitamin B12 + zinc sulfate
+encicarb	first_word	encicarb	ferric carboxymaltose	iron
+linvas	first_word	linvas	lisinopril	saroglitazar
+acnicin	first_word	acnicin	erythromycin	adapalene + clindamycin
+nevlon	first_word	nevlon	pramoxine	mineral oil + petrolatum
+antoxid	first_word	antoxid	vitamin E	as copper sulphate pentahydrate bp + as managenese sulphate monohydrate bp + as selenious acid usp + beta carotene + copper + derived from naturally occuring carotenoids + manganese + zinc
+liveril	first_word	liveril	ursodeoxycholate	coq10 + inositol + ubidecarenone + vitamin cvitamin ecalcium pantothenatevitamin b1vitamin b6vitamin b2folic acidvitamin avitamin b12vitamin d3l carnitine 
+placentrex	first_word	placentrex	human placental tissue	placenta extracts
+zitcare	first_word	zitcare	salicylic acid	beta carotene + chromium picolinate + copper + derived from naturally occuring from mixed carotenoids + dispersion + manganese + methionine bound zinc equivalent to elemental zinc + selenium
+folliboost	first_word	folliboost	minoxidil	acetylcysteine + boitin + pantothenate + selenite + zinc oxide
+trichoton	first_word	trichoton	minoxidil	acetylcysteine + biotincupric sulphateselenium + ethyl cellulose + hydroxy propyl methyl cellulose + other ingredients maize starch + pvpk 30 + selenium + silicon dioxide + sodium starch glycolate type A + talc + zinc
+injection	first_word	injection	cefuroxime	cholecalciferol
+valera	first_word	valera	metformin	evogliptin
+biovit	first_word	biovit	omega-3 fatty acids	iron + vitamin complex + zinc
+anfoe	first_word	anfoe	epoetin alfa	recombinant human erythropoietin
+argihope	first_word	argihope	amino acids, source unspecified	arginine + micronised + usp
+anoscha	first_word	anoscha	diacerein	chondroitin sulfates + glucosamine + methylsulfonylmethane
+asvs	first_word	asvs	Antivenom	snake venom antiserum
+abiron	first_word	abiron	abiraterone	piroxicam
+ample	first_word	ample	cefixime	amoxicillin + clavulanate
+altec	first_word	altec	albendazole	ambroxol + guaifenesin + terbutaline
+alfapsin	first_word	alfapsin	diclofenac	chymotrypsin + trypsin, unspecified form
+acfree	first_word	acfree	isotretinoin	adapalene
+adrena	first_word	adrena	ephedrine	epinephrine
+ascovit	first_word	ascovit	ascorbic acid	lysine + vitamin A + vitamin B complex + vitamin D
+alcofen	first_word	alcofen	baclofen	acetaminophen + ibuprofen
+amigo	first_word	amigo	amikacin	histidine + isoleucine + leucine + lysine + methionine + phenylalanine + threonine + tryptophan + tyrosine + valine
+aspifast	first_word	aspifast	ketoprofen	chondroitin
+albuvit	first_word	albuvit	ferrous bisglycinate	beta carotene + copper sulfate + lycopene + manganese sulfate + niacinamide + pyridoxine + selenium + vitamin B12 + zinc sulfate
+amiwave	first_word	amiwave	amisulpride	arginine + ergocalciferol + folic acid + glutamine + glutathione + glycine + histidine + isoleucine + leucine + lysine + methionine + phenylalanine + pyridoxal phosphate anhydrous + threonine + tryptophan + tyrosine + valine
+ajar	first_word	ajar	azithromycin	Arthrospira platensis + Withania somnifera root extract + amla (Indian gooseberry) + arjuna + giloy (guduchi) + shaival + shatavari
+artica	first_word	artica	glucosamine	hydroxyzine
+aprifast	first_word	aprifast	fosaprepitant	aprepitant + aprepitant
+amcee	first_word	amcee	amikacin	ascorbic acid
+adron	first_word	adron	ondansetron	levocetirizine + montelukast
+alfacare	first_word	alfacare	.alpha./.beta. arteethers	alfacalcidol + calcium carbonate
+adcon	first_word	adcon	fluconazole	adapalene
+avibact	first_word	avibact	ceftriaxone	beclomethasone + clotrimazole + neomycin
+amico	first_word	amico	amikacin	amitriptyline + chlordiazepoxide
+ayubact	first_word	ayubact	azithromycin	mupirocin
+amosis	first_word	amosis	amoxicillin	bilava + dadam chhal + nagarmotha (nutgrass) + nutmeg3 + shankh bhasma
+artigo	first_word	artigo	artesunate	cinnarizine + dimenhydrinate
+amgest	first_word	amgest	progesterone	dienogest + ethinyl estradiol
+acvit	first_word	acvit	mecobalamin	beta_carotene
+amilact	first_word	amilact	piperacillin	Lactobacillus acidophilus
+acnorm	first_word	acnorm	diclofenac	precipitated sulfurcalaminezinc oxideglycerineaqua
+benegut	first_word	benegut	bacillus clausii	benegut tablet benegut tablet is fortified + probiotic composite benegut tablet contains probiotic + so it offers several benefits related to your digestive system
+besix	first_word	besix	besifloxacin	furosemide
+bral	first_word	bral	dipyrone	dicyclomine + dimethicone
+bonultra	first_word	bonultra	cholecalciferol	calcitriol + calcium citrate + vitamin_k
+baroliv	first_word	baroliv	levofloxacin	Silymarin + dexpanthenol + niacinamide + pyridoxine + riboflavin + thiamine + vitamin B12
+biodex	first_word	biodex	dexchlorpheniramine	bromhexine + guaifenesin + terbutaline
+blue	first_word	blue	methylene blue	a form of vitamin e + acts as an emollient for the dry skin the component smoothens the skin + an esterification product of glycerin + can be used on the face + characterized + conditioning agent the acetate is
+benzomac	first_word	benzomac	cyclobenzaprine	benzoyl peroxide
+blocacid	first_word	blocacid	famotidine	pantoprazole
+bitol	first_word	bitol	ethambutol	myo inositold chiroinositolvitamin d3chromium picolinate
+bester	first_word	bester	.alpha./.beta. arteethers	aswaganda extract + bhringraj + brahmi (Bacopa) + triphal extract
+bioden	first_word	bioden	ondansetron	ubidecarenone
+conflu	first_word	conflu	fluconazole	chlorpheniramine + phenylephrine
+carowin	first_word	carowin	tranexamic acid	beta carotene + copper sulfate + manganese sulfate + selenium + vitamin E + zinc sulfate monohydrate
+carehep	first_word	carehep	ursodeoxycholate	milk_thistle
+cetaprime	first_word	cetaprime	cefuroxime	coq10
+cipronex	first_word	cipronex	ciprofloxacin	cyproheptadine + sorbitol + tricholine citrate
+ceaa	first_word	ceaa	alanylglutamine	glutamate
+calcade	first_word	calcade	cholecalciferol	calcium citratemagnesium
+cefaz	first_word	cefaz	cefpodoxime	azithromycin + cefixime
+calspen	first_word	calspen	cholecalciferol	calcitriol + calcium carbonate + zinc sulfate
+cyber	first_word	cyber	itraconazole	cabergoline
+clinton	first_word	clinton	clarithromycin	benzoyl peroxide + clindamycin
+calpra	first_word	calpra	acetaminophen	calcium + cholecalciferol
+carb	first_word	carb	carboplatin	carbamazepin
+carored	first_word	carored	ubidecarenone	ascorbic acid + carotenoids + lycopene + selenium + vitamin E + zinc sulfate
+cyflu	first_word	cyflu	fluconazole	acetaminophen + chlorpheniramine + phenylephrine
+chinvas	first_word	chinvas	atorvastatin	monofluorophosphate + potassium nitrate + triclosan
+cortate	first_word	cortate	nandrolone decanoate	hydrocortisone
+canzo	first_word	canzo	ciprofloxacin	itraconazole
+corton	first_word	corton	deflazacort	chlorpheniramine + codeine
+cryoplus	first_word	cryoplus	simethicone	sucralfate
+cbic	first_word	cbic	ciprofloxacin	ascorbic acid
+cencef	first_word	cencef	ceftriaxone	cefepime + sulbactam
+dhoom	first_word	dhoom	sildenafil	aceclofenac + bromelains + rutin + trypsin, unspecified form
+dilkhush	first_word	dilkhush	sildenafil	ashwagandha + clove + nutmeg + safed musli + saffron + sugar candy / sugar + swarn bhasam
+digigut	first_word	digigut	bacillus clausii	lactose + silicon dioxide + starch + talc
+drozine	first_word	drozine	hydroxyzine	chlorpheniramine + levodropropizine
+doxpro	first_word	doxpro	cefpodoxime	Lactobacillus + doxycycline
+duva	first_word	duva	acetaminophen	diclofenac dirthylamine + linseed oil + menthol + methyl salicylate
+delivera	first_word	delivera	progesterone	aloe vera leaf extract + olive oil + turmeric + wheat germ oil
+dexocin	first_word	dexocin	azithromycin	mupirocin
+drucort	first_word	drucort	hydrocortisone	triamcinolone
+decalone	first_word	decalone	nandrolone decanoate	iron sucrose
+evatone	first_word	evatone	estradiol	Aegle marmelos + Desmodium gangeticum + Gmelina arborea + Oroxylum indicum + Premna mucronata + Solanum anguivi + Solanum virginianum + Stereospermum chelonoides + Tribulus terrestris extract + Uraria picta + Withania so
+everfresh	first_word	everfresh	carboxymethylcellulose	chlorhexidine + fluorine
+ezol	first_word	ezol	omeprazole	albendazole
+eset	first_word	eset	ethamsylate	ondansetron
+flurin	first_word	flurin	flunarizine	godanti hartal bhasma + guduchi ghansar + maha sudarshan churna ghansar ext + tribhuvan kirti rasa
+folican	first_word	folican	folic acid	folate
+fitgel	first_word	fitgel	choline	dimethicone ip + dried aluminium + hydroxide gel ip + magnesium
+flutex	first_word	flutex	fluoxetine	trifluoperazine + trihexyphenidyl
+flucor	first_word	flucor	fluconazole	flupentixol + melitracen
+ferose	first_word	ferose	ferrous bisglycinate	a high rate of iron utilization + are acceptable even by the most resistant patients of all ages + does not stain the teeth ferose has palatable + ferose chewable tablets have chocolate flavour + ferose has e
+flexid	first_word	flexid	aceclofenac	linseed oil
+fumac	first_word	fumac	fenticonazole	ferric carboxymaltose
+flupsy	first_word	flupsy	fluoxetine	flupentixol + melitracen
+feronox	first_word	feronox	faropenem	ferrous ascorbate + folic acid + zinc
+feroshot	first_word	feroshot	iron sucrose	meropenem
+fertimak	first_word	fertimak	iron sucrose	ferric ammonium citrate + folic acid + vitamin B12
+flusun	first_word	flusun	fluconazole	acetaminophen + chlorpheniramine + phenylephrine
+fungidol	first_word	fungidol	ketoconazole	luliconazole
+foligem	first_word	foligem	urofollitropin	folate + growth both children + prevent anemia
+grocapix	first_word	grocapix	minoxidil	capixyl + ethanol + phenoxyethanol + propylene glycol + water
+genotropin	first_word	genotropin	somatropin	somatostatin
+glutabest	first_word	glutabest	alanylglutamine	add water + building immunity of an individual key benefits uses of glutabest sachet role of activeingredients l glutamic acid a non + development of the overall body it helps the body to produce hormone 
+gamma	first_word	gamma	immunoglobulin G	gamma benzene hexachloride
+gluone	first_word	gluone	tranexamic acid	ascorbic acid + glutathione
+gracecort	first_word	gracecort	deflazacort	desonide
+gastrium	first_word	gastrium	domperidone	alginic acid + calcium carbonate + sodium bicarbonate
+gyno	first_word	gyno	chorionic gonadotropin	cetrimide + chlorhexidine
+glazvit	first_word	glazvit	tranexamic acid	beta_carotene
+gloria	first_word	gloria	bimatoprost	anantmool (Indian sarsaparilla) + giloy (guduchi) + neem + sandalwood2 + turmeric
+grafix	first_word	grafix	cefixime	aloe
+golcin	first_word	golcin	erythromycin	mupirocin + sucralfate
+hairizer	first_word	hairizer	minoxidil	acetylcysteine + biotin + copper + pantothenate + selenium + zinc oxide
+hibone	first_word	hibone	cholecalciferol	calcium citrate
+hbqte	first_word	hbqte	ferrous bisglycinate	iron
+hemolok	first_word	hemolok	carbomer	feracrylum
+hepastar	first_word	hepastar	ornithine aspartate	tricholine citrate
+hyliv	first_word	hyliv	levocetirizine	Silymarin + acetylcysteine + ornithine aspartate + vitamin complex
+hipro	first_word	hipro	ciprofloxacin	hipro powder hipro powder contains protein + other nutrients hipro powder is a high quality protein supplement derived from cows milk which is a mixture of globular 
+hairgro	first_word	hairgro	acetylcysteine	hairgro
+huntred	first_word	huntred	iron sucrose	ferrous ascorbate + folic acid
+idometrol	first_word	idometrol	iodoquinol	di iodohydroxyquinoline
+ironext	first_word	ironext	iron sucrose	adenosylcobalamin + ferrous ascorbate + folate + zinc
+inbalanse	first_word	inbalanse	Electrolytes	FD&C yellow no. 6 + each hard gelatin capsule contains spores of multi antibiotic resistant bacillus clausii sporescapsule shell colours car + ip titanium dioxide
+jpcort	first_word	jpcort	triamcinolone	deflazacort
+kitrazole	first_word	kitrazole	itraconazole	ketoconazole + zinc pyrithione
+livo	first_word	livo	levofloxacin	Achillea millefolium extract + Capparis spinosa + Phyllanthus emblica + Tamarix gallica + amalaki fruits + arjuna + berberine + bhringraj + bhumi amla + bhumyaamlaki whole plant + biranjasipha whole plant + black nightshad
+livosin	first_word	livosin	levofloxacin	Olea europaea leaf extract + Phyllanthus emblica + Terminalia bellirica + Terminalia chebula (fruit extract) + Vitis vinifera seed extract + ajowan arak each + anantmool (Indian sarsaparilla) + arjuna + ashshoura + ash
+livit	first_word	livit	levocetirizine	acetate + grape_seed + mcgvitamin b1 + thiamine + vitamin A
+livowin	first_word	livowin	levofloxacin	Phyllanthus emblica + Terminalia bellirica + Terminalia chebula (fruit extract) + Withania somnifera root extract + arjuna + bhringraj + bhuiamlaki + extract from kalmegh + kutaj (kurchi) + neem + pitt papda + pudina (mint
+levomak	first_word	levomak	levofloxacin	levocetirizine
+line	first_word	line	diltiazem	levocetirizine
+leeds	first_word	leeds	simethicone	levocetirizine + montelukast
+lyma	first_word	lyma	Silymarin	grape seed extract + lutein + lycopene + multimineral + vitamin complex
+leuro	first_word	leuro	levofloxacin	mecobalamin + niacinamide + vitamin B6
+linozoy	first_word	linozoy	linezolid	ambroxol + guaifenesin + menthol + terbutaline
+legolife	first_word	legolife	levofloxacin	linezolid
+lorazee	first_word	lorazee	azithromycin	loratadine
+melboost	first_word	melboost	Deca Peptide	Ginkgo biloba leaf extract + carboxymethylcellulose + class il preservative + colloidal silicone dioxide + corn starch + di calcium + ethyl cellulose + folic acid + ginkgo + hypromellose + kutki + magnesium stearate + phenyl
+maxigla	first_word	maxigla	mecobalamin	gamma linolenic acid
+melzene	first_word	melzene	mometasone	glycerine + grape_seed
+myhb	first_word	myhb	pomalidomide	folate + folic acid + iron + vitamin B12 + zinc
+metazole	first_word	metazole	carbimazole	clotrimazole + mometasone
+mcort	first_word	mcort	deflazacort	methylprednisolone
+movacobal	first_word	movacobal	mecobalamin	1p + d panthenol ip + l lysine mono hydrochloride usp + methylcobalamin jp + pyridoxine + thiamine + vitamin B6
+medisoft	first_word	medisoft	clarithromycin	Vitamins + aloe vera leaf extract + amino acids, source unspecified + cocoa butter + olive oil
+mulbactin	first_word	mulbactin	cefpodoxime	levofloxacin
+mylin	first_word	mylin	mecobalamin	chromium picolinate + pantothenic acid + thioctate + vitamin A
+medmeth	first_word	medmeth	mecobalamin	nandrolone decanoate
+metatrex	first_word	metatrex	methotrexate	mirtazapine
+mylodec	first_word	mylodec	decitabine	calcium
+multicia	first_word	multicia	mecobalamin	lycopene
+micowel	first_word	micowel	progesterone	miconazole
+malether	first_word	malether	artemether	.alpha./.beta. arteethers
+mecovion	first_word	mecovion	mecobalamin	benfotiaminecalcium d pantothenatefolic acidmethylcobalaminvitamin einositol
+malfree	first_word	malfree	artesunate	.alpha./.beta. arteethers
+methoday	first_word	methoday	methylergonovine	mecobalamin + niacinamide + vitamin B6
+menorise	first_word	menorise	meropenem	antioxidants + soy isoflavones
+nexna	first_word	nexna	tranexamic acid	acetylcysteine
+normed	first_word	normed	norfloxacin	chlordiazepoxide + clidinium + dicyclomine
+nexon	first_word	nexon	nandrolone decanoate	cefoperazone + sulbactam
+nexporin	first_word	nexporin	cephalexin	bacitracin + neomycin + polymyxin B
+nervopil	first_word	nervopil	piracetam	mecobalamin + niacinamide + vitamin B6
+nobact	first_word	nobact	sparfloxacin	lysine
+nurodox	first_word	nurodox	doxycycline	mecobalamin + niacinamide + vitamin B6
+nanofit	first_word	nanofit	nandrolone decanoate	turmeric
+neuronorm	first_word	neuronorm	piracetam	cholecalciferol + folate + mecobalamin + pyridoxine + thioctate
+nurodin	first_word	nurodin	mecobalamin	thiamine + vitamin B12 + vitamin B6
+onton	first_word	onton	ondansetron	moolishar + sajikhar + sheetal chini + shudha shilajit + sindhav namak
+oxcee	first_word	oxcee	oxcarbazepine	ascorbic acid + lycopene + mecobalamin + multimineral + vitamin A + vitamin E
+ocillus	first_word	ocillus	Bifidobacterium animalis	Lactobacillus
+olisure	first_word	olisure	olanzapine	as acetate + ascorbic acid + calcium + chromium + dexpanthenol + iodine + l lysine mono hci + manganese chloride eq to elemental manganese + niacinamide + riboflavin + selenium + sodium molybdate eq to elemental molybdenum
+opazole	first_word	opazole	albendazole	omeprazole
+orawell	first_word	orawell	chlorhexidine	choline salicylate + tannic acid
+ogast	first_word	ogast	omeprazole	magaldrate + simethicone
+olicet	first_word	olicet	levocetirizine	cefuroxime
+progg	first_word	progg	Bifidobacterium animalis	Lactobacillus
+protamine	first_word	protamine	protamine sulfate (USP)	alpha tocopherol + ascorbic acid + cholecalciferol + dicalcium phosphate + folic acid + magnesium sulfate + manganese sulfate + niacinamide + pantothenate + phosphorus + potassium iodide + potassium sulfate + riboflavin + thia
+prolife	first_word	prolife	progesterone	Glycyrrhiza glabra whole extract + ardraka + berberine + cardamom + curculigo orchiodes + elletaria cardamomum + ginger + licorice + pippali (long pepper) + safed musli + vasaka
+predmed	first_word	predmed	methylprednisolone	prednisolone
+plexin	first_word	plexin	cephalexin	choline dihydrogen citrate + lysine + niacinamide + riboflavin + thiamine + vitamin B12 + vitamin B6
+prixicam	first_word	prixicam	piroxicam	cefuroxime
+primofit	first_word	primofit	norethindrone	evening primrose oil + tocotrienols
+pridex	first_word	pridex	glimepiride	levosulpiride
+proxecef	first_word	proxecef	cefditoren	cefuroxime
+renogard	first_word	renogard	ketoanalogues of amino acids (ketosteril type)	acetylcysteine + taurine
+renum	first_word	renum	sevelamer	calcium acetate
+rematrix	first_word	rematrix	hyaluronate	bones + cartilage + etc it supports general skin health + hormonal balance collagen peptide may produce hypersensitivity reactions like allergy in some patients such products may + hot water once or twice a d
+rizyme	first_word	rizyme	pancreatin	digestive enzymes + pepsin A
+remolac	first_word	remolac	Bifidobacterium animalis	Lactobacillus
+roceft	first_word	roceft	ceftriaxone	cefoperazone + sulbactam
+retik	first_word	retik	diclofenac	ascorbic acid + carbomer + cetyl alcohol + cyclomethicone 5 + edetic acid + emulsifying wax + ethylhexylglycerin + glycerine + glyceryl stearate + hydrogenated tallow acid + isopropyl myristate + medium chain triglycerides
+rirone	first_word	rirone	iron sucrose	ferrous ascorbate + folic acid
+shine	first_word	shine	amitriptyline	folate + niacinamide + pantothenate + pyridoxine + riboflavin + vitamin B12
+smarti	first_word	smarti	montelukast	rupatadine
+spark	first_word	spark	sparfloxacin	b6cyanocobalaminironfolic acidzinc + riboflavin + vitamin avitamin cvitamin d3vitamin evitamin b1
+stic	first_word	stic	tranexamic acid	hemocoagulase
+suprex	first_word	suprex	isoxsuprine	clindamycin + niacinamide
+synovit	first_word	synovit	mecobalamin	beta carotene + lutein + lycopene
+sypride	first_word	sypride	amisulpride	cinitapride
+skinmust	first_word	skinmust	luliconazole	aloe
+scotderm	first_word	scotderm	terbinafine	clobetasol + itraconazole + ofloxacin + ornidazole
+suzilac	first_word	suzilac	Bifidobacterium animalis	Lactobacillus
+sunmix	first_word	sunmix	cholecalciferol	antioxidants + multimineral + vitamin complex
+sodic	first_word	sodic	diclofenac	sodium bicarbonate
+spinrest	first_word	spinrest	betahistine	cinnarizine + dimenhydrinate
+safenix	first_word	safenix	cefpodoxime	desonide
+simdrox	first_word	simdrox	cefadroxil	magaldrate + simethicone
+suzicef	first_word	suzicef	cephalexin	cefuroxime
+spalcin	first_word	spalcin	amikacin	carbetocin
+topnerve	first_word	topnerve	benphothiamine	folic acid + thioctate + topnerve tablet topnerve tablet contains methylcobalamin + vitamin B6 + vitamin_d
+trichogain	first_word	trichogain	minoxidil	ginkgo
+tenim	first_word	tenim	nimesulide	diclofenac + linseed oil + menthol + methyl salicylate
+tencort	first_word	tencort	deflazacort	ascorbic acid + chondroitin sulfates + corn starch + crosscarmellose sodium + each tablet contains collagen peptide type i + hyaluronate + magnesium stearate + microcrystalline cellulose powder + preservatives + purifi
+triboost	first_word	triboost	minoxidil	biotin + borage oil + copper sulfate + crospovidone + cysteine + ferrous ascorbate + folic acid + hydrogenated tallow acid + linseed oil + lysine + magnesium stearate + methionine + microcrystalline cellulose + povidone + resver
+tervion	first_word	tervion	terbinafine	lysine + multimineral + vitamin complex
+trynac	first_word	trynac	diclofenac	aceclofenac + bromelains + rutin + trypsin, unspecified form
+trin	first_word	trin	methylergonovine	cetirizine
+trulev	first_word	trulev	levofloxacin	levetiracetam
+tricovit	first_word	tricovit	mecobalamin	biotin + l cystiene + methionine
+tecotop	first_word	tecotop	teicoplanin	Glycyrrhiza glabra whole extract + amla (Indian gooseberry) + anantmool (Indian sarsaparilla) + black pepper + licorice + myristica fragrans houtt + nutmeg + rakat chandan + red sandalwood + turmeric
+uricure	first_word	uricure	ursodeoxycholate	citric acid + potassium citrate
+urigon	first_word	urigon	allopurinol	febuxostat
+vomee	first_word	vomee	ondansetron	doxylamine + folic acid + vitamin B6
+vyneuron	first_word	vyneuron	folic acid	dexpanthenol + mecobalamin + niacinamide + thiamine + vitamin B6
+vitrazole	first_word	vitrazole	itraconazole	luliconazole
+winrace	first_word	winrace	piracetam	diclofenac + menthol + methyl salicylate + oleum lini
+xspas	first_word	xspas	butylscopolamine	acetaminophen + dicyclomine
+zycort	first_word	zycort	deflazacort	respules + turbuhaler
+zocort	first_word	zocort	deflazacort	hydrocortisone
+zydec	first_word	zydec	nandrolone decanoate	dobesilic acid
+zincobus	first_word	zincobus	iron sucrose	vitamin B12
+zolcid	first_word	zolcid	omeprazole	magaldrate + simethicone
+zeoderm	first_word	zeoderm	fluconazole	clobetasol + itraconazole + ofloxacin + ornidazole
+ferronemia	first_word	ferronemia	iron	disodium guanosine 5 monophosphate + lactoferrin
+acevit k acevit k2 7 softgel	name	Acevit K Acevit K2-7 Softgel Capsule	vitamin K2	calcitriol + calcium carbonate + vitamin_k
+biocef 200	name	Biocef 200 Tablet	cefixime	cefpodoxime
+borcal k 2 softgel	name	Borcal-K 2 Softgel Capsule	vitamin K2	calcitriol + calcium carbonate + vitamin_k
+cal 123 calcium vitamin d3 for bone strength joint health fracture recovery	name	Cal 123 Tablet | Calcium & Vitamin D3 for Bone Strength | Joint Health & Fracture Recovery	calcium	calcium citrate + calcium aspartate + calcium orotate + cholecalciferol
+calcivitol k2 7 soft gelatin	name	Calcivitol-K2 7 Soft Gelatin Capsule	vitamin K2	calcitriol + calcium citrate + vitamin_k + mecobalamin + zinc oxide + magnesium oxide + levomefolate
+calgel k2 7	name	Calgel K2-7 Capsule	vitamin K2	calcitriol + calcium carbonate + vitamin_k
+caloblaze k2 7	name	Caloblaze K2 7 Capsule	vitamin K2	calcitriol + calcium carbonate + zinc + magnesium + vitamin_k + mecobalamin + levomefolate
+calsab k2 7 softgel	name	Calsab-K2 7 Softgel Capsule	vitamin K2	calcitriol + calcium carbonate + zinc + magnesium + vitamin_k + mecobalamin + levomefolate
+cetjoint k2 7 softgel	name	Cetjoint K2 7 Softgel Capsule	vitamin K2	calcitriol + calcium carbonate + vitamin_k
+chimofind 365	name	Chimofind 365 Tablet	chymotrypsin + trypsin, unspecified form	diclofenac + acetaminophen + trypsin chymotrypsin
+dafotrol k2 7 softgel soft gelatin	name	Dafotrol K2 7 Softgel Capsule Soft Gelatin Capsule	vitamin K2	calcitriol + calcium carbonate + zinc + magnesium + vitamin_k + mecobalamin + levomefolate
+gemrich k2 7 softgel	name	Gemrich K2 7 Softgel Capsule	vitamin K2	calcitriol + calcium carbonate + zinc + magnesium + vitamin_k + mecobalamin + levomefolate
+healzyme 133	name	Healzyme 133 Tablet	chymotrypsin + trypsin, unspecified form	trypsin chymotrypsin
+kal 206	name	Kal 206 Capsule	vitamin K2	calcitriol + calcium carbonate + vitamin_k
+kalcimac k2 7 softgel	name	Kalcimac K2-7 Softgel Capsule	vitamin K2	calcitriol + calcium carbonate + zinc + magnesium + vitamin_k + mecobalamin + levomefolate
+mapacal k2 7 softgel	name	Mapacal-K2 7 Softgel Capsule	vitamin K2	calcitriol + calcium carbonate + zinc + magnesium + vitamin_k + mecobalamin + levomefolate
+metacal k2 7 softgel	name	Metacal-K2 7 Softgel Capsule	vitamin K2	calcitriol + calcium carbonate + vitamin_k
+naxef 1	name	Naxef 1 Injection	sulbactam	ceftriaxone
+shellvit k2 7 softgel	name	Shellvit K2 7 Softgel Capsule	vitamin K2	calcitriol + calcium carbonate + vitamin_k
+uroscan 76	name	Uroscan 76 Injection	diatrizoate meglumine	diatrizoic acid + diatrizoic acid
+vidol 100	name	Vidol 100 Tablet	tramadol	tapentadol
+yuvical k2 7 softgel	name	Yuvical-K2 7 Softgel Capsule	vitamin K2	calcitriol + calcium carbonate + zinc + magnesium + vitamin_k + mecobalamin + levomefolate

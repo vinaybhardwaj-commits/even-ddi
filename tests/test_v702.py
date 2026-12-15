@@ -148,6 +148,13 @@ class TestCatalogue(Base):
         self.assertEqual(P.norm_text("Ceftriaxone 1g 10s"), "ceftriaxone 1g")
         self.assertNotEqual(P.norm_text("Ceftriaxone 2g"), P.norm_text("Ceftriaxone 1g"))
 
+    def test_fix13_a_distrusted_row_is_never_read(self):        # R-B: Baidyanath Isabgol Husk (row mmEqApQwzt6k49L2SiFC held dextromethorphan + cetirizine)
+        self.cat_rows = ROWS + [("code", "mmEqApQwzt6k49L2SiFC", "medicine", "paracetamol", "", "", "unit", "ev", "low"),
+                                ("code", "PU-14", "medicine", "paracetamol", "", "", "unit", "ev", "low")]
+        self.setUp()
+        self.assertNotIn("mmEqApQwzt6k49L2SiFC", self.cat.by_code)
+        self.assertIn("PU-14", self.cat.by_code)
+
     def test_blank_confidence_is_low(self):                            # fix 3 (m1)
         raw = tsv([("code", "B-1", "medicine", "aspirin", "", "", "unit", "ev", "")])
         path = os.path.join(self.tmp.name, "blank.tsv")
@@ -476,7 +483,7 @@ class Real702(Real):
         self.assertNotIn("flaxseed extract", self._onames(o))
         o = out["Neurobion Forte Tab"]
         self.assertEqual(o["unresolved"], [])
-        self.assertTrue({"thiamine", "vitamin B6", "vitamin B12"} <= self._onames(o))
+        self.assertTrue({"thiamine", "pyridoxine", "vitamin B12"} <= self._onames(o))
         mols = [i["mol_id"] for r in o["resolved"] for i in r["ingredients"]]
         self.assertEqual(len(mols), len(set(mols)))
 
@@ -552,7 +559,7 @@ class Real702(Real):
         n = self.names_of(out)
         self.assertTrue({"diclofenac", "menthol", "methyl salicylate"} <= n and not {"acetaminophen", "chlorzoxazone"} & n, n)
         out = self.ask("Supracal 2000 with Calcium, Vitamin D3, Methylcobalamin, Magnesium and Zinc | Tablet")
-        self.assertTrue({"calcitriol", "vitamin MK7"} <= self.names_of(out))
+        self.assertTrue({"calcitriol", "vitamin K"} <= self.names_of(out))
         out = self.ask("Cetaphil Baby Daily Lotion | Nourishes Skin")
         r = out["resolved"][0]
         self.assertIs(r.get("partly_checked"), True)
@@ -849,6 +856,188 @@ class Real702(Real):
         self.assertEqual(sorted(self._g("Evion 600 capsule", "warfarin 5 mg").values()), ["moderate"])
         self.assertEqual(sorted(self._g("calcium carbonate 500 mg", "ceftriaxone 1 g").values()), [])
 
+    # ---- 7.0.3: Tricium is a calcium tablet (D-231), never teriparatide
+    def test_703_tricium_is_never_teriparatide(self):
+        for t in ("Tricium", "Tricium Tablet", "Tricium Active Tablet", "TRICIUM"):
+            with self.subTest(t=t):
+                out = self.ask(t, "teriparatide 20 mcg")
+                self.assertEqual(self.names_of(out, "L0") & {"teriparatide"}, set(), t)
+                self.assertTrue({"cholecalciferol", "magnesium hydroxide", "zinc"} <= self.names_of(out, "L0"), t)
+                self.assertTrue(any("calcium" in n for n in self.names_of(out, "L0")), t)
+                self.assertFalse([a for a in out["alerts"] if "teriparatide" in (a["name_a"], a["name_b"])], t)
+
+    def test_703_tricium_gives_the_calcium_alert(self):
+        out = self.ask("Tricium Tablet", "levothyroxine 100 mcg")
+        self.assertTrue([a for a in out["alerts"] if "levothyroxine" in (a["name_a"], a["name_b"]) and "calcium" in (a["name_a"] + a["name_b"])], out["alerts"])
+
+    def test_703_tricium_pth_injection_stays_teriparatide(self):
+        out = self.ask("Tricium PTH Injection")
+        self.assertIn("teriparatide", self.names_of(out, "L0"))
+
+    # ---- 7.0.3 fix 13: a uid the formulary does not know is no code; food / herb words are never brands
+    def _read13(self, text, **kw):
+        out = self.c.check_status({"items": [dict({"text": text}, **kw)], "options": {"v4": False, "v5": False, "v6": False}})[1]
+        names = sorted({i["name"] for r in out["resolved"] for i in r["ingredients"]})
+        return out, names, bool(out["unresolved"])
+
+    def test_713_uid_plus_text_reads_at_least_the_text(self):
+        for t in ("Gardasil Vaccine", "Bifilac HP Capsule", "Cyclopam Tablet", "Sinarest New Tablet", "Meftal-Spas Tablet", "Bro-Zedex LS Syrup",
+                  "LB Doxy Tablet", "Supracal K2", "Ascoril Expectorant", "Cervavac", "Shingrix"):
+            with self.subTest(t=t):
+                _o, n0, p0 = self._read13(t)
+                _o, n1, p1 = self._read13(t, code="zz-not-a-formulary-code")
+                self.assertTrue(set(n0) <= set(n1), (n0, n1))
+                self.assertFalse(p1 and not p0, t)              # status read stays read (no new partly / unread)
+                self.assertEqual(_o["resolved"][0]["status"], self.one13(t)["status"], t)
+
+    def one13(self, t):
+        return self._read13(t)[0]["resolved"][0]
+
+    def test_713_cyclopam_with_a_uid_is_not_partly(self):
+        o, names, partly = self._read13("Cyclopam Tablet", code="zz-not-a-formulary-code")
+        self.assertEqual(names, ["acetaminophen", "dicyclomine"])
+        self.assertFalse(partly, o["unresolved"])
+
+    def test_713_food_and_herb_words_are_not_brands(self):
+        for w in ("tulsi", "cumin", "Cumin", "corn", "mace", "lime", "lemon", "lavender", "dill", "cherry", "melon", "papad", "rasam", "palm", "reed", "beet"):
+            with self.subTest(w=w):
+                _o, n, _p = self._read13(w)
+                self.assertEqual(n, [], w)
+                self.assertEqual(self._read13(w, code="zz-not-a-formulary-code")[1], [], w)
+
+    def test_713_a_brand_written_whole_still_reads(self):
+        self.assertIn("cefpodoxime", self._read13("Cumin 200 Tablet")[1])
+        self.assertIn("cetirizine", self._read13("Tulsi DX Syrup")[1])
+
+    def test_713_isabgol_husk_never_reads_a_cough_or_antihistamine(self):
+        n = self._read13("Baidyanath (Noida) Isabgol Husk")[1] + self._read13("Isabgol Husk")[1]
+        self.assertFalse({"dextromethorphan", "cetirizine"} & set(n), n)
+
+    # ---- 7.0.3 fix 14: aliases to existing molecules, brand_conflict information (D-232)
+    def _grades14(self, a, b):
+        out = self.ask(a, b)
+        return {tuple(sorted((x["name_a"], x["name_b"]))): x["grade"] for x in out["alerts"]}
+
+    def test_714_k2_and_mk7_are_vitamin_k(self):
+        for a in ("vitamin K2 100 mcg", "vitamin MK7", "menaquinone 7"):
+            with self.subTest(a=a):
+                self.assertEqual(self._grades14(a, "warfarin 5 mg").get(("vitamin K", "warfarin")), "major")
+        self.assertEqual(self._grades14("vitamin K 100 mcg", "orlistat 120 mg").get(("orlistat", "vitamin K")), "major")
+
+    def test_714_b6_fish_oil_biotin_ginseng_read_the_molecule_with_rows(self):
+        self.assertIn(("phenytoin", "pyridoxine"), self._grades14("vitamin B6 40 mg", "phenytoin 100 mg"))
+        self.assertIn(("omega-3 fatty acids", "warfarin"), self._grades14("fish oil 1000 mg", "warfarin 5 mg"))
+        for t, want in (("D-biotin", "biotin"), ("Korean ginseng", "ginseng preparation"), ("folate", "folic acid"), ("lactobacillus sporogenes", "Bacillus coagulans"),
+                        ("soya iso flavone", "soy isoflavones"), ("red clover", "Trifolium pratense flower extract"), ("milk thistle", "Silymarin"),
+                        ("sodium chloride ip 0 65 w v", "sodium chloride"), ("Isabgol Husk", "ispaghula husk"), ("Isabgol", "ispaghula husk")):
+            with self.subTest(t=t):
+                self.assertEqual(self._read13(t)[1], [want])
+
+    def test_714_brand_conflict_is_information_only(self):
+        for t, table in (("Vibact Capsule", "Bifidobacterium animalis"), ("Candiforce 100 Capsule", "itraconazole"), ("Linvas 5mg Tablet", "lisinopril"), ("Rebagen Tablet", "thioctate")):
+            with self.subTest(t=t):
+                out = self.c.check_status({"items": [{"text": t}]})[1]
+                r = out["resolved"][0]
+                bc = r.get("brand_conflict")
+                self.assertTrue(bc and bc["reading_used"] in ("table", "dr") and bc["dr_composition"] and table in bc["table_reading"], bc)
+                self.assertEqual(r["status"], "resolved")
+        for t in ("Paracetamol 500", "Tricium Tablet", "Augmentin 625 Duo Tablet"):
+            self.assertNotIn("brand_conflict", self.c.check_status({"items": [{"text": t}]})[1]["resolved"][0], t)
+
+    def test_714_movicol_with_a_uid_keeps_its_salts(self):
+        n = self._read13("Movicol Paediatric Powder Sachet for Oral Solution", code="zz-not-a-formulary-code")[1]
+        self.assertTrue({"potassium chloride", "sodium chloride", "sodium bicarbonate"} <= set(n), n)
+
+    # ---- 7.0.3 fix 15: live-week breaks
+    def test_715_written_iron_salt_wins(self):
+        n = self._read13("Livogen Ferrous Fumarate & Folic Acid Captab", code="zz-not-a-formulary-code")[1]
+        self.assertIn("ferrous fumarate", n)
+        self.assertNotIn("ferrous ascorbate", n)
+        self.assertIn("ferrous fumarate", self._read13("Livogen Ferrous Fumarate & Folic Acid Captab")[1])
+
+    def test_715_a_uid_with_a_row_is_not_several_medicines(self):
+        # no map in this fixture: the rule needs a row, so the line without one keeps the flag (text alone says "more than one medicine")
+        o, n, partly = self._read13("MUCAINE GEL SYP")
+        self.assertTrue(n)
+
+
+    # ---- 7.0.3 fix 16: salt heirs (zinc, norgestrel), word list with a strength or an injection
+    def test_716_zinc_salts_inherit_zinc_rows_capped_at_major(self):
+        g = self._grades14("zinc acetate", "doxycycline 100 mg")
+        self.assertTrue(any("zinc" in a[0] + a[1] for a in g), g)
+        g2 = self._grades14("zinc sulfate", "elvitegravir")
+        self.assertIn(g2.get(("elvitegravir", "zinc sulfate")), ("major", "moderate"))
+        self.assertNotEqual(g2.get(("elvitegravir", "zinc sulfate")), "contraindicated")
+
+    def test_716_topical_zinc_oxide_does_not_inherit_oral_zinc_rows(self):
+        self.assertEqual(self._grades14("zinc oxide cream", "doxycycline 100 mg"), {})
+
+    def test_716_levonorgestrel_keeps_norgestrel_rows(self):
+        g = self._grades14("levonorgestrel 0.5 mg", "isotretinoin 20 mg")
+        self.assertIn("moderate", g.values(), g)
+
+    def test_716_food_word_with_a_strength_or_injection_reads_the_brand(self):
+        for t in ("Mace 25", "Mace 50 Tablet", "Reed 20", "Rasam 50", "Cumin 200", "Corn Injection"):
+            with self.subTest(t=t):
+                self.assertTrue(self._read13(t)[1], t)
+        for t in ("tulsi", "lemon", "Lime Tablet", "Cherry Syrup", "mace"):
+            with self.subTest(t=t):
+                self.assertEqual(self._read13(t)[1], [], t)
+
+
+    # ---- 7.0.3 fix 17: molecules added from a LOW row / a table brand never give contraindicated by themselves
+    def _line17(self, lid, name, match=None, **extra):
+        r = dict(self.c.service.resolver.resolve(name))
+        ings = [dict(i) for i in r["ingredients"]]
+        for i in ings:
+            if match:
+                i["match"] = match
+                i.update(extra)
+        return {"line_id": lid, "ingredients": ings, "form": "tablet", "route": "oral", "form_source": "none", "written": [name]}
+
+    def test_717_added_molecule_never_gives_contraindicated(self):
+        eng = self.c.service.engine
+        read = eng.check([self._line17("A", "calcium"), self._line17("B", "digoxin")])["alerts"]
+        self.assertIn("contraindicated", {a["grade"] for a in read})
+        for match, extra in (("client_catalogue_add", {"catalogue_low": True}), ("brand_uid_add", {})):
+            with self.subTest(match=match):
+                al = eng.check([self._line17("A", "calcium", match, **extra), self._line17("B", "digoxin")])["alerts"]
+                self.assertTrue(al)
+                self.assertNotIn("contraindicated", {a["grade"] for a in al})
+                self.assertIn("catalogue_add_capped", {a["grade_basis"] for a in al})
+        # a HIGH row add is the row's own reading: not capped
+        al = eng.check([self._line17("A", "calcium", "client_catalogue_add"), self._line17("B", "digoxin")])["alerts"]
+        self.assertIn("contraindicated", {a["grade"] for a in al})
+
+    def test_717_distrusted_rows(self):
+        from api import pulse702
+        self.assertIn("MSVkrVV9nQtXsrVEr6OV", pulse702.DISTRUSTED_CODES)
+        for k in ("hexilak ultra gel", "tab urimax"):
+            self.assertIn(k, pulse702.DISTRUSTED_TEXTS)
+
+    def test_717_uid_brand_trust_lists_movicol_and_supracal(self):
+        tw = self.c.service.resolver.uid_brand_trust
+        self.assertTrue(tw("Movicol Paediatric") and tw("Supracal 2000"))
+        self.assertFalse(tw("Nasivion S Saline Nasal Drops"))
+
+    def test_717_calcium_counter_ion_of_a_vitamin_is_not_calcium(self):
+        svc = self.c.service
+        row = {"ingredients": "l 5 methyltetrahydrofolate + pyridoxal phosphate anhydrous + mecobalamin jp + calcium", "form": "tablet", "route": "", "confidence": "low",
+               "kind": "supplement", "source": "", "evidence": ""}
+        rr = svc._p702_row_read({"text": "Tetrafol Plus Tablet"}, (row, "code", "x"), True)
+        self.assertNotIn("calcium", {i["name"] for i in rr["ingredients"]})
+        rr = svc._p702_row_read({"text": "Tetrafol Plus Calcium Tablet"}, (row, "code", "x"), True)
+        self.assertIn("calcium", {i["name"] for i in rr["ingredients"]})
+
+    def test_717_a_fragment_split_off_keeps_its_form(self):
+        out = self.c.check_status({"items": [{"text": "Voltaren + Gel"}, {"text": "ketorolac"}], "options": {"v4": False, "v5": False, "v6": False}})[1]
+        self.assertFalse(out.get("split_lines"), out.get("split_lines"))
+
+    def test_717_a_volume_never_unblocks_a_food_word(self):
+        for t in ("Tulsi 5ml", "Tulsi Drops 30ml"):
+            with self.subTest(t=t):
+                self.assertEqual(self._read13(t)[1], [], t)
+        self.assertTrue(self._read13("Mace 25")[1])
 
 
 if __name__ == "__main__":

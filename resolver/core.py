@@ -142,6 +142,19 @@ _SKIN_FORM = "for external use"           # the line-word form the local-route r
 _DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 
+# fix 14 (A): a strength written after an ingredient name ("sodium chloride ip 0 65 w v", "... 0.9% w/v") is not part of the name
+_CONC_TAIL = re.compile(r"\s+(?:i\.?\s?p\.?\s+)?\d+(?:[ .]\d+)?\s*%?\s*(?:w\s*/?\s*v|w\s*/?\s*w|v\s*/?\s*v)\s*$", re.I)
+
+
+# fix 16 (C7): a number or an injection form word next to a food / herb word says the line is a brand ("Mace 25", "Corn Injection")
+_STRENGTH_OR_INJ = re.compile(r"\d|(?<![a-z])(?:inj|injection|injectable|ampoule|vial)s?(?![a-z])", re.I)
+_VOLUME = re.compile(r"(?<![a-z\d.])\d+(?:\.\d+)?\s*(?:ml|mls|l|ltr|litre|liter)(?![a-z])", re.I)   # fix 17 (D7b): a volume never unblocks a food word
+
+
+def _brandish(text):
+    return bool(_STRENGTH_OR_INJ.search(_VOLUME.sub(" ", text or "")))
+
+
 def _tsv(name):
     """Rows (lists of cells, header dropped) of a generated data file of resolver/data; [] when the file is absent."""
     try:
@@ -393,6 +406,7 @@ class Resolver(BrandForm):
                 self.systemic.add(m)
         self._build_aliases()
         self._code_aliases()
+        self._extra_aliases()
         lk = {}
         for r in self._dicts_of("interaction_links"):
             lk.setdefault(N.light(r["from_name_light"]), set()).add(int(r["to_mol_id"]))
@@ -441,6 +455,96 @@ class Resolver(BrandForm):
                 if key in self._inn_mols:
                     self._inn_mols[key] = set(ms)
 
+    def _extra_aliases(self):
+        """fix 14 (A): spellings read as an EXISTING molecule (resolver/data/alias_extra.tsv); the table is not changed."""
+        self.mol_redirect = {}
+        self._conflicts = None
+        for r in _tsv("mol_redirect.tsv"):
+            try:
+                a, b = int(r[0]), int(r[1])
+            except (IndexError, ValueError):
+                continue
+            if a in self.names and b in self.names:
+                self.mol_redirect[a] = b
+        for r in _tsv("alias_extra.tsv"):
+            try:
+                m = int(r[1])
+            except (IndexError, ValueError):
+                continue
+            k = N.light(r[0])
+            if k and m in self.names:
+                self.alias[k] = ((m,), "exact_alias")
+                self.alias_amb.pop(k, None)
+
+    def uid_brand_trust(self, text):
+        """fix 14 (A1): True when the line's first word is a brand whose table reading is the real product (resolver/data/uid_brand_trust.tsv)."""
+        if getattr(self, "_uid_trust", None) is None:
+            self._uid_trust = {N.light(r[0]) for r in _tsv("uid_brand_trust.tsv") if r and r[0]}
+        toks = N.light(N.fold(text)).split() if isinstance(text, str) else []
+        return bool(toks) and toks[0] in self._uid_trust
+
+    def brand_conflict(self, text, r):
+        """fix 14 (B, D-232): -> a `brand_conflict` dict when the line resolved through a brand whose table reading and Data Requisite
+        composition disagree (resolver/data/brand_conflicts.tsv), else None. Information only: it never changes a reading, an alert or a status."""
+        try:
+            if not isinstance(r, dict) or r.get("status") != "resolved" or not isinstance(text, str) or not text.strip():
+                return None
+            if self._conflicts is None:
+                self._conflicts = {"first_word": {}, "name": {}}
+                for row in _tsv("brand_conflicts.tsv"):
+                    if len(row) >= 5:
+                        self._conflicts[row[1]][N.light(row[0])] = row
+            if not self._conflicts["first_word"] and not self._conflicts["name"]:
+                return None
+            ings = r.get("ingredients") or []
+            if not ings and not r.get("dr"):
+                return None
+            folded = N.fold(text)
+            row = None
+            for v in N.variants(folded):
+                row = self._conflicts["name"].get(v)
+                if row:
+                    break
+            if row is None:
+                toks = N.light(folded).split()
+                row = self._conflicts["first_word"].get(toks[0]) if toks else None
+            if row is None:
+                return None
+            table = [x.strip() for x in row[3].split(" + ") if x.strip()]
+            dr = [x.strip() for x in row[4].split(" + ") if x.strip()]
+            have = {str(i.get("name") or "").casefold() for i in ings}
+            red = getattr(self, "mol_redirect", None) or {}
+            tnames = set()
+            for t in table:
+                tnames.add(t.casefold())
+                for m, n in self.names.items():
+                    if n.casefold() == t.casefold() and m in red:
+                        tnames.add(self.names[red[m]].casefold())
+            used = "dr" if (r.get("dr") and not (tnames & have)) else "table"
+            return {"brand": row[2], "table_reading": table, "dr_composition": dr, "reading_used": used,
+                    "note": "the table reads this brand name as %s; Data Requisite lists %s for it. The reading is not changed; check which product the prescriber meant." % (
+                        " + ".join(table), " + ".join(dr))}
+        except Exception:
+            return None
+
+    def redirect_mols(self, r):
+        """fix 14 (A): an ingredient the checker holds under a second name of a molecule that has the pair rows (vitamin K2 -> vitamin K,
+        vitamin B6 -> pyridoxine, fish oils -> omega-3 fatty acids, D-biotin -> biotin ...) is that molecule; one molecule counts once."""
+        red = getattr(self, "mol_redirect", None)
+        ings = r.get("ingredients") if isinstance(r, dict) else None
+        if not red or not ings or not any(int(i["mol_id"]) in red for i in ings):
+            return r
+        out, seen = [], set()
+        for i in ings:
+            m = red.get(int(i["mol_id"]), int(i["mol_id"]))
+            if m != int(i["mol_id"]):
+                i = dict(i, mol_id=m, name=self.names.get(m, i.get("name")), has_pairs=self.has_pairs(m), mol_status=self.status.get(m, ""))
+            if m in seen:
+                continue
+            seen.add(m)
+            out.append(i)
+        return dict(r, ingredients=out)
+
     def _load_dr(self):
         """Generated data of the DR product lists (tools/gen_dr_lists.py, resolver/data/*.tsv), read into dicts at load:
         exact brand aliases (read only for a line nothing else read), the multi-ingredient product names (a line is one
@@ -463,23 +567,31 @@ class Resolver(BrandForm):
                 continue
             cur = self._dr_combo.get(r[0])
             self._dr_combo[r[0]] = fs if cur is None else (cur + (fs,) if isinstance(cur, tuple) else (cur, fs))
+        self._plain_words = set()
+        for r in _tsv("word_not_brand.tsv"):       # fix 13 (R-B): a food / herb word that is also the stem of a brand reads as nothing; the brand written whole still reads
+            if r and r[0]:
+                self._dr_fix[r[0]] = ()
+                self._plain_words.add(r[0])
         for r in _tsv("dr_brand_fixes.tsv"):
             try:
-                self._dr_fix[r[0]] = tuple(int(x) for x in r[1].split(","))
+                self._dr_fix[r[0]] = () if r[1].strip() == "-" else tuple(int(x) for x in r[1].split(","))   # "-": the brand word reads as nothing (7.0.3: the table's alias is wrong, DR's product reads the line)
             except (IndexError, ValueError):
                 continue
 
     def _dr_fixed(self, text, code=None):
         """A brand the table reads wrongly and DR reads otherwise (Clopilet is clopidogrel alone; the table's bare "clopilet"
         is the aspirin + clopidogrel product): the brand word is replaced by the molecules' names, the rest of the line is kept."""
-        if not self._dr_fix or not isinstance(text, str) or (code or "").strip():
+        if not self._dr_fix or not isinstance(text, str) or self._code_item(code) is not None:
             return text
         folded = N.fold(text)
         for key in self._dr_fix:                      # fix4: "Clopilet75" is "Clopilet 75" (a strength written against the brand)
             if key in folded:
                 folded = re.sub(r"(?<![a-z0-9])(" + re.escape(key) + r")(?=\d)", r"\1 ", folded)
         vs = N.variants(folded)
+        brandish = _brandish(text)     # fix 16 (C7): "Mace 25", "Cumin 200", "Corn Injection": a word-list entry never blocks a brand read
         for key, mols in self._dr_fix.items():
+            if key in self._plain_words and brandish:
+                continue
             if vs and key in vs and not any(v != key and v in self.brand_idx for v in vs):
                 m = re.search(r"(?<![a-z0-9])" + re.escape(key) + r"(?![a-z0-9])", folded)
                 if m:
@@ -489,7 +601,7 @@ class Resolver(BrandForm):
     def _dr_read(self, text, r, code=None):
         """An unresolved line (nothing in the checker read it) whose normalised name is exactly a DR product name or stem
         resolves to that product's ingredients.  Never overrides a reading: the caller asks only for an unresolved line."""
-        if not self._dr_alias or (code or "").strip() or r.get("status") != "unresolved" or not isinstance(text, str):
+        if not self._dr_alias or self._code_item(code) is not None or r.get("status") != "unresolved" or not isinstance(text, str):
             return r
         # "no_match": nothing read it.  "ambiguous" with no candidate reading at all (a known brand with an FDC letter it does not
         # list, "Valentas D"): nothing to keep either.  An ambiguity the table holds between readings is a ruling and stays.
@@ -2165,7 +2277,10 @@ class Resolver(BrandForm):
                     and not re.sub(r"(?<![a-z])(?:and|with|plus)(?![a-z])", "", N.light(text)).strip():
                 # fix3: a line of nothing but separators (" + , ; & and with ") names nothing; it is never read as a drug
                 return dict(self._resolve_line("", code=code, form=form, route=route), input=text)
-            r = self._resolve_line(self._dr_fixed(self._sv_brand(text, code), code), code=code, form=form, route=route)
+            fixed = self._dr_fixed(self._sv_brand(_CONC_TAIL.sub("", text) if isinstance(text, str) and _CONC_TAIL.search(text) else text, code), code)
+            r = self._resolve_line(fixed, code=code, form=form, route=route)
+            if r.get("unresolved_reason") == "empty" and isinstance(text, str) and text.strip() and fixed != text:
+                r = dict(r, unresolved_reason="no_match", input=text)      # fix 13: a word the brand fix read as nothing ("tulsi") is not an empty line
             if self._code_item(code) is None:
                 cls = self.class_word(text)
                 if cls:
@@ -2177,7 +2292,7 @@ class Resolver(BrandForm):
     def _sv_brand(self, text, code=None):
         """Sacubitril + valsartan brands (Entresto and the Indian brands of the catalog files) that the table has no row for:
         the brand word is read as the two ingredients, the rest of the line (strength, form) is kept."""
-        if not isinstance(text, str) or (code or "").strip() or not _SV_BRAND.search(text):
+        if not isinstance(text, str) or self._code_item(code) is not None or not _SV_BRAND.search(text):
             return text
         m = _SV_BRAND.search(text)
         rest = _SV_TAILFORM.sub("", (text[:m.start()] + " " + text[m.end():]).strip())
@@ -2925,6 +3040,19 @@ class Resolver(BrandForm):
         if r.get("code_unknown"):
             res["code_unknown"] = True
         return res
+
+    def plain_word(self, text):
+        """True when the line is a food / herb word that a brand stem or a DR product name would otherwise read (tulsi, cumin, lemon ...):
+        it reads as nothing. A brand written whole ("Tulsi DX Syrup", "Cumin 200 Tablet") is not a plain word."""
+        if not getattr(self, "_plain_words", None) or not isinstance(text, str) or _brandish(text):
+            return False
+        vs = N.variants(N.fold(text))
+        return any(k in vs for k in self._plain_words) and not any(v not in self._plain_words and v in self.brand_idx for v in vs)
+
+    def known_code(self, code):
+        """13 Dec (fix 13): True only when the formulary knows this code. A Pulse catalogue id the formulary does not hold is no code at all:
+        it never stops the DR product read, the DR brand fix or the sacubitril/valsartan brand read (uid + text reads at least what the text alone reads)."""
+        return self._code_item(code) is not None
 
     def _code_item(self, code):
         return self.item_code.get(str(code).strip().casefold()) if code is not None and str(code).strip() else None

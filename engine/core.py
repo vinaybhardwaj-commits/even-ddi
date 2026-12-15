@@ -79,6 +79,15 @@ _CALCIUM_PARTNER_CEILING = {"digoxin": "moderate"}
 VITE_CLASS_NOTE = "applied from vitamin E (same substance family, tocopherol)"
 _VITE_SOURCES = ("vitamin e",)
 _VITE_HEIRS = ("tocopherol", "alpha tocopherol")
+# 7.0.3 fix 16 (C4): oral zinc salts inherit the rows of `zinc` (same rule: own rows kept, never above the parent, capped at major). Zinc oxide, chloride,
+# pyrithione and zinc-DTPA are not heirs (topical / IV products); a local line never meets a systemic pair anyway.
+ZINC_CLASS_NOTE = "applied from zinc (same class, zinc salt)"
+_ZINC_SOURCES = ("zinc",)
+_ZINC_HEIRS = ("zinc acetate", "zinc sulfate", "zinc gluconate", "zinc citrate", "zinc picolinate", "zinc aspartate", "zinc glycinate", "zinc carbonate")
+# (C5) levonorgestrel is the active enantiomer of norgestrel: a line that reads levonorgestrel takes the rows norgestrel holds where it has none.
+LNG_CLASS_NOTE = "applied from norgestrel (racemate of levonorgestrel)"
+_LNG_SOURCES = ("norgestrel",)
+_LNG_HEIRS = ("levonorgestrel",)
 LOCAL_KINDS = ("skin", "eye", "ear", "nose", "mouth_throat", "vaginal", "wound")  # closed
 LOCAL_ROUTES = frozenset(LOCAL_KINDS)
 UNKNOWN = "unknown"
@@ -853,9 +862,11 @@ class Engine:
         # a calcium salt now holds the calcium rows: the iron salts take the iron row of a calcium salt where they have none (second pass)
         self.iron_inherited.update(self._inherit_iron())
         self.vite_inherited = self._inherit_iron(_VITE_SOURCES, _VITE_HEIRS, "vite_capped")
+        self.zinc_inherited = self._inherit_iron(_ZINC_SOURCES, _ZINC_HEIRS, "zinc_capped")
+        self.lng_inherited = self._inherit_iron(_LNG_SOURCES, _LNG_HEIRS, "lng_capped")
         by_nm = {n.strip().lower(): m for m, n in self.mol_names.items()}
         self.family = {}   # fix 10 (M3): a salt -> its family substance; one product read under both names alerts a partner once
-        for srcs_, heirs_ in ((_CALCIUM_SOURCES, _CALCIUM_HEIRS), (_IRON_SOURCES, _IRON_HEIRS), (_VITE_SOURCES, _VITE_HEIRS)):
+        for srcs_, heirs_ in ((_CALCIUM_SOURCES, _CALCIUM_HEIRS), (_IRON_SOURCES, _IRON_HEIRS), (_VITE_SOURCES, _VITE_HEIRS), (_ZINC_SOURCES, _ZINC_HEIRS)):
             if srcs_[0] in by_nm:
                 for h in heirs_:
                     if h in by_nm:
@@ -1375,6 +1386,7 @@ class Engine:
         no_row = []  # (i, j, x, y): pairs with no table row (GRADING: not_assessed, then class fallback)
         lx_display = {}
         norm = []
+        add_only = {}
         line_ovr = []
         line_atc = []
         line_info = []
@@ -1382,9 +1394,16 @@ class Engine:
         kept = set()  # ids of alerts a local-form exception rule or the row's own local-form condition holds
         for i, ln in enumerate(lines):
             ings = {}
+            own, addm = set(), set()
             for ing in ln.get("ingredients") or []:
                 m = int(ing["mol_id"])
                 ings.setdefault(m, ing.get("name") or self.mol_names.get(m, ""))
+                if ing.get("match") == "brand_uid_add" or (ing.get("match") == "client_catalogue_add" and ing.get("catalogue_low")):
+                    addm.add(m)             # fix 17 (D1): on the line only because a LOW map row or a table brand (uid) added it
+                else:
+                    own.add(m)
+            if addm - own:
+                add_only[str(ln["line_id"])] = addm - own
             form, route = ln.get("form"), ln.get("route")
             fs = ln.get("form_source") or "none"  # only an explicit 'request' counts as structured
             lk = line_local_kind(ln.get("form_word") or form if fs == "line_word" else form, route, fs)  # KNOWN local kind or None
@@ -1625,6 +1644,12 @@ class Engine:
                         elif k in self.vite_inherited:
                             note = VITE_CLASS_NOTE if note is None else note + "; " + VITE_CLASS_NOTE
                             cf = dict(cf, inherited_from="vitamin E")
+                        elif k in self.zinc_inherited:
+                            note = ZINC_CLASS_NOTE if note is None else note + "; " + ZINC_CLASS_NOTE
+                            cf = dict(cf, inherited_from="zinc")
+                        elif k in self.lng_inherited:
+                            note = LNG_CLASS_NOTE if note is None else note + "; " + LNG_CLASS_NOTE
+                            cf = dict(cf, inherited_from="norgestrel")
                         alerts.append({
                             "id": "%d-%d" % k, "line_a": la, "line_b": lb, "mol_a": k[0], "mol_b": k[1],
                             "name_a": p["name_a"] or na, "name_b": p["name_b"] or nb, "grade": g,
@@ -1687,6 +1712,8 @@ class Engine:
             if lxd:
                 c["local_exception"] = lxd[0]
             capped.append(c)
+        if add_only:
+            capped = [self._add_cap(a, add_only) for a in capped]
         alerts = self._merge_alerts(capped, line_info)
         alerts = self._grading_finish(alerts, sp, sup, origin, norm, line_info, lines, context, no_row, topical, kept_notes)
         not_assessed = alerts.pop() if alerts and alerts[-1].get("_not_assessed") else None
@@ -1920,11 +1947,24 @@ class Engine:
             out.append(a)
         return out
 
+    @staticmethod
+    def _add_cap(a, add_only):
+        """fix 17 (D1): a molecule that is on a line only because a LOW catalogue row or a table brand (uid) added it never gives a contraindicated alert by itself: major."""
+        if a["grade"] != "contraindicated":
+            return a
+        if a["mol_a"] in add_only.get(str(a["line_a"]), ()) or a["mol_b"] in add_only.get(str(a["line_b"]), ()):
+            out = dict(a, grade="major", grade_basis="catalogue_add_capped", action="review",
+                       form_note=((a.get("form_note") + "; ") if a.get("form_note") else "") + "an ingredient added from the client catalogue (low row) or a table brand: shown at most as major")
+            if "grade_trail" in out:
+                out["grade_trail"] = list(out["grade_trail"])
+            return G.trail(out, "8_catalogue_add_cap", a["grade"], "major", "catalogue_add_capped", "molecule added only from a low catalogue row or a table brand")
+        return a
+
     def _cap(self, a, topical, kept):
         if a["grade"] not in caps.ABOVE_MINOR:
             return a
         k = (a["mol_a"], a["mol_b"])
-        if (k in caps.ABSORPTION_PAIRS and k not in self.calcium_uncapped) or k in self.iron_capped or k in self.calcium_capped:
+        if (k in caps.ABSORPTION_PAIRS and k not in self.calcium_uncapped) or k in self.iron_capped or k in self.calcium_capped or k in self.zinc_capped:
             it = G.absorption_map(self).get(k) if G.on("absorption_per_pair_intervals") else None
             iv = G.iv_iron_ids(self)
             if G.on("iv_iron_gate") and (k[0] in iv or k[1] in iv):

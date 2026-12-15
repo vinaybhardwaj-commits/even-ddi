@@ -1,5 +1,35 @@
 # Changelog
 
+## 7.0.3 fix 17 (refuter round 2: added molecules never give contraindicated; wrong rows)
+- D1: a molecule on a line only because a LOW client-catalogue row (`client_catalogue_add`, low) or a table brand for a uid (`brand_uid_add`) added it never gives a contraindicated alert by itself: shown as major, `grade_basis: catalogue_add_capped` (docs/API.md).
+- D2: `brand_uid_add` only for brands in `resolver/data/uid_brand_trust.tsv` (Movicol, Supracal): "Nasivion S Saline" no longer reads oxymetazoline.
+- D3/D6: rows never read (`api/pulse702.DISTRUSTED_CODES`, `DISTRUSTED_TEXTS`): Himalayan Organics Multivitamin (sildenafil), Hexilak Ultra Gel (ondansetron), "Tab Urimax" (solifenacin).
+- D4: a bare "calcium" row part beside a folate / pantothenate vitamin, in a vitamin-only row whose title does not name calcium, is the vitamin salt's counter-ion, not calcium (Tetrafol Plus, Adgain).
+- D5: a split line whose other fragments are only dosage-form words keeps its form ("Rexol + Gel" reads as "Rexol Gel": topical).
+- D7: the uid-row "not several medicines" exemption needs the row to name every molecule the text itself names, and no unread short fragment ending in a strength ("Ecosprin 150, Novamab 40"); a volume ("Tulsi 5ml") never unblocks a food word.
+
+## 7.0.3 fix 16 (refuter round 1: lost salts, row adds, zinc / norgestrel heirs, word list)
+- A uid line keeps every table reading of each try (incl. the head of a "|" title) as `brand_uid_add` bases; the excipient filter is bypassed for trusted uid brands (Movicol Paediatric reads sodium chloride again; captopril + potassium chloride major returns; Supracal 2000 keeps zinc sulfate and magnesium sulfate).
+- A LOW catalogue row now adds its ingredients to a uid line when the reading and the row share an active molecule (never removes, never marks partly): New Follihair niacin / niacinamide, Cardio Bliss vitamin E, Thyrowel Plus folic acid / magnesium.
+- Salt inheritance: zinc salts (acetate, sulfate, gluconate, citrate, picolinate, aspartate, glycinate, carbonate) inherit the parent zinc rows (`zinc_capped`: at most major, never above the parent); zinc oxide / chloride / pyrithione are not heirs. levonorgestrel inherits norgestrel rows (`lng_capped`).
+- A uid title whose fragments partly read is not split when the row names every non-excipient molecule the readable fragments read (status stays read).
+- Word list: a food / herb word followed by a number or an injection word ("Mace 25", "Reed 20", "Corn Injection") reads as a brand again; the bare word stays blocked.
+
+## 7.0.3 fix 14 (names read as existing molecules; brand_conflict information)
+- Aliases to molecules the table already holds (no table row added or changed): vitamin K2 / vitamin MK7 / menaquinone 7 read as vitamin K (1199, 4854 -> 808), vitamin B6 as pyridoxine (1200 -> 1801), fish oil(s) as omega-3 fatty acids (324 -> 317), D-biotin as biotin (1652 -> 97), Korean ginseng root extract as ginseng preparation (1581 -> 1680); folate, lactobacillus sporogenes, soya isoflavone, clover / red clover, milk thistle, isabgol husk new spellings; a strength after a name ("sodium chloride ip 0 65 w v") is dropped. Files `resolver/data/mol_redirect.tsv`, `alias_extra.tsv`.
+- `brand_conflict` per line (D-232, information only; no reading, alert or status changes), data `resolver/data/brand_conflicts.tsv`; see docs/API.md.
+- A line with a uid keeps the whole-brand ingredients the table reads for the same product when Data Requisite lacks them (`brand_uid_add`; Movicol salts); a uid the formulary does not know no longer splits a title whose catalogue row reads it whole when no fragment reads.
+
+## 7.0.3 fix 13 (a uid never reads less than its text; food and herb words are not brands)
+- A catalogue id the formulary does not hold is no code (`Resolver.known_code`, `Service._code_given`): it no longer stops the Data Requisite product read, the DR brand fix, the sacubitril/valsartan brand read, the line split or the several-medicines check. A line sent with a uid reads at least what its text alone reads (Gardasil, Bifilac HP, Cyclopam, Sinarest New, Bro-Zedex LS ... 105 lines of the first weekly run).
+- `resolver/data/word_not_brand.tsv`: tulsi, cumin, corn, mace, lime, lemon, lavender, dill, cherry, melon, papad, rasam, palm, reed, beet read as nothing (never a brand or a DR product named so); a brand written whole ("Cumin 200 Tablet", "Tulsi DX Syrup") still reads.
+- Map row `mmEqApQwzt6k49L2SiFC` ("Baidyanath (Noida) Isabgol Husk": giloy + papaya + dextromethorphan + cetirizine) is never read (`api/pulse702.DISTRUSTED_CODES`; the map file is not edited): the line reads nothing, not a cough and an antihistamine.
+- Tests: `tests/test_v702.py`.
+
+## 7.0.3 (Tricium is a calcium tablet, never teriparatide; D-231; nothing else changes)
+- `resolver/data/dr_brand_fixes.tsv`: the bare brand `tricium` reads as nothing in the base reading (the table's brand alias `tricium` = teriparatide, mol 1049, is wrong for the bare brand), so the Data Requisite product reads the line: calcium phosphate, cholecalciferol, magnesium hydroxide, zinc (and calcium + cholecalciferol for `Tricium 500`). `Tricium PTH ...` injection products keep teriparatide. A fix row whose `mol_ids` is `-` means "the brand word reads as nothing" (`resolver/core.py`). The frozen table pack is not edited.
+- Tests: `tests/test_v702.py` (three Tricium tests). VERSION 7.0.3.
+
 ## Unreleased: grading upgrade (Veda's logic review; approved by Vinay Bhardwaj, 14 Dec 2026; every new behaviour behind a flag, default on)
 - Line status (`engine/grading.py`): stopped lines drop out of pair checks except inside the drug's offset window; an SOS / PRN line carried forward from an earlier prescription never takes part at any age; other carried-forward lines count while start + stated duration covers `as_of`, else for 30 days; a pair of two carried-forward lines alone raises no alert (`carried_forward_only`). Items accept `origin` and `duration`.
 - Topical (`engine/topical_policy.py`, `resolver/normalise.py`, `engine/core.py`): active ingredients only; v2 line words (gel, wash, paint, serum, mouth paint, vaginal capsule, eye gel, dusting powder, rectal gel) and local route strings mark a local line, and only add (a v1 reading such as "oral gel" or "mouth wash" is kept); systemic-by-design products are never local; Veda's local exceptions LX-01..28 keep named pairs (timolol eye drops + paroxetine, methyl salicylate gels + warfarin ...); the topical cap needs a form or route.
