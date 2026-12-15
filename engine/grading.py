@@ -278,7 +278,7 @@ def public_citations(cits):
 
 def citation_for_row(a, table_id):
     return {"basis": a.get("grade_basis"), "source": a.get("source") or None, "table_id": table_id,
-            "source_edition": a.get("source_edition") or None, "signed": a.get("signed"),
+            "source_edition": a.get("source_edition") or None, "signed": is_true(a.get("signed")),
             "evidence": [e for e in (a.get("evidence") or []) if not str(e).startswith("flag:")][:8]}
 
 
@@ -375,8 +375,9 @@ def floor_and_regulator(engine, a, raw_row):
             trail(a, "5_label_floor", g, "contraindicated", lf["rule_id"], lf["clause"])
         return a
     if (on("regulator_only_contraindicated_to_major") and g == "contraindicated"
-            and a.get("grade_basis") == policy()["regulator_only"]["basis"] and a.get("signed") is not True
-            and (min(k), max(k)) not in signed_map(engine) and not _locked_floor(engine, k)):
+            and a.get("grade_basis") == policy()["regulator_only"]["basis"] and not is_true(a.get("signed"))
+            and (min(k), max(k)) not in signed_map(engine) and not _locked_floor(engine, k)
+            and not _fda_confirmed(engine, a, k)):
         ro = policy()["regulator_only"]
         a["grade"] = "major"
         a["review"] = True
@@ -385,6 +386,48 @@ def floor_and_regulator(engine, a, raw_row):
             a["action"] = "review"
         trail(a, "5_regulator_only", g, "major", ro["rule_id"], ro["text"])
     return a
+
+
+def _fda_confirmed(engine, a, k):
+    """RC-15: a regulator-only row that Veda's FDA cross-check confirms (FDA section 4 + EU / ANSM) is not demoted by VR-B2.
+    The alert says so: fda_crosscheck {rule_id, rc, from, to, vr_b2_exempt} and a trail step."""
+    from . import fda_crosscheck as FX
+    if not FX.vr_b2_exempt(engine, k):
+        return False
+    r = FX.rule_for(engine, k)
+    a["fda_crosscheck"] = {"rule_id": r["id"], "rc": r["rc"], "from": a["grade"], "to": a["grade"], "vr_b2_exempt": True}
+    a["rule_ids"] = list(a.get("rule_ids") or []) + [r["id"]]
+    a["source_citation"] = {"basis": FX.BASIS, "rule_id": r["id"], "citations": FX._cits(r)}
+    trail(a, "5_regulator_only", a["grade"], a["grade"], r["id"],
+          "regulator-only contraindication confirmed by FDA section 4 and EU / ANSM (FDA cross-check %s): VR-B2 does not apply" % r["rc"])
+    return True
+
+
+def is_true(v):
+    """A 'signed'-style field read safely: True only for True or the string "true" (the pack mixes strings and booleans)."""
+    if isinstance(v, bool):
+        return v
+    return str(v).strip().lower() == "true"
+
+
+def policy_names():
+    """Every drug name the grading policy's floors and lists use: [(where, name)]."""
+    p = policy()
+    out = []
+    for lf in p["label_floor"]["pairs"]:
+        out += [(lf["rule_id"], n) for n in lf["a"] + lf["b"]]
+    keep = p["regulator_only"].get("keep_contraindicated") or {}
+    out += [("keep_contraindicated", n) for n in keep.get("any_partner", [])]
+    out += [("keep_contraindicated", n) for pr in keep.get("pairs", []) for n in pr]
+    for key, rec in (p.get("owner_no_alert_pairs") or {}).items():
+        out += [(key, n) for n in rec["a"] + rec["b"]]
+    return out
+
+
+def unresolved_policy_names(engine):
+    """[(where, name)] of policy names that resolve to no table molecule (a floor that would skip silently)."""
+    nm = names(engine)
+    return [(w, n) for w, n in policy_names() if not nm.ids(n)]
 
 
 # ---------------------------------------------------------------- step 7: overlay tags

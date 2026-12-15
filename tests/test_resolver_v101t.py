@@ -39,8 +39,11 @@ class AmbiguousInnInABrandLine(unittest.TestCase):
         for r in (self.R.resolve("Doxepin Tablet"), self.R.resolve_fields(brand_name="Doxepin Tablet")):
             self.assertEqual((names(r), r.get("sources_disagree")), (["doxepin", "doxylamine"], True), r)
 
-    def test_the_bare_ambiguous_name_stays_could_not_check(self):
-        self.assertEqual(self.R.resolve("doxepin")["status"], "unresolved")
+    def test_the_bare_inn_reads_its_own_molecule(self):
+        # FDA cross-check E2 (Veda, 15 Dec 2026): the bare INN "doxepin" is the tricyclic (resolver CODE_ALIASES); before, it was
+        # could-not-check, so linezolid + doxepin never fired. The brand line "Doxepin Tablet" keeps its own reading (above).
+        r = self.R.resolve("doxepin")
+        self.assertEqual((r["status"], names(r)), ("resolved", ["doxepin"]))
 
 
 class InsulinItemAgainstItsBrandPart(unittest.TestCase):

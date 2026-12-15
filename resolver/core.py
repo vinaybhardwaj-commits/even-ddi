@@ -423,7 +423,13 @@ class Resolver(BrandForm):
                     "ferric hydroxide polymaltose complex": "iron", "iron hydroxide polymaltose complex": "iron",
                     "iron iii hydroxide polymaltose complex": "iron", "ferrous succinate": "iron",
                     "iron protein succinylate": "iron succinyl milk protein complex", "heme iron polypeptide": "Fe heme polypeptide",
-                    "haem iron polypeptide": "Fe heme polypeptide"}
+                    "haem iron polypeptide": "Fe heme polypeptide",
+                    # FDA cross-check (Veda E2): the bare INN "doxepin" and a doxepin capsule line are the tricyclic. The brand
+                    # "Doxepin Tablet" (doxylamine + vitamin B6, S-5) keeps its own reading, and "doxepin tab" stays could-not-check.
+                    "doxepin": "doxepin",
+                    # Veda E3: the table holds no lymecycline; it is a tetracycline-lysine prodrug, so its rows are tetracycline's
+                    # (isotretinoin / acitretin + lymecycline gave no alert).
+                    "lymecycline": "tetracycline"}
 
     def _code_aliases(self):
         by_name = {N.light(n): m for m, n in self.names.items()}

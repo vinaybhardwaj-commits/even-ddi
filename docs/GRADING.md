@@ -73,6 +73,7 @@ name), `resolver/normalise.py` (v2 line words and route strings) and `api/core.p
 | `insufficient_as_unknown` | An insufficient pair is shown as 'unknown: not enough evidence to grade', never as safe. |
 | `fenofibrate_rosuvastatin_no_alert` | Fenofibrate + rosuvastatin raises no alert at any dose, with or without a written dose (Vinay Bhardwaj, 14 Dec 2026: standard practice in India). Overrides D-228 and CTX-02 for this pair only; gemfibrozil + statin rules are unchanged. |
 | `india_practice_regrade` | Veda's India-practice regrade: 246 listed pairs go to no alert, minor or moderate when the dose, age, route, eGFR, history or specialty condition of the rule holds and can be checked. Default on. Never raises a grade; signed pairs are never lowered below their signed grade and the locked contraindicated list wins (Vinay Bhardwaj, 14 Dec 2026, Veda's regrade). |
+| `fda_crosscheck` | Veda's FDA cross-check (RC-01..RC-16): raises the listed pairs with FDA section 4 support to contraindicated (a stated prophylactic heparin dose keeps major), lowers 4 pairs with no source, adds finerenone rows, keeps label-confirmed regulator-only rows out of VR-B2, lets a label floor alert on a pair with no table row, withdraws CTX-04. Default on (Vinay Bhardwaj, 15 Dec 2026). |
 
 Turn flags off for a process with `DDI_GRADING_FLAGS="name=0,other=0"` (`all=0` turns every flag off, then later names
 turn single flags back on), or for one request with `options.grading_flags: {"name": false}`. With every flag off the
@@ -163,11 +164,68 @@ Absent, or any other specialty (oncology and so on), keeps the current grade. Fo
   `stat` or single-dose frequency counts as one administration.
 - `diagnoses` written as ICD-10 codes E10 to E14 now count as diabetes in the class-fallback rules, as plain strings and as `{code, text}`.
 
+## FDA contraindicated-pair cross-check (flag `fda_crosscheck`, default on)
+
+**Approval:** Vinay Bhardwaj, 15 Dec 2026, Veda's FDA cross-check (RC-01 to RC-16) and the engine fixes found with it. No clinician
+sign-off; Vinay approved the signed-rule changes (RC-06, RC-07) and the reversals of the India regrade (RC-01, RC-02).
+
+Veda checked the 283 pairs that stay contraindicated, and the Clear FDA section 4 pairs among Pulse drugs, against the FDA
+label workbook and the EU / UK labels. Rule data: `engine/data/grading/fda_crosscheck.json` (ids `FX-01` to `FX-16`, each with
+its RC number); code: `engine/fda_crosscheck.py`. The layer runs after the India-practice regrade (trail step `6_fda_crosscheck`).
+
+| Rule | RC | Pairs | Now |
+|---|---|---|---|
+| FX-01 | RC-01 | tranexamic acid + ethinyl estradiol (Lysteda 4.1) | contraindicated (progestin-only pairs keep the India grades) |
+| FX-02 | RC-02 | mifepristone + warfarin, rivaroxaban, apixaban (Mifeprex 4) | contraindicated |
+| FX-03 | RC-02 | mifepristone + enoxaparin, heparin, dalteparin | contraindicated; a prophylactic dose the line states keeps major (enoxaparin 40 mg a day or less; dalteparin 5000 units a day or less; heparin 5000 units a dose and 15000 a day or less). A dose that cannot be read counts as a treatment dose (a raise is fail-safe). |
+| FX-04 | RC-03 | ranolazine + itraconazole, ketoconazole, clarithromycin | contraindicated |
+| FX-05 | RC-04 | finerenone + itraconazole, ketoconazole, clarithromycin, ritonavir, cobicistat, nelfinavir, telithromycin, nefazodone | contraindicated; the table has no finerenone rows, so the rule grades the pair with no row (`grade_basis: label_statement`, `text_basis: fda_crosscheck`) |
+| FX-06 | RC-05 | eplerenone + itraconazole, ketoconazole, clarithromycin, spironolactone | contraindicated |
+| FX-07 | RC-06 | tizanidine + ciprofloxacin, fluvoxamine | contraindicated (above a signed major) |
+| FX-08 | RC-07 | erythromycin + fluconazole | contraindicated (above a signed major) |
+| FX-09 | RC-08 | sacubitril + lisinopril, ramipril | contraindicated |
+| FX-10 | RC-09 | sumatriptan, zolmitriptan + ergotamine, methylergonovine | contraindicated |
+| FX-11 | RC-10 | linezolid + buspirone, trazodone, mirtazapine, doxepin | contraindicated |
+| FX-12 | RC-11 | linezolid + atomoxetine, cyclobenzaprine, imipramine, codeine, levodopa | contraindicated |
+| FX-13 | RC-12 | formoterol + salmeterol | major (lowered below the signed contraindicated grade: no label contraindicates two LABAs) |
+| FX-14 | RC-13 | quinidine + dabigatran (and dabigatran etexilate) | moderate (EU Pradaxa 4.5: no dose change) |
+| FX-15, FX-16 | RC-14 | dextran 40 + abciximab; potassium citrate + butylscopolamine | major (no source found) |
+
+- **RC-15 (VR-B2).** A regulator-only contraindicated row that an unconditional raise rule above names is not demoted by VR-B2:
+  the alert keeps contraindicated with `fda_crosscheck.vr_b2_exempt: true` and a `5_regulator_only` trail step that says why. Veda
+  counted 89 regulator-only rows with strict Clear FDA support below contraindicated; the 11 Pulse pairs are covered (itraconazole +
+  solifenacin stays major: renal or hepatic condition). The other 78 are not vetted (opioid class rows, FDC rows) and keep VR-B2.
+- **RC-16 / engine issue E1.** A label floor now raises a contraindicated alert for a pair with no table row (lopinavir +
+  domperidone under LF-DOMP): `grade_basis: label_statement`, `label_clause`, trail `3_lookup` then `5_label_floor`. The label floor
+  wins over the class fallback for that pair.
+- **CTX-04 withdrawn.** Linezolid + a tricyclic at 25 mg a day or less is no longer shown as major: the tricyclic labels
+  contraindicate MAOIs in section 4. Linezolid + amitriptyline stays contraindicated.
+- **A raised alert** carries `fda_crosscheck: {rule_id, rc, from, to}`, the rule's `action_text` with `text_basis: "fda_crosscheck"` and
+  `source_citation` with `basis: "fda_crosscheck"` and the label citations as `{key, text}`.
+- **Precedence.** A lower rule goes below a signed grade only when the rule says `overrides_signed` (formoterol + salmeterol, the
+  owner's explicit lowering). The locked list and methotrexate + trimethoprim are untouched. Fenofibrate + rosuvastatin stays with
+  the owner's no-alert record (it is removed before this layer runs).
+- **Held (no change):** rifampin + tolvaptan, alfuzosin, alprazolam, silodosin, nifedipine, ranolazine (FDA only; major);
+  alfuzosin, alprazolam, silodosin, tolvaptan + strong CYP3A4 inhibitors; potassium chloride / citrate + eplerenone or
+  spironolactone; sumatriptan + zolmitriptan; ketorolac + anticoagulants stay contraindicated (UK SmPC 4.3; doubtful call).
+
+### Engine fixes found with the cross-check
+
+- **E2 resolver.** The bare name "Doxepin" and a doxepin capsule line now read as doxepin (the tricyclic). The brand "Doxepin
+  Tablet" is still doxylamine + vitamin B6 (S-5), and "doxepin tab" / "doxepin 10mg tablet" / "Doxepin 25 mg" stay could-not-check.
+  "Lymecycline" now reads as tetracycline (a tetracycline-lysine prodrug; the table has no lymecycline molecule).
+- **E3 policy names.** Policy names that are not the table's preferred name resolve through `class_name_aliases` ("mefenamic acid" ->
+  mefenamate, "isosorbide mononitrate" -> isosorbide, "lymecycline" -> tetracycline). `grading.unresolved_policy_names(engine)`
+  lists any floor or list name that resolves to nothing; the tests require it to be empty.
+- **E6 signed field.** The pack holds `signed` as the strings "true" / "false" and, on some rows, booleans. `engine.core._b` and
+  `grading.is_true` return True only for True or the string "true"; a stray value is False (before, it was carried verbatim and
+  a truthiness test read it as true). The v6 layer and the overlay builder no longer test the field by truthiness.
+
 ## New response fields
 
 - `grading` (top level): `flags`, `excluded_lines` (`line_id`, `reason`), `not_assessed` (`count`, `pairs`), `rules`
   (approval, policy version), `line_notes`.
 - Per alert: `grade_trail`, `source_citation`, `stored_grade`, and where they apply `class_rule`, `context_rule`,
-  `local_exception`, `overlay_tags`, `kind: "three_drug"` with `line_c` / `mol_c` / `name_c`.
+  `local_exception`, `overlay_tags`, `kind: "three_drug"` with `line_c` / `mol_c` / `name_c`, `india_practice`, `fda_crosscheck`.
 - `ungraded_pairs[]`: `display: "unknown"` and `display_text` for insufficient-evidence pairs.
 - Items accept `origin` and `duration`.

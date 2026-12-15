@@ -578,12 +578,12 @@ def line_excluded(tokens, drug_line_mols, written, dose=None):
 
 
 def _b(v):
-    s = str(v).strip().lower()
-    if s == "true":
-        return True
-    if s == "false" or s == "":
-        return False
-    return v  # carried verbatim if not a clean boolean
+    """A table flag ('signed', 'review_v'): the pack holds the strings "true" / "false" and, on some rows, booleans. Only True
+    or the string "true" (any case, any spacing) is true; everything else - "false", "", None, a stray value - is False, so a
+    truthiness test on the result can never read the string "false" as true."""
+    if isinstance(v, bool):
+        return v
+    return str(v).strip().lower() == "true"
 
 
 def _split(v):
@@ -802,6 +802,7 @@ from . import grading as G  # noqa: E402
 from . import topical_policy as TP  # noqa: E402
 from . import context_rules as CR  # noqa: E402
 from . import india_practice as IP  # noqa: E402
+from . import fda_crosscheck as FX  # noqa: E402
 from . import class_fallback as CF  # noqa: E402
 
 
@@ -1665,6 +1666,7 @@ class Engine:
                 d["action_text"] = "%s: %s" % (rule["id"], rule.get("note") or "")
                 sp.append(self._carry((a["mol_a"], a["mol_b"]), d))
                 continue
+            FX.apply(self, a, by_lid, lines, context)  # Veda's FDA cross-check: raise / lower (flag fda_crosscheck)
             regraded.append(a)
             G.overlay_tags(a)
             if G.on("display_caps_display_only"):
@@ -1752,6 +1754,17 @@ class Engine:
                 continue  # a local line: not_applicable for the fallback
             if carried_only(lid_i, lid_j):
                 continue
+            if G.on(FX.FLAG) and not (lid_i in topical or lid_j in topical):
+                # a label floor (lopinavir + domperidone) or an add-row FDA rule (finerenone) grades a pair with no table row
+                kk = (x, y) if x < y else (y, x)
+                lf = G.label_floor_map(self).get(kk) if G.on("label_floor") else None
+                fr = None if lf is not None else FX.no_row_rule(self, x, y)
+                if lf is not None or fr is not None:
+                    la, lb = (lid_i, lid_j) if x < y else (lid_j, lid_i)
+                    key = (tuple(sorted((la, lb))), kk)
+                    if key not in fb:
+                        fb[key] = self._no_row_floor_alert(kk, la, lb, lf, fr, fk_of)
+                    continue
             fired = CF.fallback(self, min(x, y), max(x, y), ctx) if G.on("class_fallback") else []  # canonical order
             if fired and not (lid_i in topical or lid_j in topical):
                 k = (x, y) if x < y else (y, x)
@@ -1784,6 +1797,31 @@ class Engine:
                 uniq.append(d)
         out.append({"_not_assessed": True, "value": {"count": n_na, "pairs": uniq[:50]}})
         return out
+
+    def _no_row_floor_alert(self, k, la, lb, lf, fr, fk_of):
+        """A contraindicated alert for a pair with no table row: a label floor (lf) or an add-row FDA cross-check rule (fr)."""
+        fk = bool(fk_of.get(la)) and bool(fk_of.get(lb))
+        if lf is not None:
+            rid, text, basis, step = lf["rule_id"], lf["clause"], "label_floor", "5_label_floor"
+            cits = [{"key": lf["rule_id"], "text": lf["clause"]}]
+        else:
+            rid, text, basis, step = fr["id"], fr.get("advice") or fr.get("condition"), FX.BASIS, "6_fda_crosscheck"
+            cits = FX._cits(fr)
+        a = {"id": "%d-%d" % k, "line_a": la, "line_b": lb, "mol_a": k[0], "mol_b": k[1],
+             "name_a": self.mol_names.get(k[0]) or "", "name_b": self.mol_names.get(k[1]) or "",
+             "grade": "contraindicated", "grade_basis": "label_statement", "signed": False, "rule_ids": [rid], "policy_id": None,
+             "action": "avoid", "action_missing": False, "action_text": text, "text_basis": basis, "mechanism": "",
+             "evidence": ["%s:%s" % (basis, rid)], "form_condition": "", "form_note": None if fk else APPLIES_NOTE,
+             "form_known": fk, "review_v": None, "source_citation": {"basis": basis, "rule_id": rid, "citations": cits}}
+        if lf is not None:
+            a["label_clause"] = {"text": lf["clause"], "rule_id": rid}
+        else:
+            a["fda_crosscheck"] = {"rule_id": rid, "rc": fr["rc"], "from": "none", "to": "contraindicated"}
+        a = carry(a, self.pair_columns, None)
+        G.trail(a, "3_lookup", None, None, "not_assessed", "no pair row in the table")
+        G.trail(a, step, None, "contraindicated", rid, text)
+        a["stored_grade"] = "contraindicated"
+        return a
 
     def _fallback_alert(self, k, la, lb, fired, norm, i, j, x, y, fk_of):
         best = fired[0]

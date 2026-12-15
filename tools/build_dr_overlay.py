@@ -152,7 +152,7 @@ def main(argv=None):
             continue
         rec = eng._rec(k)
         tg = rec["grade"]
-        if k in signed or rec["signed"]:
+        if k in signed or rec["signed"] is True:
             skipped["signed_untouched"] += 1
             continue
         if tg not in RANK:
