@@ -43,7 +43,8 @@
   "grade_trail": "Every alert carries grade_trail (step, grade_before, grade_after, rule_id, note) and source_citation.",
   "insufficient_as_unknown": "An insufficient pair is shown as 'unknown: not enough evidence to grade', never as safe.",
   "fenofibrate_rosuvastatin_no_alert": "Fenofibrate + rosuvastatin raises no alert at any dose, with or without a written dose (Vinay Bhardwaj, 14 Dec 2026: standard practice in India). Overrides D-228 and CTX-02 for this pair only; gemfibrozil + statin rules are unchanged.",
-  "india_practice_regrade": "Veda's India-practice regrade (engine/india_practice.py, rule data india_practice.json): lowers or removes the alert of 246 listed pairs when the dose, age, route, eGFR or history condition holds and can be checked; a condition that cannot be read keeps the grade. Signed pairs and the locked contraindicated list are never touched (Vinay Bhardwaj, 14 Dec 2026, Veda's regrade)."
+  "india_practice_regrade": "Veda's India-practice regrade (engine/india_practice.py, rule data india_practice.json): lowers or removes the alert of 246 listed pairs when the dose, age, route, eGFR or history condition holds and can be checked; a condition that cannot be read keeps the grade. Signed pairs and the locked contraindicated list are never touched (Vinay Bhardwaj, 14 Dec 2026, Veda's regrade).",
+  "fda_crosscheck": "Veda's FDA contraindicated-pair cross-check (engine/fda_crosscheck.py, rule data fda_crosscheck.json; RC-01..RC-16): raises 35 pairs with FDA section 4 support to contraindicated (a stated prophylactic heparin dose keeps major), lowers 4 pairs with no source (formoterol + salmeterol to major even though signed), adds finerenone rows, keeps label-confirmed regulator-only rows contraindicated (VR-B2 exemption), lets a label floor alert on a pair with no table row (lopinavir + domperidone) and withdraws CTX-04 (linezolid + low-dose tricyclic). Fenofibrate + rosuvastatin stays with the owner record (Vinay Bhardwaj, 15 Dec 2026, Veda's cross-check, no clinician sign-off)."
  },
  "carried_forward": {
   "max_age_days_without_duration": 30,
@@ -1105,6 +1106,18 @@
   ]
  },
  "class_name_aliases": {
+  "mefenamic acid": [
+   "mefenamic acid",
+   "mefenamate"
+  ],
+  "isosorbide mononitrate": [
+   "isosorbide mononitrate",
+   "isosorbide"
+  ],
+  "lymecycline": [
+   "lymecycline",
+   "tetracycline"
+  ],
   "paracetamol": [
    "acetaminophen"
   ],

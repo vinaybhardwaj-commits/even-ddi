@@ -3176,7 +3176,7 @@ class Layer:
                 q = ba.get("quote") or ba.get("action_text") or ""
                 row = {"quote": q, "source_url": ba.get("source_url") or ba.get("source") or "",
                        "evidence_level": ba.get("grade_basis") or "", "fetched": ba.get("source_edition") or ""}
-                if ba.get("signed") and ba.get("grade_basis") in ("regulator_source", "label_statement"):
+                if str(ba.get("signed")).strip().lower() == "true" and ba.get("grade_basis") in ("regulator_source", "label_statement"):
                     row["cv"] = "agreed"  # the table's own signed alert on this pair stands as the check; unsigned alerts fall to review by the output rule
                 if s_["stop_date"] is None:
                     if ex is None:

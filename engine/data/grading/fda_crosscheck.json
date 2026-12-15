@@ -1,0 +1,539 @@
+{
+ "schema_version": 1,
+ "title": "FDA contraindicated-pair cross-check (Veda, 15 Dec 2026)",
+ "approval": {
+  "approver": "Vinay Bhardwaj",
+  "date": "2026-12-15",
+  "note": "Veda's FDA cross-check (RC-01..RC-16) and engine fixes; built on Vinay Bhardwaj's approval, no clinician sign-off needed (he approves signed-rule changes RC-06, RC-07 and the reversals RC-01, RC-02)."
+ },
+ "flag": "fda_crosscheck",
+ "rules": [
+  {
+   "id": "FX-01",
+   "rc": "RC-01",
+   "action": "raise",
+   "a": [
+    "tranexamic acid"
+   ],
+   "b": [
+    "ethinyl estradiol"
+   ],
+   "to": "contraindicated",
+   "condition": "Tranexamic acid with a combined hormonal contraceptive (ethinyl estradiol): Lysteda section 4.1.",
+   "advice": "Avoid: tranexamic acid is contraindicated with combined hormonal contraceptives (thrombosis risk). Use a non-hormonal option or a progestin-only method.",
+   "confidence": "medium",
+   "citations": [
+    "US-LYSTEDA"
+   ],
+   "add_row": false
+  },
+  {
+   "id": "FX-02",
+   "rc": "RC-02",
+   "action": "raise",
+   "a": [
+    "mifepristone"
+   ],
+   "b": [
+    "warfarin",
+    "rivaroxaban",
+    "apixaban"
+   ],
+   "to": "contraindicated",
+   "condition": "Mifepristone with concurrent anticoagulant therapy: Mifeprex section 4.",
+   "advice": "Avoid: mifepristone is contraindicated with concurrent anticoagulant therapy (haemorrhage risk).",
+   "confidence": "medium",
+   "citations": [
+    "US-MIFEPREX",
+    "EU-MIFEGYNE"
+   ],
+   "add_row": false
+  },
+  {
+   "id": "FX-03",
+   "rc": "RC-02",
+   "action": "raise",
+   "a": [
+    "mifepristone"
+   ],
+   "b": [
+    "enoxaparin",
+    "heparin",
+    "dalteparin"
+   ],
+   "to": "contraindicated",
+   "condition": "Mifepristone with a treatment-dose heparin or LMWH: Mifeprex section 4. A prophylactic dose that the line states keeps major (enoxaparin 40 mg a day or less; dalteparin 5000 units a day or less; heparin 5000 units a dose and 15000 units a day or less). A dose that cannot be read is treated as a treatment dose.",
+   "advice": "Avoid: mifepristone is contraindicated with concurrent anticoagulant therapy (haemorrhage risk).",
+   "confidence": "medium",
+   "citations": [
+    "US-MIFEPREX",
+    "EU-MIFEGYNE"
+   ],
+   "add_row": false,
+   "keep_when": [
+    [
+     [
+      "daily_le",
+      "enoxaparin",
+      40
+     ]
+    ],
+    [
+     [
+      "units_daily_le",
+      "dalteparin",
+      5000
+     ]
+    ],
+    [
+     [
+      "units_per_dose_le",
+      "heparin",
+      5000
+     ],
+     [
+      "units_daily_le",
+      "heparin",
+      15000
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "FX-04",
+   "rc": "RC-03",
+   "action": "raise",
+   "a": [
+    "ranolazine"
+   ],
+   "b": [
+    "itraconazole",
+    "ketoconazole",
+    "clarithromycin"
+   ],
+   "to": "contraindicated",
+   "condition": "Ranolazine with a strong CYP3A inhibitor: FDA and EU Ranexa section 4.",
+   "advice": "Avoid: ranolazine is contraindicated with strong CYP3A inhibitors (QT prolongation).",
+   "confidence": "high",
+   "citations": [
+    "US-RANEXA",
+    "EU-RANEXA"
+   ],
+   "add_row": false
+  },
+  {
+   "id": "FX-05",
+   "rc": "RC-04",
+   "action": "raise",
+   "a": [
+    "finerenone"
+   ],
+   "b": [
+    "itraconazole",
+    "ketoconazole",
+    "clarithromycin",
+    "ritonavir",
+    "cobicistat",
+    "nelfinavir",
+    "telithromycin",
+    "nefazodone"
+   ],
+   "to": "contraindicated",
+   "condition": "Finerenone with a strong CYP3A4 inhibitor: FDA and EU Kerendia section 4. The table has no finerenone rows, so the rule adds them.",
+   "advice": "Avoid: finerenone is contraindicated with strong CYP3A4 inhibitors (hyperkalaemia).",
+   "confidence": "high",
+   "citations": [
+    "US-KERENDIA",
+    "EU-KERENDIA"
+   ],
+   "add_row": true
+  },
+  {
+   "id": "FX-06",
+   "rc": "RC-05",
+   "action": "raise",
+   "a": [
+    "eplerenone"
+   ],
+   "b": [
+    "itraconazole",
+    "ketoconazole",
+    "clarithromycin",
+    "spironolactone"
+   ],
+   "to": "contraindicated",
+   "condition": "Eplerenone with a strong CYP3A4 inhibitor or a potassium-sparing diuretic: FDA and EU Inspra section 4.",
+   "advice": "Avoid: eplerenone is contraindicated with strong CYP3A4 inhibitors and with potassium-sparing diuretics (hyperkalaemia).",
+   "confidence": "high",
+   "citations": [
+    "US-INSPRA",
+    "EU-INSPRA"
+   ],
+   "add_row": false
+  },
+  {
+   "id": "FX-07",
+   "rc": "RC-06",
+   "action": "raise",
+   "a": [
+    "tizanidine"
+   ],
+   "b": [
+    "ciprofloxacin",
+    "fluvoxamine"
+   ],
+   "to": "contraindicated",
+   "condition": "Tizanidine with a potent CYP1A2 inhibitor: FDA ciprofloxacin and fluvoxamine labels, EU tizanidine 4.3. Raises a signed major (Vinay Bhardwaj approved).",
+   "advice": "Avoid: tizanidine is contraindicated with potent CYP1A2 inhibitors (severe hypotension and sedation).",
+   "confidence": "high",
+   "citations": [
+    "US-CIPRO",
+    "US-FLUVOXAMINE",
+    "EU-TIZANIDINE"
+   ],
+   "add_row": false
+  },
+  {
+   "id": "FX-08",
+   "rc": "RC-07",
+   "action": "raise",
+   "a": [
+    "erythromycin"
+   ],
+   "b": [
+    "fluconazole"
+   ],
+   "to": "contraindicated",
+   "condition": "Fluconazole with erythromycin: FDA and EU Diflucan section 4 (QT). Raises a signed major (Vinay Bhardwaj approved).",
+   "advice": "Avoid: fluconazole is contraindicated with erythromycin (QT prolongation, torsades).",
+   "confidence": "high",
+   "citations": [
+    "US-DIFLUCAN",
+    "EU-DIFLUCAN"
+   ],
+   "add_row": false
+  },
+  {
+   "id": "FX-09",
+   "rc": "RC-08",
+   "action": "raise",
+   "a": [
+    "sacubitril"
+   ],
+   "b": [
+    "lisinopril",
+    "ramipril"
+   ],
+   "to": "contraindicated",
+   "condition": "Sacubitril with an ACE inhibitor: Entresto and ACE inhibitor labels, section 4.",
+   "advice": "Avoid: sacubitril/valsartan is contraindicated with an ACE inhibitor (angioedema); allow 36 hours between them.",
+   "confidence": "high",
+   "citations": [
+    "US-QBRELIS",
+    "US-ENTRESTO"
+   ],
+   "add_row": false
+  },
+  {
+   "id": "FX-10",
+   "rc": "RC-09",
+   "action": "raise",
+   "a": [
+    "sumatriptan",
+    "zolmitriptan"
+   ],
+   "b": [
+    "ergotamine",
+    "methylergonovine"
+   ],
+   "to": "contraindicated",
+   "condition": "A triptan with an ergot within 24 hours: triptan labels, section 4.",
+   "advice": "Avoid: a triptan is contraindicated within 24 hours of an ergotamine-type medicine (vasospasm).",
+   "confidence": "medium",
+   "citations": [
+    "US-IMITREX",
+    "US-ZOMIG"
+   ],
+   "add_row": false
+  },
+  {
+   "id": "FX-11",
+   "rc": "RC-10",
+   "action": "raise",
+   "a": [
+    "linezolid"
+   ],
+   "b": [
+    "buspirone",
+    "trazodone",
+    "mirtazapine",
+    "doxepin"
+   ],
+   "to": "contraindicated",
+   "condition": "Linezolid (an MAOI) with a serotonergic drug whose label names linezolid or MAOIs in section 4.",
+   "advice": "Avoid: linezolid is a reversible MAOI; this combination is contraindicated (serotonin syndrome).",
+   "confidence": "high",
+   "citations": [
+    "EU-CIPRALEX",
+    "US-BUSPIRONE",
+    "US-TRAZODONE"
+   ],
+   "add_row": false
+  },
+  {
+   "id": "FX-12",
+   "rc": "RC-11",
+   "action": "raise",
+   "a": [
+    "linezolid"
+   ],
+   "b": [
+    "atomoxetine",
+    "cyclobenzaprine",
+    "imipramine",
+    "codeine",
+    "levodopa"
+   ],
+   "to": "contraindicated",
+   "condition": "Linezolid (an MAOI by class) with a drug whose label contraindicates MAOIs in section 4.",
+   "advice": "Avoid: linezolid is a reversible MAOI; the partner's label contraindicates MAOIs.",
+   "confidence": "medium",
+   "citations": [
+    "US-STRATTERA"
+   ],
+   "add_row": false
+  },
+  {
+   "id": "FX-13",
+   "rc": "RC-12",
+   "action": "lower",
+   "a": [
+    "formoterol"
+   ],
+   "b": [
+    "salmeterol"
+   ],
+   "to": "major",
+   "condition": "Two long-acting beta-agonists: no label contraindicates the pair; duplicate class at major.",
+   "advice": "Two long-acting beta-agonists: duplicate drug class (overdose risk). Keep one.",
+   "confidence": "high",
+   "citations": [],
+   "add_row": false,
+   "overrides_signed": true
+  },
+  {
+   "id": "FX-14",
+   "rc": "RC-13",
+   "action": "lower",
+   "a": [
+    "quinidine"
+   ],
+   "b": [
+    "dabigatran",
+    "dabigatran etexilate"
+   ],
+   "to": "moderate",
+   "condition": "Quinidine with dabigatran: EU Pradaxa 4.5 says no dose change; not in 4.3; FDA Pradaxa section 4 has no quinidine entry.",
+   "advice": "Quinidine raises dabigatran exposure (P-gp); no dose change is required. Watch for bleeding.",
+   "confidence": "medium",
+   "citations": [
+    "EU-PRADAXA"
+   ],
+   "add_row": false
+  },
+  {
+   "id": "FX-15",
+   "rc": "RC-14",
+   "action": "lower",
+   "a": [
+    "dextran 40"
+   ],
+   "b": [
+    "abciximab"
+   ],
+   "to": "major",
+   "condition": "No label, regulator level or other source found for a contraindication; model assessment only.",
+   "advice": "Additive bleeding risk; review the need for both.",
+   "confidence": "medium",
+   "citations": [],
+   "add_row": false
+  },
+  {
+   "id": "FX-16",
+   "rc": "RC-14",
+   "action": "lower",
+   "a": [
+    "potassium citrate"
+   ],
+   "b": [
+    "butylscopolamine"
+   ],
+   "to": "major",
+   "condition": "No label, regulator level or other source found for a contraindication; model assessment only.",
+   "advice": "Anticholinergic slowing of gut transit with a solid potassium salt: risk of local gut injury; prefer a liquid potassium form.",
+   "confidence": "medium",
+   "citations": [],
+   "add_row": false
+  }
+ ],
+ "vr_b2": {
+  "rc": "RC-15",
+  "note": "A regulator-only contraindicated row that a raise rule here names (FDA section 4 plus EU or ANSM support, vetted by Veda) stays contraindicated: VR-B2 does not demote it.",
+  "unvetted_pairs": 78,
+  "unvetted_note": "Veda counted 89 regulator-only rows with strict Clear FDA support that VR-B2 shows below contraindicated; 11 are Pulse pairs and are covered by FX-04, FX-06, FX-09 and FX-10 (itraconazole + solifenacin stays major: renal or hepatic condition). The other 78 are not vetted (opioid class rows, FDC rows) and keep VR-B2."
+ },
+ "label_floor_rows": {
+  "rc": "RC-16",
+  "note": "A label floor (grading_policy.json label_floor) now raises a contraindicated alert for a pair with no table row (lopinavir + domperidone, LF-DOMP)."
+ },
+ "ctx04_withdrawn": {
+  "note": "CTX-04 (linezolid + tricyclic 25 mg/day or less shown as major) no longer applies: Veda withdrew the allowance (the TCA labels contraindicate MAOIs in section 4)."
+ },
+ "held": [
+  {
+   "pairs": [
+    [
+     "rifampin",
+     "tolvaptan"
+    ],
+    [
+     "rifampin",
+     "alfuzosin"
+    ],
+    [
+     "rifampin",
+     "alprazolam"
+    ],
+    [
+     "rifampin",
+     "silodosin"
+    ],
+    [
+     "rifampin",
+     "nifedipine"
+    ],
+    [
+     "rifampin",
+     "ranolazine"
+    ]
+   ],
+   "grade": "major",
+   "why": "FDA contraindicates, EU does not: held at major (Veda)."
+  },
+  {
+   "pairs": [
+    [
+     "alfuzosin",
+     "itraconazole"
+    ],
+    [
+     "alfuzosin",
+     "clarithromycin"
+    ],
+    [
+     "alfuzosin",
+     "ketoconazole"
+    ],
+    [
+     "alprazolam",
+     "itraconazole"
+    ],
+    [
+     "alprazolam",
+     "ketoconazole"
+    ],
+    [
+     "alprazolam",
+     "clarithromycin"
+    ],
+    [
+     "silodosin",
+     "clarithromycin"
+    ],
+    [
+     "silodosin",
+     "itraconazole"
+    ],
+    [
+     "silodosin",
+     "ketoconazole"
+    ],
+    [
+     "tolvaptan",
+     "clarithromycin"
+    ],
+    [
+     "tolvaptan",
+     "itraconazole"
+    ],
+    [
+     "tolvaptan",
+     "ketoconazole"
+    ],
+    [
+     "potassium chloride",
+     "spironolactone"
+    ],
+    [
+     "potassium chloride",
+     "eplerenone"
+    ],
+    [
+     "potassium citrate",
+     "eplerenone"
+    ],
+    [
+     "sumatriptan",
+     "zolmitriptan"
+    ]
+   ],
+   "grade": "unchanged",
+   "why": "Real FDA section 4 pairs Veda holds (EU labels do not contraindicate)."
+  },
+  {
+   "pairs": [
+    [
+     "ketorolac",
+     "anticoagulants (20 pairs)"
+    ]
+   ],
+   "grade": "contraindicated",
+   "why": "UK Toradol SmPC 4.3; the US tablet label does not contraindicate. Kept (doubtful call)."
+  },
+  {
+   "pairs": [
+    [
+     "methotrexate",
+     "trimethoprim"
+    ]
+   ],
+   "grade": "contraindicated",
+   "why": "ANSM only; locked by decision."
+  }
+ ],
+ "citations": {
+  "US-LYSTEDA": "Lysteda (tranexamic acid) DailyMed label, section 4.1",
+  "US-MIFEPREX": "Mifeprex DailyMed label, section 4: hemorrhagic disorders or concurrent anticoagulant therapy",
+  "EU-MIFEGYNE": "Mifegyne SmPC (Nordic Pharma copy), 4.3: no anticoagulant contraindication",
+  "US-RANEXA": "Ranolazine DailyMed label, section 4",
+  "EU-RANEXA": "Ranexa SmPC (emc 10197), 4.3: potent CYP3A4 inhibitors; class Ia and III antiarrhythmics other than amiodarone",
+  "US-KERENDIA": "Kerendia DailyMed label, section 4",
+  "EU-KERENDIA": "Kerendia SmPC (emc 13438), 4.3: strong CYP3A4 inhibitors (itraconazole, ketoconazole, ritonavir, nelfinavir, cobicistat, clarithromycin, telithromycin, nefazodone)",
+  "US-INSPRA": "Inspra DailyMed label, section 4",
+  "EU-INSPRA": "Inspra SmPC (emc 1226), 4.3: potassium-sparing diuretics; strong CYP3A4 inhibitors",
+  "US-CIPRO": "Ciprofloxacin DailyMed label, section 4.2",
+  "US-FLUVOXAMINE": "Fluvoxamine DailyMed label, section 4",
+  "EU-TIZANIDINE": "Tizanidine SmPC (emc 14081), 4.3: potent CYP1A2 inhibitors such as fluvoxamine or ciprofloxacin",
+  "US-DIFLUCAN": "Fluconazole DailyMed label, section 4",
+  "EU-DIFLUCAN": "Diflucan SmPC (emc 5981), 4.3: QT-prolonging CYP3A4 substrates incl. cisapride, pimozide, quinidine, erythromycin",
+  "US-QBRELIS": "Qbrelis (lisinopril) DailyMed label, section 4",
+  "US-ENTRESTO": "Entresto / sacubitril-valsartan, section 4: concomitant ACE inhibitor",
+  "US-IMITREX": "Sumatriptan DailyMed label, section 4",
+  "US-ZOMIG": "Zolmitriptan DailyMed label, section 4",
+  "EU-CIPRALEX": "Cipralex SmPC (emc 7718), 4.3: contraindicated with QT-prolonging drugs and with linezolid",
+  "US-BUSPIRONE": "Buspirone DailyMed label, section 4",
+  "US-TRAZODONE": "Trazodone DailyMed label, section 4",
+  "US-STRATTERA": "Atomoxetine DailyMed label, section 4",
+  "EU-PRADAXA": "Pradaxa SmPC (emc 4703), 4.3: any other anticoagulant (UFH, LMWH, fondaparinux, warfarin, rivaroxaban, apixaban); strong P-gp inhibitors systemic ketoconazole, cyclosporine, itraconazole, dronedarone, glecaprevir/pibrentasvir. 4.5: no dose change with amiodarone or quinidine"
+ }
+}

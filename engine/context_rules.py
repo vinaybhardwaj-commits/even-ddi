@@ -158,6 +158,8 @@ def apply(engine, a, by_lid, lines, context):
 
     # CTX-04 linezolid + tricyclic (veda_review pairs 13, 15)
     p = pair(["linezolid"], _ctx()["tricyclics"])
+    if p and G.on("fda_crosscheck"):
+        return a                # withdrawn by Veda's FDA cross-check: the tricyclic labels contraindicate MAOIs (section 4)
     if p:
         tca = p[1]
         d = total_daily(lines, tca, line_of[tca])
