@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.0.3 fix 20 (one skin-word vocabulary for the fix-19 gate: emulgel, liniment, spray, oint, topical)
+- `resolver/core.py`: `_SKIN_LINE_WORDS` (built on `_LOCAL_WORDS`) decides, with normalise's skin phrase kinds, whether a line is a skin line for the fix-19 gate; a `_NOT_SKIN` word (mouth, ear, eye, dental, oral powder ...) stops the gate. The gate also works when normalise has no phrase for the line (it had none for emulgel, liniment, spray, oint, topical), never on an ambiguous one. The stem-stripping list is now derived from the same set.
+- Removed false reads: "Freeflex Emulgel" no longer reads diclofenac + metaxalone from the "Freeflex D" tablet; "Femgesic MR Gel" no longer reads aceclofenac + acetaminophen from "Femgesic SP" tablet; "Rexol Emulgel / Liniment / Spray / Oint / Topical" no longer read acetaminophen.
+- Known gap: LOW / high rows of client catalogue v7 for Freeflex Emulgel and Femgesic MR Gel still add those molecules when the catalogue is loaded (map data, not changed here).
+
 ## 7.0.3 fix 19 (a local-form line never takes a molecule from an oral-only product of the same brand)
 - `resolver/core.py` `_family_form_contradicts` now also works in the reverse direction (their check stopped an oral-solid line reading a cream-only family): a skin line (gel, cream, ointment, lotion, soap, wash, serum, paint ...) never reads a brand family whose products are all oral and which holds no local product, unless the stem is a molecule's own name, the family is an antacid (A02) or the brand holds a local product under a longer name ("Powergesic 2X Gel"). "Rexol + Gel" no longer reads acetaminophen (the brand's 650 mg tablet; DR gives the gel diclofenac, capsaicin, methyl salicylate, menthol, linseed oil). Same removal for "V Wash Plus 20ml" (a tablet's acetaminophen + diclofenac) and the diacerein of "Melalumin Elbow & Knee Cream". Tests: tests/test_fix19_crossform.py.
 - Owner decision, 16 Dec 2026 07:42 IST: calcium carbonate, citrate and gluconate + calcium polystyrene sulfonate stay at minor (CTX-08), and the other lowered pairs of the grading upgrade stay lowered.

@@ -128,6 +128,10 @@ _NOT_MEANT_ATC = ("V03AN", "V07")          # medical gases, non-therapeutic prod
 _STRENGTH_TOKEN = re.compile(r"\d+(?:mg|mcg|g|gm|gms|ml|iu|u|l|kg|meq|mmol)?\Z|(?:mg|mcg|g|gm|gms|ml|iu|u|meq|mmol)\Z")
 # words a brand name or line carries for a product put on the skin
 _LOCAL_WORDS = frozenset(("liniment", "gel", "emulgel", "cream", "ointment", "lotion", "spray"))
+# fix 20: the one vocabulary that says a written line is for the skin (the fix-19 gate).  Built on _LOCAL_WORDS so the two cannot
+# disagree.  drops, mouth, dusting and powder are NOT here: mouth, ear, eye or oral forms (_NOT_SKIN).
+_SKIN_LINE_WORDS = _LOCAL_WORDS | frozenset(("oint", "paint", "serum", "soap", "wash", "bodywash", "facewash", "handwash", "shampoo",
+                                             "topical", "external", "body", "face", "hand"))
 # words that put the line anywhere else: such a line keeps the reading it had
 _NOT_SKIN = frozenset("""tab tabs tablet tablets cap caps capsule capsules softgel inj injection infusion vial amp
     ampoule syp syr syrup susp suspension solution drops drop sachet granules powder oral po sublingual buccal mouth
@@ -1446,23 +1450,25 @@ class Resolver(BrandForm):
                 return False
         return True
 
-    _LOCAL_WORDS = frozenset({"gel", "cream", "ointment", "lotion", "soap", "wash", "body", "face", "hand", "bodywash", "facewash", "handwash", "serum",
-                              "spray", "paint", "shampoo", "drops", "mouth", "dusting", "powder", "oint", "external", "topical"})
+    _STEM_STRIP_WORDS = _SKIN_LINE_WORDS | frozenset(("drops", "mouth", "dusting", "powder"))     # words that are not the brand stem
     _ORAL_FORMS = frozenset({"tablet", "tablets", "capsule", "capsules", "syrup", "suspension", "oral solution", "oral suspension", "oral drops",
                              "powder", "granules", "sachet", "chewable tablet", "dispersible tablet", "extended release tablet",
                              "film coated tablet", "oral liquid", "solution"})
 
     def _family_all_oral_for_local_line(self, rows, line):
-        """fix 19 (Addendum D): the line names a local form word (gel, cream, soap, wash, serum, lotion ...) and every product of the brand
+        """fix 19 (Addendum D) / fix 20: the line names a local form word (gel, emulgel, cream, soap, spray, liniment ...) and every product of the brand
         family is taken by mouth: 'Rexol Gel' is not the paracetamol tablet 'Rexol'. The family is no reading of that line."""
         toks = line.split()
         lw = N.line_word_form(toks)
-        if lw[0] != "ok" or N._phrase_kind(lw[1]) != "skin":      # only a skin line (gel, cream, soap, wash, serum...): a gargle / mouth wash keeps its own reading
+        said = set(toks) & _SKIN_LINE_WORDS
+        # only a skin line: a gargle, mouth wash, eye / ear drops, dental gel or oral powder keeps its own reading (_NOT_SKIN).
+        # "none" = normalise's list has no phrase for the word (emulgel, liniment, spray, oint, topical)
+        if lw[0] == "ambiguous" or not (said or (lw[0] == "ok" and N._phrase_kind(lw[1]) == "skin")) or set(toks) & _NOT_SKIN:
             return False
         for j in rows:
             f, _, r = self._bform[j].partition(",")
             cf = N.canonical_form(f)
-            if lw[1] and (cf == lw[1] or lw[1] in (f or "")):      # the family has the very form the line names (a gargle line, a family of gargles)
+            if (lw[1] and (cf == lw[1] or lw[1] in (f or ""))) or said & set((f or "").split()):      # the family has the very form the line names
                 return False
             if not ((N.canonical_route(r) or r) == "oral" or cf in self._ORAL_FORMS):
                 return False
@@ -1471,7 +1477,7 @@ class Resolver(BrandForm):
         for j in rows:                           # an antacid gel is swallowed (the grading v2 'oral gel' rule above): no contradiction for the A02 class
             if any(c.startswith("A02") for m in (self._brand_mols(j) or ()) for c in self.atc.get(m, ())):
                 return False
-        words = [t for t in toks if not t[:1].isdigit() and t not in self._LOCAL_WORDS]
+        words = [t for t in toks if not t[:1].isdigit() and t not in self._STEM_STRIP_WORDS]
         ml = getattr(self, "_mol_light_names", None)
         if ml is None:
             ml = self._mol_light_names = {N.light(n) for n in self.names.values() if n}

@@ -30,6 +30,25 @@ class CrossForm(unittest.TestCase):
     def test_wash_line_does_not_take_a_tablet(self):
         self.assertFalse({"acetaminophen", "diclofenac"} & self.names("V Wash Plus 20ml"))
 
+    def test_fix20_freeflex_emulgel_never_reads_the_tablet(self):
+        for code in (None, "clPheLNjQJwdA7wBCB4U"):
+            with self.subTest(code=code):
+                got = {i["name"] for i in self.R.resolve("Freeflex Emulgel", code=code).get("ingredients", [])}
+                self.assertFalse({"diclofenac", "metaxalone"} & got)
+
+    def test_fix20_every_skin_word_guards_the_tablet(self):
+        for w in ("Emulgel", "Liniment", "Spray", "Oint", "Topical"):
+            with self.subTest(word=w):
+                self.assertNotIn("acetaminophen", self.names("Rexol " + w))
+
+    def test_fix20_a_molecule_stem_still_reads_with_the_new_words(self):
+        for w in ("Emulgel", "Spray"):
+            with self.subTest(word=w):
+                self.assertIn("diclofenac", self.names("diclofenac " + w))
+
+    def test_fix20_an_oral_powder_is_not_a_skin_line(self):
+        self.assertIn("acetaminophen", self.names("Rexol Powder"))
+
 
 if __name__ == "__main__":
     unittest.main()
