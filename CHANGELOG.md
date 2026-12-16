@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.0.3 fix 21 (the fix-19 gate never empties a nitrate; "spray" alone; two diclofenac gels read again)
+- `resolver/core.py` nitrate guard: a brand family holding a nitrate (ATC C01DA: nitroglycerin, isosorbide mononitrate "isosorbide", isosorbide dinitrate) is never emptied.
+- "spray" as the only skin word: the gate empties only a painkiller / muscle-relaxant family (M01A, M02A, M03, N02BE), or a line whose own Data Requisite product has a readable composition ("Long Drive Spray" is lidocaine there, so it must not read the tablet's dapoxetine). Any other spray may be nasal or sublingual and keeps its read.
+- A line the gate would empty, whose Data Requisite product of exactly that name holds only unmapped constituent text (which the API's DR lookup cannot read), reads that text's molecules: "Ack Ack Gel" and "Dion Gel" read diclofenac, methyl salicylate, menthol, benzyl alcohol. Needs env DDI_DR_CONSTITUENTS. "Dicloriz Gel" and "Daslit Gel" stay unresolved (DR lists no ingredients).
+- Against 72585ae: 0 of 11,462 population texts and 2 of 51,089 DR skin-word names (the two gels) read differently.
+
 ## 7.0.3 fix 20 (one skin-word vocabulary for the fix-19 gate: emulgel, liniment, spray, oint, topical)
 - `resolver/core.py`: `_SKIN_LINE_WORDS` (built on `_LOCAL_WORDS`) decides, with normalise's skin phrase kinds, whether a line is a skin line for the fix-19 gate; a `_NOT_SKIN` word (mouth, ear, eye, dental, oral powder ...) stops the gate. The gate also works when normalise has no phrase for the line (it had none for emulgel, liniment, spray, oint, topical), never on an ambiguous one. The stem-stripping list is now derived from the same set.
 - Removed false reads: "Freeflex Emulgel" no longer reads diclofenac + metaxalone from the "Freeflex D" tablet; "Femgesic MR Gel" no longer reads aceclofenac + acetaminophen from "Femgesic SP" tablet; "Rexol Emulgel / Liniment / Spray / Oint / Topical" no longer read acetaminophen.

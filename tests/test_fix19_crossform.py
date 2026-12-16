@@ -49,6 +49,30 @@ class CrossForm(unittest.TestCase):
     def test_fix20_an_oral_powder_is_not_a_skin_line(self):
         self.assertIn("acetaminophen", self.names("Rexol Powder"))
 
+    def test_fix21_a_nitrate_spray_is_never_emptied(self):
+        for t, mol in (("Angised Spray", "nitroglycerin"), ("Angispan Spray", "nitroglycerin"), ("Nitrocontin Spray", "nitroglycerin"),
+                       ("Isordil Spray", "isosorbide dinitrate"), ("Nitrogard Spray", "nitroglycerin"), ("Nitrocin Spray", "nitroglycerin"),
+                       ("Nitrolingual Spray", "nitroglycerin"), ("GTN Spray", "nitroglycerin"), ("Sorbitrate Spray", "isosorbide dinitrate")):
+            with self.subTest(t=t):
+                self.assertIn(mol, self.names(t))
+
+    def test_fix21_the_nitrate_guard_covers_every_skin_word(self):
+        for w in ("Gel", "Cream", "Topical Spray"):
+            with self.subTest(word=w):
+                self.assertIn("nitroglycerin", self.names("Angised " + w))
+
+    @unittest.skipUnless(os.environ.get("DDI_DR_CONSTITUENTS"), "set DDI_DR_CONSTITUENTS to the DR constituent file")
+    def test_fix21_a_gel_dr_knows_reads_dr_composition(self):
+        for t in ("Ack Ack Gel", "Dion Gel"):
+            with self.subTest(t=t):
+                got = self.names(t)
+                self.assertIn("diclofenac", got)
+                self.assertFalse({"serratiopeptidase", "acetaminophen"} & got)
+
+    @unittest.skipUnless(os.environ.get("DDI_DR_CONSTITUENTS"), "set DDI_DR_CONSTITUENTS to the DR constituent file")
+    def test_fix21_a_spray_dr_knows_never_takes_the_tablet(self):
+        self.assertNotIn("dapoxetine", self.names("Long Drive Spray"))
+
 
 if __name__ == "__main__":
     unittest.main()

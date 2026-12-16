@@ -8,6 +8,7 @@ import io
 import json
 import logging
 import os
+import threading
 import re
 from bisect import bisect_left, bisect_right
 from pathlib import Path
@@ -141,6 +142,10 @@ _ORAL_FORMS = frozenset(("tablet", "capsule", "caplet", "syrup", "suspension", "
                          "powder", "solution", "drops", "oral gel", "dispersible", "chewable"))
 _NSAID_GEL_MOLS = frozenset(("diclofenac", "ketoprofen", "piroxicam", "aceclofenac", "etofenamate", "ibuprofen", "naproxen"))
 _SKIN_FORM = "for external use"           # the line-word form the local-route rules already know as skin
+_NITRATE_ATC = "C01DA"                     # fix 21: organic nitrates. Their sprays go under the tongue, and nitrate + PDE5 inhibitor is contraindicated
+_SPRAY_PAIN_ATC = ("M01A", "M02A", "M03", "N02BE")    # fix 21: painkiller / muscle-relaxant families, whose same-named spray is a rubbing spray
+_DR_TOPICAL_TAIL = re.compile(r"\s+topical(?![a-z]).*$")      # DR's text of an unmapped constituent: "diclofenac sodium topical 1 w w"
+_PACK_SIZE = re.compile(r"(?<![a-z0-9.])\d+(?:\.\d+)?\s*(?:g|gm|gms|ml)(?![a-z0-9])")
 
 
 _DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
@@ -571,6 +576,7 @@ class Resolver(BrandForm):
                 continue
             cur = self._dr_combo.get(r[0])
             self._dr_combo[r[0]] = fs if cur is None else (cur + (fs,) if isinstance(cur, tuple) else (cur, fs))
+        self._gate_seen = threading.local()        # fix 21: did the fix-19 gate fire on the line being read
         self._plain_words = set()
         for r in _tsv("word_not_brand.tsv"):       # fix 13 (R-B): a food / herb word that is also the stem of a brand reads as nothing; the brand written whole still reads
             if r and r[0]:
@@ -657,7 +663,7 @@ class Resolver(BrandForm):
             return True
         if mols in self.known_combinations() or (known and mols in known):
             return True
-        return mols in self._product_sets(text)
+        return mols in self._product_sets(text) or mols == frozenset(self._dr_exact_mols(N.fold(text), unmapped=True))     # fix 21: the DR product itself
 
     @staticmethod
     def _keys_ok(keys):
@@ -1441,7 +1447,10 @@ class Resolver(BrandForm):
         line = (st.get("orig_line") or st.get("line") or "")
         toks = set(line.split())
         if rows and not (toks & self._ORAL_SOLID_WORDS):
-            return self._family_all_oral_for_local_line(rows_all or rows, line)    # the whole brand family, not the narrowed rows: 7.0.3 fix 19 (O9 / Addendum D): the reverse direction
+            emptied = self._family_all_oral_for_local_line(rows_all or rows, line)    # the whole brand family, not the narrowed rows: 7.0.3 fix 19 (O9 / Addendum D): the reverse direction
+            if emptied:
+                self._gate_seen.hit = True      # fix 21: _dr_instead looks for the product itself
+            return emptied
         if not (toks & self._ORAL_SOLID_WORDS) or not rows:
             return False
         for j in rows:
@@ -1458,12 +1467,21 @@ class Resolver(BrandForm):
     def _family_all_oral_for_local_line(self, rows, line):
         """fix 19 (Addendum D) / fix 20: the line names a local form word (gel, emulgel, cream, soap, spray, liniment ...) and every product of the brand
         family is taken by mouth: 'Rexol Gel' is not the paracetamol tablet 'Rexol'. The family is no reading of that line."""
+        # fix 21 (D1): a family holding a nitrate is never emptied; this outranks every condition below
+        fam = {m for j in rows for m in (self._brand_mols(j) or ())}
+        if any(c.startswith(_NITRATE_ATC) for m in fam for c in self.atc.get(m, ())):
+            return False
         toks = line.split()
         lw = N.line_word_form(toks)
         said = set(toks) & _SKIN_LINE_WORDS
         # only a skin line: a gargle, mouth wash, eye / ear drops, dental gel or oral powder keeps its own reading (_NOT_SKIN).
         # "none" = normalise's list has no phrase for the word (emulgel, liniment, spray, oint, topical)
         if lw[0] == "ambiguous" or not (said or (lw[0] == "ok" and N._phrase_kind(lw[1]) == "skin")) or set(toks) & _NOT_SKIN:
+            return False
+        # fix 21 (D1): "spray" alone is no proof of a skin line (nasal and under-the-tongue sprays): only a painkiller family is
+        # emptied, or one where DR knows this very spray's composition, which is then read instead (_dr_instead)
+        if said == {"spray"} and not (lw[0] == "ok" and N._phrase_kind(lw[1]) == "skin") and not any(
+                c.startswith(_SPRAY_PAIN_ATC) for m in fam for c in self.atc.get(m, ())) and not self._dr_exact_mols(line):
             return False
         for j in rows:
             f, _, r = self._bform[j].partition(",")
@@ -1491,6 +1509,48 @@ class Resolver(BrandForm):
                     if N.canonical_form(ff) in self._NON_ORAL_FORMS or N._local_result(N.canonical_form(ff)) or (N.canonical_route(rr) or rr) in self._NON_ORAL_ROUTES:
                         return False
         return True
+
+    def _dr_exact_mols(self, line, unmapped=False):
+        """fix 21 (D2): the table molecules of the DR product whose own full name is this line (pack size aside); () when DR has no
+        such product, holds two compositions under the name, or none of its constituents is a table molecule. Needs the DR
+        constituent file the API uses (env DDI_DR_CONSTITUENTS); without it nothing changes.
+        unmapped: only a product DR holds as unmapped text throughout, which the API's own DR lookup therefore cannot read."""
+        drc = getattr(self, "_drc_file", False)
+        if drc is False:
+            drc = None
+            if os.environ.get("DDI_DR_CONSTITUENTS"):
+                from api.drconst import DRConst
+                drc = DRConst.open(os.environ["DDI_DR_CONSTITUENTS"], os.environ.get("DDI_DR_CONSTITUENTS_SHA256"))
+            self._drc_file = drc
+        if drc is None:
+            return ()
+        rec, _why = drc.match(" ".join(_PACK_SIZE.sub(" ", line).split()))
+        if not rec or not rec.get("full_name") or (unmapped and any(c["kind"] != "unknown" for c in rec["constituents"])):
+            return ()
+        by_name = getattr(self, "_mol_by_light", None)
+        if by_name is None:
+            by_name = self._mol_by_light = {N.light(n): m for m, n in self.names.items() if n}
+        mols = set()
+        for c in rec["constituents"]:
+            if c["kind"] == "molecule":
+                mols.add(int(c["target_id"]))
+                continue
+            if c["kind"] != "unknown":
+                continue
+            words = N.light(_DR_TOPICAL_TAIL.sub("", (c["name"] or "").lower())).split()
+            while words:
+                key = " ".join(words)
+                m = by_name.get(key)
+                if m is None:
+                    v = self.alias.get(key)
+                    m = v[0][0] if v and v[0] and len(v[0]) == 1 else None
+                if m is not None:
+                    mols.add(m)
+                    break
+                if words[-1] not in SALT_WORDS:
+                    break
+                words.pop()
+        return tuple(sorted(m for m in mols if m in self.names and N.light(self.names[m]) not in _NOT_MEANT))
 
     def _form_picks_base(self, toks, base, pf):
         """res11d (C): the line names a form ('Amlozaar TAB') and a row of the exact stem has that form: the line is that
@@ -2363,9 +2423,30 @@ class Resolver(BrandForm):
     def _resolve_line0(self, text, code=None, form=None, route=None):
         """One line: what the table reads (_read), then the stated one-edit spelling assumption (_assume_read).  A
         skin product's brand is then put on a local line, and a composition from a public listing is said."""
+        seen = self._gate_seen
+        outer, seen.hit = getattr(seen, "hit", False), False
         r = self._assume_read(text, self._read(text, code=code, form=form, route=route), code)
         r = self._complete_read(text, self._brand_form(text, r, code))
+        if seen.hit:
+            r = self._dr_instead(text, r, code)
+        seen.hit = seen.hit or outer
         return self._also_close(text, self._listed(text, self._skin_brand(text, r)), code)
+
+    def _dr_instead(self, text, r, code=None):
+        """fix 21 (D2): a skin line the fix-19 gate took the oral family from reads the composition of the DR product of exactly
+        that name, when what is left is nothing or only a part of that composition. Any other reading stands. Only for a
+        product the API's DR lookup cannot read: the others it reads itself, with their form left as written."""
+        if self._code_item(code) is not None or not isinstance(text, str):
+            return r
+        mols = self._dr_exact_mols(N.fold(text), unmapped=True)
+        have = {i["mol_id"] for i in r.get("ingredients") or ()} if r.get("status") == "resolved" else set()
+        if not mols or not have <= set(mols):
+            return r
+        out = {k: v for k, v in r.items() if k not in ("unchecked_parts", "partly_checked", "candidate_sets", "candidates")}
+        out.update(status="resolved", unresolved_reason=None,
+                   ingredients=[{"mol_id": m, "name": self.names.get(m, "mol:%d" % m), "match": "brand", "has_pairs": self.has_pairs(m),
+                                 "mol_status": self.status.get(m, "")} for m in mols])
+        return out
 
     def _read(self, text, code=None, form=None, route=None):
         """The answer of the tiers (_resolve), then, r15g, the shared-ingredient read of an ambiguous brand."""
