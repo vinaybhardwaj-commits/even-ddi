@@ -7150,32 +7150,6 @@
    "alert_count": 1
   },
   {
-   "id": "IP-220",
-   "veda_reason": "Orlistat lowers fat-soluble vitamin absorption.",
-   "a": [
-    "orlistat"
-   ],
-   "b": [
-    "vitamin K"
-   ],
-   "current_grade": "major",
-   "new_grade": "minor",
-   "veda_rule": "R-ABS",
-   "condition": "Take the vitamin 2 h apart from orlistat.",
-   "branches": [
-    {
-     "when": [],
-     "grade": "minor"
-    }
-   ],
-   "advice": "Take the vitamin 2 hours apart from orlistat.",
-   "note": "Take the vitamin 2 hours apart from orlistat.",
-   "citations": [
-    "SIP"
-   ],
-   "alert_count": 1
-  },
-  {
    "id": "IP-221",
    "veda_reason": "Orlistat lowers fat-soluble vitamin absorption.",
    "a": [
@@ -8849,6 +8823,12 @@
   {
    "a": "escitalopram",
    "b": "levofloxacin",
+   "grade": "major",
+   "condition": null
+  },
+  {
+   "a": "orlistat",
+   "b": "vitamin K",
    "grade": "major",
    "condition": null
   }

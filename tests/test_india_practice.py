@@ -29,7 +29,7 @@ class RuleData(unittest.TestCase):
 
     def test_every_pair_of_385_is_accounted_for(self):
         self.assertEqual(len(self.d["rules"]) + len(self.d["not_implemented"]) + len(self.d["kept"]), 385)
-        self.assertEqual(len(self.d["kept"]), 138)
+        self.assertEqual(len(self.d["kept"]), 139)
         self.assertEqual(len(self.d["not_implemented"]), 1)                   # fluorouracil + folic acid: the resolver fix
         self.assertEqual({r["new_grade"] for r in self.d["rules"]}, {"none", "minor", "moderate"})
 

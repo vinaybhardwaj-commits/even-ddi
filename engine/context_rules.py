@@ -199,7 +199,7 @@ def apply(engine, a, by_lid, lines, context):
         return a
 
     # CTX-08 calcium + calcium polystyrene sulfonate: minor with timing (veda_review pair 9)
-    p = pair(["calcium polystyrene sulfonate"], ["calcium", "calcium carbonate", "calcium citrate", "calcium gluconate"])
+    p = pair(["calcium polystyrene sulfonate"], ["calcium carbonate", "calcium citrate", "calcium gluconate"])   # FIX18 / O2: plain calcium + resin stays contraindicated (owner ruling D-231, Vinay Bhardwaj, 13 Dec 2026, locked in grading_policy.json keep_contraindicated)
     if p and a["grade"] in ("contraindicated", "major", "moderate"):
         return _set(a, "minor", "Separate the resin from other oral drugs by 3 hours; check serum calcium.", "CTX-08",
                     "calcium supplement does not make the resin contraindicated")

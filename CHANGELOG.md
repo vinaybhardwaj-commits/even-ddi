@@ -1,5 +1,14 @@
 # Changelog
 
+## 7.0.3 fix 18 (owner rulings restored on the merged line; cap last; heir merge)
+- Owner rulings recorded on c4 (D-231 / D-232, Vinay Bhardwaj, 13 Dec 2026) that the grading upgrade had lowered are restored. No FDA or label confirmation is claimed for them: they are owner locks.
+  - calcium + digoxin = contraindicated: pair added to `regulator_only.keep_contraindicated.pairs` (grading_policy.json), so VR-B2 and the India layer leave it alone. Calcium carbonate / citrate / gluconate + digoxin are untouched.
+  - calcium + calcium polystyrene sulfonate = contraindicated for plain `calcium` only: CTX-08 no longer names plain calcium (the salts keep CTX-08) and the pair is in the same lock list (IP-087 would otherwise set minor).
+  - vitamin K + orlistat = major: IP-220 moved from `rules` to `kept` in india_practice.json (kept 138 -> 139, rules 246 -> 245, total 385).
+- The add-only cap (`catalogue_add_capped`) is applied again after `_grading_finish`, so a no-row label-floor or FDA add-row contraindicated alert formed from an added-only molecule is major too; the cap also sets `stored_grade` to major.
+- `_merge_alerts`: a group that holds a parent molecule and one of its heirs keeps the highest displayed grade (ALCIUM, Alcium Tablet, New Socril regain iron / calcium alerts).
+- tests/test_fda_crosscheck.py `test_e2`: "vitamin B6" accepted as "pyridoxine" (same substance, fix 14 redirect); the assertion is otherwise unchanged.
+
 ## 7.0.3 fix 17 (refuter round 2: added molecules never give contraindicated; wrong rows)
 - D1: a molecule on a line only because a LOW client-catalogue row (`client_catalogue_add`, low) or a table brand for a uid (`brand_uid_add`) added it never gives a contraindicated alert by itself: shown as major, `grade_basis: catalogue_add_capped` (docs/API.md).
 - D2: `brand_uid_add` only for brands in `resolver/data/uid_brand_trust.tsv` (Movicol, Supracal): "Nasivion S Saline" no longer reads oxymetazoline.

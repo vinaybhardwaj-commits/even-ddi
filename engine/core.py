@@ -1212,15 +1212,19 @@ class Engine:
                     break
         content = {d["line_id"]: (d["form_known"], d["local_kind"] or "") for d in line_info}
 
-        def pref(a):
+        def pref(a, tier=False):
             text = (a["action_text"] or "").strip()
-            return (RANK[a.get("stored_grade") or a["grade"]], -sum(m in self.family for m in (a["mol_a"], a["mol_b"])), a["signed"] is not True, text in ("", GENERIC_MAJOR_TEXT),
+            return (RANK[a.get("stored_grade") or a["grade"]], RANK[a["grade"]] if tier else 0, -sum(m in self.family for m in (a["mol_a"], a["mol_b"])), a["signed"] is not True, text in ("", GENERIC_MAJOR_TEXT),
                     a["mol_a"], a["mol_b"],
                     # line CONTENT before the labels: default ids follow input order, and the API's alert_id hashes these
                     content[a["line_a"]], content[a["line_b"]], a["line_a"], a["line_b"])
         out = []
         for g in groups.values():
-            best = min(g, key=pref)
+            # FIX18 / O7: a group that holds a parent molecule and one of its heirs (iron + ferric pyrophosphate) keeps the highest-graded alert, not the
+            # heir's withheld minor (ties on the stored grade were broken in the heir's favour, hiding the parent's alert)
+            mols = {m for a in g for m in (a["mol_a"], a["mol_b"])}
+            tier = any(self.family.get(m) in mols for m in mols)
+            best = min(g, key=lambda a: pref(a, tier))
             ids = sorted({a["id"] for a in g}, key=lambda i: tuple(map(int, i.split("-"))))
             if len(ids) > 1:
                 best["merged_ids"] = ids
@@ -1716,6 +1720,8 @@ class Engine:
             capped = [self._add_cap(a, add_only) for a in capped]
         alerts = self._merge_alerts(capped, line_info)
         alerts = self._grading_finish(alerts, sp, sup, origin, norm, line_info, lines, context, no_row, topical, kept_notes)
+        if add_only:  # FIX18 / O6: no-row alerts (label floor, FDA add-row) are formed in _grading_finish, after the first cap; the cap is the last word
+            alerts = [self._add_cap(a, add_only) for a in alerts]
         not_assessed = alerts.pop() if alerts and alerts[-1].get("_not_assessed") else None
 
         def merged_key(d):
@@ -1950,13 +1956,15 @@ class Engine:
     @staticmethod
     def _add_cap(a, add_only):
         """fix 17 (D1): a molecule that is on a line only because a LOW catalogue row or a table brand (uid) added it never gives a contraindicated alert by itself: major."""
-        if a["grade"] != "contraindicated":
+        if a.get("grade") != "contraindicated" or "mol_a" not in a:   # not an alert, or the not_assessed record, or a three-drug alert
             return a
         if a["mol_a"] in add_only.get(str(a["line_a"]), ()) or a["mol_b"] in add_only.get(str(a["line_b"]), ()):
             out = dict(a, grade="major", grade_basis="catalogue_add_capped", action="review",
                        form_note=((a.get("form_note") + "; ") if a.get("form_note") else "") + "an ingredient added from the client catalogue (low row) or a table brand: shown at most as major")
             if "grade_trail" in out:
                 out["grade_trail"] = list(out["grade_trail"])
+            if out.get("stored_grade") == "contraindicated":
+                out["stored_grade"] = "major"      # a cap, not a display tier: the merge must not rank it as contraindicated
             return G.trail(out, "8_catalogue_add_cap", a["grade"], "major", "catalogue_add_capped", "molecule added only from a low catalogue row or a table brand")
         return a
 

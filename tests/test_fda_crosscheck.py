@@ -264,7 +264,7 @@ class RealCases(unittest.TestCase):
             self.assertEqual([i["name"] for i in r["ingredients"]], ["doxepin"], t)
         self.assertEqual(self.grade(["Doxepin", "Linezolid 600mg tablet"], "doxepin", "linezolid"), "contraindicated")
         r = self.run_([{"text": "Doxepin Tablet"}])["resolved"][0]                      # S-5: the brand is doxylamine + vitamin B6
-        self.assertEqual({i["name"] for i in r["ingredients"]}, {"doxylamine", "vitamin B6"})
+        self.assertEqual({"pyridoxine" if i["name"] == "vitamin B6" else i["name"] for i in r["ingredients"]}, {"doxylamine", "pyridoxine"})   # FIX18 / O8: vitamin B6 is read as pyridoxine (7.0.3 fix 14); same substance, either name
         r = self.run_([{"text": "Lymecycline 408mg Capsule"}])["resolved"][0]
         self.assertEqual([i["name"] for i in r["ingredients"]], ["tetracycline"])
         self.assertEqual(self.grade(["Isotretinoin 20mg capsule", "Lymecycline 408mg capsule"], "isotretinoin", "tetracycline"), "contraindicated")
