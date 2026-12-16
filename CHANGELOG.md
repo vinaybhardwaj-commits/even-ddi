@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.0.3 fix 19 (a local-form line never takes a molecule from an oral-only product of the same brand)
+- `resolver/core.py` `_family_form_contradicts` now also works in the reverse direction (their check stopped an oral-solid line reading a cream-only family): a skin line (gel, cream, ointment, lotion, soap, wash, serum, paint ...) never reads a brand family whose products are all oral and which holds no local product, unless the stem is a molecule's own name, the family is an antacid (A02) or the brand holds a local product under a longer name ("Powergesic 2X Gel"). "Rexol + Gel" no longer reads acetaminophen (the brand's 650 mg tablet; DR gives the gel diclofenac, capsaicin, methyl salicylate, menthol, linseed oil). Same removal for "V Wash Plus 20ml" (a tablet's acetaminophen + diclofenac) and the diacerein of "Melalumin Elbow & Knee Cream". Tests: tests/test_fix19_crossform.py.
+- Owner decision, 16 Dec 2026 07:42 IST: calcium carbonate, citrate and gluconate + calcium polystyrene sulfonate stay at minor (CTX-08), and the other lowered pairs of the grading upgrade stay lowered.
+
 ## 7.0.3 fix 18 (owner rulings restored on the merged line; cap last; heir merge)
 - Owner rulings recorded on c4 (D-231 / D-232, Vinay Bhardwaj, 13 Dec 2026) that the grading upgrade had lowered are restored. No FDA or label confirmation is claimed for them: they are owner locks.
   - calcium + digoxin = contraindicated: pair added to `regulator_only.keep_contraindicated.pairs` (grading_policy.json), so VR-B2 and the India layer leave it alone. Calcium carbonate / citrate / gluconate + digoxin are untouched.

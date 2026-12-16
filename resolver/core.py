@@ -1409,7 +1409,7 @@ class Resolver(BrandForm):
             if len(full) > 1:
                 st.setdefault("candidates", []).extend(sorted(m for m in full if m)[:6])
                 return _Hit(None, "ambiguous")
-        if self._family_form_contradicts(rows, st):      # the line's oral solid is no product of this family: could not check
+        if self._family_form_contradicts(rows, st, rows0):      # the line's oral solid is no product of this family: could not check
             return _Hit(None, "ambiguous")
         if len(sets) == 1:
             core = next(iter(sets))
@@ -1431,16 +1431,59 @@ class Resolver(BrandForm):
     _NON_ORAL_ROUTES = frozenset({"topical", "skin", "ophthalmic", "otic", "nasal", "vaginal", "intravenous", "intramuscular",
                                   "subcutaneous", "injection"})
 
-    def _family_form_contradicts(self, rows, st):
+    def _family_form_contradicts(self, rows, st, rows_all=None):
         """A brand family whose every product is a cream, injection or other non-oral form, read for a line that writes an
         oral solid ('Fluo 20mg Tablet' is not the fluorouracil cream 'Fluo Cream'): the family is no reading of that line."""
-        toks = set((st.get("orig_line") or st.get("line") or "").split())
+        line = (st.get("orig_line") or st.get("line") or "")
+        toks = set(line.split())
+        if rows and not (toks & self._ORAL_SOLID_WORDS):
+            return self._family_all_oral_for_local_line(rows_all or rows, line)    # the whole brand family, not the narrowed rows: 7.0.3 fix 19 (O9 / Addendum D): the reverse direction
         if not (toks & self._ORAL_SOLID_WORDS) or not rows:
             return False
         for j in rows:
             f, _, r = self._bform[j].partition(",")
             if not (N.canonical_form(f) in self._NON_ORAL_FORMS or (N.canonical_route(r) or r) in self._NON_ORAL_ROUTES):
                 return False
+        return True
+
+    _LOCAL_WORDS = frozenset({"gel", "cream", "ointment", "lotion", "soap", "wash", "body", "face", "hand", "bodywash", "facewash", "handwash", "serum",
+                              "spray", "paint", "shampoo", "drops", "mouth", "dusting", "powder", "oint", "external", "topical"})
+    _ORAL_FORMS = frozenset({"tablet", "tablets", "capsule", "capsules", "syrup", "suspension", "oral solution", "oral suspension", "oral drops",
+                             "powder", "granules", "sachet", "chewable tablet", "dispersible tablet", "extended release tablet",
+                             "film coated tablet", "oral liquid", "solution"})
+
+    def _family_all_oral_for_local_line(self, rows, line):
+        """fix 19 (Addendum D): the line names a local form word (gel, cream, soap, wash, serum, lotion ...) and every product of the brand
+        family is taken by mouth: 'Rexol Gel' is not the paracetamol tablet 'Rexol'. The family is no reading of that line."""
+        toks = line.split()
+        lw = N.line_word_form(toks)
+        if lw[0] != "ok" or N._phrase_kind(lw[1]) != "skin":      # only a skin line (gel, cream, soap, wash, serum...): a gargle / mouth wash keeps its own reading
+            return False
+        for j in rows:
+            f, _, r = self._bform[j].partition(",")
+            cf = N.canonical_form(f)
+            if lw[1] and (cf == lw[1] or lw[1] in (f or "")):      # the family has the very form the line names (a gargle line, a family of gargles)
+                return False
+            if not ((N.canonical_route(r) or r) == "oral" or cf in self._ORAL_FORMS):
+                return False
+            if cf in self._NON_ORAL_FORMS or N._local_result(cf) or (N.canonical_route(r) or r) in self._NON_ORAL_ROUTES:
+                return False
+        for j in rows:                           # an antacid gel is swallowed (the grading v2 'oral gel' rule above): no contradiction for the A02 class
+            if any(c.startswith("A02") for m in (self._brand_mols(j) or ()) for c in self.atc.get(m, ())):
+                return False
+        words = [t for t in toks if not t[:1].isdigit() and t not in self._LOCAL_WORDS]
+        ml = getattr(self, "_mol_light_names", None)
+        if ml is None:
+            ml = self._mol_light_names = {N.light(n) for n in self.names.values() if n}
+        if " ".join(words) in ml:                # the stem is a molecule's own name ("diclofenac gel"), not a brand word: nothing to contradict
+            return False
+        stem = " ".join(words[:1]) if words and len(words[0]) >= 4 else " ".join(words[:2])
+        if stem:                                 # the brand has a local product under a longer name ("Powergesic 2X Gel", "Digene Gel")
+            for k, f in zip(self._bkey, self._bform):
+                if k.startswith(stem + " ") or k == stem:
+                    ff, _, rr = f.partition(",")
+                    if N.canonical_form(ff) in self._NON_ORAL_FORMS or N._local_result(N.canonical_form(ff)) or (N.canonical_route(rr) or rr) in self._NON_ORAL_ROUTES:
+                        return False
         return True
 
     def _form_picks_base(self, toks, base, pf):
