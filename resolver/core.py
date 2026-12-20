@@ -144,6 +144,9 @@ _NSAID_GEL_MOLS = frozenset(("diclofenac", "ketoprofen", "piroxicam", "aceclofen
 _SKIN_FORM = "for external use"           # the line-word form the local-route rules already know as skin
 _NITRATE_ATC = "C01DA"                     # fix 21: organic nitrates. Their sprays go under the tongue, and nitrate + PDE5 inhibitor is contraindicated
 _SPRAY_PAIN_ATC = ("M01A", "M02A", "M03", "N02BE")    # fix 21: painkiller / muscle-relaxant families, whose same-named spray is a rubbing spray
+# fix 22: the ATC families a swallowed-only constituent of a rubbing spray may carry without keeping the spray off the skin.  Measured on the
+# gate-emptied spray lines: A06 is linseed oil (Raligesic, Decovil, Jusgo, Wilcoxia).  Any other family on a drug with no D / M02A code blocks.
+_SPRAY_BENIGN_ATC = ("A06",)
 _DR_TOPICAL_TAIL = re.compile(r"\s+topical(?![a-z]).*$")      # DR's text of an unmapped constituent: "diclofenac sodium topical 1 w w"
 _PACK_SIZE = re.compile(r"(?<![a-z0-9.])\d+(?:\.\d+)?\s*(?:g|gm|gms|ml)(?![a-z0-9])")
 
@@ -2427,10 +2430,12 @@ class Resolver(BrandForm):
         outer, seen.hit = getattr(seen, "hit", False), False
         r = self._assume_read(text, self._read(text, code=code, form=form, route=route), code)
         r = self._complete_read(text, self._brand_form(text, r, code))
-        if seen.hit:
-            r = self._dr_instead(text, r, code)
+        gated = False          # fix 22: the gate emptied the brand read, and what the line holds now comes from DR (or nothing yet)
+        if seen.hit and self._code_item(code) is None:
+            before, r = r, self._dr_instead(text, r, code)
+            gated = r is not before or (r["status"] == "unresolved" and not r.get("route"))
         seen.hit = seen.hit or outer
-        return self._also_close(text, self._listed(text, self._skin_brand(text, r)), code)
+        return self._also_close(text, self._listed(text, self._skin_brand(text, r, gated)), code)
 
     def _dr_instead(self, text, r, code=None):
         """fix 21 (D2): a skin line the fix-19 gate took the oral family from reads the composition of the DR product of exactly
@@ -2905,15 +2910,25 @@ class Resolver(BrandForm):
             rows = self._vkey_family(q)
         return rows
 
-    def _skin_brand(self, text, r):
+    def _skin_brand(self, text, r, gated=False):
         """A line read through a brand, whose own words (or whose whole brand name's row) say liniment, gel, cream,
         ointment, lotion or spray, and nothing about the mouth, eye, nose or any other way in, is handed to the engine
         as a skin line.  The engine's local-route rules then decide, unchanged.  Not done: where the client or a
         formulary item states the form; a swallowed gel (antacids, a brand listed as oral); miconazole gel, which has
-        an oral-gel exception; a spray unless every drug in it is a skin drug and none is a nose or lung one."""
-        if r["status"] != "resolved" or r.get("form_source") not in ("line_word", "none"):
+        an oral-gel exception; a spray unless every drug in it is a skin drug and none is a nose or lung one.
+        gated (fix 22): the fix-19 gate emptied the brand read.  An unresolved line is judged on the DR composition the API reads
+        next (none: left as it is), and its spray needs one skin drug, not all of them (_gated_spray_is_skin); never a nitrate."""
+        if r.get("form_source") not in ("line_word", "none"):
             return r
-        if not all(i["match"] in ("brand", "token_longest") for i in r["ingredients"]):
+        if gated and r["status"] == "unresolved":
+            mols = list(self._dr_exact_mols(N.fold(text)))
+            if not mols:
+                return r
+        elif r["status"] == "resolved" and all(i["match"] in ("brand", "token_longest") for i in r["ingredients"]):
+            mols = [i["mol_id"] for i in r["ingredients"]]
+        else:
+            return r
+        if gated and any(c.startswith(_NITRATE_ATC) for m in mols for c in self.atc.get(m, ())):
             return r
         folded = self._unglue(N.fold(text if isinstance(text, str) else ("" if text is None else str(text))))
         toks = set(N.light(folded).split())
@@ -2940,17 +2955,30 @@ class Resolver(BrandForm):
             if not listed <= _LOCAL_WORDS:
                 return r
             said = listed
-        mols = [i["mol_id"] for i in r["ingredients"]]
         names = {N.light(self.names.get(m, "")) for m in mols}
         if self._antacid_mols() & set(mols) or ("gel" in said and "miconazole" in names):
             return r
-        if said <= {"spray"} and not all(
+        if said <= {"spray"} and not (self._gated_spray_is_skin(mols) if gated else all(
                 any(c.startswith(("D", "M02A")) for c in self.atc.get(m, ()))
-                and not any(c.startswith(_INHALED_ATC) for c in self.atc.get(m, ())) for m in mols):
+                and not any(c.startswith(_INHALED_ATC) for c in self.atc.get(m, ())) for m in mols)):
             return r
         if r.get("form_source") == "line_word" and r.get("form") in ("cream", "ointment", "lotion"):
             return r                                    # already a local line word
         return dict(r, form=_SKIN_FORM, route="topical", form_source="line_word")
+
+    def _gated_spray_is_skin(self, mols):
+        """fix 22: at least one drug has a D or M02A code, none has a nose or lung one, and every other coded drug carries only
+        _SPRAY_BENIGN_ATC.  A constituent with no ATC code (menthol, methyl salicylate) does not block."""
+        skin = False
+        for m in mols:
+            codes = self.atc.get(m, ())
+            if any(c.startswith(_INHALED_ATC) for c in codes):
+                return False
+            if any(c.startswith(("D", "M02A")) for c in codes):
+                skin = True
+            elif not all(c.startswith(_SPRAY_BENIGN_ATC) for c in codes):
+                return False
+        return skin
 
     # ---- a composition taken from a public product listing is said
     def _listings(self):

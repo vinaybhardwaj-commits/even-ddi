@@ -74,5 +74,48 @@ class CrossForm(unittest.TestCase):
         self.assertNotIn("dapoxetine", self.names("Long Drive Spray"))
 
 
+@unittest.skipUnless(TABLE and (Path(TABLE) / "RELEASE.json").is_file() and os.environ.get("DDI_DR_CONSTITUENTS"),
+                     "set DDI_TABLE_DIR and DDI_DR_CONSTITUENTS")
+class RouteCarry(unittest.TestCase):
+    """fix 22: a line the gate emptied keeps its skin route when its composition comes from DR."""
+
+    @classmethod
+    def setUpClass(cls):
+        from api.lib import open_checker
+        cls.C = open_checker(os.environ["DDI_TABLE_DIR"])
+        cls.R = cls.C.service.resolver
+
+    def check(self, text):
+        out = self.C.check({"items": [{"text": text, "line_id": "L0"}, {"text": "Tab Lithium 300mg", "line_id": "L1"}]})
+        majors = [a for a in out.get("alerts", []) if a.get("grade") == "major"]
+        return out["resolved"][0], majors
+
+    def test_the_spray_lines_are_skin_lines_and_capped(self):
+        for t in ("Systaflam Spray", "Raligesic Spray"):
+            with self.subTest(t=t):
+                line, majors = self.check(t)
+                self.assertIn("diclofenac", {i["name"] for i in line["ingredients"]})
+                self.assertEqual(line["route"], "topical")
+                self.assertEqual(majors, [])
+
+    def test_lines_that_are_not_skin_lines_get_no_topical_route(self):
+        for t in ("Rexol Mouth Gel", "Rexol Dental Gel", "Nitrocin Spray", "Nitrolingual Spray", "GTN Spray", "Sorbitrate Spray",
+                  "Digene Gel"):
+            with self.subTest(t=t):
+                self.assertNotEqual(self.R.resolve(t).get("route"), "topical")
+
+    def test_a_gate_emptied_spray_with_no_dr_composition_is_unchanged(self):
+        r = self.R.resolve("Chymera Spray")
+        self.assertEqual((r["status"], r["form"], r["route"]), ("unresolved", "spray", None))
+
+    def test_the_gated_spray_rule(self):
+        mol = {n: m for m, n in self.R.names.items()}
+        rule = lambda *n: self.R._gated_spray_is_skin([mol[x] for x in n])
+        self.assertTrue(rule("diclofenac", "menthol", "methyl salicylate", "linseed oil"))
+        self.assertFalse(rule("menthol", "linseed oil"))                  # no skin drug
+        self.assertFalse(rule("diclofenac", "dapoxetine"))                # a swallowed drug
+        self.assertFalse(rule("diclofenac", "budesonide"))                # a lung drug, D code or not
+
+
 if __name__ == "__main__":
     unittest.main()
