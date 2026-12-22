@@ -1922,18 +1922,6 @@ class Service:
                 fs = "request"
         return form, route, fs
 
-    def _skin_fields(self, ings, form, route, fs, text=None):
-        """fix 24: the engine sees a skin line as one (the resolver's own test, skin_line_kind) whatever the source of its composition: a
-        client catalogue row that states a skin form and the topical route, a brand-index or DR line.  Only the engine's copy of form / route /
-        form_source changes, and only where the engine would not already know a local kind; the resolved line is echoed untouched."""
-        try:
-            from engine.core import line_local_kind
-            if line_local_kind(form, route, fs) or not self.resolver.skin_line_kind(ings, form, route, text):
-                return form, route, fs
-        except Exception:
-            return form, route, fs
-        return "for external use", "topical", "line_word"
-
     def _did_you_mean(self, r, reason, names, lookups):
         """The did_you_mean names of one unchecked line or part: the resolver's candidates; when there are none, its
         spelling suggestions. A line sent by name fields, and a part of a line, carry no suggestions of their own, so
@@ -2014,7 +2002,6 @@ class Service:
                 if r.get("status") == "resolved":
                     ings = r.get("ingredients") or []
                     f_form, f_route, f_src = self.line_form_fields(r, it)
-                    f_form, f_route, f_src = self._skin_fields(ings, f_form, f_route, f_src, it.get("text") or it.get("brand_name") or it.get("generic_name"))
                     if req["v6"] and it.get("generic_not_used"):
                         req.setdefault("pre_notes", []).append("line %s: the generic %r was not used: the catalog id names %s (the catalog id is read first)." % (
                             it["line_id"], it["generic_not_used"], " + ".join(i.get("name") or "?" for i in ings)))

@@ -128,42 +128,6 @@ class RouteCarry(unittest.TestCase):
                 out = self.C.check({"items": [{"text": t, "line_id": "L0"}, {"text": "Tab Sildenafil 50mg", "line_id": "L1"}]})
                 self.assertTrue([a for a in out.get("alerts", []) if a.get("grade") == "contraindicated"])
 
-    def test_fix24_skin_line_kind_rule(self):
-        mol = {n: m for m, n in self.R.names.items()}
-        k = lambda form, route, *drugs, amt=None: self.R.skin_line_kind(
-            [dict({"mol_id": mol[d]}, **({"dr_amount": amt} if amt else {})) for d in drugs], form, route)
-        self.assertTrue(k("powder", "topical", "clotrimazole"))
-        self.assertTrue(k("Anti-Fungal Dusting Powder", None, "clotrimazole"))
-        self.assertTrue(k("topical solution", None, "diclofenac", amt="1% w/w"))
-        self.assertTrue(k("spray", None, "diclofenac", "menthol"))
-        self.assertFalse(k("gel", None, "diclofenac", amt="50mg"))            # an absolute per-dose amount
-        self.assertFalse(k("gel", None, "capecitabine"))                     # L
-        self.assertFalse(k("gel", None, "estradiol"))                        # G03
-        self.assertFalse(k("gel", None, "tramadol"))                         # N02A
-        self.assertFalse(k("vaginal gel", "topical", "clotrimazole"))        # a way-in word beats the route
-        self.assertFalse(k("oral solution", None, "diclofenac"))
-        self.assertFalse(k("tablet", None, "diclofenac"))
-
-    def test_fix24_a_catalogue_style_skin_line_is_a_skin_line(self):
-        # the shape a client catalogue row gives a line: a skin form and the topical route as client fields
-        for form, drug, partner in (("powder", "clotrimazole", "amiodarone"), ("solution", "diclofenac", "lithium")):
-            with self.subTest(form=form):
-                out = self.C.check({"items": [{"form": form, "route": "topical", "generic_name": drug, "line_id": "L0"},
-                                              {"text": partner, "line_id": "L1"}]})
-                self.assertEqual(out["resolved"][0]["local_kind"], "skin")
-                self.assertEqual([a for a in out["alerts"] if a.get("grade") == "major"], [])
-                self.assertEqual(out["suppressed"]["local_route"], 1)
-
-    def test_fix24_a_swallowed_form_gains_nothing(self):
-        out = self.C.check({"items": [{"form": "tablet", "generic_name": "diclofenac", "line_id": "L0"}, {"text": "lithium", "line_id": "L1"}]})
-        self.assertIsNone(out["resolved"][0]["local_kind"])
-        self.assertTrue([a for a in out["alerts"] if a.get("grade") == "major"])
-
-    def test_fix24_skin_lines_of_fix23_keep_their_alerts(self):
-        out = self.C.check({"items": [{"text": "Capsy 50mg Gel", "line_id": "L0"}, {"text": "Tab Phenytoin 100mg", "line_id": "L1"}]})
-        self.assertIsNone(out["resolved"][0]["local_kind"])
-        self.assertTrue([a for a in out["alerts"] if a.get("grade") == "major"])
-
     def test_the_gated_spray_rule(self):
         mol = {n: m for m, n in self.R.names.items()}
         rule = lambda *n: self.R._gated_spray_is_skin([mol[x] for x in n])
