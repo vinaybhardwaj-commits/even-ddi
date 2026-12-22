@@ -151,6 +151,12 @@ _SPRAY_BENIGN_ATC = ("A06",)
 _DR_SKIN_FORMS = frozenset(("gel", "spray", "cream", "ointment", "lotion", "liniment", "emulgel"))
 _DR_NOT_SKIN_ATC = ("L", "G03", "N02A", _NITRATE_ATC)
 _DR_TOPICAL_TAIL = re.compile(r"\s+topical(?![a-z]).*$")      # DR's text of an unmapped constituent: "diclofenac sodium topical 1 w w"
+# fix 24: the form words of a skin line, and the way-in words that beat them
+_SKIN_FORM_WORD = re.compile(r"(?<![a-z])(?:gel|emulgel|cream|ointment|lotion|liniment|spray|solution|powder|for external use)(?![a-z])")
+_SKIN_NOT_FORM = re.compile(r"(?<![a-z])(?:vaginal|vagina|rectal|oral|orally|dental|nasal|nose|eye|ocular|ophthalmic|ear|otic|mouth|buccal|gingival|"
+                            r"sublingual|inhal\w*|intravenous|injection|iv|im|sc)(?![a-z])")
+_SKIN_TEXT_NOT = (_NOT_SKIN - {"solution", "powder", "suspension"}) | {"expectorant", "syrup", "linctus"}
+_AMOUNT = re.compile(r"^\s*\d[\d.,]*\s*(.*)$")        # a DR / catalogue amount: "50mg", "1% w/w", "20 mg/g" -> the unit part
 _PACK_SIZE = re.compile(r"(?<![a-z0-9.])\d+(?:\.\d+)?\s*(?:g|gm|gms|ml)(?![a-z0-9])")
 
 
@@ -2983,16 +2989,56 @@ class Resolver(BrandForm):
         if (rec.get("product_form") or "").strip().lower() not in _DR_SKIN_FORMS or \
                 any((f or "").strip().lower() not in _DR_SKIN_FORMS for f in rec.get("all_forms") or ()):
             return False
-        for c in rec["constituents"]:
-            if c.get("amount_value") is not None:
-                u = (c.get("amount_unit") or "")
-                if "%" not in u and "/" not in u:
-                    return False
+        if any(c.get("amount_value") is not None and self._absolute_unit(c.get("amount_unit")) for c in rec["constituents"]):
+            return False
+        return self._atc_allows_skin(mols)
+
+    @staticmethod
+    def _absolute_unit(unit):
+        """fix 23 (shared by fix 24): a per-dose amount unit: one with no "%" and no "/" (mg, mcg, g, IU; "% w/w", "mg/gm" are not)."""
+        u = unit or ""
+        return "%" not in u and "/" not in u
+
+    def _atc_allows_skin(self, mols):
+        """fix 23 (shared by fix 24): no drug has an ATC code starting L, G03, N02A or C01DA, and none has an A01 code and no D code."""
         for m in mols:
             codes = self.atc.get(m, ())
             if any(c.startswith(_DR_NOT_SKIN_ATC) for c in codes) or (any(c.startswith("A01") for c in codes) and not any(c.startswith("D") for c in codes)):
                 return False
         return True
+
+    def skin_line_kind(self, ingredients, form, route, text=None):
+        """fix 24: True when a resolved line is a skin line whatever the source of its composition (brand index, DR record, client
+        catalogue row).  Route topical, or a skin form word (gel, emulgel, cream, ointment, lotion, liniment, spray, solution, powder,
+        dusting powder, topical solution, for external use); never a vaginal, rectal, oral, dental, nasal, eye or ear form (those words
+        beat the rule, and a route that is stated and is not topical blocks too); no per-dose amount (fix 23's _absolute_unit);
+        no drug of fix 23's _atc_allows_skin.  ingredients carry `dr_amount` ("50mg", "1% w/w") where DR or the catalogue gave one."""
+        f, r = (form or "").strip().lower(), (route or "").strip().lower()
+        if _SKIN_NOT_FORM.search(f) or _SKIN_NOT_FORM.search(r):
+            return False
+        if r and N.canonical_route(route) != "topical":
+            return False
+        if text:        # the words written on the line say a way in too ("Mouth Spray", "Gel Capsule", "expectorant")
+            folded = N.light(N.fold(str(text)))
+            if (set(folded.split()) & _SKIN_TEXT_NOT) or _GEL_CAP.search(folded):
+                return False
+        if not (r or f) or not (N.canonical_route(route) == "topical" or _SKIN_FORM_WORD.search(f)):
+            return False
+        mols = []
+        for i in ingredients or ():
+            m = _AMOUNT.match(str(i.get("dr_amount") or ""))
+            if m and self._absolute_unit(m.group(1)):
+                return False
+            mols.append(int(i["mol_id"]))
+        # beyond the four rules (measured on the population: levalbuterol, budesonide and beclomethasone sprays are inhalers): a drug with a nose
+        # or lung code (R01, R03: fix 21's _INHALED_ATC) never makes a skin line here
+        if any(c.startswith(_INHALED_ATC) for m in mols for c in self.atc.get(m, ())):
+            return False
+        if not mols or not self._atc_allows_skin(mols):
+            return False
+        # and, where the line states no topical route (a form word only), one drug is a skin one (D or M02A): measured on the population, a
+        # brand + "spray" of an oral or injected product (etoricoxib, vaccines, FSH, iron) must not become a skin line on the word alone
+        return N.canonical_route(route) == "topical" or any(c.startswith(("D", "M02A")) for m in mols for c in self.atc.get(m, ()))
 
     def _gated_spray_is_skin(self, mols):
         """fix 22: at least one drug has a D or M02A code, none has a nose or lung one, and every other coded drug carries only
