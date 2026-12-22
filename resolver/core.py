@@ -147,6 +147,9 @@ _SPRAY_PAIN_ATC = ("M01A", "M02A", "M03", "N02BE")    # fix 21: painkiller / mus
 # fix 22: the ATC families a swallowed-only constituent of a rubbing spray may carry without keeping the spray off the skin.  Measured on the
 # gate-emptied spray lines: A06 is linseed oil (Raligesic, Decovil, Jusgo, Wilcoxia).  Any other family on a drug with no D / M02A code blocks.
 _SPRAY_BENIGN_ATC = ("A06",)
+# fix 23: a gate-emptied line is marked a skin line only on DR's own evidence (_dr_is_skin_product)
+_DR_SKIN_FORMS = frozenset(("gel", "spray", "cream", "ointment", "lotion", "liniment", "emulgel"))
+_DR_NOT_SKIN_ATC = ("L", "G03", "N02A", _NITRATE_ATC)
 _DR_TOPICAL_TAIL = re.compile(r"\s+topical(?![a-z]).*$")      # DR's text of an unmapped constituent: "diclofenac sodium topical 1 w w"
 _PACK_SIZE = re.compile(r"(?<![a-z0-9.])\d+(?:\.\d+)?\s*(?:g|gm|gms|ml)(?![a-z0-9])")
 
@@ -2433,7 +2436,7 @@ class Resolver(BrandForm):
         gated = False          # fix 22: the gate emptied the brand read, and what the line holds now comes from DR (or nothing yet)
         if seen.hit and self._code_item(code) is None:
             before, r = r, self._dr_instead(text, r, code)
-            gated = r is not before or (r["status"] == "unresolved" and not r.get("route"))
+            gated = r["status"] == "unresolved" and not r.get("route")      # fix 23: a line DR filled here (r is not before) keeps the 79957fa rule
         seen.hit = seen.hit or outer
         return self._also_close(text, self._listed(text, self._skin_brand(text, r, gated)), code)
 
@@ -2922,7 +2925,7 @@ class Resolver(BrandForm):
             return r
         if gated and r["status"] == "unresolved":
             mols = list(self._dr_exact_mols(N.fold(text)))
-            if not mols:
+            if not mols or not self._dr_is_skin_product(N.fold(text), mols):
                 return r
         elif r["status"] == "resolved" and all(i["match"] in ("brand", "token_longest") for i in r["ingredients"]):
             mols = [i["mol_id"] for i in r["ingredients"]]
@@ -2965,6 +2968,31 @@ class Resolver(BrandForm):
         if r.get("form_source") == "line_word" and r.get("form") in ("cream", "ointment", "lotion"):
             return r                                    # already a local line word
         return dict(r, form=_SKIN_FORM, route="topical", form_source="line_word")
+
+    def _dr_is_skin_product(self, line, mols):
+        """fix 23: positive evidence, from the DR record itself, that a gate-emptied line is a skin product.  All of: DR's product form is
+        a skin form (and so is every form under that key); no drug has an absolute per-dose amount (percent, w/w, w/v and per-g / per-ml
+        concentrations, or no amount at all, are fine); no drug is a cancer drug or immunosuppressant (L), sex hormone (G03), opioid
+        (N02A) or nitrate (C01DA), or has a dental code (A01) and no skin (D) code (monofluorophosphate; neomycin has D06); the record was found by the line's full name, form word kept."""
+        drc = getattr(self, "_drc_file", None)
+        if not drc:
+            return False
+        rec, _why = drc.match(" ".join(_PACK_SIZE.sub(" ", line).split()))
+        if not rec or not rec.get("full_name") or not rec.get("exact_key"):
+            return False
+        if (rec.get("product_form") or "").strip().lower() not in _DR_SKIN_FORMS or \
+                any((f or "").strip().lower() not in _DR_SKIN_FORMS for f in rec.get("all_forms") or ()):
+            return False
+        for c in rec["constituents"]:
+            if c.get("amount_value") is not None:
+                u = (c.get("amount_unit") or "")
+                if "%" not in u and "/" not in u:
+                    return False
+        for m in mols:
+            codes = self.atc.get(m, ())
+            if any(c.startswith(_DR_NOT_SKIN_ATC) for c in codes) or (any(c.startswith("A01") for c in codes) and not any(c.startswith("D") for c in codes)):
+                return False
+        return True
 
     def _gated_spray_is_skin(self, mols):
         """fix 22: at least one drug has a D or M02A code, none has a nose or lung one, and every other coded drug carries only

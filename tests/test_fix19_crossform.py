@@ -108,6 +108,26 @@ class RouteCarry(unittest.TestCase):
         r = self.R.resolve("Chymera Spray")
         self.assertEqual((r["status"], r["form"], r["route"]), ("unresolved", "spray", None))
 
+    def test_fix23_a_gate_emptied_line_needs_dr_evidence_of_a_skin_product(self):
+        for t in ("Capsy 50mg Gel", "Tridolo Gel", "Tofadoz Gel", "Tofadoz 20mg Gel", "Tiraj 0.5% Gel", "EV Active Gel",
+                  "Prostium E 0.06% Gel", "Minagest Gel", "Chinvas Gel"):
+            with self.subTest(t=t):
+                self.assertNotEqual(self.R.resolve(t).get("route"), "topical")
+
+    def test_fix23_the_two_sprays_stay_marked_and_capped(self):
+        for t in ("Systaflam Spray", "Raligesic Spray"):
+            with self.subTest(t=t):
+                self.assertEqual(self.R.resolve(t).get("route"), "topical")
+                for partner in ("Tab Lithium 300mg", "Tab Methotrexate 7.5mg"):
+                    out = self.C.check({"items": [{"text": t, "line_id": "L0"}, {"text": partner, "line_id": "L1"}]})
+                    self.assertEqual([a for a in out.get("alerts", []) if a.get("grade") == "major"], [])
+
+    def test_fix23_nitrate_sprays_stay_contraindicated_with_sildenafil(self):
+        for t in ("Nitrocin Spray", "Nitrolingual Spray", "GTN Spray", "Sorbitrate Spray"):
+            with self.subTest(t=t):
+                out = self.C.check({"items": [{"text": t, "line_id": "L0"}, {"text": "Tab Sildenafil 50mg", "line_id": "L1"}]})
+                self.assertTrue([a for a in out.get("alerts", []) if a.get("grade") == "contraindicated"])
+
     def test_the_gated_spray_rule(self):
         mol = {n: m for m, n in self.R.names.items()}
         rule = lambda *n: self.R._gated_spray_is_skin([mol[x] for x in n])

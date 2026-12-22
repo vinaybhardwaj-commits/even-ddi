@@ -1,0 +1,13 @@
+Capsy 50mg Gel | Gel | 2 absolute [('capecitabine', 50.0, 'mg')]; 3 capecitabine ['L01BC06']
+Chinvas Gel | Gel | 3 dental-only monofluorophosphate
+EV Active Gel | Gel | 3 estradiol ['G03CA03']
+Etoriroz Gel | Gel | 2 absolute [('etoricoxib', 10.0, 'mg'), ('linseed oil', 30.0, 'mg'), ('menthol', 50.0, 'mg'), ('methyl salicylate', 100.0, 'mg')]
+Minagest Gel | Vaginal Gel | 1 form=Vaginal Gel; 3 progesterone ['G03DA04']
+Moviz 100mg Gel | Gel | 2 absolute [('aceclofenac', 100.0, 'mg')]
+Olinac 50mg Gel | Gel | 2 absolute [('diclofenac', 50.0, 'mg')]
+Prostium E 0.06% Gel | Gel | 3 estradiol ['G03CA03']
+Tiraj 0.5% Gel | Gel | 3 tramadol ['N02AX02']
+Tofadoz 20mg Gel | Gel | 2 absolute [('tofacitinib', 20.0, 'mg')]; 3 tofacitinib ['L04AF01']
+Tofadoz Gel | Gel | 2 absolute [('tofacitinib', 20.0, 'mg')]; 3 tofacitinib ['L04AF01']
+Tofarus Gel | Gel | 3 tofacitinib ['L04AF01']
+Tridolo Gel | Gel | 2 absolute [('chlorzoxazone', 500.0, 'mg'), ('diclofenac', 50.0, 'mg'), ('acetaminophen', 500.0, 'mg')]

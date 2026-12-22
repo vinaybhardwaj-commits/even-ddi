@@ -100,6 +100,7 @@ class DRConst:
                 continue
             pids = [r[0] for r in self._q("select distinct pid from pkey where key=? order by pid", (key,))]
             if pids:
+                matched = key
                 break
         if not pids:
             return None, "none"
@@ -126,6 +127,7 @@ class DRConst:
         rec.pop("_nn", None)
         rec["variants"] = len(group)
         rec["all_forms"], rec["full_name"] = all_forms, full_name
+        rec["exact_key"] = matched == k    # fix 23: the line's own words (form word kept) found the product, not the shortened key
         return rec, None
 
     def knows_word_as_medicine(self, word, medicated):
