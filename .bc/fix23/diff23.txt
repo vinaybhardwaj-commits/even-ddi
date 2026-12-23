@@ -1,8 +1,0 @@
-lines 158182 both 158182 changed 181
-by src/word {('dr', 'gel'): 171, ('dr', 'spray'): 10}
-changed real 181 built 0
-changed and NOT gated: []
-gated lines total 292
-171 ('unresolved', None, 'gel', '->', 'unresolved', 'topical', 'for external use')
-10 ('unresolved', None, 'spray', '->', 'unresolved', 'topical', 'for external use')
-ingredient/status changes: []
