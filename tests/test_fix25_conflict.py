@@ -324,3 +324,34 @@ class Real(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Support(unittest.TestCase):
+    """_nin decides whether the written text itself names a molecule the checker read. A True SUPPRESSES the dispute,
+    so a shared prefix must never be enough (orchestrator, 23 Dec 2026, D-243 sibling)."""
+
+    def test_a_shared_prefix_does_not_vouch_for_another_molecule(self):
+        for name, txt in (("hydroxychloroquine", "tab hydroxyzine 25mg"),
+                          ("prednisolone", "tab prednisone 10mg"),
+                          ("methylprednisolone", "methylcobalamin 1500 mcg"),
+                          ("clotrimazole", "clobetasol cream"),
+                          ("chlorpheniramine", "chlorpromazine 25")):
+            with self.subTest(name=name):
+                self.assertFalse(conflict._nin(name, txt))
+
+    def test_the_name_written_out_does_vouch_for_it(self):
+        for name, txt in (("hydroxyzine", "atarax hydroxyzine cream"),
+                          ("paracetamol", "dolo 650 paracetamol tablet"),
+                          ("diclofenac", "volini activ diclofenac gel"),
+                          ("ferrous ascorbate", "ferrous ascorbate and folic acid"),
+                          ("prednisolone", "wysolone prednisolone 10")):
+            with self.subTest(name=name):
+                self.assertTrue(conflict._nin(name, txt))
+
+    def test_every_distinctive_word_must_appear_not_merely_one(self):
+        self.assertFalse(conflict._nin("ferrous ascorbate", "folic acid and ascorbate"))
+        self.assertFalse(conflict._nin("calcium dobesilate", "calcium carbonate 500"))
+
+    def test_a_name_of_salt_words_alone_still_compares(self):
+        self.assertTrue(conflict._nin("sodium chloride", "sodium chloride 0 9"))
+        self.assertFalse(conflict._nin("sodium chloride", "nacl infusion"))

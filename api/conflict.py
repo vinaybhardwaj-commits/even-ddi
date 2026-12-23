@@ -126,10 +126,21 @@ def _key(n):
     return v
 
 
+_SALT = set("""sodium potassium calcium magnesium zinc hydrochloride hydrobromide chloride bromide sulfate sulphate
+phosphate acetate citrate maleate tartrate succinate fumarate gluconate lactate carbonate oxide hydroxide acid
+extract methyl ethyl vitamin preparation oil leaf flower fruit root seed whole salt salts allergenic source
+unspecified human recombinant inactivated vaccine anhydrous conjugated esters""".split())
+
+
 def _nin(name, txt):
-    """True when a word (5+ letters) of `name` appears, by its first seven letters, in the written text `txt`."""
+    """True when EVERY distinctive word (5+ letters) of `name` appears in the written text `txt`, each by its stem: the
+    word less its last three letters, never shorter than seven. A True here SUPPRESSES a dispute, so one shared prefix
+    must never be enough - `hydroxyzine` in the text may not vouch for a reading of hydroxychloroquine, nor
+    `prednisone` for prednisolone. Salt and filler words are ignored unless the name is nothing else (D-238, D-239:
+    reporting one conflict too many is not a defect; vouching for a wrong reading is)."""
     w = [x for x in light(name).split() if len(x) > 4]
-    return bool(w) and any(x[:7] in txt for x in w)
+    d = [x for x in w if x not in _SALT] or w
+    return bool(d) and all(x[:max(7, len(x) - 3)] in txt for x in d)
 
 
 class Conflict:
