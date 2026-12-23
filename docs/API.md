@@ -918,9 +918,26 @@ A `code` (or `uid`) that the formulary does not hold is no code: the line is rea
 ### Names read as another molecule (7.0.3)
 A name the table holds as a second spelling of a molecule that has the pair rows reads as that molecule: vitamin K2 and vitamin MK7 (menaquinone 7) as vitamin K, vitamin B6 as pyridoxine, fish oil(s) as omega-3 fatty acids, D-biotin as biotin, Korean ginseng root extract as ginseng preparation; also folate (folic acid), lactobacillus sporogenes (Bacillus coagulans), soya isoflavone (soy isoflavones), clover and red clover (Trifolium pratense), milk thistle (silymarin), isabgol husk (ispaghula husk). A strength written after a name ("sodium chloride ip 0 65 w v") is dropped. No table row is added or changed (`resolver/data/mol_redirect.tsv`, `alias_extra.tsv`).
 
-### brand_conflict (7.0.3, D-232): information only
-When a line resolves through a brand name on which the table and Data Requisite disagree (`resolver/data/brand_conflicts.tsv`: 249 first-word brands and 22 exact names, e.g. Vibact, Candiforce, Linvas, Rebagen), its `resolved[]` entry (and the `/v1/resolve` answer) carries
-`brand_conflict`: `{brand, table_reading: [names], dr_composition: [names], reading_used: "table" | "dr", note}`. `reading_used` says which reading the line's ingredients follow. The field never changes a reading, an alert, a grade or a status, and it is absent when there is no conflict, so every other answer is unchanged. The checker reports the conflict to the caller; it never changes the prescription: show it to the prescriber, who knows which product was meant.
+### brand_conflict: a line whose sources disagree about the medicine (7.0.3, widened in 7.0.5)
+A line's `resolved[]` entry (and the `/v1/resolve` answer) carries `brand_conflict` when any source names a different active medicine from the one the checker read for that line. Information only: it never changes a reading, an alert, a grade, a status, a pair or an unresolved entry, and it is absent when every source agrees, so every other answer is unchanged. The checker reports the disagreement; it does not decide it. Show it to the prescriber, who knows which product was meant.
+
+The sources that are looked at, and carried in `sources`:
+- `client_catalogue`: the row of the loaded client catalogue for the line's code or text (any confidence; a row that says the item is not a medicine is skipped).
+- `dr_product`: the Data Requisite product the text names.
+- `dr_brand_family`: used only when no single Data Requisite product was found. The Data Requisite products that carry the same brand words as the line (products of the line's own form first). If any of them agrees with the reading the family agrees; otherwise the closest one is shown, with `n_products`.
+- `request_generic`, `request_brand`, `request_text`: each name field you sent, read on its own. When only `text` is sent there is no such source.
+
+A source disagrees when it does not list a molecule the checker read (`disputed`), or lists a known active molecule the checker did not read (`not_read`). Two names that are the same active (a vitamin D form, a B12 form, an iron or calcium salt, omeprazole and esomeprazole) are not a disagreement. Excipients, flavours and bases are ignored, except that a source made only of excipients still counts as a source that lists nothing else. One disagreeing source is enough, even when others agree.
+
+Keys:
+- `brand`: the brand words of the line. `table_reading`: the medicines the checker read. `dr_composition`: what Data Requisite lists for the line (empty when Data Requisite is not among the sources). `reading_used`: `"dr"` when every medicine read came from the Data Requisite record, else `"table"`. `note`: one sentence saying what was read and who disagrees. These five keys are as in 7.0.3 for the lines that carried them then.
+- `disputed`: `[{name, mol_id, has_pairs, not_listed_by: [source names]}]`, the medicines the checker read that a source does not list. `has_pairs` says whether the checker holds interaction rows for it, so a disagreement on a medicine with rows is the one to look at first.
+- `not_read`: `[{name, mol_id, has_pairs, listed_by: [source names]}]`, the medicines a source lists that the checker did not read.
+- `sources`: `[{source, name, lists: [names], agrees, ...}]`: the source, the product or row it used, what it lists, and whether it agrees with the reading. A catalogue source adds `confidence` and `basis`; a brand family adds `same_form` (false when no product of the line's own form was found) and `n_products`.
+
+What the caller does with it: nothing automatically. A prescription line that carries it is worth a second look, because the checker's reading may be of a different product from the one meant; the interaction alerts for that line follow the reading as before.
+
+If the comparison itself fails for a line, that line is answered exactly as before and carries `brand_conflict_checked: false`, so a comparison that did not run is never mistaken for one that found nothing. The key is absent otherwise.
 
 ### Dose rules for four pairs (D-228)
 

@@ -1,0 +1,153 @@
+group	pattern
+VITD	cholecalciferol|ergocalciferol|vitamin d
+VITE	tocopher|vitamin e\b|tocotrien
+B12	cobalamin|vitamin b12|^b12
+B6	pyridox|vitamin b6
+FOLATE	folic|folate|folinate
+OMEGA3	omega|fish oil|docosahex|doconexent|eicosapent|cod liver
+CALCIUM	calcium(?!.*(pantothen|folin|dobes|atorva|rosuva))
+IRON	\biron\b|ferr(ous|ic)
+ZINC	\bzinc\b
+MAGNESIUM	magnesium(?!.*(silicate|stearate))
+CHROMIUM	chromi
+COPPER	copper|cupric
+MANGANESE	mangan
+SELENIUM	seleni|seleno
+B1	thiamin|benphothiamine|benfotiamine
+B2	riboflavin
+B3	niacin|nicotinamide
+B5	pantothen|panthenol
+BCOMP	vitamin b complex|^vitamins$|multivitamin
+VITC	ascorb|vitamin c\b
+VITA	vitamin a\b|retinol|retinyl
+BIOTIN	biotin
+INOSITOL	inositol
+ISPAGHULA	plantago|psyllium|ispaghula|isabgol
+PROBIOTIC	lactobac|bifido|bacillus|saccharo|streptococcus|lactiplanti|limosi|lacticas|probiotic|clausii|coagulans|clostridium but
+AMINO	amino acid|leucine|lysine|valine|methionine|glycine|arginine|threonine|tryptophan|phenylalanine|cysteine$|alanine|glutam
+SALINE	^sodium chloride|^sodium$|saline
+POTASSIUM	^potassium( chloride| citrate)?$
+LACTATE	^lactate|lactic acid
+WINTERGREEN	methyl salicylate|wintergreen|gandhapura
+LINSEED	linseed|flax
+SIMETH	simethicone|dimethicone|activated dim
+ALUM	aluminum hydroxide|aluminium hydroxide
+HYALURON	hyaluron
+AMLO	amlodipine
+CETI	cetirizine
+GLUC	glucosamine
+CHOND	chondroitin
+GRAPE	grape seed|proanthocyan
+CURC	curcum|turmeric|diferuloyl
+LICOR	licorice|glycyrrhiza
+ALOE	aloe
+ESOM	^(es)?omeprazole
+OFLO	^(levo)?ofloxacin
+ALPHAGPC	citicoline|cdp.choline
+ALBUT	^(lev)?albuterol|salbutamol
+-excipient	water
+-excipient	glycerin
+-excipient	glycerol
+-excipient	propylene glycol.*
+-excipient	polyethylene glycol.*
+-excipient	mannitol
+-excipient	sorbitol
+-excipient	sucrose
+-excipient	maltodextrin
+-excipient	glucose
+-excipient	lactose
+-excipient	.*starch.*
+-excipient	gelatin
+-excipient	ethanol
+-excipient	benzyl alcohol
+-excipient	benzoate
+-excipient	sodium benzoate
+-excipient	methylparaben
+-excipient	propylparaben
+-excipient	phenoxyethanol
+-excipient	petrolatum
+-excipient	mineral oil.*
+-excipient	paraffin.*
+-excipient	cet.*alcohol
+-excipient	stear.*
+-excipient	titanium.*
+-excipient	silicon dioxide
+-excipient	silica
+-excipient	talc
+-excipient	citric acid.*
+-excipient	sodium citrate
+-excipient	sodium hydroxide
+-excipient	edetic acid
+-excipient	xanthan gum
+-excipient	carbomer.*
+-excipient	triethanolamine
+-excipient	hydrogenated.*
+-excipient	peg.*
+-excipient	poly.*
+-excipient	ppg.*
+-excipient	.*stearate.*
+-excipient	.*glycol.*
+-excipient	.*crosspolymer.*
+-excipient	.*glucoside.*
+-excipient	.*betaine.*
+-excipient	.*oleate.*
+-excipient	cyclomethicone.*
+-excipient	.*cellulose.*
+-excipient	crospovidone
+-excipient	povidone
+-excipient	croscarmellose
+-excipient	magnesium stearate
+-excipient	sunflower oil
+-excipient	coconut oil
+-excipient	peanut oil
+-excipient	soybean oil
+-excipient	.*sweeten.*
+-excipient	aspartame
+-excipient	saccharin.*
+-excipient	sucralose
+-excipient	menthol
+-excipient	camphor
+-excipient	eucalyptus oil
+-excipient	thymol
+-excipient	benzalkonium
+-excipient	xylitol
+-excipient	1,.*
+-excipient	2-.*
+-excipient	.*xyloside.*
+-excipient	shea butter
+-excipient	beeswax
+-excipient	lanolin.*
+-excipient	.*triglycerides
+-excipient	dodecyl sulfate
+-excipient	allantoin
+-excipient	butylated.*
+-excipient	phosphate ion
+-excipient	boric acid
+-excipient	.*allergenic extract
+-excipient	.*flavou?r.*
+-excipient	tartrazine
+-excipient	.*blue.*
+-excipient	.*yellow.*
+-excipient	.*red.*
+-excipient	hair serum
+-excipient	dicalcium phosphate
+-excipient	tannic acid
+-excipient	cetrimide
+-excipient	lecithin
+-excipient	honey
+-excipient	.*seed oil
+-excipient	.*butter.*
+-excipient	chlorophyll.*
+-excipient	collagen.*
+-excipient	taurine
+-excipient	caffeine citrate
+-excipient	bentonite
+-excipient	aluminum magnesium silicate
+-excipient	.*phosphate, .*basic
+-excipient	dibasic potassium phosphate
+-excipient	potassium phosphate
+-excipient	skim milk
+-excipient	fragrance.*
+-excipient	excipients?
+-excipient	approx
+-excipient	each serving.*

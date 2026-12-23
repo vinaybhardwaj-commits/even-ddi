@@ -941,7 +941,9 @@ class Real702(Real):
                 bc = r.get("brand_conflict")
                 self.assertTrue(bc and bc["reading_used"] in ("table", "dr") and bc["dr_composition"] and table in bc["table_reading"], bc)
                 self.assertEqual(r["status"], "resolved")
-        for t in ("Paracetamol 500", "Tricium Tablet", "Augmentin 625 Duo Tablet"):
+        # D-238 (7.0.5 fix 25): "Tricium Tablet" is no longer here. DR's "Tricium 500 Tablet" lists no magnesium or zinc and the checker reads both,
+        # so the widened rule reports it.
+        for t in ("Paracetamol 500", "Augmentin 625 Duo Tablet"):
             self.assertNotIn("brand_conflict", self.c.check_status({"items": [{"text": t}]})[1]["resolved"][0], t)
 
     def test_714_movicol_with_a_uid_keeps_its_salts(self):

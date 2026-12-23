@@ -24,6 +24,7 @@ from engine.rxfields import parse_med, _ALIASES as _RX_ALIASES
 
 from . import API_VERSION, SERVICE_VERSION
 from . import drconst  # V7 integ: DR product -> constituents (new module)
+from . import conflict  # 7.0.5 fix 25: every reading conflict, information only
 from . import pulse702 as p702  # 7.0.2: client catalogue, not-a-medicine, stem retry, bar titles
 from .unrecognised import STRING_MAX, did_you_mean, redact
 
@@ -495,13 +496,11 @@ class Service:
         except Exception:
             return 500, self.error("internal error while resolving; no result produced"), {"n_items": 1}
         un = r.get("status") != "resolved"
-        rm, bc = getattr(self.resolver, "redirect_mols", None), getattr(self.resolver, "brand_conflict", None)
+        rm = getattr(self.resolver, "redirect_mols", None)
         if not un and rm is not None:
             r = dict(rm(r))
-        if not un and bc is not None:
-            c = bc(q or "", r)
-            if c is not None:
-                r["brand_conflict"] = c
+        if not un:
+            conflict.annotate(self, q or "", {"text": q or "", "code": code}, r)    # 7.0.5 fix 25: information only
         d = self.base()
         d["resolved"] = r
         info = {"n_items": 1, "n_resolved": 0 if un else 1, "n_unresolved": 1 if un else 0,
@@ -772,7 +771,7 @@ class Service:
                 rec.append({"line_id": pid, "text": p["text"], "ok": p["ok"]})
                 if p["ok"]:
                     n = dict(it)
-                    n.update(line_id=pid, text=p["text"], dose=None, daily_dose=None, dose_unit=None, split_from=lid)
+                    n.update(line_id=pid, text=p["text"], dose=None, daily_dose=None, dose_unit=None, split_from=lid, split_text=text)    # split_text: the whole line, for the conflict report only
                     out.append(n)
                 else:
                     reason, dym = self.SPLIT_REASON, []
@@ -1982,11 +1981,9 @@ class Service:
                 rm = getattr(self.resolver, "redirect_mols", None)
                 if rm is not None and r.get("status") == "resolved":
                     r = rm(r)          # fix 14 (A): vitamin K2 / MK7 -> vitamin K, vitamin B6 -> pyridoxine, fish oils -> omega-3 ... (existing molecules)
-                bc = getattr(self.resolver, "brand_conflict", None)
-                if bc is not None and r.get("status") == "resolved":
-                    c = bc(it.get("brand_name") or it.get("text") or "", r)
-                    if c is not None:
-                        r["brand_conflict"] = c         # fix 14 (B, D-232): information only, no reading, alert or status depends on it
+                if r.get("status") == "resolved":
+                    # fix 14 (B, D-232), widened in 7.0.5 fix 25 (D-238): information only, no reading, alert or status depends on it
+                    conflict.annotate(self, it.get("brand_name") or it.get("text") or "", it, r)
                 r["line_id"] = it["line_id"]
                 if it.get("split_from"):
                     r["split_from"] = it["split_from"]
