@@ -292,12 +292,13 @@ class Real(unittest.TestCase):
         try:
             plain = self.one(text="Tricium Tablet")[0]
             legacy = self.one(text="Linvas 5mg Tablet")[0]
-            st, body, _ = self.c.service.resolve("Tricium Tablet")
+            st, body, _ = self.c.service.resolve("Linvas 5mg Tablet")
         finally:
             conflict.Conflict.build = orig
         self.assertIs(plain["brand_conflict_checked"], False)
         self.assertNotIn("brand_conflict", plain)
         self.assertIs(body["resolved"]["brand_conflict_checked"], False)
+        self.assertEqual(set(body["resolved"]["brand_conflict"]), LEGACY_KEYS)
         self.assertEqual(set(legacy["brand_conflict"]), LEGACY_KEYS)
         self.assertIs(legacy["brand_conflict_checked"], False)
 
