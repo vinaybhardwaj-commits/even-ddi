@@ -146,9 +146,9 @@ class UnitTests(unittest.TestCase):
         row = {"kind": "non_medicine", "ingredients": "aspirin", "confidence": "high", "source": "reviewed", "key": "zorbex"}
         self.assertIsNone(self.build(StubSvc(StubCat(row)), {"text": "Zorbex"}, line(1)))
 
-    def test_a_name_field_the_reading_was_not_made_from_is_a_source(self):
+    def test_a_name_field_that_lists_another_medicine_is_a_source(self):
         bc = self.build(StubSvc(), {"text": "warfarin", "generic_name": "aspirin"}, line(1))
-        self.assertEqual({s["source"] for s in bc["sources"]}, {"request_generic"})
+        self.assertEqual([(s["source"], s["agrees"]) for s in bc["sources"]], [("request_generic", False), ("request_text", True)])
         self.assertEqual(bc["disputed"][0]["not_listed_by"], ["request_generic"])
         self.assertEqual(bc["not_read"][0]["listed_by"], ["request_generic"])
 
@@ -161,7 +161,7 @@ class UnitTests(unittest.TestCase):
         self.assertIsNone(self.build(StubSvc(), {"text": "warfarin"}, line(1)))
 
     def test_the_same_active_under_two_names_agrees(self):
-        self.assertIsNone(self.build(StubSvc(), {"text": "warfarin", "generic_name": "vitamin D3"}, line(3)))
+        self.assertIsNone(self.build(StubSvc(), {"text": "cholecalciferol", "generic_name": "vitamin D3"}, line(3)))
 
     def test_a_legacy_object_keeps_its_five_keys_and_values(self):
         leg = {"brand": "zorbex", "table_reading": ["warfarin"], "dr_composition": ["aspirin"], "reading_used": "table", "note": "n"}

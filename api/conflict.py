@@ -9,7 +9,6 @@ family (only when no single DR product was found), and every name field of the r
 `annotate(service, legacy_text, item, r)` is the only entry point; api/core.py calls it at the two places that called
 `Resolver.brand_conflict` before.
 """
-import copy
 import logging
 import os
 import re
@@ -91,7 +90,16 @@ def _load_fold():
     return _FOLD
 
 
-_ISX, _KEY = {}, {}
+_ISX, _KEY, _MISS = {}, {}, object()
+
+
+def _copy(x):
+    """a copy of a cached answer (lists, dicts, strings, numbers, booleans), so no caller can change what is cached"""
+    if isinstance(x, dict):
+        return {k: _copy(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_copy(v) for v in x]
+    return x
 
 
 def _isx(n):
@@ -372,20 +380,20 @@ class Conflict:
         """-> the `brand_conflict` object, or None. `legacy` is the brand_conflicts.tsv object (kept with its five keys), or None."""
         ings = [i for i in (r.get("ingredients") or []) if isinstance(i, dict) and i.get("mol_id") is not None]
         text = (it.get("text") or it.get("brand_name") or it.get("generic_name") or "").strip()
-        R = {}
-        for i in ings:
-            n = str(i.get("name") or "")
-            if n and not _isx(n):
-                R[_key(n)] = (int(i["mol_id"]), n)
-        ck = (text, it.get("split_text") or "", it.get("generic_name") or "", it.get("brand_name") or "", it.get("code") or "", it.get("uid") or "", it.get("drug_code") or "",
-              tuple(sorted(v[0] for v in R.values())), r.get("resolved_by"), bool(r.get("dr")))
-        hit = self._out_cache.get(ck)
-        if hit is None:
+        ck = (text, it.get("split_text") or "", it.get("generic_name") or "", it.get("brand_name") or "", it.get("code") or "", it.get("uid") or "",
+              it.get("drug_code") or "", tuple((i["mol_id"], i.get("name")) for i in ings), r.get("resolved_by"), bool(r.get("dr")))
+        hit = self._out_cache.get(ck, _MISS)
+        if hit is _MISS:
+            R = {}
+            for i in ings:
+                n = str(i.get("name") or "")
+                if n and not _isx(n):
+                    R[_key(n)] = (int(i["mol_id"]), n)
             hit = self._compute(it, r, text, R, ings)
             if len(self._out_cache) > 20000:
                 self._out_cache.clear()
             self._out_cache[ck] = hit
-        found = copy.deepcopy(hit)
+        found = _copy(hit)
         if legacy is not None:
             extra = found or {"disputed": [], "not_read": [], "sources": []}
             return dict(legacy, disputed=extra["disputed"], not_read=extra["not_read"], sources=extra["sources"])
