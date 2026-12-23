@@ -941,6 +941,8 @@ What the caller does with it: nothing automatically. A prescription line that ca
 
 If the comparison itself fails for a line, that line is answered exactly as before and carries `brand_conflict_checked: false`, so a comparison that did not run is never mistaken for one that found nothing. The key is absent otherwise.
 
+A conflict report sees only a disagreement between sources. A product that every source misreads the same way raises none, so the absence of `brand_conflict` means that no source disagreed, not that the reading is right.
+
 ### Dose rules for four pairs (D-228)
 
 For four pairs the grade shown depends on the dose written on the lines. The table rows are not changed. Send `dose` (for example `75 mg`) and, for the daily amount, `frequency` (for example `1-0-1`, `BD`, `twice daily`) or `daily_dose` with `dose_unit`. The strength written in the text is read when `dose` is missing. A dose that is not stated, or cannot be read, keeps the higher grade of the pair.

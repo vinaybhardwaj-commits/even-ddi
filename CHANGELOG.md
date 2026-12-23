@@ -1,5 +1,48 @@
 # Changelog
 
+## 7.0.5 (every reading conflict reported: fix 25; dose-form words read: fix 26)
+
+- fix 25 (`api/conflict.py` new, `api/core.py` two call sites): `brand_conflict` now reports every reading conflict, not
+  only the 271 listed brands (D-238). It fires when the client catalogue, the Data Requisite product or brand family, or a
+  name field of the request lists a different active molecule than the checker read. It names every source, `disputed`
+  (read, not listed), `not_read` (listed, not read), and whether the molecule has interaction rows.
+  Information only (D-232): no reading, grade, status, alert, pair or count changes. If the comparison itself fails, the
+  line is answered exactly as before and carries `brand_conflict_checked: false`.
+  8.4% of live lines carry it on the text alone, 11.8% when a generic name is sent beside the text; over-reporting is not
+  a defect (D-239). On the 66 known-misread products it disputes the wrong molecule on 65 with the text alone and all 66
+  with the Pulse generic sent.
+- fix 26 (`api/pulse702.py`): a medicine followed by a dose-form word the checker did not hold (patch, plaster, TTS,
+  suppository, respules, rotacaps, DPI, PFS, pen, cartridge, S/L, N/S) is read on its stem with the form the engine
+  understands, so fentanyl, buprenorphine, nitroglycerin, estradiol, nicotine and scopolamine patches, enoxaparin PFS,
+  budesonide respules, diazepam and paracetamol suppositories and insulin pens and cartridges now find their
+  interactions. Instruction words (HS, BD, SOS, "for 5 days", "once a day") no longer stop a line being read. A bare form
+  or instruction word is never read as a medicine, and a local patch (diclofenac, ketoprofen, lidocaine, capsaicin,
+  methyl salicylate) stays capped exactly as the `form` field caps it.
+- Independently reviewed on the merged build (Opus 5.5, neither builder): 2,250 answers compared against 7.0.4 across
+  four request shapes, 15 differ and every one is a fix-26 reading of three texts (Avamys N/s, Azeflo N/s, BUPRENORPHINE
+  patch); **no answer difference comes from fix 25**. A cache attack over 150 requests, warm against cold with the
+  conflict object reset and the order reversed, found no leak between lines. Every must-read dose-form line now carries
+  the same grade as the bare name with the `form` field; every local patch is still capped. The named 7.0.4 test
+  failures are identical on both trees.
+
+Known gaps, reported rather than corrected (D-194, D-239):
+- The support test that decides whether the written text itself names a molecule matches a stem as a plain substring
+  with no word boundary, so a shorter molecule name sitting inside a longer different one can suppress its dispute:
+  prednisone inside "prednisolone", ofloxacin inside "levofloxacin", codeine inside "dihydrocodeine", citalopram inside
+  "escitalopram". A lone salt word or "vitamin" can vouch the same way, so vitamin A, D, E, K and B12 do not dispute
+  each other, nor penicillin V and G, nor sodium and potassium bicarbonate. Enumerated over the 1,936 molecules with
+  interaction rows: 273 pairs vouch one way, 70 both ways. A one-way vouch is usually still caught from the other side as
+  `not_read`; a both-way vouch is missed. 7.0.4 reported none of these conflicts at all, so nothing regresses. The fix
+  (whole-word matching, and no vouching on a salt word alone) only adds disputes and is the first item of 7.0.6.
+- A conflict report sees only a disagreement. A product that every source misreads the same way is invisible to it, so
+  the absence of `brand_conflict` means no source disagreed, not that the reading is right. Said so in `docs/API.md`.
+- `N/S` on its own reads sodium chloride (normal saline), as it did in 7.0.4.
+- A line's reading can still differ by the case and spacing of the same text ("BECOSULES Z CAP" against the same words
+  spaced out). Unchanged from 7.0.4 and queued.
+- `S/L` is given form `sublingual` with no route; measured to give the same alert as the bare name with that form.
+- The `VERSION` file had drifted to 7.0.3 while the service reported 7.0.4; `pyproject.toml` and `api/__init__.py` are
+  the versions that ship. All three now read 7.0.5.
+
 ## 7.0.4 (the cross-form skin gate: fix 23; client catalogue v10)
 
 - fix 23 (`resolver/core.py`, `api/drconst.py`): a line the fix-19 gate emptied and the DR overlay refilled is
