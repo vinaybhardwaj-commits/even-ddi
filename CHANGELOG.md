@@ -1,5 +1,33 @@
 # Changelog
 
+## 7.0.4 (the cross-form skin gate: fix 23; client catalogue v10)
+
+- fix 23 (`resolver/core.py`, `api/drconst.py`): a line the fix-19 gate emptied and the DR overlay refilled is
+  a skin line only when Data Requisite's own record says the product is one. The DR product form must be a skin
+  form; no constituent may carry an absolute per-dose amount; no drug may have an ATC code starting L, G03,
+  N02A or C01DA, nor an A01 code without a D code; the DR record must have matched the full name including its
+  form word; fix 22's spray rule still applies.
+  181 of 158,182 population lines change, every one of them gate-emptied, and only their route and form change.
+  No ingredient and no status changes. Capsy 50mg Gel (capecitabine), Tridolo Gel, the tofacitinib gels
+  (Tofadoz, Tofarus), the estradiol gels (EV Active, Prostium E), Tiraj 0.5% Gel (tramadol) and Minagest
+  (vaginal) stay systemic and keep every alert; Capsy 50mg Gel with phenytoin still raises major.
+  Independently reviewed: full-population re-enumeration, a 40-partner A/B over every changed line (no alert
+  gained anywhere, none lost on a systemic product) and all three real-table suites rerun on both commits.
+- fix 22 was FAILED by that review — it marked Capsy 50mg Gel, a capecitabine gel, as a skin product — and is
+  superseded by fix 23.
+- Client catalogue v10 (a Pulse deployment asset, not a release asset): built from v7 on the rule that a
+  low-confidence row may only add a substance and never drop one, that a high-confidence row matched on a
+  product's full Data Requisite record replaces the reading, and that nothing the source review could not
+  resolve gets a composition. It corrects readings that were wrong in the released catalogue too: Fluo 20mg
+  no longer reads fluorouracil beside fluoxetine, Cap A-Z reads a multivitamin instead of semaglutide and
+  orforglipron, Diamicron XR 60 loses the metformin it never contained, and Freeflex Emulgel keeps its
+  diclofenac. Measured over 2,938 real prescriptions: 9 prescriptions and 26 alerts differ from v7.
+
+Known gaps, unchanged from 7.0.3 and reported rather than corrected per D-232 and D-238: brand-name conflicts
+are carried in the response and never change a reading; Dynapar Gel and Volitra Plus Spray report a systemic
+diclofenac interaction because their Data Requisite records are a tablet and an unqualified "Spray".
+VERSION 7.0.4.
+
 ## 7.0.3 fix 21 (the fix-19 gate never empties a nitrate; "spray" alone; two diclofenac gels read again)
 - `resolver/core.py` nitrate guard: a brand family holding a nitrate (ATC C01DA: nitroglycerin, isosorbide mononitrate "isosorbide", isosorbide dinitrate) is never emptied.
 - "spray" as the only skin word: the gate empties only a painkiller / muscle-relaxant family (M01A, M02A, M03, N02BE), or a line whose own Data Requisite product has a readable composition ("Long Drive Spray" is lidocaine there, so it must not read the tablet's dapoxetine). Any other spray may be nasal or sublingual and keeps its read.
