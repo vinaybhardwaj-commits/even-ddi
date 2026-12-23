@@ -212,6 +212,62 @@ FORM_CANON = {
     "sachet": "sachet", "spray": "spray", "lotion": "lotion", "gargle": "gargle", "mouthwash": "gargle",
     "lozenge": "lozenge", "lozenges": "lozenge",
 }
+# fix 26 (7.0.5): form words the first reading does not know. They are used ONLY by the stem retry (stem_parts), never by FORM_CANON's other
+# callers, so a line that reads today is read as before. word(s) -> the form given to the engine ("" = no value is right: the word is
+# dropped and stays in stem_retry.dropped). Patch words give "patch" (grading_policy.json decides which transdermal drugs act on the whole
+# body; other patches stay local), suppository words "suppository", pens / cartridges / syringes / implants / depots "injection",
+# inhaled words "inhaler" (read as inhaled, never as skin or nose), S/L "sublingual", N/S "nasal spray". NOT "tds": three times a day.
+_XF = {}
+for _ws, _f in (
+    ("patch patches plaster plasters transdermal tts", "patch"),
+    ("transdermal patch|transdermal patches|transdermal system|transdermal therapeutic system|therapeutic system|td system|td patch", "patch"),
+    ("suppository suppositories supp supps", "suppository"),
+    ("respule respules nebule nebules neb nebs nebulisation nebulization nebuliser nebulizer rotacap rotacaps respicap respicaps transcap "
+     "transcaps dpi mdi", "inhaler"),
+    ("nebulisation solution|nebulization solution|nebuliser solution|nebulizer solution|respiratory solution|inhalation capsule|"
+     "inhalation capsules|inhalation solution", "inhaler"),
+    ("pfs pen pens penfill flexpen kwikpen solostar cartridge cartridges cart carts syringe syringes implant implants depot", "injection"),
+    ("pre-filled syringe|prefilled syringe|pre-filled pen|prefilled pen|pre filled syringe|pre filled pen|pre-filled pens|prefilled pens", "injection"),
+    ("s/l", "sublingual"),
+    ("n/s", "nasal spray"),
+    ("gum|chewing gum|film|oral film|films|enema|enemas|pessary|pessaries", ""),
+):
+    for _w in (_ws.split("|") if "|" in _ws else _ws.split()):
+        _XF[tuple(_w.split())] = _f
+_XMAX = max(len(k) for k in _XF)
+# instruction words: taken off in the stem retry (the dose written on the line is not part of the product)
+_INSTR = frozenset(("hs", "bd", "bid", "tid", "qid", "qd", "qds", "tds", "sos", "stat", "prn", "od"))   # "od" is taken off only after a number
+
+_INSTR_PHRASE = (("once", "a", "day"), ("once", "daily"), ("twice", "a", "day"), ("twice", "daily"), ("three", "times", "a", "day"),
+                 ("at", "night"), ("at", "bedtime"), ("after", "food"), ("before", "food"), ("after", "meals"), ("before", "meals"),
+                 ("empty", "stomach"), ("when", "required"), ("if", "needed"), ("as", "needed"), ("as", "required"))
+_NUM = re.compile(r"\d")
+
+
+def _instr_len(low, i):
+    """Number of words at low[i:] that are an instruction ("for 5 days", "x 5 days", "HS", "once a day", "at night" ...), else 0."""
+    n = len(low)
+    if i >= n:
+        return 0
+    w = low[i]
+    for ph in _INSTR_PHRASE:
+        if tuple(low[i:i + len(ph)]) == ph:
+            return len(ph)
+    m = re.fullmatch(r"(?:for|x|\u00d7)", w)
+    if m and i + 1 < n:
+        if re.fullmatch(r"\d+", low[i + 1]) and i + 2 < n and re.fullmatch(r"(?:days?|d|weeks?|wks?|months?|doses?|times?)", low[i + 2]):
+            return 3
+        if re.fullmatch(r"\d+(?:days?|d|weeks?|wks?|months?)", low[i + 1]):
+            return 2
+    if re.fullmatch(r"x\d+(?:days?|d|weeks?|wks?)?", w) or re.fullmatch(r"\d+\s*(?:days?|d|weeks?|wks?)", w):
+        return 1
+    if w == "od":
+        return 1 if (i > 0 and (_NUM.search(low[i - 1]) or low[i - 1] in ("mg", "mcg", "g", "gm", "ml", "iu"))) or _instr_len(low, i + 1) else 0
+    if w in _INSTR:
+        return 1
+    if re.fullmatch(r"\d+(?:/\d+)?-\d+(?:/\d+)?-\d+(?:/\d+)?(?:-\d+)?", w):
+        return 1
+    return 0
 CONFLICT_FORMS = {"gargle": "gargle", "lozenge": "lozenge"}    # a form word no syrup or tablet of the brand can satisfy
 FLAVOURS = frozenset(("orange", "mint", "lemon", "strawberry", "mango", "pineapple", "cola"))
 DESCRIPTORS = frozenset(("antacid", "antigas", "chewable"))
@@ -246,6 +302,18 @@ def stem_parts(text):
             dropped.append(ws[i] + " " + ws[i + 1])
             i += 2
             continue
+        k = _instr_len(low, i) if keep else 0
+        if k:                                          # fix 26: an instruction ("HS", "for 5 days") is not part of the product
+            dropped.append(" ".join(ws[i:i + k]))
+            i += k
+            continue
+        xl = next((n for n in range(min(_XMAX, len(ws) - i), 0, -1) if tuple(low[i:i + n]) in _XF), 0) if keep else 0
+        if xl and w not in FORM_CANON:                 # fix 26: a form word the first reading does not know
+            if form is None and _XF[tuple(low[i:i + xl])]:
+                form = _XF[tuple(low[i:i + xl])]
+            dropped.append(" ".join(ws[i:i + xl]))
+            i += xl
+            continue
         if w in FORM_CANON and not (keep == [] and i + 1 == len(ws)):     # a lone form word is not a brand
             if form is None:
                 form = FORM_CANON[w]
@@ -258,6 +326,15 @@ def stem_parts(text):
         else:
             keep.append(ws[i])
         i += 1
+    lk = [_lw(w) for w in keep]
+    j = 0
+    while keep and j < len(lk):                        # fix 26: a text of nothing but form and instruction words has no brand
+        step = next((n for n in range(min(_XMAX, len(lk) - j), 0, -1) if tuple(lk[j:j + n]) in _XF), 0) or _instr_len(lk, j)
+        if not step:
+            break
+        j += step
+    if keep and j >= len(lk):
+        keep = []
     return {"brand": keep, "form": form, "dropped": dropped, "activ": activ}
 
 
